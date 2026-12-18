@@ -11,6 +11,9 @@ versionInfo:
   versionName: 7.50.1
 resourcesInfo:
   packageId: 127
+packageInfo:
+  forcedPackageId: 127
+  renameManifestPackage: com.lestudio.editor
 doNotCompress:
 - aac
 - arsc

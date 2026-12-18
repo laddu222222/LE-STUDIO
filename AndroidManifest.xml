@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:compileSdkVersion="34" android:compileSdkVersionCodename="14" package="com.kwai.editor" platformBuildVersionCode="34" platformBuildVersionName="14">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:compileSdkVersion="34" android:compileSdkVersionCodename="14" package="com.lestudio.editor" platformBuildVersionCode="34" platformBuildVersionName="14">
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:maxSdkVersion="32" android:name="android.permission.READ_EXTERNAL_STORAGE"/>
     <uses-permission android:maxSdkVersion="32" android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
@@ -159,22 +159,22 @@
     <uses-permission android:name="android.permission.RAISED_THREAD_PRIORITY"/>
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/>
     <uses-permission android:name="android.permission.MOUNT_UNMOUNT_FILESYSTEMS"/>
-    <permission android:name="com.kwai.editor.openadsdk.permission.TT_PANGOLIN" android:protectionLevel="signature"/>
-    <uses-permission android:name="com.kwai.editor.openadsdk.permission.TT_PANGOLIN"/>
+    <permission android:name="com.lestudio.editor.openadsdk.permission.TT_PANGOLIN" android:protectionLevel="signature"/>
+    <uses-permission android:name="com.lestudio.editor.openadsdk.permission.TT_PANGOLIN"/>
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
     <uses-permission android:name="com.huawei.appmarket.service.commondata.permission.GET_COMMON_DATA"/>
     <uses-permission android:name="android.permission.NFC"/>
-    <permission android:name="com.kwai.editor.permission.KUIKLY_NOTIFY" android:protectionLevel="signature"/>
-    <uses-permission android:name="com.kwai.editor.permission.KUIKLY_NOTIFY"/>
-    <uses-permission android:name="com.kwai.editor.KWAI_LINK_PERMISSION_BROADCAST"/>
-    <permission android:name="com.kwai.editor.KWAI_LINK_PERMISSION_BROADCAST" android:protectionLevel="signature"/>
-    <uses-permission android:name="com.kwai.editor.PERMISSION_UPDATE_SDK_CONFIG"/>
-    <permission android:name="com.kwai.editor.PERMISSION_UPDATE_SDK_CONFIG" android:protectionLevel="signature"/>
+    <permission android:name="com.lestudio.editor.permission.KUIKLY_NOTIFY" android:protectionLevel="signature"/>
+    <uses-permission android:name="com.lestudio.editor.permission.KUIKLY_NOTIFY"/>
+    <uses-permission android:name="com.lestudio.editor.KWAI_LINK_PERMISSION_BROADCAST"/>
+    <permission android:name="com.lestudio.editor.KWAI_LINK_PERMISSION_BROADCAST" android:protectionLevel="signature"/>
+    <uses-permission android:name="com.lestudio.editor.PERMISSION_UPDATE_SDK_CONFIG"/>
+    <permission android:name="com.lestudio.editor.PERMISSION_UPDATE_SDK_CONFIG" android:protectionLevel="signature"/>
     <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE"/>
     <uses-permission android:name="com.asus.msa.SupplementaryDID.ACCESS"/>
     <uses-permission android:name="freemme.permission.msa"/>
-    <permission android:name="com.kwai.editor.refreshToken.ALLOW_RECEIVED" android:protectionLevel="signature"/>
-    <uses-permission android:name="com.kwai.editor.refreshToken.ALLOW_RECEIVED"/>
+    <permission android:name="com.lestudio.editor.refreshToken.ALLOW_RECEIVED" android:protectionLevel="signature"/>
+    <uses-permission android:name="com.lestudio.editor.refreshToken.ALLOW_RECEIVED"/>
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <uses-permission android:name="android.permission.USE_FINGERPRINT"/>
     <uses-feature android:name="android.hardware.camera.front" android:required="false"/>
@@ -217,7 +217,7 @@
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:host="cct.com.kwai.editor" android:scheme="fbconnect"/>
+                <data android:host="cct.com.lestudio.editor" android:scheme="fbconnect"/>
             </intent-filter>
         </activity>
         <provider android:authorities="com.facebook.app.FacebookContentProvider1434059834060701" android:exported="true" android:name="com.facebook.FacebookContentProvider"/>
@@ -240,13 +240,13 @@
         <meta-data android:name="android.supports_size_changes" android:value="true"/>
         <meta-data android:name="miui.supportAppContinuity" android:value="true"/>
         <meta-data android:name="LandscapeForPad" android:value="true"/>
-        <provider android:authorities="com.kwai.editor.fileprovider" android:exported="false" android:grantUriPermissions="true" android:name="androidx.core.content.FileProvider">
+        <provider android:authorities="com.lestudio.editor.fileprovider" android:exported="false" android:grantUriPermissions="true" android:name="androidx.core.content.FileProvider">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/>
         </provider>
         <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.activity.NewSplashActivity" android:screenOrientation="portrait" android:theme="@style/NewSplashTheme"/>
         <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.activity.splash.operation.OperationSplashActivity" android:screenOrientation="portrait" android:theme="@style/SplashTheme"/>
         <activity android:configChanges="keyboardHidden|orientation" android:exported="false" android:label="@string/app_name" android:launchMode="singleTop" android:name="com.kwai.videoeditor.commercialization.splash.GeneralAdSplashActivity" android:screenOrientation="portrait" android:theme="@style/BaiduAdSplashTheme"/>
-        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize" android:enabled="true" android:exported="true" android:icon="@mipmap/ic_launcher" android:launchMode="singleTop" android:name="com.kwai.videoeditor.activity.MainActivity" android:roundIcon="@mipmap/ic_launcher" android:screenOrientation="portrait" android:taskAffinity="com.kwai.editor" android:theme="@style/KwaiYingMainTheme">
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize" android:enabled="true" android:exported="true" android:icon="@mipmap/ic_launcher" android:launchMode="singleTop" android:name="com.kwai.videoeditor.activity.MainActivity" android:roundIcon="@mipmap/ic_launcher" android:screenOrientation="portrait" android:taskAffinity="com.lestudio.editor" android:theme="@style/KwaiYingMainTheme">
             <intent-filter>
                 <action android:name="douyin.callback.action"/>
                 <category android:name="android.intent.category.DEFAULT"/>
@@ -477,7 +477,7 @@
                 <category android:name="android.intent.category.DEFAULT"/>
             </intent-filter>
         </activity>
-        <provider android:authorities="com.kwai.editor.androidx-startup" android:exported="false" android:name="androidx.startup.InitializationProvider">
+        <provider android:authorities="com.lestudio.editor.androidx-startup" android:exported="false" android:name="androidx.startup.InitializationProvider">
             <meta-data android:name="androidx.work.WorkManagerInitializer" android:value="androidx.startup"/>
             <meta-data android:name="androidx.lifecycle.ProcessLifecycleInitializer" android:value="androidx.startup"/>
         </provider>
@@ -542,7 +542,7 @@
         <activity android:configChanges="keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.commercialization.apiad.base.interstitial.FullScreenInterstitialActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen"/>
         <activity android:configChanges="keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.commercialization.apiad.kyb.reware.SelfRenderRewardAdActivity" android:screenOrientation="portrait" android:theme="@style/CommercialSplashTheme"/>
         <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTask" android:name="com.kwai.imageinspector.ImageInspectActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustNothing"/>
-        <provider android:authorities="com.kwai.editor.skinPackContentProvider" android:exported="false" android:grantUriPermissions="true" android:name="com.kwai.videoeditor.component.skin.provider.SkinPackContentProvider"/>
+        <provider android:authorities="com.lestudio.editor.skinPackContentProvider" android:exported="false" android:grantUriPermissions="true" android:name="com.kwai.videoeditor.component.skin.provider.SkinPackContentProvider"/>
         <meta-data android:name="com.oplus.ocs.gallery.AUTH_CODE" android:value="ADBGAiEAiNKPZrL69rK6dDCXqsVSxdvVZpSuoI7UjRQk13msqnECIQCFij6iTxSkPxHxxjFrshnozgPOv+Q+SLM0YNYfKIbMqHIA3eA="/>
         <activity android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" android:exported="false" android:name="com.kwai.framework.kcmp.KwaiKcmpActivity" android:screenOrientation="portrait">
             <intent-filter>
@@ -562,13 +562,13 @@
         <meta-data android:name="QQ_APP_ID" android:value="1105907020"/>
         <activity android:exported="false" android:launchMode="singleTask" android:name="com.tencent.tauth.AuthActivity" android:noHistory="true"/>
         <meta-data android:name="WX_APP_ID" android:value="wxb0a1224c62ee23b3"/>
-        <activity android:exported="true" android:launchMode="singleTask" android:name="com.incubation.android.component.sharekit.sharewechat.WXEntryActivity" android:taskAffinity="com.kwai.editor" android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen"/>
-        <activity-alias android:exported="true" android:launchMode="singleTask" android:name="com.kwai.editor.wxapi.WXEntryActivity" android:targetActivity="com.incubation.android.component.sharekit.sharewechat.WXEntryActivity" android:taskAffinity="com.kwai.editor" android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen"/>
+        <activity android:exported="true" android:launchMode="singleTask" android:name="com.incubation.android.component.sharekit.sharewechat.WXEntryActivity" android:taskAffinity="com.lestudio.editor" android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen"/>
+        <activity-alias android:exported="true" android:launchMode="singleTask" android:name="com.lestudio.editor.wxapi.WXEntryActivity" android:targetActivity="com.incubation.android.component.sharekit.sharewechat.WXEntryActivity" android:taskAffinity="com.lestudio.editor" android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen"/>
         <meta-data android:name="XHS_APP_KEY" android:value="294677419e4e59c0103a66e17a9b2d23"/>
         <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:launchMode="standard" android:name="com.incubation.android.component.sharekit.google.GoogleLoginActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
         <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:launchMode="standard" android:name="com.incubation.android.component.sharekit.google.GoogleOneTapLoginActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
         <activity android:configChanges="keyboardHidden|orientation" android:exported="false" android:name="com.incubation.android.component.sharekit.ShareProxyActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" android:windowSoftInputMode="stateAlwaysHidden"/>
-        <provider android:authorities="com.kwai.editor.sharekit.fileprovider" android:exported="false" android:grantUriPermissions="true" android:name="com.incubation.android.component.sharekit.util.ShareFileProvider">
+        <provider android:authorities="com.lestudio.editor.sharekit.fileprovider" android:exported="false" android:grantUriPermissions="true" android:name="com.incubation.android.component.sharekit.util.ShareFileProvider">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/share_provider_paths"/>
         </provider>
         <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:name="com.kuaishou.krn.page.KrnActivity" android:screenOrientation="portrait" android:theme="@style/Theme.AppCompat.NoActionBar" android:windowSoftInputMode="stateHidden|adjustPan"/>
@@ -620,7 +620,7 @@
                 <action android:name="com.kwai.chat.kwailink.service.NewKwaiLinkService"/>
             </intent-filter>
         </service>
-        <provider android:authorities="PASSPORT_PROVIDER.com.kwai.editor" android:exported="false" android:grantUriPermissions="true" android:name="com.yxcorp.passport.PassportProvider"/>
+        <provider android:authorities="PASSPORT_PROVIDER.com.lestudio.editor" android:exported="false" android:grantUriPermissions="true" android:name="com.yxcorp.passport.PassportProvider"/>
         <service android:enabled="true" android:name="com.baidu.location.f" android:process=":remote"/>
         <service android:enabled="true" android:exported="false" android:name="com.kwai.kanas.services.KanasService"/>
         <receiver android:enabled="true" android:exported="true" android:name="com.kwai.yoda.event.YodaPhoneCallReceiver">
@@ -650,7 +650,7 @@
             <meta-data android:name="com.google.firebase.components:com.google.firebase.FirebaseCommonKtxRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
             <meta-data android:name="com.google.firebase.components:com.google.firebase.abt.component.AbtRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
         </service>
-        <provider android:authorities="com.kwai.editor.initialize.provider" android:exported="false" android:name="com.kwai.module.component.toast.kstoast.KSInitializationProvider"/>
+        <provider android:authorities="com.lestudio.editor.initialize.provider" android:exported="false" android:name="com.kwai.module.component.toast.kstoast.KSInitializationProvider"/>
         <receiver android:exported="true" android:name="com.google.firebase.iid.FirebaseInstanceIdReceiver" android:permission="com.google.android.c2dm.permission.SEND">
             <intent-filter>
                 <action android:name="com.google.android.c2dm.intent.RECEIVE"/>
@@ -667,18 +667,18 @@
         <service android:name="com.mediatek.magt.LocalMAGTService"/>
         <service android:name="com.kwai.performance.stability.oom.monitor.analysis.HeapAnalysisService" android:process=":heap_analysis"/>
         <service android:exported="false" android:isolatedProcess="true" android:name="com.kuaishou.dfp.DfpAssistService" android:process=":DfpAssist"/>
-        <provider android:authorities="com.kwai.editor.DfpBridgeContentProvider" android:exported="false" android:name="com.kuaishou.dfp.cloudid.bridge.DfpBridgeContentProvider" android:protectionLevel="signature"/>
+        <provider android:authorities="com.lestudio.editor.DfpBridgeContentProvider" android:exported="false" android:name="com.kuaishou.dfp.cloudid.bridge.DfpBridgeContentProvider" android:protectionLevel="signature"/>
         <meta-data android:name="KWAI_APP_ID" android:value="string/ks666251272521931708"/>
         <meta-data android:name="KWAI_SCOPE" android:value="user_info,following,user_music_collection"/>
         <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:launchMode="singleTop" android:name="com.kwai.auth.login.kwailogin.h5login.KwaiH5LoginActivity" android:screenOrientation="behind" android:theme="@style/Kwai.Theme.CustomTranslucent"/>
         <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="true" android:label="@string/title_activity_kwai_handler" android:name="com.kwai.auth.login.kwailogin.applogin.RouteHandlerActivity" android:screenOrientation="behind" android:theme="@style/Kwai.Theme.CustomTranslucent"/>
-        <activity-alias android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="true" android:name="com.kwai.editor.kwai.KwaiHandlerActivity" android:screenOrientation="behind" android:targetActivity="com.kwai.auth.login.kwailogin.applogin.RouteHandlerActivity"/>
-        <provider android:authorities="com.kwai.editor.universal-provider" android:exported="true" android:name="com.kwai.performance.component.manager.provider.UniversalProvider"/>
+        <activity-alias android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="true" android:name="com.lestudio.editor.kwai.KwaiHandlerActivity" android:screenOrientation="behind" android:targetActivity="com.kwai.auth.login.kwailogin.applogin.RouteHandlerActivity"/>
+        <provider android:authorities="com.lestudio.editor.universal-provider" android:exported="true" android:name="com.kwai.performance.component.manager.provider.UniversalProvider"/>
         <activity android:exported="false" android:name="com.facebook.react.devsupport.DevSettingsActivity"/>
-        <provider android:authorities="com.kwai.editor.provider" android:exported="false" android:grantUriPermissions="true" android:name="com.RNFetchBlob.Utils.FileProvider">
+        <provider android:authorities="com.lestudio.editor.provider" android:exported="false" android:grantUriPermissions="true" android:name="com.RNFetchBlob.Utils.FileProvider">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/provider_paths"/>
         </provider>
-        <provider android:authorities="com.kwai.editor.fileprovider" android:exported="false" android:grantUriPermissions="true" android:name="com.reactnativecommunity.webview.RNCWebViewFileProvider">
+        <provider android:authorities="com.lestudio.editor.fileprovider" android:exported="false" android:grantUriPermissions="true" android:name="com.reactnativecommunity.webview.RNCWebViewFileProvider">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_provider_paths"/>
         </provider>
         <activity android:exported="false" android:name="com.kwai.android.register.core.notification.fall_ground.PassThroughFallToGroundActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
@@ -687,7 +687,7 @@
         <activity android:name="com.smile.gifmaker.mvps.debug.DebugRelativeInfoActivity"/>
         <uses-library android:name="com.huawei.camerakit.impl" android:required="false"/>
         <service android:name="zlc.season.rxdownload3.core.DownloadService"/>
-        <provider android:authorities="com.kwai.editor.rxdownload.provider" android:exported="false" android:grantUriPermissions="true" android:name="zlc.season.rxdownload3.helper.RxDownloadFileProvider">
+        <provider android:authorities="com.lestudio.editor.rxdownload.provider" android:exported="false" android:grantUriPermissions="true" android:name="zlc.season.rxdownload3.helper.RxDownloadFileProvider">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/provider_paths"/>
         </provider>
         <activity android:name="zlc.season.rxdownload3.extension.ApkInstallExtension$ApkInstallActivity"/>
@@ -696,9 +696,9 @@
         <activity android:clearTaskOnLaunch="true" android:name="com.journeyapps.barcodescanner.CaptureActivity" android:screenOrientation="sensorLandscape" android:stateNotNeeded="true" android:theme="@style/zxing_CaptureTheme" android:windowSoftInputMode="stateAlwaysHidden"/>
         <activity android:excludeFromRecents="true" android:exported="false" android:name="com.google.android.gms.auth.api.signin.internal.SignInHubActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
         <service android:exported="true" android:name="com.google.android.gms.auth.api.signin.RevocationBoundService" android:permission="com.google.android.gms.auth.api.signin.permission.REVOCATION_NOTIFICATION" android:visibleToInstantApps="true"/>
-        <provider android:authorities="com.kwai.editor.firebaseinitprovider" android:directBootAware="true" android:exported="false" android:initOrder="100" android:name="com.google.firebase.provider.FirebaseInitProvider"/>
+        <provider android:authorities="com.lestudio.editor.firebaseinitprovider" android:directBootAware="true" android:exported="false" android:initOrder="100" android:name="com.google.firebase.provider.FirebaseInitProvider"/>
         <activity android:exported="false" android:name="com.google.android.gms.common.api.GoogleApiActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
-        <provider android:authorities="com.kwai.editor.FacebookInitProvider" android:exported="false" android:name="com.facebook.internal.FacebookInitProvider"/>
+        <provider android:authorities="com.lestudio.editor.FacebookInitProvider" android:exported="false" android:name="com.facebook.internal.FacebookInitProvider"/>
         <receiver android:exported="false" android:name="com.facebook.CurrentAccessTokenExpirationBroadcastReceiver">
             <intent-filter>
                 <action android:name="com.facebook.sdk.ACTION_CURRENT_ACCESS_TOKEN_CHANGED"/>
@@ -749,16 +749,16 @@
             </intent-filter>
         </receiver>
         <service android:exported="false" android:name="com.kwai.plugin.dva.install.remote.PluginInstallService"/>
-        <provider android:authorities="com.kwai.editor.data.provider" android:enabled="false" android:exported="false" android:name="com.kwai.plugin.dva.repository.store.PluginContentProvider"/>
-        <provider android:authorities="com.kwai.editor.proxy.provider" android:grantUriPermissions="true" android:name="com.kwai.plugin.dva.hook.component.contentprovider.ProxyContentProvider"/>
+        <provider android:authorities="com.lestudio.editor.data.provider" android:enabled="false" android:exported="false" android:name="com.kwai.plugin.dva.repository.store.PluginContentProvider"/>
+        <provider android:authorities="com.lestudio.editor.proxy.provider" android:grantUriPermissions="true" android:name="com.kwai.plugin.dva.hook.component.contentprovider.ProxyContentProvider"/>
         <service android:exported="false" android:name="com.kwai.plugin.dva.hook.component.service.container.DvaContainerServiceMainProcess"/>
         <meta-data android:name="com.google.android.gms.version" android:value="@integer/google_play_services_version"/>
-        <provider android:authorities="com.kwai.editor.com.squareup.picasso" android:exported="false" android:name="com.squareup.picasso.PicassoProvider"/>
+        <provider android:authorities="com.lestudio.editor.com.squareup.picasso" android:exported="false" android:name="com.squareup.picasso.PicassoProvider"/>
         <meta-data android:name="APP_ID" android:value="ks666251272521931708"/>
         <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="true" android:launchMode="singleTask" android:name="com.kwai.opensdk.sdk.openapi.KwaiHandlerActivity" android:screenOrientation="behind" android:taskAffinity="net.sourceforge.simcpux" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
-        <activity-alias android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="true" android:name="com.kwai.editor.KwaiHandlerActivity" android:screenOrientation="behind" android:targetActivity="com.kwai.opensdk.sdk.openapi.KwaiHandlerActivity"/>
+        <activity-alias android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="true" android:name="com.lestudio.editor.KwaiHandlerActivity" android:screenOrientation="behind" android:targetActivity="com.kwai.opensdk.sdk.openapi.KwaiHandlerActivity"/>
         <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="true" android:name="com.kwai.opensdk.sdk.openapi.KwaiRouterActivity" android:screenOrientation="behind" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
-        <activity-alias android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="true" android:name="com.kwai.editor.KwaiRouterActivity" android:screenOrientation="behind" android:targetActivity="com.kwai.opensdk.sdk.openapi.KwaiRouterActivity">
+        <activity-alias android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="true" android:name="com.lestudio.editor.KwaiRouterActivity" android:screenOrientation="behind" android:targetActivity="com.kwai.opensdk.sdk.openapi.KwaiRouterActivity">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
@@ -766,13 +766,13 @@
             </intent-filter>
         </activity-alias>
         <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:label="@string/loading_activity_handler" android:name="com.kwai.opensdk.sdk.LoadingActivity" android:screenOrientation="behind" android:theme="@style/dialog_style"/>
-        <provider android:authorities="com.kwai.editor.applicationprovider" android:exported="false" android:initOrder="100" android:name="com.kuaishou.android.vader.VaderContextProvider"/>
+        <provider android:authorities="com.lestudio.editor.applicationprovider" android:exported="false" android:initOrder="100" android:name="com.kuaishou.android.vader.VaderContextProvider"/>
         <service android:directBootAware="true" android:exported="false" android:name="androidx.room.MultiInstanceInvalidationService"/>
         <uses-library android:name="com.oppo.camera.unit.sdk" android:required="false"/>
         <service android:exported="false" android:name="com.kwai.video.devicepersonabenchmark.DPBenchmarkTestService" android:process=":dpbenchmark"/>
         <activity android:label="clip_filter" android:name="com.kwai.video.devicepersonabenchmark.baseinfo.GpuInfoToolActivity" android:screenOrientation="portrait"/>
         <service android:exported="false" android:name="com.kwai.video.kscamerakit.hardware.HardwareEncodeTestService" android:process=":cameracompatibility"/>
-        <provider android:authorities="CAMERKIT_PROVIDER_AUTHORITY.com.kwai.editor" android:exported="false" android:name="com.kwai.video.kscamerakit.sharedpreferences.SPContentProvider"/>
+        <provider android:authorities="CAMERKIT_PROVIDER_AUTHORITY.com.lestudio.editor" android:exported="false" android:name="com.kwai.video.kscamerakit.sharedpreferences.SPContentProvider"/>
         <meta-data android:name="com.kuaishou.webkit.process.ChildProcessService.NUM_SANDBOXED_SERVICES" android:value="10"/>
         <meta-data android:name="com.kuaishou.webkit.process.ChildProcessService.NUM_PRIVILEGED_SERVICES" android:value="3"/>
         <service android:name="com.kuaishou.webkit.process.UtilsProcessService" android:process=":kwv_utils_process"/>
@@ -792,7 +792,7 @@
         <activity android:name="com.kwai.video.hodor_debug_tools.network_probe.NetworkProbeActivity" android:screenOrientation="portrait"/>
         <meta-data android:name="com.facebook.soloader.enabled" android:value="false"/>
         <activity android:configChanges="keyboardHidden|orientation|screenSize" android:exported="true" android:launchMode="singleTask" android:name="com.xingin.xhssharesdk.core.XhsShareActivity" android:screenOrientation="behind" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
-        <provider android:authorities="com.kwai.editor.installFileProvider" android:exported="false" android:grantUriPermissions="true" android:name="com.kwai.chat.components.utils.InstallFileProvider">
+        <provider android:authorities="com.lestudio.editor.installFileProvider" android:exported="false" android:grantUriPermissions="true" android:name="com.kwai.chat.components.utils.InstallFileProvider">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/install_paths"/>
         </provider>
         <activity android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:launchMode="singleTop" android:name="com.tencent.cloud.huiyansdk.ui.iKycActivity" android:theme="@style/wbcfFaceThemeBlack"/>
