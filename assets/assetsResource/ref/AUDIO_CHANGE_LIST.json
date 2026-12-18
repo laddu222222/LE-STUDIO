@@ -5,10 +5,34 @@
     "classificationId": 1,
     "classificationName": "热门推荐",
     "list": [{
+      "bizId": 121,
+      "resourceName": "Studio Soft",
+      "intensity": 35,
+      "vip": false,
+      "resInfo": null,
+      "iconUrl": null,
+      "aiAudio": true
+    }, {
+      "bizId": 119,
+      "resourceName": "Deep Broadcast",
+      "intensity": 85,
+      "vip": false,
+      "resInfo": null,
+      "iconUrl": null,
+      "aiAudio": true
+    }, {
+      "bizId": 115,
+      "resourceName": "Crisp Promo",
+      "intensity": 75,
+      "vip": false,
+      "resInfo": null,
+      "iconUrl": null,
+      "aiAudio": true
+    }, {
       "bizId": 123,
       "resourceName": "臭屁小孩？",
       "intensity": 55,
-      "vip": true,
+      "vip": false,
       "resInfo": null,
       "iconUrl": null,
       "aiAudio": true
@@ -148,7 +172,7 @@
       "bizId": 22,
       "resourceName": "电磁音波",
       "intensity": 50,
-      "vip": true,
+      "vip": false,
       "resInfo": null,
       "iconUrl": null,
       "aiAudio": false
@@ -156,7 +180,7 @@
       "bizId": 21,
       "resourceName": "扬声器",
       "intensity": 50,
-      "vip": true,
+      "vip": false,
       "resInfo": null,
       "iconUrl": null,
       "aiAudio": false
@@ -164,7 +188,7 @@
       "bizId": 20,
       "resourceName": "海底传声",
       "intensity": 50,
-      "vip": true,
+      "vip": false,
       "resInfo": null,
       "iconUrl": null,
       "aiAudio": false
@@ -252,7 +276,7 @@
       "bizId": 2,
       "resourceName": "幽灵",
       "intensity": 50,
-      "vip": true,
+      "vip": false,
       "resInfo": null,
       "iconUrl": null,
       "aiAudio": false
@@ -331,10 +355,34 @@
     "classificationId": 2,
     "classificationName": "童趣音色",
     "list": [{
+      "bizId": 121,
+      "resourceName": "Studio Soft",
+      "intensity": 35,
+      "vip": false,
+      "resInfo": null,
+      "iconUrl": null,
+      "aiAudio": true
+    }, {
+      "bizId": 119,
+      "resourceName": "Deep Broadcast",
+      "intensity": 85,
+      "vip": false,
+      "resInfo": null,
+      "iconUrl": null,
+      "aiAudio": true
+    }, {
+      "bizId": 115,
+      "resourceName": "Crisp Promo",
+      "intensity": 75,
+      "vip": false,
+      "resInfo": null,
+      "iconUrl": null,
+      "aiAudio": true
+    }, {
       "bizId": 123,
       "resourceName": "臭屁小孩？",
       "intensity": 55,
-      "vip": true,
+      "vip": false,
       "resInfo": null,
       "iconUrl": null,
       "aiAudio": true
@@ -380,7 +428,7 @@
       "bizId": 22,
       "resourceName": "电磁音波",
       "intensity": 50,
-      "vip": true,
+      "vip": false,
       "resInfo": null,
       "iconUrl": null,
       "aiAudio": false
@@ -440,7 +488,7 @@
       "bizId": 23,
       "resourceName": "\t 机械电音",
       "intensity": 50,
-      "vip": true,
+      "vip": false,
       "resInfo": null,
       "iconUrl": null,
       "aiAudio": false
@@ -448,7 +496,7 @@
       "bizId": 21,
       "resourceName": "扬声器",
       "intensity": 50,
-      "vip": true,
+      "vip": false,
       "resInfo": null,
       "iconUrl": null,
       "aiAudio": false
@@ -456,7 +504,7 @@
       "bizId": 20,
       "resourceName": "海底传声",
       "intensity": 50,
-      "vip": true,
+      "vip": false,
       "resInfo": null,
       "iconUrl": null,
       "aiAudio": false
@@ -544,7 +592,7 @@
       "bizId": 2,
       "resourceName": "幽灵",
       "intensity": 50,
-      "vip": true,
+      "vip": false,
       "resInfo": null,
       "iconUrl": null,
       "aiAudio": false
