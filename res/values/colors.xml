@@ -35,7 +35,7 @@
     <color name="ad_feed_tag_color">#4c99a0aa</color>
     <color name="ad_pop_bg_color">#ffffff</color>
     <color name="ad_pop_txt_color">#0d141e</color>
-    <color name="ad_primary_color">#ffff5800</color>
+    <color name="ad_primary_color">#ff7c3aed</color>
     <color name="ad_reduce_night_divider">#1fffffff</color>
     <color name="ad_snack_ff5000_ff5f14">#ff5f14</color>
     <color name="ad_text_bg_gradient_end">#00000000</color>
@@ -87,7 +87,7 @@
     <color name="award_video_exit_dialog_night_background">#ff2b2b2f</color>
     <color name="award_video_exit_dialog_padding">#7f000000</color>
     <color name="award_video_exit_dialog_title">#ff222222</color>
-    <color name="award_video_get_reward_step_completed_text_color">#ffff5800</color>
+    <color name="award_video_get_reward_step_completed_text_color">#ff7c3aed</color>
     <color name="award_video_get_reward_step_un_complete_text_color">#ff99a0aa</color>
     <color name="axis_borderline">#ffffff</color>
     <color name="axis_cursor">@color/white</color>
