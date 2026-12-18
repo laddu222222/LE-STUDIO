@@ -1,0 +1,39 @@
+.class public Lcom/facebook/react/uimanager/ReactAccessibilityDelegate$a;
+.super Landroid/os/Handler;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lcom/facebook/react/uimanager/ReactAccessibilityDelegate;-><init>()V
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x1
+    name = null
+.end annotation
+
+
+# direct methods
+.method public constructor <init>(Lcom/facebook/react/uimanager/ReactAccessibilityDelegate;)V
+    .locals 0
+
+    invoke-direct {p0}, Landroid/os/Handler;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public handleMessage(Landroid/os/Message;)V
+    .locals 1
+
+    iget-object p1, p1, Landroid/os/Message;->obj:Ljava/lang/Object;
+
+    check-cast p1, Landroid/view/View;
+
+    const/4 v0, 0x4
+
+    invoke-virtual {p1, v0}, Landroid/view/View;->sendAccessibilityEvent(I)V
+
+    return-void
+.end method

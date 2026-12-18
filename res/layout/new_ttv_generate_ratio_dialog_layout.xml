@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/generate_page_container" android:background="@drawable/edit_pop_window_top_bar_light" android:paddingTop="@dimen/dp_4" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <FrameLayout android:id="@id/header_generate" android:layout_width="match_parent" android:layout_height="@dimen/dp_44">
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_15" android:textColor="@color/black90" android:gravity="center" android:layout_gravity="center" android:id="@id/title_view_generate" android:visibility="visible" android:layout_width="wrap_content" android:layout_height="match_parent" android:text="@string/material_ratio_title" android:textFontWeight="400" />
+        <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="end|center" android:id="@id/iv_close" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/ky_common_ai_play_dropoff_light" android:layout_marginEnd="@dimen/dp_16" />
+        <View android:layout_gravity="bottom" android:background="@color/black06" android:layout_width="match_parent" android:layout_height="0.5dp" />
+    </FrameLayout>
+    <FrameLayout android:orientation="horizontal" android:id="@id/generate_ratio_container" android:layout_width="match_parent" android:layout_height="@dimen/dp_140">
+        <LinearLayout android:layout_gravity="center" android:orientation="horizontal" android:id="@id/ll_ratio_container" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    </FrameLayout>
+</LinearLayout>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <FrameLayout android:background="@drawable/radius_12_white_06" android:layout_width="match_parent" android:layout_height="@dimen/dp_92">
+        <androidx.cardview.widget.CardView android:id="@id/music_left_container" android:layout_width="@dimen/dp_68" android:layout_height="@dimen/dp_68" android:layout_margin="@dimen/dp_12" app:cardCornerRadius="@dimen/dp_8" app:cardElevation="0.0dp">
+            <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center_vertical" android:id="@id/music_avatar_iv" android:layout_width="match_parent" android:layout_height="match_parent" app:actualImageScaleType="centerCrop" app:failureImage="@drawable/ky_editor_music_extract_cover" app:failureImageScaleType="centerCrop" app:placeholderImage="@drawable/ky_editor_music_extract_cover" app:placeholderImageScaleType="centerCrop" app:roundedCornerRadius="@dimen/dp_8" />
+            <FrameLayout android:id="@id/music_cover_bg" android:background="@drawable/radius_8_black_50" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent">
+                <com.kwai.videoeditor.widget.standard.DownloadProgressView android:layout_gravity="center" android:id="@id/music_downloading_pb" android:visibility="gone" android:layout_width="@dimen/dp_22" android:layout_height="@dimen/dp_22" android:elevation="@dimen/dp_10" app:ring_width="@dimen/dp_2" />
+            </FrameLayout>
+            <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center" android:id="@id/music_play_status_ic" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" android:src="@drawable/selector_play_state" />
+            <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_10" android:textColor="@color/white" android:gravity="right|center" android:layout_gravity="bottom" android:id="@id/music_duration_tv" android:background="@drawable/gradient_bg_transparent_to_black40" android:paddingLeft="@dimen/dp_8" android:paddingRight="@dimen/dp_8" android:layout_width="match_parent" android:layout_height="@dimen/dp_20" android:layout_marginTop="@dimen/dp_6" android:lines="1" android:paddingHorizontal="@dimen/dp_8" />
+        </androidx.cardview.widget.CardView>
+        <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_92" android:layout_marginTop="10.0dp" android:layout_marginRight="80.0dp">
+            <LinearLayout android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_13" android:textStyle="bold" android:textColor="@color/white90" android:gravity="center_vertical" android:id="@id/music_name_tv" android:layout_width="wrap_content" android:layout_height="@dimen/dp_18" android:lines="1" android:includeFontPadding="false" />
+                <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/iv_play_tag" android:padding="4.0dp" android:visibility="gone" android:layout_width="@dimen/dp_18" android:layout_height="@dimen/dp_18" android:layout_marginLeft="@dimen/dp_4" app:placeholderImage="@drawable/ky_common_awebp_playingstatus" />
+            </LinearLayout>
+            <LinearLayout android:gravity="center" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3.0dp">
+                <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_10" android:textColor="@color/white40" android:id="@id/music_author_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:lines="1" android:fontFamily="sans-serif-medium" />
+                <View android:background="@color/white10" android:layout_width="0.5dp" android:layout_height="@dimen/dp_8" android:layout_marginLeft="@dimen/dp_6" android:layout_marginRight="@dimen/dp_6" android:layout_marginHorizontal="@dimen/dp_6" />
+                <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_10" android:textStyle="normal" android:textColor="@color/white40" android:id="@id/music_k_count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:lines="1" android:fontFamily="sans-serif-thin" />
+            </LinearLayout>
+            <FrameLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+                <LinearLayout android:orientation="vertical" android:visibility="invisible" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_10" android:textColor="@color/white70" android:id="@id/tv_Lyric1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_6" android:lines="1" />
+                    <com.kwai.videoeditor.widget.GradientTextView android:textSize="@dimen/sp_10" android:id="@id/tv_Lyric2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_2" android:lines="1" app:endColor="@color/white09" app:linearType="topToBottom" app:startColor="@color/white40" />
+                </LinearLayout>
+                <com.kwai.videoeditor.ktv.lyric.lyric.KtvLyricView android:id="@id/sg_lyrics" android:scrollbars="none" android:fadingEdgeLength="20.0dp" android:layout_width="match_parent" android:layout_height="33.0dp" android:layout_marginLeft="0.0dp" android:layout_marginTop="6.0dp" android:layout_centerHorizontal="true" android:overScrollMode="never" android:requiresFadingEdge="vertical" app:lrcColor="@color/white40" app:lrcGravity="left" app:lrcHighlightColor="@color/white70" app:lrcLayoutType="bottom" app:lrcMaxLine="2" app:lrcPadding="2.0dp" app:lrcTextSize="@dimen/dimen_10dp" />
+            </FrameLayout>
+        </LinearLayout>
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_12" android:textColor="@color/white90" android:gravity="center" android:layout_gravity="right|center" android:id="@id/music_use_tv" android:background="@drawable/bg_main_gradient_r26" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_28" android:layout_marginRight="@dimen/dp_16" android:text="@string/go_to_sing" android:lines="1" />
+    </FrameLayout>
+</FrameLayout>

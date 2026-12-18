@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:clipChildren="false" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:fresco="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="horizontal" android:id="@id/bg_items_row" android:clipChildren="false" android:clipToPadding="false" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_20" android:layout_marginStart="12.0dp">
+        <RelativeLayout android:id="@id/custom_layout" android:clipChildren="false" android:clipToPadding="false" android:layout_width="@dimen/dp_56" android:layout_height="wrap_content">
+            <RelativeLayout android:id="@id/custom_img_layout" android:clipChildren="false" android:clipToPadding="false" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_56">
+                <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/custom_img" android:visibility="gone" android:layout_width="@dimen/dp_48" android:layout_height="@dimen/dp_48" android:layout_centerInParent="true" fresco:actualImageScaleType="centerCrop" fresco:roundedCornerRadius="@dimen/dp_4" />
+                <RelativeLayout android:id="@id/default_img_layout" android:background="@drawable/pop_editor_bg_effect_custom" android:layout_width="@dimen/dp_48" android:layout_height="@dimen/dp_48" android:layout_centerInParent="true">
+                    <ImageView android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" android:src="@drawable/ky_editor_compose_add" android:layout_centerInParent="true" />
+                </RelativeLayout>
+                <ImageView android:id="@id/custom_img_close" android:visibility="gone" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:layout_marginTop="-4.0dp" android:src="@drawable/bg_effect_custom_img_close" android:layout_alignParentTop="true" android:layout_marginEnd="-4.0dp" android:layout_alignParentEnd="true" />
+            </RelativeLayout>
+            <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white90" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_4" android:text="@string/background_customize" android:layout_below="@id/custom_img_layout" android:layout_centerHorizontal="true" />
+        </RelativeLayout>
+        <RelativeLayout android:layout_width="@dimen/dp_56" android:layout_height="wrap_content" android:layout_marginStart="@dimen/dp_8">
+            <RelativeLayout android:id="@id/gaussian_img_layout" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_56">
+                <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/gaussian_img" android:background="@drawable/pop_editor_bg_effect_custom" android:layout_width="@dimen/dp_48" android:layout_height="@dimen/dp_48" android:layout_centerInParent="true" fresco:actualImageScaleType="centerCrop" fresco:roundedCornerRadius="@dimen/dp_4" />
+                <View android:id="@id/gaussian_img_select" android:background="@drawable/pop_editor_bg_effect_check" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+            </RelativeLayout>
+            <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white90" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_4" android:text="@string/background_effect" android:layout_below="@id/gaussian_img_layout" android:layout_centerHorizontal="true" />
+        </RelativeLayout>
+        <RelativeLayout android:layout_width="@dimen/dp_56" android:layout_height="wrap_content" android:layout_marginStart="@dimen/dp_8">
+            <RelativeLayout android:id="@id/black_alpha_img_layout" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_56">
+                <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/black_alpha_img" android:background="@drawable/pop_editor_bg_effect_custom" android:layout_width="@dimen/dp_48" android:layout_height="@dimen/dp_48" android:layout_centerInParent="true" fresco:actualImageScaleType="centerCrop" fresco:roundedCornerRadius="@dimen/dp_4" />
+                <View android:id="@id/black_alpha_img_select" android:background="@drawable/pop_editor_bg_effect_check" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+            </RelativeLayout>
+            <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white90" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_4" android:text="@string/transfer_diehei" android:layout_below="@id/black_alpha_img_layout" android:layout_centerHorizontal="true" />
+        </RelativeLayout>
+        <RelativeLayout android:id="@id/clear_layout" android:layout_width="@dimen/dp_56" android:layout_height="wrap_content" android:layout_marginStart="@dimen/dp_8">
+            <RelativeLayout android:id="@id/clear_btn_layout" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_56">
+                <View android:background="@drawable/bg_talkvideo_pure_black" android:layout_width="@dimen/dp_48" android:layout_height="@dimen/dp_48" android:layout_centerInParent="true" />
+                <View android:id="@id/clear_btn_select" android:background="@drawable/pop_editor_bg_effect_check" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+            </RelativeLayout>
+            <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white90" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_4" android:text="@string/black_color" android:layout_below="@id/clear_btn_layout" android:layout_centerHorizontal="true" />
+        </RelativeLayout>
+        <RelativeLayout android:id="@id/white_layout" android:layout_width="@dimen/dp_56" android:layout_height="wrap_content" android:layout_marginStart="@dimen/dp_8">
+            <RelativeLayout android:id="@id/white_btn_layout" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_56">
+                <View android:background="@drawable/bg_talkvideo_pure_white" android:layout_width="@dimen/dp_48" android:layout_height="@dimen/dp_48" android:layout_centerInParent="true" />
+                <View android:id="@id/white_btn_select" android:background="@drawable/pop_editor_bg_effect_check" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+            </RelativeLayout>
+            <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white90" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_4" android:text="@string/str_white" android:layout_below="@id/white_btn_layout" android:layout_centerHorizontal="true" />
+        </RelativeLayout>
+    </LinearLayout>
+    <include android:id="@id/seek_bar_layout" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_16" android:layout_below="@id/bg_items_row" layout="@layout/seekbar_layout" />
+</RelativeLayout>

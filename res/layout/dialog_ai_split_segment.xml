@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/dialog_root" android:clickable="true" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.kwai.videoeditor.widget.standard.header.CloseHeader android:id="@id/header" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" />
+    <LinearLayout android:orientation="vertical" android:background="@color/edit_pop_window_top_background_color_new" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/ai_split_image_anim" android:layout_width="match_parent" android:layout_height="@dimen/dp_84" android:layout_marginLeft="@dimen/dp_24" android:layout_marginRight="@dimen/dp_24" android:scaleType="fitCenter" android:layout_centerInParent="true" android:layout_marginHorizontal="@dimen/dp_24" />
+        <android.widget.TextView android:textSize="@dimen/sp_14" android:textColor="@color/white90" android:gravity="center" android:layout_gravity="center" android:id="@id/tv_ai_split_tips" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_68" android:layout_marginTop="@dimen/dp_8" android:layout_marginRight="@dimen/dp_68" android:text="@string/tips_smart_split_desc" android:layout_marginHorizontal="@dimen/dp_68" />
+        <LinearLayout android:gravity="center" android:id="@id/ll_use_vip_tips" android:visibility="visible" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:layout_marginBottom="@dimen/dp_8" android:layout_marginVertical="@dimen/dp_8">
+            <android.widget.TextView android:textSize="@dimen/sp_11" android:textColor="@color/white90" android:gravity="center" android:layout_gravity="center_vertical" android:id="@id/tv_use_vip_tips" android:layout_width="wrap_content" android:layout_height="@dimen/dp_20" android:text="@string/filter_detail_need_vip_to_use" android:drawableLeft="@drawable/ky_common_vip_diamond_gold_12" android:drawablePadding="@dimen/dp_4" />
+            <ImageView android:layout_gravity="center_vertical" android:layout_width="@dimen/dp_12" android:layout_height="@dimen/dp_12" android:layout_marginLeft="@dimen/dp_4" android:src="@drawable/ky_common_edit_list_expand" />
+        </LinearLayout>
+        <FrameLayout android:layout_gravity="center" android:id="@id/btn_apply_effect" android:background="@drawable/start_btn_bg" android:layout_width="@dimen/dp_224" android:layout_height="@dimen/dp_44" android:layout_marginBottom="@dimen/dp_20">
+            <android.widget.TextView android:textSize="@dimen/sp_15" android:textStyle="bold" android:textColor="@color/white90" android:gravity="center" android:layout_gravity="center" android:id="@id/tv_apply_effect" android:layout_width="wrap_content" android:layout_height="match_parent" android:text="@string/start_smart_split" />
+        </FrameLayout>
+    </LinearLayout>
+</LinearLayout>

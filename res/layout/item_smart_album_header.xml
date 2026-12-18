@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="vertical" android:id="@id/ll_enable" android:paddingTop="@dimen/dp_12" android:paddingBottom="@dimen/dp_12" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingVertical="@dimen/dp_12">
+        <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@id/ll_enable_title" android:paddingLeft="@dimen/dp_16" android:paddingRight="@dimen/dp_16" android:layout_width="match_parent" android:layout_height="@dimen/dp_26" android:paddingHorizontal="@dimen/dp_16">
+            <androidx.appcompat.widget.AppCompatImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ky_common_album_timeseriestittle" />
+            <View android:id="@id/v_enable_split" android:background="@color/ky_cs_common_stroke_white_a8" android:layout_width="@dimen/dp_1" android:layout_height="@dimen/dp_10" android:layout_marginLeft="@dimen/dimen_8dp" android:layout_marginRight="@dimen/dimen_8dp" android:layout_marginHorizontal="@dimen/dimen_8dp" />
+            <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_12" android:textColor="@color/ky_cs_common_text_white_4" android:gravity="center" android:id="@id/tv_enable_close" android:layout_width="wrap_content" android:layout_height="match_parent" android:text="@string/smart_album_one_clip_disable" android:drawableRight="@drawable/ky_common_commercialize_selectionpage_close" />
+            <View android:layout_width="0.0dp" android:layout_height="0.0dp" android:layout_weight="1.0" />
+            <TextView android:textSize="@dimen/sp_12" android:textColor="@color/ky_cs_common_text_white_4" android:gravity="center" android:id="@id/tv_enable_button" android:layout_width="wrap_content" android:layout_height="match_parent" android:text="@string/fold" android:drawablePadding="@dimen/dp_6" />
+        </LinearLayout>
+        <androidx.recyclerview.widget.RecyclerView android:id="@id/rv_album" android:paddingLeft="@dimen/dimen_12dp" android:paddingRight="@dimen/dimen_12dp" android:layout_width="match_parent" android:layout_height="@dimen/dp_74" android:layout_marginTop="@dimen/dimen_8dp" />
+    </LinearLayout>
+    <androidx.cardview.widget.CardView android:id="@id/cv_disable" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" app:cardElevation="0.0dp">
+        <com.kwai.videoeditor.widget.KyImageView android:id="@id/iv_disable_background" android:layout_width="match_parent" android:layout_height="match_parent" />
+        <View android:background="@drawable/fg_smart_album_disable" android:layout_width="match_parent" android:layout_height="match_parent" />
+        <View android:layout_gravity="right" android:id="@id/iv_disable_close" android:background="@drawable/ky_common_commercialize_selectionpage_close" android:padding="@dimen/dp_4" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" />
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_12" android:textStyle="bold" android:textColor="@color/ky_cs_common_text_white_1" android:gravity="center" android:layout_gravity="center|bottom" android:id="@id/tv_disable_button" android:background="@drawable/bg_smart_album_try_button" android:layout_width="@dimen/dp_60" android:layout_height="@dimen/dp_28" android:layout_marginBottom="@dimen/dp_18" android:text="@string/smart_album_one_clip_try" />
+    </androidx.cardview.widget.CardView>
+</FrameLayout>

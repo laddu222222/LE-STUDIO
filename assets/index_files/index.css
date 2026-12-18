@@ -1,0 +1,25 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  word-break: break-all; }
+
+#app {
+  background-size: cover;
+  white-space: pre-line;
+  overflow: hidden;
+  float: left;
+  position: relative; }
+
+.box {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  box-sizing: border-box;
+  background-repeat: no-repeat;
+  position: relative; }
+  .box.center div {
+    position: absolute;
+    top: 50% !important;
+    left: 50% !important;
+    -webkit-transform: translate(-50%, -50%);
+            transform: translate(-50%, -50%); }

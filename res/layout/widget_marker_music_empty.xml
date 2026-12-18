@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.kwai.videoeditor.widget.customView.axis.refactor.AddMusicPlaceHolder android:textSize="10.0sp" android:textColor="@color/white" android:gravity="center_vertical" android:id="@id/add_music" android:background="@color/transparent" android:layout_width="match_parent" android:layout_height="@dimen/audio_mark_height" android:text="@string/camera_add_music" android:maxLines="1" android:drawablePadding="3.0dp" android:drawableStart="@drawable/music_icon" android:translationZ="-1.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android" />

@@ -1,0 +1,300 @@
+.class public final enum Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+.super Ljava/lang/Enum;
+
+# interfaces
+.implements Lcom/kwai/videoeditor/textToVideo/IAIGenerator$b;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x4019
+    name = "Recover"
+.end annotation
+
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Ljava/lang/Enum<",
+        "Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;",
+        ">;",
+        "Lcom/kwai/videoeditor/textToVideo/IAIGenerator$b;"
+    }
+.end annotation
+
+
+# static fields
+.field public static final synthetic $ENTRIES:Lyj6;
+
+.field public static final synthetic $VALUES:[Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+.field public static final enum DOWNLOAD_IMGS:Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+.field public static final enum GET_CONFIG:Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+.field public static final enum LOAD_AUTOPKGS:Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+.field public static final enum QUERY_LOCAL:Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+.field public static final enum SAVE:Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+
+# instance fields
+.field public final progressConfig$delegate:Lndc;
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+
+# direct methods
+.method public static final synthetic $values()[Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+    .locals 3
+
+    const/4 v0, 0x5
+
+    new-array v0, v0, [Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+    sget-object v1, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;->QUERY_LOCAL:Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+    const/4 v2, 0x0
+
+    aput-object v1, v0, v2
+
+    sget-object v1, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;->GET_CONFIG:Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+    const/4 v2, 0x1
+
+    aput-object v1, v0, v2
+
+    sget-object v1, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;->DOWNLOAD_IMGS:Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+    const/4 v2, 0x2
+
+    aput-object v1, v0, v2
+
+    sget-object v1, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;->LOAD_AUTOPKGS:Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+    const/4 v2, 0x3
+
+    aput-object v1, v0, v2
+
+    sget-object v1, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;->SAVE:Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+    const/4 v2, 0x4
+
+    aput-object v1, v0, v2
+
+    return-object v0
+.end method
+
+.method public static constructor <clinit>()V
+    .locals 13
+
+    new-instance v6, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+    const-string v1, "QUERY_LOCAL"
+
+    const/4 v2, 0x0
+
+    const/4 v3, 0x5
+
+    const-wide/16 v4, 0xc8
+
+    move-object v0, v6
+
+    invoke-direct/range {v0 .. v5}, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;-><init>(Ljava/lang/String;IIJ)V
+
+    sput-object v6, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;->QUERY_LOCAL:Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+    new-instance v0, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+    const-string v8, "GET_CONFIG"
+
+    const/4 v9, 0x1
+
+    const/16 v10, 0xa
+
+    const-wide/16 v11, 0xc8
+
+    move-object v7, v0
+
+    invoke-direct/range {v7 .. v12}, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;-><init>(Ljava/lang/String;IIJ)V
+
+    sput-object v0, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;->GET_CONFIG:Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+    new-instance v0, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+    const-string v2, "DOWNLOAD_IMGS"
+
+    const/4 v3, 0x2
+
+    const/16 v4, 0x3c
+
+    const-wide/16 v5, 0x7d0
+
+    move-object v1, v0
+
+    invoke-direct/range {v1 .. v6}, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;-><init>(Ljava/lang/String;IIJ)V
+
+    sput-object v0, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;->DOWNLOAD_IMGS:Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+    new-instance v0, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+    const-string v8, "LOAD_AUTOPKGS"
+
+    const/4 v9, 0x3
+
+    const/16 v10, 0x46
+
+    const-wide/16 v11, 0x1f4
+
+    move-object v7, v0
+
+    invoke-direct/range {v7 .. v12}, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;-><init>(Ljava/lang/String;IIJ)V
+
+    sput-object v0, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;->LOAD_AUTOPKGS:Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+    new-instance v0, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+    const-string v2, "SAVE"
+
+    const/4 v3, 0x4
+
+    const/16 v4, 0x64
+
+    move-object v1, v0
+
+    invoke-direct/range {v1 .. v6}, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;-><init>(Ljava/lang/String;IIJ)V
+
+    sput-object v0, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;->SAVE:Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+    invoke-static {}, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;->$values()[Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+    move-result-object v0
+
+    sput-object v0, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;->$VALUES:[Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+    invoke-static {v0}, Lzj6;->a([Ljava/lang/Enum;)Lyj6;
+
+    move-result-object v0
+
+    sput-object v0, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;->$ENTRIES:Lyj6;
+
+    return-void
+.end method
+
+.method public constructor <init>(Ljava/lang/String;IIJ)V
+    .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(IJ)V"
+        }
+    .end annotation
+
+    invoke-direct {p0, p1, p2}, Ljava/lang/Enum;-><init>(Ljava/lang/String;I)V
+
+    new-instance p1, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover$progressConfig$2;
+
+    invoke-direct {p1, p0, p3, p4, p5}, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover$progressConfig$2;-><init>(Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;IJ)V
+
+    invoke-static {p1}, Leec;->b(Lkotlin/jvm/functions/Function0;)Lndc;
+
+    move-result-object p1
+
+    iput-object p1, p0, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;->progressConfig$delegate:Lndc;
+
+    return-void
+.end method
+
+.method public static getEntries()Lyj6;
+    .locals 1
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()",
+            "Lyj6<",
+            "Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;",
+            ">;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    sget-object v0, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;->$ENTRIES:Lyj6;
+
+    return-object v0
+.end method
+
+.method public static valueOf(Ljava/lang/String;)Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+    .locals 1
+
+    const-class v0, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+    invoke-static {v0, p0}, Ljava/lang/Enum;->valueOf(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;
+
+    move-result-object p0
+
+    check-cast p0, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+    return-object p0
+.end method
+
+.method public static values()[Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+    .locals 1
+
+    sget-object v0, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;->$VALUES:[Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+    invoke-virtual {v0}, Ljava/lang/Object;->clone()Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, [Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;
+
+    return-object v0
+.end method
+
+
+# virtual methods
+.method public getCanonicalName()Ljava/lang/String;
+    .locals 2
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, "Recover."
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {p0}, Ljava/lang/Enum;->name()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public getProgressConfig()Lcom/kwai/videoeditor/textToVideo/IAIGenerator$a;
+    .locals 1
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    iget-object v0, p0, Lcom/kwai/videoeditor/textToVideo/aistory/AIShortStoryV2Generator$Recover;->progressConfig$delegate:Lndc;
+
+    invoke-interface {v0}, Lndc;->getValue()Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Lcom/kwai/videoeditor/textToVideo/IAIGenerator$a;
+
+    return-object v0
+.end method

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:id="@id/root_view" android:background="@color/black_1c1c1c" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+        <FrameLayout android:id="@id/preview_container" android:layout_width="match_parent" android:layout_height="@dimen/dp_372" android:layout_marginTop="@dimen/dp_8">
+            <com.kwai.videoeditor.previewview.EditorPreviewView android:id="@id/edit_playerview" android:layout_width="match_parent" android:layout_height="match_parent" />
+            <FrameLayout android:layout_gravity="center" android:id="@id/operation_view_parent" android:layout_width="match_parent" android:layout_height="match_parent">
+                <com.kwai.videoeditor.widget.customView.customeditorview.EditorPreviewLayout android:id="@id/preview_operation_view_container" android:layout_width="match_parent" android:layout_height="match_parent" />
+            </FrameLayout>
+        </FrameLayout>
+        <RelativeLayout android:id="@id/activity_editor_child_scrollview" android:layout_width="match_parent" android:layout_height="@dimen/dp_88">
+            <com.kwai.videoeditor.widget.TimeLineRuleView android:id="@id/timeline_rule_view" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_24" />
+            <com.kwai.videoeditor.widget.TimeLineProgressView android:id="@id/timeline_progress_view" android:layout_width="match_parent" android:layout_height="@dimen/dp_24" app:showProgress="false" />
+            <com.kwai.videoeditor.timeline.TimeLineAxisView android:id="@id/axis_time_view" android:layout_width="match_parent" android:layout_height="@dimen/dp_64" android:layout_below="@id/timeline_progress_view" />
+        </RelativeLayout>
+        <include android:id="@id/editor_menu_scrollview_play_parentlayout" android:layout_width="match_parent" android:layout_height="@dimen/dp_42" layout="@layout/activity_editor_play_controller_layout" />
+        <com.kwai.videoeditor.widget.TimeLineProgressView android:id="@id/timeline_progress_view_without_rule" android:layout_width="match_parent" android:layout_height="@dimen/dp_1" app:showProgress="true" app:showRuleView="false" />
+        <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+            <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/dp_15" android:textColor="@color/white" android:gravity="center" android:background="@color/color_141414" android:paddingTop="@dimen/dp_13" android:paddingBottom="@dimen/dp_13" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/one_step_fix_title" />
+            <LinearLayout android:gravity="center_vertical" android:layout_gravity="center_vertical" android:orientation="horizontal" android:background="@color/color_141414" android:layout_width="match_parent" android:layout_height="match_parent">
+                <View android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0" />
+                <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/one_step_wipe_edit_model_button" android:layout_width="wrap_content" android:layout_height="match_parent">
+                    <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="wrap_content" android:layout_height="0.0dp" android:maxWidth="@dimen/dp_56" android:maxHeight="@dimen/dp_56" android:layout_weight="1.0">
+                        <FrameLayout android:orientation="vertical" android:background="@drawable/radius_6_white_08" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0" app:layout_constraintDimensionRatio="1:1" app:layout_constraintLeft_toLeftOf="parent" app:layout_constraintRight_toRightOf="parent" app:layout_constraintTop_toTopOf="parent">
+                            <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center" android:padding="@dimen/dp_0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/icon_one_step_fix_edit" android:maxHeight="@dimen/dp_56" />
+                        </FrameLayout>
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+                    <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white40" android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:text="@string/one_step_wipe_eidt_text" app:layout_constraintBottom_toBottomOf="parent" />
+                </LinearLayout>
+                <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/one_step_wipe_preview_model_button" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginStart="@dimen/dp_24">
+                    <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="wrap_content" android:layout_height="0.0dp" android:maxWidth="@dimen/dp_56" android:maxHeight="@dimen/dp_56" android:layout_weight="1.0">
+                        <FrameLayout android:orientation="vertical" android:background="@drawable/radius_6_white_08" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0" app:layout_constraintDimensionRatio="1:1" app:layout_constraintLeft_toLeftOf="parent" app:layout_constraintRight_toRightOf="parent" app:layout_constraintTop_toTopOf="parent">
+                            <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center" android:padding="@dimen/dp_0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/icon_one_step_fix_preview" android:maxHeight="@dimen/dp_56" />
+                        </FrameLayout>
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+                    <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white40" android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:text="@string/one_step_wipe_preview_text" app:layout_constraintBottom_toBottomOf="parent" />
+                </LinearLayout>
+                <View android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <include layout="@layout/activity_one_step_wipe_topcontrol" />
+</RelativeLayout>

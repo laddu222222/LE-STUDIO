@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/comment_operation_container" android:background="@drawable/bottom_dialog_bg_light_20" android:paddingBottom="@dimen/dp_16" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.recyclerview.widget.RecyclerView android:id="@id/comment_operation_rv" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <View android:background="@color/ky_color_base_black_3_a4" android:layout_width="match_parent" android:layout_height="@dimen/dp_8" />
+    <TextView android:id="@id/comment_cancel_tv" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:text="@string/cancel" style="@style/CommentOperationText" />
+</LinearLayout>

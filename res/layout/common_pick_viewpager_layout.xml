@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_gravity="center" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:id="@id/content_layout" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent">
+        <RelativeLayout android:id="@id/clear_btn" android:layout_width="wrap_content" android:layout_height="@dimen/edit_pop_window_top_bar_height" android:layout_alignParentStart="true">
+            <ImageView android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/icon_tab_clear" android:layout_centerInParent="true" android:layout_marginStart="@dimen/dp_20" android:layout_marginEnd="@dimen/dp_10" />
+        </RelativeLayout>
+        <com.google.android.material.tabs.TabLayout android:id="@id/common_pick_tab_layout" android:layout_width="match_parent" android:layout_height="@dimen/edit_pop_window_top_bar_height" android:layout_alignParentTop="true" android:layout_toEndOf="@id/clear_btn" app:tabBackground="@android:color/transparent" app:tabIndicatorColor="@color/white" app:tabIndicatorHeight="0.0dp" app:tabMaxWidth="@dimen/dp_100" app:tabMinWidth="@dimen/dp_50" app:tabMode="scrollable" app:tabPaddingEnd="@dimen/dp_10" app:tabPaddingStart="@dimen/dp_10" app:tabRippleColor="@color/transparent" app:tabSelectedTextColor="@color/kwai_yellow" app:tabTextColor="#bebebe" />
+        <View android:id="@id/divider" android:background="#333333" android:visibility="gone" android:layout_width="match_parent" android:layout_height="1.0px" android:layout_below="@id/common_pick_tab_layout" />
+        <com.kwai.videoeditor.widget.customView.viewpager.NoScrollViewPager android:id="@id/common_pick_viewpager_layout" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_below="@id/divider" />
+    </RelativeLayout>
+    <ImageView android:id="@id/loading_icon_view" android:visibility="gone" android:layout_width="@dimen/dp_38" android:layout_height="@dimen/dp_38" android:src="@drawable/editor_loading_icon" android:layout_centerInParent="true" />
+</RelativeLayout>

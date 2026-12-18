@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.appcompat.widget.AppCompatImageView android:id="@id/ky_logo" android:background="@color/white" android:paddingTop="@dimen/dp_34" android:paddingBottom="@dimen/dp_34" android:visibility="invisible" android:layout_width="match_parent" android:layout_height="@dimen/dp_100" android:src="@drawable/ky_common_logo_open_screen_below" android:layout_alignParentBottom="true" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layout_above="@id/ky_logo" android:layout_alignWithParentIfMissing="true">
+        <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/splashImage" android:layout_width="match_parent" android:layout_height="match_parent" />
+        <FrameLayout android:layout_gravity="bottom" android:id="@id/interactive_area" android:visibility="invisible" android:layout_width="match_parent" android:layout_height="@dimen/dp_100" app:actualImageScaleType="centerCrop">
+            <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center" android:id="@id/animImage" android:layout_width="match_parent" android:layout_height="wrap_content" android:adjustViewBounds="true" app:actualImageScaleType="fitCenter" />
+            <LinearLayout android:layout_gravity="center" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="match_parent">
+                <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_16" android:textColor="@color/white" android:gravity="center" android:id="@id/click_text_view" android:layout_width="wrap_content" android:layout_height="match_parent" android:textAlignment="center" />
+                <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center" android:paddingTop="@dimen/dp_2" android:paddingBottom="@dimen/dp_2" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_20" android:layout_marginLeft="@dimen/dp_negative_2" android:src="@drawable/ky_common_commercialize_open_screen_button_go" android:paddingVertical="@dimen/dp_2" />
+            </LinearLayout>
+        </FrameLayout>
+    </FrameLayout>
+    <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="bottom" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_12" android:textStyle="bold" android:textColor="@color/white90" android:gravity="center" android:id="@id/skip" android:background="@drawable/btn_ad_splash_next_step" android:paddingTop="@dimen/dp_6" android:paddingBottom="@dimen/dp_6" android:visibility="invisible" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_44" android:text="@string/splash_skip_title" android:textAlignment="center" android:paddingStart="@dimen/dp_12" android:paddingEnd="@dimen/dp_12" android:layout_marginEnd="@dimen/dp_16" android:layout_alignParentEnd="true" />
+</RelativeLayout>

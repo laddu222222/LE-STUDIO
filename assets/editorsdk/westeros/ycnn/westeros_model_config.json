@@ -1,0 +1,951 @@
+{
+  "version": "4.18",
+  "data": [
+    {
+      "id": "1",
+      "name": "magic_ycnn_model_ar",
+      "desc": "AR功能",
+      "models": [
+        {
+          "file": "KSModelAR01.model",
+          "md5": "e67f43cc82bd39007575f8d764670a1d"
+        },
+        {
+          "file": "KSModelAR02.model",
+          "md5": "3c23d86be60107df2e028c27e5f6ffa0"
+        },
+        {
+          "file": "KSModelAR03.model",
+          "md5": "9ba76a6cae3c2cf0b8d530fd59a80d82"
+        },
+        {
+          "file": "KSModelAR04.model",
+          "md5": "296caeffb675b3129bfe47d7612267f2"
+        },
+        {
+          "file": "KSModelAR05.model",
+          "md5": "7f0052d5e7e0b2366ccf5934496b7c42"
+        },
+        {
+          "file": "KSModelAR06.model",
+          "md5": "991c472986c4f0f3a7598eab643798c9"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "name": "magic_ycnn_model_face_seg",
+      "desc": "人脸分割",
+      "models": [
+        {
+          "file": "KSModelFaceSeg01.model",
+          "md5": "780538b2101ddefb9968ba95f69a0bcc"
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "name": "magic_ycnn_model_finger",
+      "desc": "手指尖识别",
+      "models": [
+        {
+          "file": "KSModelFinger01.model",
+          "md5": "c89a9e58217fa597a9ad5fcdfaba1b25"
+        },
+        {
+          "file": "KSModelFinger02.model",
+          "md5": "5756d93bb124696d1e4afb070875df84"
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "name": "magic_ycnn_model_general_handpose",
+      "desc": "通用手势",
+      "models": [
+        {
+          "file": "KSModelGeneralHandpose01.model",
+          "md5": "b609490501ae39c528a9d1b474f28a09"
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "name": "magic_ycnn_model_gesture",
+      "desc": "手势",
+      "models": [
+        {
+          "file": "KSModelGesture01.model",
+          "md5": "b50b4e68934909d3942fda8560220fc1"
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "name": "magic_ycnn_model_hair",
+      "desc": "头发分割",
+      "models": [
+        {
+          "file": "KSModelHair01.model",
+          "md5": "2449900a254a106e9301702bc6fe6bbf"
+        },
+        {
+          "file": "AIEdit_HairSeg_01.fbm",
+          "md5": "685b4cef4cf70f9730714872fe87ff05"
+        },
+        {
+          "file": "AIEdit_HairSeg_02.fbm",
+          "md5": "2f834c638551eacc65874f19f9954915"
+        },
+        {
+          "file": "AIEdit_HairSeg_03.fbm",
+          "md5": "525774c1edd558539739bdfac19d5954"
+        },
+        {
+          "file": "AIEdit_HairSeg_04.fbm",
+          "md5": "52f3a2f7ec80a89eb6eedf229e733a29"
+        },
+        {
+          "file": "AIEdit_HairSeg_05.fbm",
+          "md5": "3975fb6cd26bc4a2c7478957cb83fe89"
+        },
+        {
+          "file": "AIEdit_HairSeg_06.fbm",
+          "md5": "3975fb6cd26bc4a2c7478957cb83fe89"
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "name": "magic_ycnn_model_hand_seg",
+      "desc": "手分割",
+      "models": [
+        {
+          "file": "KSModelHandSeg01.model",
+          "md5": "a278f1bd7f23f6c683c049629b9ee7b8"
+        },
+        {
+          "file": "KSModelHandSeg02.model",
+          "md5": "0a294a3f4c953cc25ef11b885f67cefe"
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "name": "magic_ycnn_model_head_seg",
+      "desc": "头分割",
+      "models": [
+        {
+          "file": "KSModelHeadSeg01.model",
+          "md5": "bb7768057929494ef33040a796fe3859"
+        }
+      ]
+    },
+    {
+      "id": "9",
+      "name": "magic_ycnn_model_humanpose",
+      "desc": "人体关键点",
+      "models": [
+        {
+          "file": "KSModelHumanpose01.model",
+          "md5": "e2d42b05dba05d33b0a537dccf062ce1"
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "name": "magic_ycnn_model_landmark",
+      "desc": "人脸关键点",
+      "models": [
+        {
+          "file": "KSModelLandmark01.model",
+          "md5": "6c6486ce9b4d4cf3cc24181c1e82996e"
+        },
+        {
+          "file": "KSModelLandmark02.model",
+          "md5": "c3a58bca7e9e74ec181b6f1feb8dd374"
+        },
+        {
+          "file": "KSModelLandmark03.model",
+          "md5": "4ecb7063c6b00b85441131aa6ecaaf8d"
+        },
+        {
+          "file": "KSModelLandmark04.model",
+          "md5": "c8f91d83c7aac3c378a0d39312660de3"
+        },
+        {
+          "file": "KSModelLandmark05.model",
+          "md5": "1df67f93b34d0bad18b6be47a75cb9a0"
+        },
+        {
+          "file": "KSModelLandmark06.model",
+          "md5": "0f89d59d20a6303f558c170864113016"
+        },
+        {
+          "file": "KSModelLandmark07.model",
+          "md5": "a1c6982fce3e9fb943b3d0cc778aba7b"
+        },
+        {
+          "file": "KSModelLandmark08.model",
+          "md5": "5a81962e03ccc67ea9eccf861afed063"
+        },
+        {
+          "file": "KSModelLandmark09.model",
+          "md5": "2e928164d5d98e26cb13ae78b9633526"
+        },
+        {
+          "file": "KSModelLandmark10.model",
+          "md5": "2072a45dc16c82b78a469159ff661c44"
+        },
+        {
+          "file": "KSModelLandmark11.model",
+          "md5": "ed7f4c123bbaca43d910680045c5a4ab"
+        },
+        {
+          "file": "KSModelLandmark12.model",
+          "md5": "0d702a9fb2a11eabfc88a1e27372465c"
+        },
+        {
+          "file": "KSModelLandmark13.model",
+          "md5": "69f23711cb36cfb84ad7ab22410315ee"
+        },
+        {
+          "file": "KSModelLandmark14.model",
+          "md5": "22fab13ee0160632a9ae7e8919d7e656"
+        },
+        {
+          "file": "KSModelLandmark15.model",
+          "md5": "e3ce208a66735670e2af1ec628831064"
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "name": "magic_ycnn_model_matting",
+      "desc": "人体分割",
+      "models": [
+        {
+          "file": "KSModelMatting01.model",
+          "md5": "e305b3442e17196b803d941dfe44c3be"
+        },
+        {
+          "file": "KSModelMatting02.model",
+          "md5": "a24ff0ac1ba4342b7c80551e47b93609"
+        },
+        {
+          "file": "KSModelMatting03.model",
+          "md5": "9a27cfa7b1350a334a91d65f5c9b0e02"
+        },
+        {
+          "file": "KSModelMatting04.model",
+          "md5": "e305b3442e17196b803d941dfe44c3be"
+        },
+        {
+          "file": "KSModelMatting05.model",
+          "md5": "63ec351d92173870f71316983854c539"
+        },
+        {
+          "file": "KSModelMatting06.model",
+          "md5": "63ec351d92173870f71316983854c539"
+        },
+        {
+          "file": "KSModelMatting07.model",
+          "md5": "17044d2ea0b9f121ec8e24b3b7065920"
+        },
+        {
+          "file": "KSModelMatting08.model",
+          "md5": "fac920c16f9a2d6389cc25e974130b2f"
+        },
+        {
+          "file": "KSModelMatting09.model",
+          "md5": "71c3818843fce483e6f4fe7ada5b4a67"
+        },
+        {
+          "file": "KSModelMatting10.model",
+          "md5": "37f1af66f002fcb93b2f7a5fbe796b3b"
+        },
+        {
+          "file": "KSModelMatting11.model",
+          "md5": "e5123fd4bea25f0ccc997de95a529348"
+        },
+        {
+          "file": "KSModelMatting12.model",
+          "md5": "7c0d430a4ada672b229e882a03f3ee91"
+        },
+        {
+          "file": "KSModelMatting13.model",
+          "md5": "e7d53cfbdc2805f5558f11b67244ebe7"
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "name": "magic_ycnn_model_plane",
+      "desc": "前面地面分割",
+      "models": [
+        {
+          "file": "KSModelPlane01.model",
+          "md5": "aa4dcebb17b5a07ef72ed065d9327bc6"
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "name": "magic_ycnn_model_sky",
+      "desc": "天空分割",
+      "models": [
+        {
+          "file": "KSModelSky01.model",
+          "md5": "7edd71e6e3fee9294f1d901150ee6f18"
+        }
+      ]
+    },
+    {
+      "id": "14",
+      "name": "magic_mmu_model_animoji1",
+      "desc": "animoji",
+      "models": [
+        {
+          "file": "animoji1.mmux",
+          "md5": "54a8608d96b6cc46d3bd8cb7071d53be"
+        }
+      ]
+    },
+    {
+      "id": "15",
+      "name": "magic_mmu_model_basewhite",
+      "desc": "3D dpose,3D人脸",
+      "models": [
+        {
+          "file": "basewhite.mmux",
+          "md5": "38a277e1d9026e8283cc3ff9a3bbdd57"
+        }
+      ]
+    },
+    {
+      "id": "16",
+      "name": "magic_mmu_model_ear",
+      "desc": "老耳部关键点",
+      "models": [
+        {
+          "file": "ear.mmux",
+          "md5": "34b626671759f587c7e8507307248853"
+        }
+      ]
+    },
+    {
+      "id": "18",
+      "name": "magic_mmu_model_faceblend",
+      "desc": "2D 换脸",
+      "models": [
+        {
+          "file": "basewhite.mmux",
+          "md5": "38a277e1d9026e8283cc3ff9a3bbdd57"
+        },
+        {
+          "file": "faceblend.mmux",
+          "md5": "c14c25e4883577a1e6fc7c18244fc74d"
+        }
+      ]
+    },
+    {
+      "id": "19",
+      "name": "magic_mmu_model_faceprop",
+      "desc": "人脸属性检测",
+      "models": [
+        {
+          "file": "faceprop.mmux",
+          "md5": "9e2d3bc8dc136b51083a751c11c8076e"
+        }
+      ]
+    },
+    {
+      "id": "21",
+      "name": "magic_mmu_model_memoji",
+      "desc": "kmoji",
+      "models": [
+        {
+          "file": "memoji.mmux",
+          "md5": "1dac09fa2387e7da14f0ee34a6ae8965"
+        }
+      ]
+    },
+    {
+      "id": "22",
+      "name": "magic_ycnn_model_animal_landmarks",
+      "desc": "动物脸关键点",
+      "models": [
+        {
+          "file": "KSModelAnimalLandmarks01.model",
+          "md5": "2b09e7507a3a750ae72cb81ea813397b"
+        },
+        {
+          "file": "KSModelAnimalLandmarks02.model",
+          "md5": "765fd17cba341e77464b60ce560f2d3b"
+        },
+        {
+          "file": "KSModelAnimalLandmarks03.model",
+          "md5": "0c19f34432b7bbfde32f64baedb1112e"
+        },
+        {
+          "file": "KSModelAnimalLandmarks04.model",
+          "md5": "93575c658e4b20c32e25e2427e76060d"
+        }
+      ]
+    },
+    {
+      "id": "23",
+      "name": "magic_ycnn_model_cloth_seg",
+      "desc": "衣服分割",
+      "models": [
+        {
+          "file": "KSModelClothSeg01.model",
+          "md5": "c8720229ee6516e6b25fb393abdef359"
+        }
+      ]
+    },
+    {
+      "id": "24",
+      "name": "magic_ycnn_model_face_attributes",
+      "desc": "人脸属性",
+      "models": [
+        {
+          "file": "face_attribute/face_attribute_cfg.txt",
+          "md5": "eef6c0f05de2d048fe232dc16282bd96"
+        },
+        {
+          "file": "face_attribute/face_attribute_models/KSModelFaceAttributes01.model",
+          "md5": "efb8708471b8cbe09e367602b1f446ab"
+        },
+        {
+          "file": "face_attribute/face_attribute_models/KSModelFaceAttributes01.model_desc.txt",
+          "md5": "9f4663f370e968ac03e94f5d79533fb2"
+        },
+        {
+          "file": "face_attribute/face_attribute_models/KSModelFaceAttributes02.model",
+          "md5": "3e237402490df0d6fa697082fb94165b"
+        },
+        {
+          "file": "face_attribute/face_attribute_models/KSModelFaceAttributes02.model_desc.txt",
+          "md5": "dcb9f8b5e79f7fc36833a1787be14068"
+        },
+        {
+          "file": "face_attribute/face_attribute_models/KSModelFaceAttributes03.model",
+          "md5": "fa5021ae86bea8be657247be73347489"
+        },
+        {
+          "file": "face_attribute/face_attribute_models/KSModelFaceAttributes03.model_desc.txt",
+          "md5": "7acbc1b4196cfaeeb1d3c0dabaa0a730"
+        },
+        {
+          "file": "face_attribute/face_attribute_models/KSModelFaceAttributes04.model",
+          "md5": "54a40bb47c54b29136121080c9490d77"
+        },
+        {
+          "file": "face_attribute/face_attribute_models/KSModelFaceAttributes04.model_desc.txt",
+          "md5": "6ef5b2b5c7674903c4e36b1a19ba5639"
+        },
+        {
+          "file": "face_attribute/face_attribute_models/KSModelFaceAttributes05.model",
+          "md5": "0035fc74cf83219aedeba577ccf95a98"
+        },
+        {
+          "file": "face_attribute/face_attribute_models/KSModelFaceAttributes05.model_desc.txt",
+          "md5": "282e7b36e7490f1e67869e68437ffed1"
+        }
+      ]
+    },
+    {
+      "id": "25",
+      "name": "magic_ycnn_model_hair_dir",
+      "desc": "发丝方向",
+      "models": [
+        {
+          "file": "KSModelHairDir01.model",
+          "md5": "a0c52e38e5d2e168c66657ba244b9cc1"
+        }
+      ]
+    },
+    {
+      "id": "26",
+      "name": "magic_ycnn_model_nail_seg",
+      "desc": "指甲分割",
+      "models": [
+        {
+          "file": "KSModelNailSeg01.model",
+          "md5": "dda9db4534940f28059c0c9d602e012d"
+        },
+        {
+          "file": "KSModelNailSeg02.model",
+          "md5": "af8be910b46a39e40c580f8a8bd6dcd6"
+        },
+        {
+          "file": "KSModelNailSeg03.model",
+          "md5": "97d12b2ce3cdb78a612a39e1a0411c71"
+        },
+        {
+          "file": "KSModelNailSeg04.model",
+          "md5": "8f71d3a8e0043752af2322ed8177cbf8"
+        },
+        {
+          "file": "KSModelNailSeg05.model",
+          "md5": "3cdb798f5eb472e9e827b14fe2076567"
+        },
+        {
+          "file": "KSModelNailSeg06.model",
+          "md5": "9f6d26124d85352f0431c63412fc72fa"
+        },
+        {
+          "file": "KSModelNailSeg07.model",
+          "md5": "65c7df96e3fcbbf7ab685e295e3ee10a"
+        },
+        {
+          "file": "KSModelNailSeg08.model",
+          "md5": "8818e2676a73cb30b70b5f6341fd9679"
+        },
+        {
+          "file": "KSModelNailSeg09.model",
+          "md5": "a900204b3d560749d1e9364375167eca"
+        },
+        {
+          "file": "KSModelNailSeg10.model",
+          "md5": "5c0609ea63855c5aad32d8f3fbc3567e"
+        },
+        {
+          "file": "KSModelNailSeg11.model",
+          "md5": "0b2913e00c680d3c51d779f1b84cf6b3"
+        },
+        {
+          "file": "KSModelNailSeg12.model",
+          "md5": "72463239ed7a17c21904ea96a062bfa7"
+        },
+        {
+          "file": "KSModelNailSeg13.model",
+          "md5": "c6044ba6f9bc4ecd249ddd6466cd6f06"
+        }
+      ]
+    },
+    {
+      "id": "27",
+      "name": "magic_ycnn_model_skin_seg",
+      "desc": "皮肤分割",
+      "models": [
+        {
+          "file": "KSModelSkinSeg01.model",
+          "md5": "8678edf32f14dc91dc9ab2bc42a8dfbc"
+        }
+      ]
+    },
+    {
+      "id": "28",
+      "name": "magic_ycnn_model_dog_landmarks",
+      "desc": "狗脸识别",
+      "models": [
+        {
+          "file": "KSModelDogLandmarks01.model",
+          "md5": "dbf490e7e23318b7edcd99af689210b0"
+        },
+        {
+          "file": "KSModelDogLandmarks02.model",
+          "md5": "7706e1002dfeb226bb414db5f69d414d"
+        },
+        {
+          "file": "KSModelDogLandmarks03.model",
+          "md5": "729bfa37d56d36c8bba8ba9b626ea463"
+        },
+        {
+          "file": "KSModelDogLandmarks04.model",
+          "md5": "9bcf57774a3e796b082b5be26932aa06"
+        }
+      ]
+    },
+    {
+      "id": "29",
+      "name": "magic_ycnn_model_handpose3d",
+      "desc": "3D手势",
+      "models": [
+        {
+          "file": "KSModelHandpose3d01.model",
+          "md5": "e6eb971d1ca046ba6c190b999708b14c"
+        }
+      ]
+    },
+    {
+      "id": "30",
+      "name": "magic_ycnn_model_human_keypoint",
+      "desc": "人体3D关键点",
+      "models": [
+        {
+          "file": "KSModelHumanKeypoint01.model",
+          "md5": "a1caa19b3d56cc94f44ad88fc777f5e9"
+        },
+        {
+          "file": "KSModelHumanKeypoint02.model",
+          "md5": "ad3008776ebd021572f8325865f656ad"
+        }
+      ]
+    },
+    {
+      "id": "31",
+      "name": "magic_ycnn_model_human_mesh",
+      "desc": "人体驱动",
+      "models": [
+        {
+          "file": "KSModelHumanMesh01.model",
+          "md5": "95c94c2a9c47506e703ffa5364765f85"
+        }
+      ]
+    },
+    {
+      "id": "32",
+      "name": "magic_ycnn_model_photo3d",
+      "desc": "3D photo",
+      "models": [
+        {
+          "file": "KSModelPhoto3d01.model",
+          "md5": "211d20ed8f6371844085bceedc4263d6"
+        },
+        {
+          "file": "KSModelPhoto3d02.model",
+          "md5": "63ec351d92173870f71316983854c539"
+        },
+        {
+          "file": "KSModelPhoto3d03.model",
+          "md5": "a24ff0ac1ba4342b7c80551e47b93609"
+        }
+      ]
+    },
+    {
+      "id": "33",
+      "name": "magic_ycnn_model_scene",
+      "desc": "场景识别",
+      "models": [
+        {
+          "file": "KSModelScene01.model",
+          "md5": "1c8d2c8bc4229aed1fa6abf50b16185b"
+        }
+      ]
+    },
+    {
+      "id": "34",
+      "name": "magic_ycnn_model_gan_face2drawing",
+      "desc": "手绘漫画",
+      "models": [
+        {
+          "file": "face2drawing/face2drawing_cfg.txt",
+          "md5": "a923a82b23a502e1cd4a85ef2ead8a2c"
+        },
+        {
+          "file": "face2drawing/face2drawing_models/KSModelFace2Drawing_andh1749_20200820.model",
+          "md5": "dd038acf5f89013f028680d9e5e26df3"
+        },
+        {
+          "file": "face2drawing/face2drawing_models/KSModelFace2Drawing_andh1749_20200820.model_desc.txt",
+          "md5": "1174c3d4a40faba81ac86d307072ff75"
+        },
+        {
+          "file": "face2drawing/face2drawing_models/KSModelFace2Drawing_andm470_202096.ydata",
+          "md5": "32f5b18a5f85dba172e8b755da7fb805"
+        },
+        {
+          "file": "face2drawing/face2drawing_models/KSModelFace2Drawing_andm470_202096.ydata_desc.txt",
+          "md5": "95a2596a6c6c7f14196240394b8ef3a1"
+        },
+        {
+          "file": "face2drawing/face2drawing_models/KSModelFace2Drawing_andn270_2020827.ydata",
+          "md5": "85bef15c9b9606f4f0b2b09ed78c0863"
+        },
+        {
+          "file": "face2drawing/face2drawing_models/KSModelFace2Drawing_andn270_2020827.ydata_desc.txt",
+          "md5": "6d6e0a423ff6dac11bdd98943204c474"
+        },
+        {
+          "file": "face2drawing/face2drawing_models/KSModelFace2Drawing_CL1749_20200820.model",
+          "md5": "dd038acf5f89013f028680d9e5e26df3"
+        },
+        {
+          "file": "face2drawing/face2drawing_models/KSModelFace2Drawing_CL1749_20200820.model_desc.txt",
+          "md5": "58ebc94d11821e8ee662f35ddc30d5e4"
+        },
+        {
+          "file": "face2drawing/face2drawing_models/KSModelFace2Drawing_CML5G_20200822.mlmodel",
+          "md5": "59639c8a8f272cfd5c599fc5ac2306b7"
+        },
+        {
+          "file": "face2drawing/face2drawing_models/KSModelFace2Drawing_CML5G_20200822.model_desc.txt",
+          "md5": "e2fb44370c6e635521e23bd2dedac85f"
+        },
+        {
+          "file": "face2drawing/face2drawing_models/KSModelFace2Drawing_HAI5G_20200827.model",
+          "md5": "98b8e629864abb6112990f08f6308130"
+        },
+        {
+          "file": "face2drawing/face2drawing_models/KSModelFace2Drawing_HAI5G_20200827.model_desc.txt",
+          "md5": "2708834a80222df8cfa206536ea0a711"
+        },
+        {
+          "file": "face2drawing/face2drawing_models/KSModelFace2Drawing_iphm1749_20200820.model",
+          "md5": "dd038acf5f89013f028680d9e5e26df3"
+        },
+        {
+          "file": "face2drawing/face2drawing_models/KSModelFace2Drawing_iphm1749_20200820.model_desc.txt",
+          "md5": "5e7a1a4c6af9fee6091ee0eed2b6ad06"
+        },
+        {
+          "file": "face2drawing/face2drawing_models/KSModelFace2Drawing_MTKAPU1749_20201010.tflite",
+          "md5": "bda07cdd980f77b7464cbc110867d70d"
+        },
+        {
+          "file": "face2drawing/face2drawing_models/KSModelFace2Drawing_MTKAPU1749_20201010.tflite_desc.txt",
+          "md5": "a5cb14f48543e9133c3a5fb94aa65087"
+        },
+        {
+          "file": "face2drawing/face2drawing_models/KSModelFace2Drawing_Se100_20190422.model",
+          "md5": "a24ff0ac1ba4342b7c80551e47b93609"
+        },
+        {
+          "file": "face2drawing/face2drawing_models/KSModelFace2Drawing_Se100_20190422.model_desc.txt",
+          "md5": "cc1906e2ab4518f11d15601352e3c866"
+        }
+      ]
+    },
+    {
+      "id": "35",
+      "name": "magic_ycnn_model_inpainting_video",
+      "desc": "脑补视频",
+      "models": [
+        {
+          "file": "inpainting_video/inpainting_video_cfg.txt",
+          "md5": "7b595c55c99dac8a5fc393174d7a543e"
+        },
+        {
+          "file": "inpainting_video/inpainting_video_models/inpainting_1G_ori_128_300M_20201016_epoch_99.ydata",
+          "md5": "47a6bfe145b72df7296b19359dfbec52"
+        },
+        {
+          "file": "inpainting_video/inpainting_video_models/inpainting_1G_ori_20201012_epoch_99.ydata",
+          "md5": "7e4fe6f54e64b562b6d03ba008ce072d"
+        },
+        {
+          "file": "inpainting_video/inpainting_video_models/inpainting_5G_dconv_20201015_epoch_99.ydata",
+          "md5": "ae8dfd93c58fcb6840a10d6881ef9dd4"
+        },
+        {
+          "file": "inpainting_video/inpainting_video_models/inpainting_300MG_ori_20201012_epoch_99.ydata",
+          "md5": "23664dc292034bcfe93ca42a534772a5"
+        },
+        {
+          "file": "inpainting_video/inpainting_video_models/inpainting_and_midd.ydata_desc.txt",
+          "md5": "5b386d653bda569b912c4a984f65c3af"
+        },
+        {
+          "file": "inpainting_video/inpainting_video_models/inpainting_and_upper.ydata_desc.txt",
+          "md5": "703c2b2fb45b0fa91c77f4570ac4a052"
+        },
+        {
+          "file": "inpainting_video/inpainting_video_models/inpainting_coreml.model_desc.txt",
+          "md5": "321b04b770ee3259438dc5788021e9a1"
+        },
+        {
+          "file": "inpainting_video/inpainting_video_models/inpainting_hiai.model_desc.txt",
+          "md5": "306d6e64b39d5c1d4dc854ef0d8d5e3d"
+        },
+        {
+          "file": "inpainting_video/inpainting_video_models/inpainting_ip_midd.ydata_desc.txt",
+          "md5": "3e9c82ec85fb45c06f91fcaf31a50fe0"
+        },
+        {
+          "file": "inpainting_video/inpainting_video_models/inpainting_ip_upper.ydata_desc.txt",
+          "md5": "3e9c82ec85fb45c06f91fcaf31a50fe0"
+        },
+        {
+          "file": "inpainting_video/inpainting_video_models/inpainting_norm.ydata_desc.txt",
+          "md5": "5b386d653bda569b912c4a984f65c3af"
+        },
+        {
+          "file": "inpainting_video/inpainting_video_models/inpainting_opencl.model_desc.txt",
+          "md5": "56f180ae0076c1215ee756440da01015"
+        },
+        {
+          "file": "inpainting_video/inpainting_video_models/inpainting_small_coreml.ydata_desc.txt",
+          "md5": "07e16c693201dbfbd343285adcd264af"
+        },
+        {
+          "file": "inpainting_video/inpainting_video_models/inpainting_small_mps.ydata_desc.txt",
+          "md5": "9bdf6d9191748fd9eee048794d672e95"
+        },
+        {
+          "file": "inpainting_video/inpainting_video_models/inpainting_small_norm.ydata_desc.txt",
+          "md5": "a3b473be51146001b89a5d335621c1d5"
+        },
+        {
+          "file": "inpainting_video/inpainting_video_models/inpainting1G.mlmodel",
+          "md5": "a2254b8029f7df01ce1fb9eb6404b21d"
+        },
+        {
+          "file": "inpainting_video/inpainting_video_models/inpainting5G.mlmodel",
+          "md5": "f23f46abfd617111778c4f4e7f6070d7"
+        },
+        {
+          "file": "inpainting_video/inpainting_video_models/inpainting300M.mlmodel",
+          "md5": "159c7f6daef3ab83970ee8e8d8249f8e"
+        },
+        {
+          "file": "inpainting_video/inpainting_video_models/KSModelMatting01.model",
+          "md5": "e305b3442e17196b803d941dfe44c3be"
+        },
+        {
+          "file": "inpainting_video/inpainting_video_models/KSModelMatting01.model_desc.txt",
+          "md5": "06c95e454122fc8b32e85689636ffdb7"
+        },
+        {
+          "file": "inpainting_video/inpainting_video_models/KSModelMatting02.model",
+          "md5": "a24ff0ac1ba4342b7c80551e47b93609"
+        },
+        {
+          "file": "inpainting_video/inpainting_video_models/KSModelMatting02.model_desc.txt",
+          "md5": "cc635d52ae27163500979dcf232c4303"
+        },
+        {
+          "file": "inpainting_video/inpainting_video_models/KSModelMatting08.model",
+          "md5": "fac920c16f9a2d6389cc25e974130b2f"
+        },
+        {
+          "file": "inpainting_video/inpainting_video_models/KSModelMatting08.model_desc.txt",
+          "md5": "33b9690eac6946fa6ecb7778636eccd8"
+        }
+      ]
+    },
+    {
+      "id": "36",
+      "name": "magic_ycnn_model_gan_pks1",
+      "desc": "皮克斯",
+      "models": [
+        {
+          "file": "projectk/projectk_cfg.txt",
+          "md5": "e11f25f6afccd8126cadc171fe2d4149"
+        },
+        {
+          "file": "projectk/projectk_models/faceinn_landmark/KSModelLandmark01.model",
+          "md5": "6c6486ce9b4d4cf3cc24181c1e82996e"
+        },
+        {
+          "file": "projectk/projectk_models/faceinn_landmark/KSModelLandmark02.model",
+          "md5": "c3a58bca7e9e74ec181b6f1feb8dd374"
+        },
+        {
+          "file": "projectk/projectk_models/faceinn_landmark/KSModelLandmark03.model",
+          "md5": "9d33d6ca41f8fb6295514e49c3cc3405"
+        },
+        {
+          "file": "projectk/projectk_models/faceinn_landmark/KSModelLandmark04.model",
+          "md5": "f190a73a903e62974ad8f5fdcb2d1f16"
+        },
+        {
+          "file": "projectk/projectk_models/faceinn_landmark/KSModelLandmark05.model",
+          "md5": "1df67f93b34d0bad18b6be47a75cb9a0"
+        },
+        {
+          "file": "projectk/projectk_models/faceinn_landmark/KSModelLandmark06.model",
+          "md5": "0f89d59d20a6303f558c170864113016"
+        },
+        {
+          "file": "projectk/projectk_models/faceinn_landmark/KSModelLandmark07.model",
+          "md5": "a1c6982fce3e9fb943b3d0cc778aba7b"
+        },
+        {
+          "file": "projectk/projectk_models/faceinn_landmark/KSModelLandmark08.model",
+          "md5": "5a81962e03ccc67ea9eccf861afed063"
+        },
+        {
+          "file": "projectk/projectk_models/faceinn_landmark/KSModelLandmark09.model",
+          "md5": "2e928164d5d98e26cb13ae78b9633526"
+        },
+        {
+          "file": "projectk/projectk_models/faceinn_landmark/KSModelLandmark10.model",
+          "md5": "2072a45dc16c82b78a469159ff661c44"
+        },
+        {
+          "file": "projectk/projectk_models/faceinn_landmark/KSModelLandmark11.model",
+          "md5": "ed7f4c123bbaca43d910680045c5a4ab"
+        },
+        {
+          "file": "projectk/projectk_models/faceinn_landmark/KSModelLandmark12.model",
+          "md5": "0d702a9fb2a11eabfc88a1e27372465c"
+        },
+        {
+          "file": "projectk/projectk_models/faceinn_landmark/KSModelLandmark13.model",
+          "md5": "69f23711cb36cfb84ad7ab22410315ee"
+        },
+        {
+          "file": "projectk/projectk_models/faceinn_landmark/KSModelLandmark14.model",
+          "md5": "22fab13ee0160632a9ae7e8919d7e656"
+        },
+        {
+          "file": "projectk/projectk_models/faceinn_landmark/KSModelLandmark15.model",
+          "md5": "e3ce208a66735670e2af1ec628831064"
+        },
+        {
+          "file": "projectk/projectk_models/faceinn.model_desc.txt",
+          "md5": "feb83b6b63981b592deebffe44affd46"
+        },
+        {
+          "file": "projectk/projectk_models/KSModelPKS1_and_h_900m_20201112.ydata",
+          "md5": "4e18cc3cfa8eafdf656f8194b93b5d12"
+        },
+        {
+          "file": "projectk/projectk_models/KSModelPKS1_and_h_900m_20201112.ydata_desc.txt",
+          "md5": "f9be710848a11cbdbaa64a865f3588b5"
+        },
+        {
+          "file": "projectk/projectk_models/KSModelPKS1_and_ip_n_270M_20201112.ydata",
+          "md5": "c8ec51333aa38a9a4606fca6266b4dfa"
+        },
+        {
+          "file": "projectk/projectk_models/KSModelPKS1_and_ip_n_270M_20201112.ydata_desc.txt",
+          "md5": "aedba3408590fb252176e715f16d4a1b"
+        },
+        {
+          "file": "projectk/projectk_models/KSModelPKS1_and_m_470M_20201112.ydata",
+          "md5": "b5d70c7048bf6b61d6c6c3e7855824d1"
+        },
+        {
+          "file": "projectk/projectk_models/KSModelPKS1_and_m_470M_20201112.ydata_desc.txt",
+          "md5": "e42a30ad3b65e8d88481f48d6b564ab1"
+        },
+        {
+          "file": "projectk/projectk_models/KSModelPKS1_CL_900M_20201112.ydata",
+          "md5": "9316bf8154a143f43b9f2f7e4a56c519"
+        },
+        {
+          "file": "projectk/projectk_models/KSModelPKS1_CL_900M_20201112.ydata_desc.txt",
+          "md5": "3eff32a21d2c590c3edd70b012021e76"
+        },
+        {
+          "file": "projectk/projectk_models/KSModelPKS1_CML_5G_20201112.mlmodel",
+          "md5": "72584d7a2e9084b00bfd14b0715fd817"
+        },
+        {
+          "file": "projectk/projectk_models/KSModelPKS1_CML_5G_20201112.mlmodel_desc.txt",
+          "md5": "d8c244a8032e73ed9e56bc4efeb603e9"
+        },
+        {
+          "file": "projectk/projectk_models/KSModelPKS1_HIAI_5740M_20201112.ydata",
+          "md5": "5a9d362a68e024518fb0390cd8d25035"
+        },
+        {
+          "file": "projectk/projectk_models/KSModelPKS1_HIAI_5740M_20201112.ydata_desc.txt",
+          "md5": "1c83a5362597a330a4aaad3c2a0a71db"
+        },
+        {
+          "file": "projectk/projectk_models/KSModelPKS1_ip_h_m_900m_20201112.ydata",
+          "md5": "4e18cc3cfa8eafdf656f8194b93b5d12"
+        },
+        {
+          "file": "projectk/projectk_models/KSModelPKS1_ip_h_m_900m_20201112.ydata_desc.txt",
+          "md5": "5af809d379fd0fd69d2c5a63ba1b2b88"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/color_050505" />
+    <item android:gravity="center" android:height="@dimen/dp_100" android:width="@dimen/dp_100" android:top="-214.0dp">
+        <bitmap android:gravity="fill" android:src="@drawable/ky_theme_splash_logo_center" />
+    </item>
+    <item android:gravity="fill_horizontal|bottom" android:height="212.0dp">
+        <bitmap android:gravity="fill" android:src="@drawable/ky_theme_bottom_bg_glow" />
+    </item>
+    <item android:gravity="center|bottom" android:height="@dimen/dp_13" android:width="@dimen/dp_168" android:bottom="@dimen/dp_116">
+        <bitmap android:gravity="fill" android:src="@drawable/splash_bottom_text" />
+    </item>
+</layer-list>

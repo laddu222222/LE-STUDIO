@@ -1,0 +1,29 @@
+.class public interface abstract Lcom/kuaishou/android/security/internal/plugin/bundle/a;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Lcom/kuaishou/android/security/internal/plugin/c;
+
+
+# annotations
+.annotation runtime Lcom/kuaishou/android/security/internal/plugin/h;
+    pluginName = "main"
+.end annotation
+
+
+# virtual methods
+.method public abstract a(Lcom/kuaishou/android/security/internal/plugin/n;ZLcom/kuaishou/android/security/internal/common/b;)Z
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Lcom/kuaishou/android/security/base/exception/KSException;
+        }
+    .end annotation
+.end method
+
+.method public abstract b(Lcom/kuaishou/android/security/internal/plugin/n;ZLcom/kuaishou/android/security/internal/common/b;)Z
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Lcom/kuaishou/android/security/base/exception/KSException;
+        }
+    .end annotation
+.end method

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.kwai.videoeditor.widget.OverScrollLayout android:gravity="center_vertical" android:id="@id/overscroll_layout" android:layout_width="match_parent" android:layout_height="@dimen/single_row_menu_height"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <FrameLayout android:layout_gravity="center_vertical" android:id="@id/back_layout_single" android:background="@drawable/menu_switch_background" android:layout_width="@dimen/dp_84" android:layout_height="@dimen/dp_92" android:layout_marginStart="@dimen/dp_m_84">
+        <ImageView android:layout_gravity="right" android:layout_width="@dimen/dp_42" android:layout_height="@dimen/dp_92" android:src="@drawable/ky_editor_toolbar_modeexpansion_disable" android:scaleType="center" />
+    </FrameLayout>
+    <FrameLayout android:layout_gravity="center_vertical" android:id="@id/single_menu_container" android:layout_width="match_parent" android:layout_height="match_parent">
+        <ImageView android:layout_gravity="center_vertical" android:id="@id/menu_back" android:background="@drawable/menu_back_background" android:visibility="gone" android:layout_width="@dimen/dp_30" android:layout_height="@dimen/dp_52" android:src="@drawable/ky_editor_toolbar_singlearrow" android:scaleType="centerInside" android:layout_marginStart="@dimen/dp_6" />
+        <androidx.recyclerview.widget.RecyclerView android:layout_gravity="center_vertical" android:id="@id/menu_list" android:clipChildren="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbarFadeDuration="0" android:overScrollMode="never" />
+        <View android:layout_gravity="right" android:id="@id/gradient_view" android:background="@drawable/bg_root_menu_gradient" android:visibility="gone" android:layout_width="@dimen/dp_24" android:layout_height="match_parent" android:layout_marginRight="@dimen/dp_40" />
+        <LinearLayout android:layout_gravity="right|center" android:orientation="vertical" android:id="@id/ll_menu_more" android:paddingRight="@dimen/dp_16" android:visibility="gone" android:layout_width="@dimen/dp_40" android:layout_height="@dimen/dp_52">
+            <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_11" android:textColor="@color/ky_cs_common_text_white_1" android:gravity="center" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/string_more_vertical" />
+            <androidx.appcompat.widget.AppCompatImageView android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:layout_marginLeft="@dimen/dp_4" android:layout_marginTop="@dimen/dp_4" android:src="@drawable/ky_common_edit_more_a90" />
+        </LinearLayout>
+    </FrameLayout>
+    <FrameLayout android:layout_gravity="right|center" android:id="@id/fl_more_container" android:background="@color/edit_menu_background" android:layout_width="@dimen/dp_84" android:layout_height="@dimen/dp_92" android:layout_marginEnd="@dimen/dp_m_84" />
+</com.kwai.videoeditor.widget.OverScrollLayout>

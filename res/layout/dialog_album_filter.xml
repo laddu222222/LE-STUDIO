@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:paddingLeft="@dimen/dp_20" android:paddingRight="@dimen/dp_20" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_44">
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_16" android:textStyle="bold" android:textColor="@color/ky_cs_common_text_white_1" android:gravity="center" android:layout_width="match_parent" android:layout_height="match_parent" android:text="@string/str_filter" />
+        <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="right|center" android:id="@id/iv_close_btn" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/ky_editor_popup_close" />
+    </FrameLayout>
+    <View android:background="@color/ky_cs_common_background_white_a6" android:layout_width="match_parent" android:layout_height="1.0px" android:layout_marginBottom="@dimen/dp_24" />
+    <include android:id="@id/filter_size" layout="@layout/dialog_album_filter_list" />
+    <include android:id="@id/filter_screenshot" layout="@layout/dialog_album_filter_list" />
+    <include android:id="@id/filter_location" layout="@layout/dialog_album_filter_list" />
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="@dimen/dp_52" android:layout_marginTop="@dimen/dp_6">
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_16" android:textColor="@color/ky_cs_common_text_white_1" android:gravity="center" android:id="@id/tv_reset" android:background="@drawable/bg_album_filter_reset" android:layout_width="@dimen/dp_100" android:layout_height="match_parent" android:text="@string/speed_reset" />
+        <View android:layout_width="@dimen/dp_16" android:layout_height="0.0dp" />
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_16" android:textColor="@color/ky_cs_common_text_white_1" android:gravity="center" android:id="@id/tv_confirm" android:background="@drawable/push_switch_dialog_btn_bg" android:layout_width="0.0dp" android:layout_height="match_parent" android:text="@string/main_create_rename_dialog_sure" android:layout_weight="1.0" />
+    </LinearLayout>
+</LinearLayout>

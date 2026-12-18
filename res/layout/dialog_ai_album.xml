@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/dimen_16dp" android:textStyle="bold" android:textColor="@color/ky_cs_common_text_white_1" android:gravity="center" android:layout_width="match_parent" android:layout_height="@dimen/dimen_24dp" android:layout_marginTop="@dimen/dimen_24dp" android:text="@string/smart_album_edit_title" />
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/dimen_14dp" android:textColor="@color/ky_cs_common_text_white_3" android:gravity="center" android:layout_width="match_parent" android:layout_height="@dimen/dimen_20dp" android:layout_marginTop="@dimen/dimen_8dp" android:text="@string/smart_album_edit_desc" />
+        <androidx.viewpager2.widget.ViewPager2 android:id="@id/vp_preview" android:layout_width="@dimen/dp_248" android:layout_height="@dimen/dp_330" android:layout_marginTop="@dimen/dp_16" />
+        <androidx.recyclerview.widget.RecyclerView android:id="@id/rv_indicator" android:padding="@dimen/dp_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_12" />
+        <LinearLayout android:gravity="center_horizontal" android:orientation="horizontal" android:padding="@dimen/dp_8" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8">
+            <TextView android:textSize="@dimen/sp_15" android:textStyle="bold" android:textColor="@color/color_white_90" android:gravity="center" android:id="@id/tv_negative" android:background="@drawable/bg_negative_btn" android:layout_width="@dimen/dp_124" android:layout_height="@dimen/dp_44" android:layout_margin="@dimen/dp_8" android:text="@string/all_exit" />
+            <TextView android:textSize="@dimen/sp_15" android:textStyle="bold" android:textColor="@color/color_white_90" android:gravity="center" android:id="@id/tv_positive" android:background="@drawable/push_switch_dialog_btn_bg" android:layout_width="@dimen/dp_124" android:layout_height="@dimen/dp_44" android:layout_margin="@dimen/dp_8" android:text="@string/one_step_export_video" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

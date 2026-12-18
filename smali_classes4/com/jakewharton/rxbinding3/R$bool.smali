@@ -1,0 +1,23 @@
+.class public Lcom/jakewharton/rxbinding3/R$bool;
+.super Lcom/kwai/videoeditor/R$bool;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lcom/jakewharton/rxbinding3/R;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x9
+    name = "bool"
+.end annotation
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Lcom/kwai/videoeditor/R$bool;-><init>()V
+
+    return-void
+.end method

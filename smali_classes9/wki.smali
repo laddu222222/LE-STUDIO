@@ -1,0 +1,23 @@
+.class public interface abstract Lwki;
+.super Ljava/lang/Object;
+
+
+# virtual methods
+.method public abstract a()Ljava/util/List;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()",
+            "Ljava/util/List<",
+            "Ljava/lang/String;",
+            ">;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/Nullable;
+    .end annotation
+.end method
+
+.method public abstract getVisibility()Lcom/kwai/videoeditor/export/publish/model/PublishVisibility;
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end method

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView android:id="@id/rewrite_item_container" android:layout_width="match_parent" android:layout_height="@dimen/dp_76" android:layout_margin="@dimen/dp_6" app:cardBackgroundColor="@color/white06" app:cardCornerRadius="@dimen/dp_8" app:cardElevation="0.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="@dimen/dp_16">
+        <LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/type_icon" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/ky_common_ai_play_emotionalquote" />
+            <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_15" android:textStyle="bold" android:textColor="@color/ky_cs_common_tint_white_a90" android:layout_gravity="center" android:id="@id/tag_title" android:layout_width="wrap_content" android:layout_height="@dimen/dp_20" android:text="title" android:drawablePadding="@dimen/dp_4" />
+        </LinearLayout>
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_12" android:textColor="@color/ky_cs_common_tint_white_a50" android:id="@id/tag_subtitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:text="subtitle" />
+    </LinearLayout>
+</androidx.cardview.widget.CardView>

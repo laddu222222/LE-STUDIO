@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_horizontal" android:layout_gravity="center_horizontal" android:orientation="vertical" android:id="@id/kwai_login_container" android:background="@drawable/share_bottom_dialog_bg" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.constraintlayout.widget.ConstraintLayout android:background="@drawable/share_bottom_dialog_bg" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <androidx.constraintlayout.widget.Guideline android:orientation="horizontal" android:id="@id/guideline_top_45dp" android:layout_width="wrap_content" android:layout_height="wrap_content" app:layout_constraintGuide_begin="@dimen/dp_54" />
+        <RelativeLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_54" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+            <ImageView android:id="@id/close" android:background="@android:color/transparent" android:layout_width="@dimen/dimen_24dp" android:layout_height="@dimen/dimen_24dp" android:layout_marginRight="@dimen/dimen_14dp" android:src="@drawable/post_close2" android:layout_alignParentRight="true" android:layout_centerVertical="true" app:tint="@color/m_222222_E6E6E6" />
+            <TextView android:textSize="@dimen/text_size_17" android:textColor="#222222" android:id="@id/title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_more_settings" android:layout_centerInParent="true" android:fontFamily="PingFangSC" />
+        </RelativeLayout>
+        <LinearLayout android:orientation="vertical" android:id="@id/custom_entry_wrap" android:layout_width="match_parent" android:layout_height="wrap_content" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/guideline_top_45dp" />
+        <View android:id="@id/bottom_line" android:background="#f0f0f0" android:layout_width="match_parent" android:layout_height="@dimen/dimen_6dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>

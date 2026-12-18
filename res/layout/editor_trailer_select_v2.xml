@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:background="@drawable/edit_pop_window_speed_top_bar" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.constraintlayout.widget.ConstraintLayout android:id="@id/dialog_content_base" android:layout_width="match_parent" android:layout_height="wrap_content" app:layout_constraintLeft_toLeftOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <LinearLayout android:orientation="vertical" android:id="@id/linearLayout" android:layout_width="match_parent" android:layout_height="wrap_content" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+            <com.kwai.videoeditor.widget.standard.header.ConfirmHeader android:id="@id/editor_type_a_pop_top_bar" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" />
+            <RelativeLayout android:id="@id/rl_tab_item" android:layout_width="match_parent" android:layout_height="@dimen/dp_44">
+                <androidx.appcompat.widget.AppCompatImageView android:id="@id/image_search_btn" android:padding="@dimen/dp_6" android:layout_width="@dimen/dp_32" android:layout_height="@dimen/dp_32" android:src="@drawable/ic_search" android:layout_centerVertical="true" android:layout_marginStart="@dimen/dp_10" />
+                <com.kwai.videoeditor.widget.standard.EdgeTransparentView android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:layout_marginLeft="@dimen/dp_6" android:layout_toEndOf="@id/image_search_btn" app:edge_position="left|right">
+                    <com.kwai.videoeditor.widget.standard.KYPageSlidingTabStrip android:id="@id/tab_layout" android:layout_width="match_parent" android:layout_height="match_parent" style="@style/red_tab_style" />
+                </com.kwai.videoeditor.widget.standard.EdgeTransparentView>
+            </RelativeLayout>
+            <androidx.viewpager2.widget.ViewPager2 android:id="@id/animation_view_pager" android:layout_width="match_parent" android:layout_height="@dimen/dp_266" />
+        </LinearLayout>
+        <TextView android:textSize="@dimen/dimen_12sp" android:textColor="@color/white" android:gravity="center_vertical" android:id="@id/tv_trailer_delete" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="@dimen/dp_44" android:text="@string/confirm_dialog_delete" android:drawableLeft="@drawable/ky_editor_toolbar_delete" android:layout_marginStart="@dimen/dimen_16dp" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" />
+        <FrameLayout android:id="@id/no_net_layout" android:visibility="gone" android:layout_width="match_parent" android:layout_height="230.0dp" android:layout_marginTop="54.0dp" app:layout_constraintLeft_toLeftOf="parent" app:layout_constraintTop_toTopOf="parent">
+            <include android:layout_gravity="center" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/common_page_list_no_net_layout" />
+        </FrameLayout>
+        <com.airbnb.lottie.LottieAnimationView android:id="@id/loading_icon_view" android:visibility="gone" android:layout_width="@dimen/lottie_loading_width" android:layout_height="@dimen/lottie_loading_height" android:layout_marginTop="@dimen/dp_44" app:layout_constraintBottom_toBottomOf="@id/linearLayout" app:layout_constraintEnd_toEndOf="@id/linearLayout" app:layout_constraintStart_toStartOf="@id/linearLayout" app:layout_constraintTop_toTopOf="@id/linearLayout" app:lottie_autoPlay="true" app:lottie_fileName="lottie/loading/loading.json" app:lottie_loop="true" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+    <include android:layout_width="match_parent" android:layout_height="@dimen/dp_400" app:layout_constraintLeft_toLeftOf="parent" app:layout_constraintRight_toRightOf="parent" app:layout_constraintTop_toTopOf="parent" layout="@layout/common_material_search_panel" />
+</androidx.constraintlayout.widget.ConstraintLayout>

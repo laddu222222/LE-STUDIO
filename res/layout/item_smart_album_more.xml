@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<View android:background="@drawable/ky_common_album_timeseriespop" android:layout_width="@dimen/dp_101" android:layout_height="@dimen/dp_74" android:layout_marginLeft="@dimen/dp_4" android:layout_marginRight="@dimen/dp_4"
+  xmlns:android="http://schemas.android.com/apk/res/android" />

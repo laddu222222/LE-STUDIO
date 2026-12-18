@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:focusableInTouchMode="true" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:fresco="http://schemas.android.com/apk/res-auto">
+    <androidx.cardview.widget.CardView android:id="@id/banner_card_container" android:layout_width="match_parent" android:layout_height="match_parent" android:elevation="0.0dp" fresco:cardBackgroundColor="@color/translucence" fresco:cardCornerRadius="@dimen/dp_7" fresco:cardElevation="@dimen/dp_0">
+        <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/banner_item" android:layout_width="match_parent" android:layout_height="match_parent" fresco:actualImageScaleType="centerCrop" fresco:placeholderImage="@drawable/banner_bg" fresco:placeholderImage_light="@drawable/banner_bg_black04" fresco:placeholderImage_night="@drawable/banner_bg" />
+        <TextureView android:id="@id/banner_video_texture" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+    </androidx.cardview.widget.CardView>
+    <ImageView android:layout_gravity="right" android:id="@id/close_btn" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_6" android:src="@drawable/icon_main_banner_close" android:layout_marginEnd="@dimen/dp_6" />
+</FrameLayout>

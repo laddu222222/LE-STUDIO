@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8.0dp" android:layout_marginBottom="16.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <View android:id="@id/split_left" android:background="@color/white40" android:layout_width="@dimen/dp_12" android:layout_height="1.0dp" android:layout_toLeftOf="@id/similar_template_hint" android:layout_centerVertical="true" />
+    <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white40" android:gravity="center" android:orientation="horizontal" android:id="@id/similar_template_hint" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/no_more_same_bgm_template" android:layout_centerInParent="true" android:layout_marginStart="8.0dp" android:layout_marginEnd="8.0dp" />
+    <View android:id="@id/split_right" android:background="@color/white40" android:layout_width="@dimen/dp_12" android:layout_height="1.0dp" android:layout_toRightOf="@id/similar_template_hint" android:layout_centerVertical="true" />
+</RelativeLayout>

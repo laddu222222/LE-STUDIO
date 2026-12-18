@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/dp_189"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.kwai.videoeditor.widget.TimeLineRuleView android:id="@id/timeline_rule_view" android:layout_width="match_parent" android:layout_height="@dimen/dp_27" />
+    <com.kwai.videoeditor.widget.TimeLineProgressView android:id="@id/timeline_progress_view" android:layout_width="match_parent" android:layout_height="@dimen/dp_27" />
+    <com.kwai.videoeditor.timeline.TimeLineAxisView android:layout_gravity="center" android:id="@id/axis_time_view" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <LinearLayout android:orientation="horizontal" android:id="@id/play_time" android:layout_width="@dimen/dp_100" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_1" android:layout_alignParentTop="true" android:layout_alignParentStart="true">
+        <com.kwai.videoeditor.widget.configchange.ConfigChangeAppCompatTextView android:textSize="@dimen/dp_9" android:textColor="@color/timeline_current_time_color" android:gravity="center" android:id="@id/activity_editor_tv_play_time" android:background="#141414" android:layout_width="wrap_content" android:layout_height="@dimen/dp_20" android:minWidth="@dimen/dp_25" android:text="@string/str_time_00_00" android:lines="1" android:paddingStart="@dimen/normal_margin" app:config_paddingStart="@dimen/normal_margin" />
+        <TextView android:textSize="@dimen/dp_9" android:textColor="@color/timeline_total_time_color" android:gravity="left|center" android:id="@id/activity_editor_tv_play_time_duration" android:background="#141414" android:layout_width="wrap_content" android:layout_height="@dimen/dp_20" android:minWidth="40.0dp" android:lines="1" />
+        <View android:background="@drawable/float_player_time_background" android:layout_width="match_parent" android:layout_height="match_parent" />
+    </LinearLayout>
+</RelativeLayout>

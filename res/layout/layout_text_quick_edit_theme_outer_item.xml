@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/dp_56"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <android.widget.TextView android:textSize="@dimen/sp_12" android:textColor="@color/white90_white40" android:gravity="center" android:id="@id/duration_tv" android:layout_width="@dimen/dp_64" android:layout_height="@dimen/dp_56" />
+    <com.kwai.videoeditor.vega.search.view.SelectFlexTextLayout android:id="@id/text_quick_edit_outer_rv" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="-3.0dp" android:layout_marginTop="@dimen/dp_12" android:layout_marginBottom="@dimen/dp_12" android:layout_toLeftOf="@id/check_box" android:layout_toRightOf="@id/duration_tv" />
+    <RelativeLayout android:id="@id/no_voice_layout" android:paddingRight="@dimen/dp_10" android:layout_width="wrap_content" android:layout_height="@dimen/dp_56" android:layout_toRightOf="@id/duration_tv">
+        <android.widget.TextView android:textSize="@dimen/sp_10" android:textColor="@color/text_quick_edit_no_voice_text_color" android:gravity="center" android:id="@id/no_voice_text" android:background="@drawable/text_quick_edit_text_item_bg" android:layout_width="@dimen/dp_32" android:layout_height="@dimen/dp_20" android:text="@string/no_voice" android:layout_centerVertical="true" />
+        <android.widget.TextView android:textSize="@dimen/sp_12" android:textColor="@color/text_quick_edit_no_voice_duration_text_color" android:id="@id/no_voice_duration" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_6" android:layout_toRightOf="@id/no_voice_text" android:layout_centerVertical="true" />
+    </RelativeLayout>
+    <CheckBox android:id="@id/check_box" android:paddingTop="@dimen/dp_18" android:paddingRight="@dimen/dp_16" android:paddingBottom="@dimen/dp_18" android:layout_width="wrap_content" android:layout_height="wrap_content" android:button="@drawable/subtitle_recognition_check_box_bg" android:layout_alignParentRight="true" />
+</RelativeLayout>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:background="@color/ksa_background_alert_dialog_dark" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="@dimen/ksa_dimen_14sp" android:textColor="@color/ksa_text_black_light" android:gravity="center" android:id="@id/alert_dialog_title_tv" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/ksa_dimen_12dp" android:layout_marginRight="@dimen/ksa_popup_list_title_margin_left_right" android:minHeight="@dimen/ksa_dimen_55dp" android:lineSpacingExtra="2.0dp" />
+    <View android:id="@id/alert_dialog_title_divider" android:background="@color/ksa_translucent_06_white" android:layout_width="match_parent" android:layout_height="@dimen/ksa_popup_default_divider_size" />
+    <ListView android:id="@id/alert_dialog_list" android:background="@color/ksa_translucent_08_white" android:layout_width="match_parent" android:layout_height="wrap_content" android:listSelector="@drawable/ksa_ksdialog_alert_dialog_list_item_dark_drawable" android:divider="@color/ksa_translucent_06_white" android:dividerHeight="@dimen/ksa_popup_default_divider_size" />
+    <View android:layout_width="match_parent" android:layout_height="10.0dp" />
+    <TextView android:textSize="@dimen/ksa_ksdialog_dialog_list_item_text_size" android:textColor="@color/ksa_translucent_60_white" android:gravity="center" android:id="@id/alert_dialog_cancle_tv" android:background="@color/ksa_translucent_08_white" android:layout_width="match_parent" android:layout_height="@dimen/ksa_popup_list_item_default_height" android:text="@string/ksalbum_cancel" />
+</LinearLayout>

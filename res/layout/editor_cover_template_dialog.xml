@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:orientation="vertical" android:id="@id/editor_subtitle_panel" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <FrameLayout android:layout_gravity="bottom" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="@dimen/dp_356">
+        <RelativeLayout android:gravity="center_vertical" android:orientation="horizontal" android:background="@drawable/editor_pop_window_top_bar_new" android:layout_width="match_parent" android:layout_height="@dimen/dp_44">
+            <ImageView android:id="@id/cover_template_clear_btn" android:padding="@dimen/dp_6" android:layout_width="@dimen/dp_32" android:layout_height="@dimen/dp_32" android:src="@drawable/mask_clear2" android:layout_centerVertical="true" android:layout_marginStart="@dimen/dp_10" />
+            <ImageView android:id="@id/cover_template_commercial_btn" android:padding="6.0dp" android:visibility="gone" android:layout_width="@dimen/dp_32" android:layout_height="@dimen/dp_32" android:src="@drawable/ky_common_edit_copyright_off" android:layout_centerVertical="true" android:layout_marginStart="@dimen/dp_4" android:layout_toEndOf="@id/cover_template_clear_btn" />
+            <ImageView android:id="@id/cover_template_dialog_confirm" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/pop_editor_ok_bg" android:layout_centerVertical="true" android:layout_marginStart="@dimen/dp_16" android:layout_marginEnd="@dimen/dp_16" android:layout_alignParentEnd="true" />
+            <com.kwai.videoeditor.widget.standard.EdgeTransparentView android:layout_width="match_parent" android:layout_height="match_parent" android:layout_toStartOf="@id/cover_template_dialog_confirm" android:layout_toEndOf="@id/cover_template_commercial_btn" app:edge_position="left|right" app:edge_width="@dimen/dp_20">
+                <com.kwai.videoeditor.widget.standard.KYPageSlidingTabStrip android:id="@id/cover_template_panel_tab" android:layout_width="match_parent" android:layout_height="match_parent" style="@style/white_tab_style_cover_template" />
+            </com.kwai.videoeditor.widget.standard.EdgeTransparentView>
+        </RelativeLayout>
+        <FrameLayout android:background="@color/edit_pop_window_top_background_color_new" android:layout_width="match_parent" android:layout_height="@dimen/dp_312" android:layout_marginTop="@dimen/dp_44">
+            <View android:background="@color/edit_pop_window_divide_line_color" android:layout_width="match_parent" android:layout_height="@dimen/editor_pop_window_divide_line_height" />
+            <ImageView android:layout_gravity="center" android:id="@id/loading_icon_view" android:visibility="gone" android:layout_width="@dimen/dp_38" android:layout_height="@dimen/dp_38" android:src="@drawable/editor_loading_icon" />
+            <androidx.viewpager2.widget.ViewPager2 android:id="@id/view_pager" android:layout_width="match_parent" android:layout_height="match_parent" />
+            <FrameLayout android:id="@id/error_layout" android:background="@color/transparent" android:layout_width="match_parent" android:layout_height="match_parent" />
+        </FrameLayout>
+    </FrameLayout>
+    <include android:id="@id/ai_cover_edit" android:visibility="gone" layout="@layout/editor_ai_cover_template_layout" />
+    <include android:id="@id/ai_cover_result" android:visibility="gone" layout="@layout/editor_ai_cover_result_layout" />
+</FrameLayout>

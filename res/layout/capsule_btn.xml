@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <FrameLayout android:layout_gravity="center" android:layout_width="match_parent" android:layout_height="match_parent">
+        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white70" android:ellipsize="end" android:gravity="center" android:id="@id/text" android:background="@drawable/capsule_bg" android:paddingTop="@dimen/dp_4" android:paddingBottom="@dimen/dp_4" android:layout_width="wrap_content" android:layout_height="@dimen/dp_28" android:maxWidth="@dimen/dp_150" android:minWidth="@dimen/dp_27" android:maxLines="1" android:drawablePadding="@dimen/dp_4_5" android:fontFamily="sans-serif-medium" android:paddingStart="@dimen/dp_17" android:paddingEnd="@dimen/dp_17" app:background_light="@drawable/capsule_bg_black" app:background_night="@drawable/capsule_bg" app:textColor_light="@color/black70" app:textColor_night="@color/white70" />
+    </FrameLayout>
+</FrameLayout>

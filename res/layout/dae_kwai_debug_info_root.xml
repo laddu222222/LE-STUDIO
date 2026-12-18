@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:padding="4.0dp" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <include android:id="@id/kwai_camera_debug_info_root" layout="@layout/dae_kwai_camera_debug_info" />
+    <TextView android:textSize="@dimen/toggle_btn_text_size" android:textStyle="bold" android:textColor="@color/dae_toggle_btn_of_debug_info" android:gravity="center" android:layout_gravity="end|top" android:id="@id/tv_switch_mode" android:background="@drawable/dae_bg_toggle_btn_of_debug_info" android:layout_width="@dimen/dae_toggle_btn_size" android:layout_height="@dimen/dae_toggle_btn_size" android:layout_marginLeft="4.0dp" android:layout_marginTop="110.0dp" android:layout_marginRight="110.0dp" android:layout_marginBottom="8.0dp" android:text="拍" />
+</FrameLayout>

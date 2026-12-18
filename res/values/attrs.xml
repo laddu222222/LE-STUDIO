@@ -1,0 +1,3310 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="ConstraintRotate">
+        <enum name="left" value="2" />
+        <enum name="none" value="0" />
+        <enum name="right" value="1" />
+        <enum name="x_left" value="4" />
+        <enum name="x_right" value="3" />
+    </attr>
+    <attr name="HorizontalselectedViewSeesize" format="integer" />
+    <attr name="HorizontalselectedViewSelectedTextColor" format="color|reference" />
+    <attr name="HorizontalselectedViewSelectedTextSize" format="float" />
+    <attr name="HorizontalselectedViewTextColor" format="color|reference" />
+    <attr name="HorizontalselectedViewTextSize" format="float" />
+    <attr name="KwaiSeekBarBackground" format="color" />
+    <attr name="KwaiSeekBarDefaultIndicator" format="reference" />
+    <attr name="KwaiSeekBarDefaultIndicatorPass" format="reference" />
+    <attr name="KwaiSeekBarDisplayProgressText" format="boolean" />
+    <attr name="KwaiSeekBarHeight" format="dimension" />
+    <attr name="KwaiSeekBarLimitProgressText100" format="boolean" />
+    <attr name="KwaiSeekBarPaddingBottom" format="dimension" />
+    <attr name="KwaiSeekBarPaddingLeft" format="dimension" />
+    <attr name="KwaiSeekBarPaddingRight" format="dimension" />
+    <attr name="KwaiSeekBarPaddingTop" format="dimension" />
+    <attr name="KwaiSeekBarProgress" format="color" />
+    <attr name="KwaiSeekBarProgressTextColor" format="color" />
+    <attr name="KwaiSeekBarProgressTextMargin" format="dimension" />
+    <attr name="KwaiSeekBarProgressTextSize" format="dimension" />
+    <attr name="KwaiSeekBarRadius" format="dimension" />
+    <attr name="KwaiSeekBarShowProgressText" format="boolean" />
+    <attr name="KwaiSeekBarThumb" format="reference" />
+    <attr name="KwaiSeekBarWidth" format="dimension" />
+    <attr name="SharedValue" format="integer" />
+    <attr name="SharedValueId" format="reference" />
+    <attr name="actionBarDivider" format="reference" />
+    <attr name="actionBarItemBackground" format="reference" />
+    <attr name="actionBarPopupTheme" format="reference" />
+    <attr name="actionBarSize" format="dimension">
+        <enum name="wrap_content" value="0" />
+    </attr>
+    <attr name="actionBarSplitStyle" format="reference" />
+    <attr name="actionBarStyle" format="reference" />
+    <attr name="actionBarTabBarStyle" format="reference" />
+    <attr name="actionBarTabStyle" format="reference" />
+    <attr name="actionBarTabTextStyle" format="reference" />
+    <attr name="actionBarTheme" format="reference" />
+    <attr name="actionBarWidgetTheme" format="reference" />
+    <attr name="actionButtonStyle" format="reference" />
+    <attr name="actionDropDownStyle" format="reference" />
+    <attr name="actionLayout" format="reference" />
+    <attr name="actionMenuTextAppearance" format="reference" />
+    <attr name="actionMenuTextColor" format="color|reference" />
+    <attr name="actionModeBackground" format="reference" />
+    <attr name="actionModeCloseButtonStyle" format="reference" />
+    <attr name="actionModeCloseDrawable" format="reference" />
+    <attr name="actionModeCopyDrawable" format="reference" />
+    <attr name="actionModeCutDrawable" format="reference" />
+    <attr name="actionModeFindDrawable" format="reference" />
+    <attr name="actionModePasteDrawable" format="reference" />
+    <attr name="actionModePopupWindowStyle" format="reference" />
+    <attr name="actionModeSelectAllDrawable" format="reference" />
+    <attr name="actionModeShareDrawable" format="reference" />
+    <attr name="actionModeSplitBackground" format="reference" />
+    <attr name="actionModeStyle" format="reference" />
+    <attr name="actionModeWebSearchDrawable" format="reference" />
+    <attr name="actionOverflowButtonStyle" format="reference" />
+    <attr name="actionOverflowMenuStyle" format="reference" />
+    <attr name="actionProviderClass" format="string" />
+    <attr name="actionTextColorAlpha" format="float" />
+    <attr name="actionViewClass" format="string" />
+    <attr name="actionbarBackground" format="color" />
+    <attr name="actionbarDoScrollToTop" format="boolean" />
+    <attr name="actionbarHeight" format="dimension" />
+    <attr name="actionbarLeftButtonDoBackPressed" format="boolean" />
+    <attr name="actionbarTitleTextColor" format="color" />
+    <attr name="actionbarTitleTextSize" format="dimension" />
+    <attr name="activityChooserViewStyle" format="reference" />
+    <attr name="actualImageResource" format="reference" />
+    <attr name="actualImageScaleType">
+        <enum name="center" value="4" />
+        <enum name="centerCrop" value="6" />
+        <enum name="centerInside" value="5" />
+        <enum name="fitBottomStart" value="8" />
+        <enum name="fitCenter" value="2" />
+        <enum name="fitEnd" value="3" />
+        <enum name="fitStart" value="1" />
+        <enum name="fitXY" value="0" />
+        <enum name="focusCrop" value="7" />
+        <enum name="none" value="-1" />
+    </attr>
+    <attr name="actualImageUri" format="string" />
+    <attr name="actualScaleType">
+        <enum name="centerCrop" value="0" />
+        <enum name="fitCenter" value="1" />
+    </attr>
+    <attr name="adSize" format="string" />
+    <attr name="adSizes" format="string" />
+    <attr name="adUnitId" format="string" />
+    <attr name="adjust_view_button_bg" format="reference" />
+    <attr name="adjust_view_left_src" format="reference" />
+    <attr name="adjust_view_right_src" format="reference" />
+    <attr name="alertDialogButtonGroupStyle" format="reference" />
+    <attr name="alertDialogCenterButtons" format="boolean" />
+    <attr name="alertDialogStyle" format="reference" />
+    <attr name="alertDialogTheme" format="reference" />
+    <attr name="alignContent">
+        <enum name="center" value="2" />
+        <enum name="flex_end" value="1" />
+        <enum name="flex_start" value="0" />
+        <enum name="space_around" value="4" />
+        <enum name="space_between" value="3" />
+        <enum name="stretch" value="5" />
+    </attr>
+    <attr name="alignItems">
+        <enum name="baseline" value="3" />
+        <enum name="center" value="2" />
+        <enum name="flex_end" value="1" />
+        <enum name="flex_start" value="0" />
+        <enum name="stretch" value="4" />
+    </attr>
+    <attr name="allowStacking" format="boolean" />
+    <attr name="alpha" format="float" />
+    <attr name="alphabeticModifiers">
+        <flag name="ALT" value="0x2" />
+        <flag name="CTRL" value="0x1000" />
+        <flag name="FUNCTION" value="0x8" />
+        <flag name="META" value="0x10000" />
+        <flag name="SHIFT" value="0x1" />
+        <flag name="SYM" value="0x4" />
+    </attr>
+    <attr name="altSrc" format="reference" />
+    <attr name="always_marquee" format="boolean" />
+    <attr name="amplitudeRatio" format="float" />
+    <attr name="anchor">
+        <enum name="height" value="1" />
+        <enum name="width" value="0" />
+    </attr>
+    <attr name="anchorOffset" format="dimension" />
+    <attr name="anchorOffsetY" format="dimension" />
+    <attr name="aniStartDelayMs" format="integer" />
+    <attr name="animateCircleAngleTo">
+        <enum name="antiClockwise" value="3" />
+        <enum name="bestChoice" value="0" />
+        <enum name="clockwise" value="2" />
+        <enum name="closest" value="1" />
+        <enum name="constraint" value="4" />
+    </attr>
+    <attr name="animateRelativeTo" format="reference" />
+    <attr name="animationMode">
+        <enum name="fade" value="1" />
+        <enum name="slide" value="0" />
+    </attr>
+    <attr name="animation_duration" format="integer" />
+    <attr name="appBarLayoutStyle" format="reference" />
+    <attr name="appWidgetInnerRadius" format="dimension" />
+    <attr name="appWidgetPadding" format="dimension" />
+    <attr name="appWidgetRadius" format="dimension" />
+    <attr name="applyMotionScene" format="boolean" />
+    <attr name="arcMode">
+        <enum name="flip" value="2" />
+        <enum name="startHorizontal" value="1" />
+        <enum name="startVertical" value="0" />
+    </attr>
+    <attr name="arrowHeadLength" format="dimension" />
+    <attr name="arrowShaftLength" format="dimension" />
+    <attr name="arrow_color" format="color" />
+    <attr name="assetName" format="string" />
+    <attr name="attributeName" format="string" />
+    <attr name="autoCompleteMode">
+        <enum name="continuousVelocity" value="0" />
+        <enum name="spring" value="1" />
+    </attr>
+    <attr name="autoCompleteTextViewStyle" format="reference" />
+    <attr name="autoHintSize" format="boolean" />
+    <attr name="autoSetColor" format="boolean" />
+    <attr name="autoSizeMaxTextSize" format="dimension" />
+    <attr name="autoSizeMinTextSize" format="dimension" />
+    <attr name="autoSizePresetSizes" format="reference" />
+    <attr name="autoSizeStepGranularity" format="dimension" />
+    <attr name="autoSizeTextType">
+        <enum name="none" value="0" />
+        <enum name="uniform" value="1" />
+    </attr>
+    <attr name="autoTransition">
+        <enum name="animateToEnd" value="4" />
+        <enum name="animateToStart" value="3" />
+        <enum name="jumpToEnd" value="2" />
+        <enum name="jumpToStart" value="1" />
+        <enum name="none" value="0" />
+    </attr>
+    <attr name="auto_text_size" format="boolean" />
+    <attr name="averageTab" format="boolean" />
+    <attr name="backWaveColor" format="color" />
+    <attr name="background" format="reference" />
+    <attr name="backgroundColor" format="color" />
+    <attr name="backgroundImage" format="reference" />
+    <attr name="backgroundInsetBottom" format="dimension" />
+    <attr name="backgroundInsetEnd" format="dimension" />
+    <attr name="backgroundInsetStart" format="dimension" />
+    <attr name="backgroundInsetTop" format="dimension" />
+    <attr name="backgroundLineColor" format="color" />
+    <attr name="backgroundOverlayColorAlpha" format="float" />
+    <attr name="backgroundShadowColor" format="color" />
+    <attr name="backgroundShadowOffset" format="dimension" />
+    <attr name="backgroundShadowRadius" format="dimension" />
+    <attr name="backgroundSplit" format="color|reference" />
+    <attr name="backgroundStacked" format="color|reference" />
+    <attr name="backgroundTint" format="color" />
+    <attr name="backgroundTintMode">
+        <enum name="add" value="16" />
+        <enum name="multiply" value="14" />
+        <enum name="screen" value="15" />
+        <enum name="src_atop" value="9" />
+        <enum name="src_in" value="5" />
+        <enum name="src_over" value="3" />
+    </attr>
+    <attr name="background_light" format="color|reference" />
+    <attr name="background_night" format="color|reference" />
+    <attr name="badgeColor" format="color|reference" />
+    <attr name="badgeGravity">
+        <enum name="BOTTOM_END" value="8388693" />
+        <enum name="BOTTOM_START" value="8388691" />
+        <enum name="TOP_END" value="8388661" />
+        <enum name="TOP_START" value="8388659" />
+    </attr>
+    <attr name="badgeStyle" format="reference" />
+    <attr name="badgeTextColor" format="color" />
+    <attr name="bannerStyle" format="integer" />
+    <attr name="banner_auto_loop" format="boolean" />
+    <attr name="banner_backgroundTint" format="color" />
+    <attr name="banner_cornerRadius" format="dimension" />
+    <attr name="banner_indicator_gravity">
+        <enum name="center" value="1" />
+        <enum name="left" value="0" />
+        <enum name="right" value="2" />
+    </attr>
+    <attr name="banner_indicator_height" format="dimension" />
+    <attr name="banner_indicator_margin" format="dimension" />
+    <attr name="banner_indicator_marginBottom" format="dimension" />
+    <attr name="banner_indicator_marginLeft" format="dimension" />
+    <attr name="banner_indicator_marginRight" format="dimension" />
+    <attr name="banner_indicator_marginTop" format="dimension" />
+    <attr name="banner_indicator_normal_color" format="color|reference" />
+    <attr name="banner_indicator_normal_width" format="dimension" />
+    <attr name="banner_indicator_radius" format="dimension" />
+    <attr name="banner_indicator_selected_color" format="color|reference" />
+    <attr name="banner_indicator_selected_width" format="dimension" />
+    <attr name="banner_indicator_space" format="dimension" />
+    <attr name="banner_infinite_loop" format="boolean" />
+    <attr name="banner_loop_time" format="integer" />
+    <attr name="banner_orientation">
+        <enum name="horizontal" value="0" />
+        <enum name="vertical" value="1" />
+    </attr>
+    <attr name="banner_radius" format="dimension" />
+    <attr name="banner_searchIcon" format="reference" />
+    <attr name="banner_showIcon" format="boolean" />
+    <attr name="banner_switcherInterval" format="integer" />
+    <attr name="banner_textColor" format="color" />
+    <attr name="banner_textSize" format="dimension" />
+    <attr name="barLength" format="dimension" />
+    <attr name="bar_size" format="dimension|reference" />
+    <attr name="barrierAllowsGoneWidgets" format="boolean" />
+    <attr name="barrierDirection">
+        <enum name="bottom" value="3" />
+        <enum name="end" value="6" />
+        <enum name="left" value="0" />
+        <enum name="right" value="1" />
+        <enum name="start" value="5" />
+        <enum name="top" value="2" />
+    </attr>
+    <attr name="barrierMargin" format="dimension" />
+    <attr name="base_line_height" format="dimension" />
+    <attr name="baseline_offset" format="dimension" />
+    <attr name="behavior_autoHide" format="boolean" />
+    <attr name="behavior_autoShrink" format="boolean" />
+    <attr name="behavior_draggable" format="boolean" />
+    <attr name="behavior_expandedOffset" format="dimension|reference" />
+    <attr name="behavior_fitToContents" format="boolean" />
+    <attr name="behavior_halfExpandedRatio" format="float|reference" />
+    <attr name="behavior_hideable" format="boolean" />
+    <attr name="behavior_overlapTop" format="dimension" />
+    <attr name="behavior_peekHeight" format="dimension">
+        <enum name="auto" value="-1" />
+    </attr>
+    <attr name="behavior_saveFlags">
+        <flag name="all" value="-1" />
+        <flag name="fitToContents" value="0x2" />
+        <flag name="hideable" value="0x4" />
+        <flag name="none" value="0" />
+        <flag name="peekHeight" value="0x1" />
+        <flag name="skipCollapsed" value="0x8" />
+    </attr>
+    <attr name="behavior_skipCollapsed" format="boolean" />
+    <attr name="behindWaveColor" format="color" />
+    <attr name="bgColorWheel" format="reference" />
+    <attr name="blendSrc" format="reference" />
+    <attr name="blurOverlayColor" format="color" />
+    <attr name="blurRadius" format="integer" />
+    <attr name="borderColor" format="color|reference" />
+    <attr name="borderRound" format="dimension" />
+    <attr name="borderRoundPercent" format="float" />
+    <attr name="borderWidth" format="dimension|reference" />
+    <attr name="borderlessButtonStyle" format="reference" />
+    <attr name="bottomAppBarStyle" format="reference" />
+    <attr name="bottomEnabled" format="boolean" />
+    <attr name="bottomLeftEnabled" format="boolean" />
+    <attr name="bottomLeftRadius" format="dimension" />
+    <attr name="bottomNavigationStyle" format="reference" />
+    <attr name="bottomRightEnabled" format="boolean" />
+    <attr name="bottomRightRadius" format="dimension" />
+    <attr name="bottomSheetDialogTheme" format="reference" />
+    <attr name="bottomSheetStyle" format="reference" />
+    <attr name="bottom_text_size" format="reference" />
+    <attr name="boxBackgroundColor" format="color" />
+    <attr name="boxBackgroundMode">
+        <enum name="filled" value="1" />
+        <enum name="none" value="0" />
+        <enum name="outline" value="2" />
+    </attr>
+    <attr name="boxCollapsedPaddingTop" format="dimension" />
+    <attr name="boxCornerRadiusBottomEnd" format="dimension" />
+    <attr name="boxCornerRadiusBottomStart" format="dimension" />
+    <attr name="boxCornerRadiusTopEnd" format="dimension" />
+    <attr name="boxCornerRadiusTopStart" format="dimension" />
+    <attr name="boxStrokeColor" format="color" />
+    <attr name="boxStrokeErrorColor" format="color" />
+    <attr name="boxStrokeWidth" format="dimension" />
+    <attr name="boxStrokeWidthFocused" format="dimension" />
+    <attr name="brightness" format="float" />
+    <attr name="bubbleArrowIcon" format="reference" />
+    <attr name="bubbleBackgroundColor" format="color|reference" />
+    <attr name="bubbleDirection">
+        <enum name="bottom" value="3" />
+        <enum name="left" value="0" />
+        <enum name="right" value="2" />
+        <enum name="top" value="1" />
+    </attr>
+    <attr name="bubbleLayoutRadius" format="dimension" />
+    <attr name="bubbleTextColor" format="color|reference" />
+    <attr name="bubbleTextFontToken" format="reference" />
+    <attr name="bubbleTextSize" format="dimension|reference" />
+    <attr name="buttonBackground" format="reference" />
+    <attr name="buttonBarButtonStyle" format="reference" />
+    <attr name="buttonBarNegativeButtonStyle" format="reference" />
+    <attr name="buttonBarNeutralButtonStyle" format="reference" />
+    <attr name="buttonBarPositiveButtonStyle" format="reference" />
+    <attr name="buttonBarStyle" format="reference" />
+    <attr name="buttonBgColor" format="reference" />
+    <attr name="buttonBorderColor" format="reference" />
+    <attr name="buttonBorderWidth" format="dimension|reference" />
+    <attr name="buttonCompat" format="reference" />
+    <attr name="buttonCornerRadius" format="dimension|reference" />
+    <attr name="buttonDrawable" format="reference" />
+    <attr name="buttonGravity">
+        <flag name="bottom" value="0x50" />
+        <flag name="center_vertical" value="0x10" />
+        <flag name="top" value="0x30" />
+    </attr>
+    <attr name="buttonIconDimen" format="dimension" />
+    <attr name="buttonLayoutGap" format="dimension|reference" />
+    <attr name="buttonLayoutHeight" format="dimension|reference" />
+    <attr name="buttonLayoutOrientation" format="integer" />
+    <attr name="buttonLayoutPaddingLeftRight" format="reference" />
+    <attr name="buttonLayoutTopMargin" format="dimension|reference" />
+    <attr name="buttonPanelSideLayout" format="reference" />
+    <attr name="buttonPressAlpha" format="float" />
+    <attr name="buttonPressBgColor" format="reference" />
+    <attr name="buttonSize" format="reference">
+        <enum name="icon_only" value="2" />
+        <enum name="standard" value="0" />
+        <enum name="wide" value="1" />
+    </attr>
+    <attr name="buttonStyle" format="reference" />
+    <attr name="buttonStyleSmall" format="reference" />
+    <attr name="buttonText" format="string" />
+    <attr name="buttonTextColor" format="reference" />
+    <attr name="buttonTextFontToken" format="reference" />
+    <attr name="buttonTint" format="color" />
+    <attr name="buttonTintMode">
+        <enum name="add" value="16" />
+        <enum name="multiply" value="14" />
+        <enum name="screen" value="15" />
+        <enum name="src_atop" value="9" />
+        <enum name="src_in" value="5" />
+        <enum name="src_over" value="3" />
+    </attr>
+    <attr name="buttonTopMargin" format="reference" />
+    <attr name="can_use_surface" format="boolean" />
+    <attr name="cancelChildOnFirstOverScroll" format="boolean" />
+    <attr name="cardBackgroundColor" format="color" />
+    <attr name="cardBackgroundColor_light" format="color|reference" />
+    <attr name="cardBackgroundColor_night" format="color|reference" />
+    <attr name="cardCornerRadius" format="dimension" />
+    <attr name="cardElevation" format="dimension" />
+    <attr name="cardForegroundColor" format="color" />
+    <attr name="cardMaxElevation" format="dimension" />
+    <attr name="cardPreventCornerOverlap" format="boolean" />
+    <attr name="cardUseCompatPadding" format="boolean" />
+    <attr name="cardViewStyle" format="reference" />
+    <attr name="carousel_backwardTransition" format="reference" />
+    <attr name="carousel_emptyViewsBehavior">
+        <enum name="gone" value="8" />
+        <enum name="invisible" value="4" />
+    </attr>
+    <attr name="carousel_firstView" format="reference" />
+    <attr name="carousel_forwardTransition" format="reference" />
+    <attr name="carousel_infinite" format="boolean" />
+    <attr name="carousel_nextState" format="reference" />
+    <attr name="carousel_previousState" format="reference" />
+    <attr name="carousel_touchUpMode">
+        <enum name="carryVelocity" value="2" />
+        <enum name="immediateStop" value="1" />
+    </attr>
+    <attr name="carousel_touchUp_dampeningFactor" format="float" />
+    <attr name="carousel_touchUp_velocityThreshold" format="float" />
+    <attr name="centerColor" format="color" />
+    <attr name="centered" format="boolean" />
+    <attr name="cerv_enableBottomFadingEdge" format="boolean" />
+    <attr name="cerv_enableLeftFadingEdge" format="boolean" />
+    <attr name="cerv_enableRightFadingEdge" format="boolean" />
+    <attr name="cerv_enableTopFadingEdge" format="boolean" />
+    <attr name="chainUseRtl" format="boolean" />
+    <attr name="checkColor" format="color" />
+    <attr name="checkImageRes" format="reference" />
+    <attr name="checkboxStyle" format="reference" />
+    <attr name="checkedButton" format="reference" />
+    <attr name="checkedChip" format="reference" />
+    <attr name="checkedIcon" format="reference" />
+    <attr name="checkedIconEnabled" format="boolean" />
+    <attr name="checkedIconMargin" format="dimension" />
+    <attr name="checkedIconSize" format="dimension" />
+    <attr name="checkedIconTint" format="color" />
+    <attr name="checkedIconVisible" format="boolean" />
+    <attr name="checkedTextViewStyle" format="reference" />
+    <attr name="chipBackgroundColor" format="color" />
+    <attr name="chipCornerRadius" format="dimension" />
+    <attr name="chipEndPadding" format="dimension" />
+    <attr name="chipGroupStyle" format="reference" />
+    <attr name="chipIcon" format="reference" />
+    <attr name="chipIconEnabled" format="boolean" />
+    <attr name="chipIconSize" format="dimension" />
+    <attr name="chipIconTint" format="color" />
+    <attr name="chipIconVisible" format="boolean" />
+    <attr name="chipMinHeight" format="dimension" />
+    <attr name="chipMinTouchTargetSize" format="dimension" />
+    <attr name="chipSpacing" format="dimension" />
+    <attr name="chipSpacingHorizontal" format="dimension" />
+    <attr name="chipSpacingVertical" format="dimension" />
+    <attr name="chipStandaloneStyle" format="reference" />
+    <attr name="chipStartPadding" format="dimension" />
+    <attr name="chipStrokeColor" format="color" />
+    <attr name="chipStrokeWidth" format="dimension" />
+    <attr name="chipStyle" format="reference" />
+    <attr name="chipSurfaceColor" format="color" />
+    <attr name="ci_animator" format="reference" />
+    <attr name="ci_animator_reverse" format="reference" />
+    <attr name="ci_drawable" format="reference" />
+    <attr name="ci_drawable_unselected" format="reference" />
+    <attr name="ci_gravity">
+        <flag name="bottom" value="0x50" />
+        <flag name="center" value="0x11" />
+        <flag name="center_horizontal" value="0x1" />
+        <flag name="center_vertical" value="0x10" />
+        <flag name="clip_horizontal" value="0x8" />
+        <flag name="clip_vertical" value="0x80" />
+        <flag name="end" value="0x800005" />
+        <flag name="fill" value="0x77" />
+        <flag name="fill_horizontal" value="0x7" />
+        <flag name="fill_vertical" value="0x70" />
+        <flag name="left" value="0x3" />
+        <flag name="right" value="0x5" />
+        <flag name="start" value="0x800003" />
+        <flag name="top" value="0x30" />
+    </attr>
+    <attr name="ci_height" format="dimension" />
+    <attr name="ci_margin" format="dimension" />
+    <attr name="ci_max_length" format="dimension" />
+    <attr name="ci_orientation">
+        <enum name="horizontal" value="0" />
+        <enum name="vertical" value="1" />
+    </attr>
+    <attr name="ci_width" format="dimension" />
+    <attr name="circleCrop" format="boolean" />
+    <attr name="circleFillColor" format="color" />
+    <attr name="circleMagin" format="dimension" />
+    <attr name="circleNumberBgBadge" format="boolean" />
+    <attr name="circleRadius" format="dimension" />
+    <attr name="circularProgressIndicatorStyle" format="reference" />
+    <attr name="circularflow_angles" format="string" />
+    <attr name="circularflow_defaultAngle" format="float" />
+    <attr name="circularflow_defaultRadius" format="dimension" />
+    <attr name="circularflow_radiusInDP" format="string" />
+    <attr name="circularflow_viewCenter" format="reference" />
+    <attr name="clearsTag" format="reference" />
+    <attr name="clickAction">
+        <flag name="jumpToEnd" value="0x100" />
+        <flag name="jumpToStart" value="0x1000" />
+        <flag name="toggle" value="0x11" />
+        <flag name="transitionToEnd" value="0x1" />
+        <flag name="transitionToStart" value="0x10" />
+    </attr>
+    <attr name="clipBackground" format="boolean" />
+    <attr name="clipPadding" format="dimension" />
+    <attr name="clip_background" format="boolean" />
+    <attr name="clockFaceBackgroundColor" format="color" />
+    <attr name="clockHandColor" format="color" />
+    <attr name="clockIcon" format="reference" />
+    <attr name="clockNumberTextColor" format="color" />
+    <attr name="closeIcon" format="reference" />
+    <attr name="closeIconEnabled" format="boolean" />
+    <attr name="closeIconEndPadding" format="dimension" />
+    <attr name="closeIconSize" format="dimension" />
+    <attr name="closeIconStartPadding" format="dimension" />
+    <attr name="closeIconTint" format="color" />
+    <attr name="closeIconVisible" format="boolean" />
+    <attr name="closeItemLayout" format="reference" />
+    <attr name="collapseContentDescription" format="string" />
+    <attr name="collapseIcon" format="reference" />
+    <attr name="collapseShow" format="boolean" />
+    <attr name="collapseText" format="string" />
+    <attr name="collapsedSize" format="dimension" />
+    <attr name="collapsedTitleGravity">
+        <flag name="bottom" value="0x50" />
+        <flag name="center" value="0x11" />
+        <flag name="center_horizontal" value="0x1" />
+        <flag name="center_vertical" value="0x10" />
+        <flag name="end" value="0x800005" />
+        <flag name="fill_vertical" value="0x70" />
+        <flag name="left" value="0x3" />
+        <flag name="right" value="0x5" />
+        <flag name="start" value="0x800003" />
+        <flag name="top" value="0x30" />
+    </attr>
+    <attr name="collapsedTitleTextAppearance" format="reference" />
+    <attr name="collapsingToolbarLayoutStyle" format="reference" />
+    <attr name="color" format="color" />
+    <attr name="color1" format="color" />
+    <attr name="color2" format="color" />
+    <attr name="colorAccent" format="color" />
+    <attr name="colorBackgroundFloating" format="color" />
+    <attr name="colorButtonNormal" format="color" />
+    <attr name="colorButtonText" format="color" />
+    <attr name="colorControlActivated" format="color" />
+    <attr name="colorControlHighlight" format="color" />
+    <attr name="colorControlNormal" format="color" />
+    <attr name="colorError" format="color|reference" />
+    <attr name="colorOnBackground" />
+    <attr name="colorOnError" format="color" />
+    <attr name="colorOnPrimary" format="color" />
+    <attr name="colorOnPrimarySurface" format="color" />
+    <attr name="colorOnSecondary" format="color" />
+    <attr name="colorOnSurface" format="color" />
+    <attr name="colorPrimary" format="color" />
+    <attr name="colorPrimaryDark" format="color" />
+    <attr name="colorPrimarySurface" format="color" />
+    <attr name="colorPrimaryVariant" format="color" />
+    <attr name="colorScheme" format="reference">
+        <enum name="auto" value="2" />
+        <enum name="dark" value="0" />
+        <enum name="light" value="1" />
+    </attr>
+    <attr name="colorSecondary" format="color" />
+    <attr name="colorSecondaryVariant" format="color" />
+    <attr name="colorSubText" format="color" />
+    <attr name="colorSurface" format="color" />
+    <attr name="colorSwitchThumbNormal" format="color" />
+    <attr name="colorText" format="color" />
+    <attr name="com_facebook_auxiliary_view_position">
+        <enum name="bottom" value="0" />
+        <enum name="inline" value="1" />
+        <enum name="top" value="2" />
+    </attr>
+    <attr name="com_facebook_confirm_logout" format="boolean" />
+    <attr name="com_facebook_foreground_color" format="color" />
+    <attr name="com_facebook_horizontal_alignment">
+        <enum name="center" value="0" />
+        <enum name="left" value="1" />
+        <enum name="right" value="2" />
+    </attr>
+    <attr name="com_facebook_is_cropped" format="boolean" />
+    <attr name="com_facebook_login_button_radius" format="dimension" />
+    <attr name="com_facebook_login_button_transparency" format="integer" />
+    <attr name="com_facebook_login_text" format="string" />
+    <attr name="com_facebook_logout_text" format="string" />
+    <attr name="com_facebook_object_id" format="string" />
+    <attr name="com_facebook_object_type">
+        <enum name="open_graph" value="1" />
+        <enum name="page" value="2" />
+        <enum name="unknown" value="0" />
+    </attr>
+    <attr name="com_facebook_preset_size">
+        <enum name="large" value="-4" />
+        <enum name="normal" value="-3" />
+        <enum name="small" value="-2" />
+    </attr>
+    <attr name="com_facebook_style">
+        <enum name="box_count" value="2" />
+        <enum name="button" value="1" />
+        <enum name="standard" value="0" />
+    </attr>
+    <attr name="com_facebook_tooltip_mode">
+        <enum name="automatic" value="0" />
+        <enum name="display_always" value="1" />
+        <enum name="never_display" value="2" />
+    </attr>
+    <attr name="commitIcon" format="reference" />
+    <attr name="config_height" format="dimension|reference" />
+    <attr name="config_marginBottom" format="dimension|reference" />
+    <attr name="config_marginEnd" format="dimension|reference" />
+    <attr name="config_marginHorizontal" format="dimension|reference" />
+    <attr name="config_marginStart" format="dimension|reference" />
+    <attr name="config_marginTop" format="dimension|reference" />
+    <attr name="config_marginVertical" format="dimension|reference" />
+    <attr name="config_paddingBottom" format="dimension|reference" />
+    <attr name="config_paddingEnd" format="dimension|reference" />
+    <attr name="config_paddingHorizontal" format="dimension|reference" />
+    <attr name="config_paddingStart" format="dimension|reference" />
+    <attr name="config_paddingTop" format="dimension|reference" />
+    <attr name="config_paddingVertical" format="dimension|reference" />
+    <attr name="config_pstsTabPaddingLeftRight" format="dimension|reference" />
+    <attr name="config_textSize" format="dimension|reference" />
+    <attr name="config_width" format="dimension|reference" />
+    <attr name="constraintMaxHeight" format="dimension|reference" />
+    <attr name="constraintMinHeight" format="dimension|reference" />
+    <attr name="constraintSet" format="reference" />
+    <attr name="constraintSetEnd" format="reference" />
+    <attr name="constraintSetStart" format="reference" />
+    <attr name="constraint_referenced_ids" format="string" />
+    <attr name="constraint_referenced_tags" format="string" />
+    <attr name="constraints" format="reference" />
+    <attr name="content" format="reference" />
+    <attr name="contentBackground" format="color" />
+    <attr name="contentDescription" format="string" />
+    <attr name="contentInsetEnd" format="dimension" />
+    <attr name="contentInsetEndWithActions" format="dimension" />
+    <attr name="contentInsetLeft" format="dimension" />
+    <attr name="contentInsetRight" format="dimension" />
+    <attr name="contentInsetStart" format="dimension" />
+    <attr name="contentInsetStartWithNavigation" format="dimension" />
+    <attr name="contentPadding" format="dimension" />
+    <attr name="contentPaddingBottom" format="dimension" />
+    <attr name="contentPaddingEnd" format="dimension" />
+    <attr name="contentPaddingLeft" format="dimension" />
+    <attr name="contentPaddingRight" format="dimension" />
+    <attr name="contentPaddingStart" format="dimension" />
+    <attr name="contentPaddingTop" format="dimension" />
+    <attr name="contentScrim" format="color" />
+    <attr name="content_margin_left_percent" format="float" />
+    <attr name="contextAreaText" format="string" />
+    <attr name="contextAreaTextSize" format="dimension" />
+    <attr name="contrast" format="float" />
+    <attr name="controlBackground" format="reference" />
+    <attr name="coordinatorLayoutStyle" format="reference" />
+    <attr name="corner" format="dimension" />
+    <attr name="cornerFamily">
+        <enum name="cut" value="1" />
+        <enum name="rounded" value="0" />
+    </attr>
+    <attr name="cornerFamilyBottomLeft">
+        <enum name="cut" value="1" />
+        <enum name="rounded" value="0" />
+    </attr>
+    <attr name="cornerFamilyBottomRight">
+        <enum name="cut" value="1" />
+        <enum name="rounded" value="0" />
+    </attr>
+    <attr name="cornerFamilyTopLeft">
+        <enum name="cut" value="1" />
+        <enum name="rounded" value="0" />
+    </attr>
+    <attr name="cornerFamilyTopRight">
+        <enum name="cut" value="1" />
+        <enum name="rounded" value="0" />
+    </attr>
+    <attr name="cornerRadius" format="dimension" />
+    <attr name="cornerRadiusBL" format="dimension" />
+    <attr name="cornerRadiusBR" format="dimension" />
+    <attr name="cornerRadiusTL" format="dimension" />
+    <attr name="cornerRadiusTR" format="dimension" />
+    <attr name="cornerSize" format="dimension|fraction" />
+    <attr name="cornerSizeBottomLeft" format="dimension|fraction" />
+    <attr name="cornerSizeBottomRight" format="dimension|fraction" />
+    <attr name="cornerSizeTopLeft" format="dimension|fraction" />
+    <attr name="cornerSizeTopRight" format="dimension|fraction" />
+    <attr name="countPerLine" format="integer" />
+    <attr name="counterEnabled" format="boolean" />
+    <attr name="counterMaxLength" format="integer" />
+    <attr name="counterOverflowTextAppearance" format="reference" />
+    <attr name="counterOverflowTextColor" format="reference" />
+    <attr name="counterTextAppearance" format="reference" />
+    <attr name="counterTextColor" format="reference" />
+    <attr name="cpColorResource" format="reference" />
+    <attr name="cpListScrollable" format="boolean" />
+    <attr name="cpRectangleBg" format="boolean" />
+    <attr name="cpRectangleCorner" format="boolean" />
+    <attr name="cpStrokeForHeader" format="boolean" />
+    <attr name="cpp_page_height" format="dimension" />
+    <attr name="cpp_page_padding_start" format="dimension" />
+    <attr name="cpp_show_divider" format="boolean" />
+    <attr name="cpp_tab_height" format="dimension" />
+    <attr name="cpp_tab_indicator_color" format="color" />
+    <attr name="cpp_tab_padding_start" format="integer" />
+    <attr name="cpp_tab_select_textColor" format="color" />
+    <attr name="cpp_tab_text_size" format="dimension" />
+    <attr name="cpp_tab_un_select_textColor" format="color" />
+    <attr name="crossfade" format="float" />
+    <attr name="currentState" format="reference" />
+    <attr name="cursorLineColor" format="color" />
+    <attr name="cursorLineWidth" format="dimension" />
+    <attr name="curveFit">
+        <enum name="linear" value="1" />
+        <enum name="spline" value="0" />
+    </attr>
+    <attr name="curveLineColor" format="color" />
+    <attr name="curveLineWidth" format="dimension" />
+    <attr name="curveSpeedTextColor" format="color" />
+    <attr name="curveSpeedTextPaddingLeft" format="dimension" />
+    <attr name="curveSpeedTextSize" format="dimension" />
+    <attr name="customBoolean" format="boolean" />
+    <attr name="customColorDrawableValue" format="color" />
+    <attr name="customColorValue" format="color" />
+    <attr name="customDimension" format="dimension" />
+    <attr name="customFloatValue" format="float" />
+    <attr name="customIntegerValue" format="integer" />
+    <attr name="customItemBg" format="color" />
+    <attr name="customItemHeight" format="dimension" />
+    <attr name="customNavigationLayout" format="reference" />
+    <attr name="customPixelDimension" format="dimension" />
+    <attr name="customReference" format="reference" />
+    <attr name="customSpeed" format="float" />
+    <attr name="customStringValue" format="string" />
+    <attr name="customTextColor" format="color" />
+    <attr name="customTextSize" format="dimension" />
+    <attr name="dashSolidLineLength" format="dimension" />
+    <attr name="dashTransparentLineLength" format="dimension" />
+    <attr name="dayInvalidStyle" format="reference" />
+    <attr name="daySelectedStyle" format="reference" />
+    <attr name="dayStyle" format="reference" />
+    <attr name="dayTodayStyle" format="reference" />
+    <attr name="defaultColor" format="color" />
+    <attr name="defaultDuration" format="integer" />
+    <attr name="defaultQueryHint" format="string" />
+    <attr name="defaultState" format="reference" />
+    <attr name="delay_measure_id" format="reference" />
+    <attr name="deltaPolarAngle" format="float" />
+    <attr name="deltaPolarRadius" format="float" />
+    <attr name="deriveConstraintsFrom" format="reference" />
+    <attr name="descTextColor" format="reference" />
+    <attr name="dg_sticky_space" format="dimension" />
+    <attr name="dg_sticky_type" format="integer">
+        <enum name="LEFT" value="1" />
+        <enum name="LEFT_RIGHT" value="3" />
+        <enum name="NONE" value="0" />
+        <enum name="RIGHT" value="2" />
+    </attr>
+    <attr name="dialogBg" format="reference" />
+    <attr name="dialogCornerRadius" format="dimension" />
+    <attr name="dialogPaddingBottom" format="dimension" />
+    <attr name="dialogPaddingLeftRight" format="dimension" />
+    <attr name="dialogPreferredPadding" format="dimension" />
+    <attr name="dialogTheme" format="reference" />
+    <attr name="diameter" format="dimension|reference" />
+    <attr name="displayOptions">
+        <flag name="disableHome" value="0x20" />
+        <flag name="homeAsUp" value="0x4" />
+        <flag name="none" value="0" />
+        <flag name="showCustom" value="0x10" />
+        <flag name="showHome" value="0x2" />
+        <flag name="showTitle" value="0x8" />
+        <flag name="useLogo" value="0x1" />
+    </attr>
+    <attr name="divider" format="reference" />
+    <attr name="dividerColor" format="color" />
+    <attr name="dividerColorWheel" format="color|reference" />
+    <attr name="dividerDrawable" format="reference" />
+    <attr name="dividerDrawableHorizontal" format="reference" />
+    <attr name="dividerDrawableVertical" format="reference" />
+    <attr name="dividerHorizontal" format="reference" />
+    <attr name="dividerMargin" format="dimension" />
+    <attr name="dividerPadding" format="dimension" />
+    <attr name="dividerVertical" format="reference" />
+    <attr name="donut_background_color" format="color" />
+    <attr name="donut_circle_starting_degree" format="integer" />
+    <attr name="donut_finished_color" format="color" />
+    <attr name="donut_finished_stroke_width" format="dimension" />
+    <attr name="donut_inner_bottom_text" format="string" />
+    <attr name="donut_inner_bottom_text_color" format="color" />
+    <attr name="donut_inner_bottom_text_size" format="dimension" />
+    <attr name="donut_inner_drawable" format="reference" />
+    <attr name="donut_max" format="integer" />
+    <attr name="donut_prefix_text" format="string" />
+    <attr name="donut_progress" format="float" />
+    <attr name="donut_progress_text_format" format="string" />
+    <attr name="donut_show_text" format="boolean" />
+    <attr name="donut_suffix_text" format="string" />
+    <attr name="donut_text" format="string" />
+    <attr name="donut_text_color" format="color" />
+    <attr name="donut_text_size" format="dimension" />
+    <attr name="donut_unfinished_color" format="color" />
+    <attr name="donut_unfinished_stroke_width" format="dimension" />
+    <attr name="dotDistanceX" format="dimension" />
+    <attr name="dotRequired" format="boolean" />
+    <attr name="downsampleFactor" format="integer" />
+    <attr name="dragDirection">
+        <enum name="dragAnticlockwise" value="7" />
+        <enum name="dragClockwise" value="6" />
+        <enum name="dragDown" value="1" />
+        <enum name="dragEnd" value="5" />
+        <enum name="dragLeft" value="2" />
+        <enum name="dragRight" value="3" />
+        <enum name="dragStart" value="4" />
+        <enum name="dragUp" value="0" />
+    </attr>
+    <attr name="dragScale" format="float" />
+    <attr name="dragThreshold" format="float" />
+    <attr name="drawPath">
+        <enum name="asConfigured" value="4" />
+        <enum name="deltaRelative" value="3" />
+        <enum name="none" value="0" />
+        <enum name="path" value="1" />
+        <enum name="pathRelative" value="2" />
+        <enum name="rectangles" value="5" />
+    </attr>
+    <attr name="drawableBottomCompat" format="reference" />
+    <attr name="drawableEndCompat" format="reference" />
+    <attr name="drawableLeftCompat" format="reference" />
+    <attr name="drawableRightCompat" format="reference" />
+    <attr name="drawableSize" format="dimension" />
+    <attr name="drawableStartCompat" format="reference" />
+    <attr name="drawableStart_light" format="color|reference" />
+    <attr name="drawableStart_night" format="color|reference" />
+    <attr name="drawableTint" format="color" />
+    <attr name="drawableTintMode">
+        <enum name="add" value="16" />
+        <enum name="multiply" value="14" />
+        <enum name="screen" value="15" />
+        <enum name="src_atop" value="9" />
+        <enum name="src_in" value="5" />
+        <enum name="src_over" value="3" />
+    </attr>
+    <attr name="drawableTopCompat" format="reference" />
+    <attr name="drawerArrowStyle" format="reference" />
+    <attr name="dropDownListViewStyle" format="reference" />
+    <attr name="dropdownListPreferredItemHeight" format="dimension" />
+    <attr name="dtf_face_background_color" format="integer" />
+    <attr name="dtf_face_color_bg_width" format="dimension" />
+    <attr name="dtf_face_end_angle" format="integer" />
+    <attr name="dtf_face_gradient_color_end" format="color" />
+    <attr name="dtf_face_gradient_color_start" format="color" />
+    <attr name="dtf_face_max" format="integer" />
+    <attr name="dtf_face_progress_shader" format="boolean" />
+    <attr name="dtf_face_round_color" format="color" />
+    <attr name="dtf_face_round_progress_color" format="color" />
+    <attr name="dtf_face_round_width" format="dimension" />
+    <attr name="dtf_face_start_angle" format="integer" />
+    <attr name="dtf_face_style">
+        <enum name="ZFACE_FILL" value="1" />
+        <enum name="ZFACE_STROKE" value="0" />
+    </attr>
+    <attr name="dtf_face_text_color" format="color" />
+    <attr name="dtf_face_text_is_displayable" format="boolean" />
+    <attr name="dtf_face_text_size" format="dimension" />
+    <attr name="dtf_face_use_xml" format="boolean" />
+    <attr name="duration" format="integer" />
+    <attr name="edge_left_width" format="dimension" />
+    <attr name="edge_position">
+        <flag name="bottom" value="0x2" />
+        <flag name="left" value="0x4" />
+        <flag name="right" value="0x8" />
+        <flag name="top" value="0x1" />
+    </attr>
+    <attr name="edge_right_width" format="dimension" />
+    <attr name="edge_width" format="dimension" />
+    <attr name="editTextBackground" format="reference" />
+    <attr name="editTextColor" format="color|reference" />
+    <attr name="editTextStyle" format="reference" />
+    <attr name="elevation" format="dimension" />
+    <attr name="elevationOverlayColor" format="color" />
+    <attr name="elevationOverlayEnabled" format="boolean" />
+    <attr name="emptyButtonStyle" format="reference" />
+    <attr name="emptyIconHeight" format="reference" />
+    <attr name="emptyIconWidth" format="reference" />
+    <attr name="emptyStatus">
+        <enum name="status_empty" value="0" />
+        <enum name="status_failed" value="3" />
+        <enum name="status_failed_network_error" value="1" />
+        <enum name="status_failed_network_error_half" value="5" />
+        <enum name="status_failed_server_error" value="2" />
+        <enum name="status_failed_without_retry" value="4" />
+    </attr>
+    <attr name="emptyStatusButton" format="string" />
+    <attr name="emptyStatusDesc" format="string" />
+    <attr name="emptyStatusIcon" format="reference" />
+    <attr name="empty_clickable" format="boolean" />
+    <attr name="empty_layout" format="reference" />
+    <attr name="empty_text" format="reference" />
+    <attr name="enableAlphaChange" format="boolean" />
+    <attr name="enableBgCover" format="boolean" />
+    <attr name="enableEdgeToEdge" format="boolean" />
+    <attr name="enableLayoutCache" format="boolean" />
+    <attr name="enableTabIndicator" format="boolean" />
+    <attr name="enable_seekbar_opt" format="boolean" />
+    <attr name="endColor" format="color" />
+    <attr name="endIconCheckable" format="boolean" />
+    <attr name="endIconContentDescription" format="string" />
+    <attr name="endIconDrawable" format="reference" />
+    <attr name="endIconMode">
+        <enum name="clear_text" value="2" />
+        <enum name="custom" value="-1" />
+        <enum name="dropdown_menu" value="3" />
+        <enum name="none" value="0" />
+        <enum name="password_toggle" value="1" />
+    </attr>
+    <attr name="endIconTint" format="color" />
+    <attr name="endIconTintMode">
+        <enum name="multiply" value="14" />
+        <enum name="screen" value="15" />
+        <enum name="src_atop" value="9" />
+        <enum name="src_in" value="5" />
+        <enum name="src_over" value="3" />
+    </attr>
+    <attr name="endSetText" format="string" />
+    <attr name="enforceMaterialTheme" format="boolean" />
+    <attr name="enforceTextAppearance" format="boolean" />
+    <attr name="ensureMinTouchTargetSize" format="boolean" />
+    <attr name="errorContentDescription" format="string" />
+    <attr name="errorEnabled" format="boolean" />
+    <attr name="errorIconDrawable" format="reference" />
+    <attr name="errorIconTint" format="reference" />
+    <attr name="errorIconTintMode">
+        <enum name="multiply" value="14" />
+        <enum name="screen" value="15" />
+        <enum name="src_atop" value="9" />
+        <enum name="src_in" value="5" />
+        <enum name="src_over" value="3" />
+    </attr>
+    <attr name="errorTextAppearance" format="reference" />
+    <attr name="errorTextColor" format="color" />
+    <attr name="error_layout" format="reference" />
+    <attr name="exampleColor" format="color" />
+    <attr name="exampleDimension" format="dimension" />
+    <attr name="exampleDrawable" format="color|reference" />
+    <attr name="exampleString" format="string" />
+    <attr name="excludeWidth" format="dimension" />
+    <attr name="expandActivityOverflowButtonDrawable" format="reference" />
+    <attr name="expandHeight" format="dimension" />
+    <attr name="expandText" format="string" />
+    <attr name="expanded" format="boolean" />
+    <attr name="expandedHintEnabled" format="boolean" />
+    <attr name="expandedTitleGravity">
+        <flag name="bottom" value="0x50" />
+        <flag name="center" value="0x11" />
+        <flag name="center_horizontal" value="0x1" />
+        <flag name="center_vertical" value="0x10" />
+        <flag name="end" value="0x800005" />
+        <flag name="fill_vertical" value="0x70" />
+        <flag name="left" value="0x3" />
+        <flag name="right" value="0x5" />
+        <flag name="start" value="0x800003" />
+        <flag name="top" value="0x30" />
+    </attr>
+    <attr name="expandedTitleMargin" format="dimension" />
+    <attr name="expandedTitleMarginBottom" format="dimension" />
+    <attr name="expandedTitleMarginEnd" format="dimension" />
+    <attr name="expandedTitleMarginStart" format="dimension" />
+    <attr name="expandedTitleMarginTop" format="dimension" />
+    <attr name="expandedTitleTextAppearance" format="reference" />
+    <attr name="extendMotionSpec" format="reference" />
+    <attr name="extendedFloatingActionButtonStyle" format="reference" />
+    <attr name="extraMultilineHeightEnabled" format="boolean" />
+    <attr name="fabAlignmentMode">
+        <enum name="center" value="0" />
+        <enum name="end" value="1" />
+    </attr>
+    <attr name="fabAnimationMode">
+        <enum name="scale" value="0" />
+        <enum name="slide" value="1" />
+    </attr>
+    <attr name="fabCradleMargin" format="dimension" />
+    <attr name="fabCradleRoundedCornerRadius" format="dimension" />
+    <attr name="fabCradleVerticalOffset" format="dimension" />
+    <attr name="fabCustomSize" format="dimension" />
+    <attr name="fabSize">
+        <enum name="auto" value="-1" />
+        <enum name="mini" value="1" />
+        <enum name="normal" value="0" />
+    </attr>
+    <attr name="fadeDelay" format="integer" />
+    <attr name="fadeDuration" format="integer" />
+    <attr name="fadeLength" format="integer" />
+    <attr name="fades" format="boolean" />
+    <attr name="failureImage" format="reference" />
+    <attr name="failureImageInitScaleType">
+        <enum name="center" value="0" />
+        <enum name="centerCrop" value="1" />
+        <enum name="centerInside" value="2" />
+        <enum name="fitCenter" value="3" />
+        <enum name="fitEnd" value="4" />
+        <enum name="fitStart" value="5" />
+        <enum name="fitXY" value="6" />
+    </attr>
+    <attr name="failureImageScaleType">
+        <enum name="center" value="4" />
+        <enum name="centerCrop" value="6" />
+        <enum name="centerInside" value="5" />
+        <enum name="fitBottomStart" value="8" />
+        <enum name="fitCenter" value="2" />
+        <enum name="fitEnd" value="3" />
+        <enum name="fitStart" value="1" />
+        <enum name="fitXY" value="0" />
+        <enum name="focusCrop" value="7" />
+        <enum name="none" value="-1" />
+    </attr>
+    <attr name="fastScrollEnabled" format="boolean" />
+    <attr name="fastScrollHorizontalThumbDrawable" format="reference" />
+    <attr name="fastScrollHorizontalTrackDrawable" format="reference" />
+    <attr name="fastScrollVerticalThumbDrawable" format="reference" />
+    <attr name="fastScrollVerticalTrackDrawable" format="reference" />
+    <attr name="fillColor" format="color" />
+    <attr name="firstBaselineToTopHeight" format="dimension" />
+    <attr name="flexDirection">
+        <enum name="column" value="2" />
+        <enum name="column_reverse" value="3" />
+        <enum name="row" value="0" />
+        <enum name="row_reverse" value="1" />
+    </attr>
+    <attr name="flexWrap">
+        <enum name="nowrap" value="0" />
+        <enum name="wrap" value="1" />
+        <enum name="wrap_reverse" value="2" />
+    </attr>
+    <attr name="floatingActionButtonStyle" format="reference" />
+    <attr name="flow_firstHorizontalBias" format="float" />
+    <attr name="flow_firstHorizontalStyle">
+        <enum name="packed" value="2" />
+        <enum name="spread" value="0" />
+        <enum name="spread_inside" value="1" />
+    </attr>
+    <attr name="flow_firstVerticalBias" format="float" />
+    <attr name="flow_firstVerticalStyle">
+        <enum name="packed" value="2" />
+        <enum name="spread" value="0" />
+        <enum name="spread_inside" value="1" />
+    </attr>
+    <attr name="flow_horizontalAlign">
+        <enum name="center" value="2" />
+        <enum name="end" value="1" />
+        <enum name="start" value="0" />
+    </attr>
+    <attr name="flow_horizontalBias" format="float" />
+    <attr name="flow_horizontalGap" format="dimension" />
+    <attr name="flow_horizontalStyle">
+        <enum name="packed" value="2" />
+        <enum name="spread" value="0" />
+        <enum name="spread_inside" value="1" />
+    </attr>
+    <attr name="flow_lastHorizontalBias" format="float" />
+    <attr name="flow_lastHorizontalStyle">
+        <enum name="packed" value="2" />
+        <enum name="spread" value="0" />
+        <enum name="spread_inside" value="1" />
+    </attr>
+    <attr name="flow_lastVerticalBias" format="float" />
+    <attr name="flow_lastVerticalStyle">
+        <enum name="packed" value="2" />
+        <enum name="spread" value="0" />
+        <enum name="spread_inside" value="1" />
+    </attr>
+    <attr name="flow_maxElementsWrap" format="integer" />
+    <attr name="flow_padding" format="dimension" />
+    <attr name="flow_verticalAlign">
+        <enum name="baseline" value="3" />
+        <enum name="bottom" value="1" />
+        <enum name="center" value="2" />
+        <enum name="top" value="0" />
+    </attr>
+    <attr name="flow_verticalBias" format="float" />
+    <attr name="flow_verticalGap" format="dimension" />
+    <attr name="flow_verticalStyle">
+        <enum name="packed" value="2" />
+        <enum name="spread" value="0" />
+        <enum name="spread_inside" value="1" />
+    </attr>
+    <attr name="flow_wrapMode">
+        <enum name="aligned" value="2" />
+        <enum name="chain" value="1" />
+        <enum name="none" value="0" />
+    </attr>
+    <attr name="font" format="reference" />
+    <attr name="fontButtonText" format="dimension" />
+    <attr name="fontFamily" format="string" />
+    <attr name="fontProviderAuthority" format="string" />
+    <attr name="fontProviderCerts" format="reference" />
+    <attr name="fontProviderFetchStrategy">
+        <enum name="async" value="1" />
+        <enum name="blocking" value="0" />
+    </attr>
+    <attr name="fontProviderFetchTimeout" format="integer">
+        <enum name="forever" value="-1" />
+    </attr>
+    <attr name="fontProviderPackage" format="string" />
+    <attr name="fontProviderQuery" format="string" />
+    <attr name="fontProviderSystemFontFamily" format="string" />
+    <attr name="fontStyle">
+        <enum name="italic" value="1" />
+        <enum name="normal" value="0" />
+    </attr>
+    <attr name="fontSubText" format="dimension" />
+    <attr name="fontText" format="dimension" />
+    <attr name="fontVariationSettings" format="string" />
+    <attr name="fontWeight" format="integer" />
+    <attr name="footerColor" format="color" />
+    <attr name="footerIndicatorHeight" format="dimension" />
+    <attr name="footerIndicatorStyle">
+        <enum name="none" value="0" />
+        <enum name="triangle" value="1" />
+        <enum name="underline" value="2" />
+    </attr>
+    <attr name="footerIndicatorUnderlinePadding" format="dimension" />
+    <attr name="footerLineHeight" format="dimension" />
+    <attr name="footerPadding" format="dimension" />
+    <attr name="forceApplySystemWindowInsetTop" format="boolean" />
+    <attr name="force_height_radius" format="boolean" />
+    <attr name="force_wrap_content" format="boolean" />
+    <attr name="foreground" format="color" />
+    <attr name="foregroundColor" format="color" />
+    <attr name="foregroundImage" format="reference" />
+    <attr name="foregroundInsidePadding" format="boolean" />
+    <attr name="framePosition" format="integer" />
+    <attr name="frontWaveColor" format="color" />
+    <attr name="gapBetweenBars" format="dimension" />
+    <attr name="gapWidth" format="dimension" />
+    <attr name="gaps" format="dimension" />
+    <attr name="gestureInsetBottomIgnored" format="boolean" />
+    <attr name="goIcon" format="reference" />
+    <attr name="gradientEndColor" format="color|reference" />
+    <attr name="gradientStartColor" format="color|reference" />
+    <attr name="gradient_left_style" format="reference" />
+    <attr name="gradient_right_style" format="reference" />
+    <attr name="grayColor" format="color" />
+    <attr name="gvpColumnMargin" format="dimension" />
+    <attr name="gvpColumnNumber" format="integer" />
+    <attr name="gvpMinCellHeight" format="dimension" />
+    <attr name="gvpMinCellWidth" format="dimension" />
+    <attr name="gvpRowMargin" format="dimension" />
+    <attr name="gvpRowNumber" format="integer" />
+    <attr name="haloColor" format="color" />
+    <attr name="haloRadius" format="dimension" />
+    <attr name="handle_bar_color" format="color" />
+    <attr name="headerLayout" format="reference" />
+    <attr name="height" format="dimension" />
+    <attr name="helperText" format="string" />
+    <attr name="helperTextEnabled" format="boolean" />
+    <attr name="helperTextTextAppearance" format="reference" />
+    <attr name="helperTextTextColor" format="color" />
+    <attr name="hgtv_enableGradient" format="boolean" />
+    <attr name="hgtv_endColor" format="color" />
+    <attr name="hgtv_startColor" format="color" />
+    <attr name="hideAnimationBehavior">
+        <enum name="inward" value="2" />
+        <enum name="none" value="0" />
+        <enum name="outward" value="1" />
+    </attr>
+    <attr name="hideMotionSpec" format="reference" />
+    <attr name="hideOnContentScroll" format="boolean" />
+    <attr name="hideOnScroll" format="boolean" />
+    <attr name="highLightColor" format="color" />
+    <attr name="highLightRequired" format="boolean" />
+    <attr name="highlightLineColor" format="color" />
+    <attr name="highlightMark" format="reference" />
+    <attr name="highlight_marker_height" format="dimension" />
+    <attr name="hint" format="string" />
+    <attr name="hintAnimationEnabled" format="boolean" />
+    <attr name="hintEnabled" format="boolean" />
+    <attr name="hintTextAppearance" format="reference" />
+    <attr name="hintTextColor" format="color" />
+    <attr name="holeBackground" format="color" />
+    <attr name="holeHCenter" format="boolean" />
+    <attr name="holeHeight" format="dimension" />
+    <attr name="holeLeft" format="dimension" />
+    <attr name="holeTop" format="dimension" />
+    <attr name="holeVCenter" format="boolean" />
+    <attr name="holeWidth" format="dimension" />
+    <attr name="hollow_background_color" format="color|reference" />
+    <attr name="hollow_corner_radius" format="dimension" />
+    <attr name="hollow_text_color" format="color|reference" />
+    <attr name="homeAsUpIndicator" format="reference" />
+    <attr name="homeLayout" format="reference" />
+    <attr name="horizontalOffset" format="dimension" />
+    <attr name="hoveredFocusedTranslationZ" format="dimension" />
+    <attr name="icon" format="reference" />
+    <attr name="iconEndPadding" format="dimension" />
+    <attr name="iconGravity">
+        <flag name="end" value="0x3" />
+        <flag name="start" value="0x1" />
+        <flag name="textEnd" value="0x4" />
+        <flag name="textStart" value="0x2" />
+        <flag name="textTop" value="0x20" />
+        <flag name="top" value="0x10" />
+    </attr>
+    <attr name="iconIsCircle" format="boolean" />
+    <attr name="iconPadding" format="dimension" />
+    <attr name="iconRadius" format="dimension" />
+    <attr name="iconSize" format="dimension" />
+    <attr name="iconStartPadding" format="dimension" />
+    <attr name="iconTint" format="color" />
+    <attr name="iconTintMode">
+        <enum name="add" value="16" />
+        <enum name="multiply" value="14" />
+        <enum name="screen" value="15" />
+        <enum name="src_atop" value="9" />
+        <enum name="src_in" value="5" />
+        <enum name="src_over" value="3" />
+    </attr>
+    <attr name="iconTopMargin" format="dimension" />
+    <attr name="icon_bottom" format="reference" />
+    <attr name="icon_desc" format="string" />
+    <attr name="icon_desc_color" format="color" />
+    <attr name="icon_desc_size" format="reference" />
+    <attr name="icon_enable_pressed" format="boolean" />
+    <attr name="icon_left" format="reference" />
+    <attr name="icon_margin" format="dimension" />
+    <attr name="icon_margin_bottom" format="dimension" />
+    <attr name="icon_margin_left" format="dimension" />
+    <attr name="icon_margin_right" format="dimension" />
+    <attr name="icon_margin_top" format="dimension" />
+    <attr name="icon_right" format="reference" />
+    <attr name="icon_size" format="dimension" />
+    <attr name="icon_text_margin" format="dimension" />
+    <attr name="icon_top" format="reference" />
+    <attr name="icon_ui_mode">
+        <enum name="dark" value="2" />
+        <enum name="light" value="1" />
+    </attr>
+    <attr name="iconifiedByDefault" format="boolean" />
+    <attr name="ifTagNotSet" format="reference" />
+    <attr name="ifTagSet" format="reference" />
+    <attr name="imageAspectRatio" format="float" />
+    <attr name="imageAspectRatioAdjust">
+        <enum name="adjust_height" value="2" />
+        <enum name="adjust_width" value="1" />
+        <enum name="none" value="0" />
+    </attr>
+    <attr name="imageButtonStyle" format="reference" />
+    <attr name="imageMarginEnd" format="dimension" />
+    <attr name="imagePanX" format="float" />
+    <attr name="imagePanY" format="float" />
+    <attr name="imageRes" format="reference" />
+    <attr name="imageRotate" format="float" />
+    <attr name="imageSize" format="dimension" />
+    <attr name="imageSrc" format="reference" />
+    <attr name="imageZoom" format="float" />
+    <attr name="imagewidth" format="dimension" />
+    <attr name="indeterminateAnimationType">
+        <enum name="contiguous" value="0" />
+        <enum name="disjoint" value="1" />
+    </attr>
+    <attr name="indeterminateProgressStyle" format="reference" />
+    <attr name="indicatorColor" format="color|reference" />
+    <attr name="indicatorDirectionCircular">
+        <enum name="clockwise" value="0" />
+        <enum name="counterclockwise" value="1" />
+    </attr>
+    <attr name="indicatorDirectionLinear">
+        <enum name="endToStart" value="3" />
+        <enum name="leftToRight" value="0" />
+        <enum name="rightToLeft" value="1" />
+        <enum name="startToEnd" value="2" />
+    </attr>
+    <attr name="indicatorGrowNearestEdge" format="boolean" />
+    <attr name="indicatorHeight" format="dimension" />
+    <attr name="indicatorInset" format="dimension" />
+    <attr name="indicatorRadius" format="dimension" />
+    <attr name="indicatorSize" format="dimension" />
+    <attr name="indicatorWidth" format="dimension" />
+    <attr name="initScaleType">
+        <enum name="center" value="0" />
+        <enum name="centerCrop" value="1" />
+        <enum name="centerInside" value="2" />
+        <enum name="custom" value="7" />
+        <enum name="fitCenter" value="3" />
+        <enum name="fitEnd" value="4" />
+        <enum name="fitStart" value="5" />
+        <enum name="fitXY" value="6" />
+        <enum name="start" value="8" />
+    </attr>
+    <attr name="initTextSize" format="dimension" />
+    <attr name="initialActivityCount" format="string" />
+    <attr name="innerCircleColor" format="color" />
+    <attr name="innerCircleRadius" format="dimension" />
+    <attr name="innerColor" format="color" />
+    <attr name="innerStrokeColor" format="color" />
+    <attr name="inner_sector_radius" format="dimension|reference" />
+    <attr name="insetForeground" format="color|reference" />
+    <attr name="interval" format="float" />
+    <attr name="irb_liveIcon" format="reference" />
+    <attr name="irb_maxTextSize" format="dimension" />
+    <attr name="irb_minTextSize" format="dimension" />
+    <attr name="irb_showNav" format="boolean" />
+    <attr name="irb_text" format="string" />
+    <attr name="irb_textColor" format="color" />
+    <attr name="irb_textSize" format="dimension" />
+    <attr name="isAddToWindow" format="boolean" />
+    <attr name="isAutoFocusChangeEnable" format="boolean" />
+    <attr name="isBold" format="boolean" />
+    <attr name="isLightTheme" format="boolean" />
+    <attr name="isMaterialTheme" format="boolean" />
+    <attr name="isOfficialToast" format="boolean" />
+    <attr name="isResidual" format="boolean" />
+    <attr name="isShowMore" format="boolean" />
+    <attr name="isSpeakText" format="boolean" />
+    <attr name="is_inner_sector" format="boolean" />
+    <attr name="is_outer_arc" format="boolean" />
+    <attr name="is_show_clear_btn" format="boolean" />
+    <attr name="itemBackground" format="reference" />
+    <attr name="itemDisableTextColor" format="reference" />
+    <attr name="itemFillColor" format="color" />
+    <attr name="itemHighlightTextColor" format="reference" />
+    <attr name="itemHorizontalPadding" format="dimension" />
+    <attr name="itemHorizontalTranslationEnabled" format="boolean" />
+    <attr name="itemIconPadding" format="dimension" />
+    <attr name="itemIconSize" format="dimension" />
+    <attr name="itemIconTint" format="color" />
+    <attr name="itemMaxLines" format="integer" min="1" />
+    <attr name="itemPadding" format="dimension" />
+    <attr name="itemPrimaryTextColor" format="reference" />
+    <attr name="itemRippleColor" format="color" />
+    <attr name="itemShapeAppearance" format="reference" />
+    <attr name="itemShapeAppearanceOverlay" format="reference" />
+    <attr name="itemShapeFillColor" format="color" />
+    <attr name="itemShapeInsetBottom" format="dimension" />
+    <attr name="itemShapeInsetEnd" format="dimension" />
+    <attr name="itemShapeInsetStart" format="dimension" />
+    <attr name="itemShapeInsetTop" format="dimension" />
+    <attr name="itemSpacing" format="dimension" />
+    <attr name="itemStrokeColor" format="color" />
+    <attr name="itemStrokeWidth" format="dimension" />
+    <attr name="itemSupplementTextColor" format="reference" />
+    <attr name="itemTextAppearance" format="reference" />
+    <attr name="itemTextAppearanceActive" format="reference" />
+    <attr name="itemTextAppearanceInactive" format="reference" />
+    <attr name="itemTextColor" format="color" />
+    <attr name="itemWarningTextColor" format="reference" />
+    <attr name="justifyContent">
+        <enum name="center" value="2" />
+        <enum name="flex_end" value="1" />
+        <enum name="flex_start" value="0" />
+        <enum name="space_around" value="4" />
+        <enum name="space_between" value="3" />
+        <enum name="space_evenly" value="5" />
+    </attr>
+    <attr name="keyPositionType">
+        <enum name="deltaRelative" value="0" />
+        <enum name="parentRelative" value="2" />
+        <enum name="pathRelative" value="1" />
+    </attr>
+    <attr name="keyboardIcon" format="reference" />
+    <attr name="keylines" format="reference" />
+    <attr name="ksBox_checked" format="boolean" />
+    <attr name="ksBox_checkedFillColor" format="reference" />
+    <attr name="ksBox_checkedStrokeColor" format="reference" />
+    <attr name="ksBox_enabled" format="boolean" />
+    <attr name="ksBox_strokeWidth" format="dimension|reference" />
+    <attr name="ksBox_tickColor" format="reference" />
+    <attr name="ksBox_uncheckedFillColor" format="reference" />
+    <attr name="ksBox_uncheckedStrokeColor" format="reference" />
+    <attr name="kwaiAlertDialogMessageStyle" format="reference" />
+    <attr name="kwaiAlertDialogStyle" format="reference" />
+    <attr name="kwaiAlertDialogTitleStyle" format="reference" />
+    <attr name="kwaiButtonBarButtonStyle" format="reference" />
+    <attr name="kwaiButtonBarNegativeButtonStyle" format="reference" />
+    <attr name="kwaiButtonBarNeutralButtonStyle" format="reference" />
+    <attr name="kwaiButtonBarPositiveButtonStyle" format="reference" />
+    <attr name="kwaiButtonBarStyle" format="reference" />
+    <attr name="kwaiMarkColorFirstProgress" format="color" />
+    <attr name="kwaiMarkColorSecondProgress" format="color" />
+    <attr name="kwaiMarkRadius" format="dimension" />
+    <attr name="kwai_circle_progress_arc_padding" format="dimension|reference" />
+    <attr name="kwai_circle_progress_arc_paint_stroke_cap" format="integer" />
+    <attr name="kwai_circle_progress_arc_paint_stroke_join" format="integer" />
+    <attr name="kwai_circle_progress_arc_width" format="dimension|reference" />
+    <attr name="kwai_circle_progress_text_color" format="color|reference" />
+    <attr name="kwai_circle_progress_text_is_show" format="boolean" />
+    <attr name="kwai_circle_progress_text_size" format="dimension|reference" />
+    <attr name="kwai_circle_progress_text_suffix" format="string" />
+    <attr name="kyBlurRadius" format="dimension" />
+    <attr name="kyContentView" format="reference" />
+    <attr name="kyFallbackColor" format="color" />
+    <attr name="kyFallbackDrawable" format="reference" />
+    <attr name="kyOverlayColor" format="color" />
+    <attr name="lStar" format="float" />
+    <attr name="labelBackground" format="color|reference" />
+    <attr name="labelBehavior">
+        <enum name="floating" value="0" />
+        <enum name="gone" value="2" />
+        <enum name="withinBounds" value="1" />
+    </attr>
+    <attr name="labelColor" format="color" />
+    <attr name="labelStyle" format="reference" />
+    <attr name="labelTextColor" format="color|reference" />
+    <attr name="labelTextPaddingBottom" format="dimension" />
+    <attr name="labelTextPaddingLeft" format="dimension" />
+    <attr name="labelTextPaddingRight" format="dimension" />
+    <attr name="labelTextPaddingTop" format="dimension" />
+    <attr name="labelTextSize" format="dimension" />
+    <attr name="labelVisibilityMode">
+        <enum name="auto" value="-1" />
+        <enum name="labeled" value="1" />
+        <enum name="selected" value="0" />
+        <enum name="unlabeled" value="2" />
+    </attr>
+    <attr name="lastBaselineToBottomHeight" format="dimension" />
+    <attr name="layout" format="reference" />
+    <attr name="layoutDescription" format="reference" />
+    <attr name="layoutDuringTransition">
+        <enum name="honorRequest" value="1" />
+        <enum name="ignoreRequest" value="0" />
+    </attr>
+    <attr name="layoutManager" format="string" />
+    <attr name="layout_alignSelf">
+        <enum name="auto" value="-1" />
+        <enum name="baseline" value="3" />
+        <enum name="center" value="2" />
+        <enum name="flex_end" value="1" />
+        <enum name="flex_start" value="0" />
+        <enum name="stretch" value="4" />
+    </attr>
+    <attr name="layout_anchor" format="reference" />
+    <attr name="layout_anchorGravity">
+        <flag name="bottom" value="0x50" />
+        <flag name="center" value="0x11" />
+        <flag name="center_horizontal" value="0x1" />
+        <flag name="center_vertical" value="0x10" />
+        <flag name="clip_horizontal" value="0x8" />
+        <flag name="clip_vertical" value="0x80" />
+        <flag name="end" value="0x800005" />
+        <flag name="fill" value="0x77" />
+        <flag name="fill_horizontal" value="0x7" />
+        <flag name="fill_vertical" value="0x70" />
+        <flag name="left" value="0x3" />
+        <flag name="right" value="0x5" />
+        <flag name="start" value="0x800003" />
+        <flag name="top" value="0x30" />
+    </attr>
+    <attr name="layout_aspectRatio" format="fraction" />
+    <attr name="layout_behavior" format="string" />
+    <attr name="layout_collapseMode">
+        <enum name="none" value="0" />
+        <enum name="parallax" value="2" />
+        <enum name="pin" value="1" />
+    </attr>
+    <attr name="layout_collapseParallaxMultiplier" format="float" />
+    <attr name="layout_constrainedHeight" format="boolean" />
+    <attr name="layout_constrainedWidth" format="boolean" />
+    <attr name="layout_constraintBaseline_creator" format="integer" />
+    <attr name="layout_constraintBaseline_toBaselineOf" format="reference">
+        <enum name="parent" value="0" />
+    </attr>
+    <attr name="layout_constraintBaseline_toBottomOf" format="reference">
+        <enum name="parent" value="0" />
+    </attr>
+    <attr name="layout_constraintBaseline_toTopOf" format="reference">
+        <enum name="parent" value="0" />
+    </attr>
+    <attr name="layout_constraintBottom_creator" format="integer" />
+    <attr name="layout_constraintBottom_toBottomOf" format="reference">
+        <enum name="parent" value="0" />
+    </attr>
+    <attr name="layout_constraintBottom_toTopOf" format="reference">
+        <enum name="parent" value="0" />
+    </attr>
+    <attr name="layout_constraintCircle" format="reference" />
+    <attr name="layout_constraintCircleAngle" format="float" />
+    <attr name="layout_constraintCircleRadius" format="dimension" />
+    <attr name="layout_constraintDimensionRatio" format="string" />
+    <attr name="layout_constraintEnd_toEndOf" format="reference">
+        <enum name="parent" value="0" />
+    </attr>
+    <attr name="layout_constraintEnd_toStartOf" format="reference">
+        <enum name="parent" value="0" />
+    </attr>
+    <attr name="layout_constraintGuide_begin" format="dimension" />
+    <attr name="layout_constraintGuide_end" format="dimension" />
+    <attr name="layout_constraintGuide_percent" format="float" />
+    <attr name="layout_constraintHeight" format="string|dimension">
+        <enum name="match_constraint" value="-3" />
+        <enum name="match_parent" value="-1" />
+        <enum name="wrap_content" value="-2" />
+        <enum name="wrap_content_constrained" value="-4" />
+    </attr>
+    <attr name="layout_constraintHeight_default">
+        <enum name="percent" value="2" />
+        <enum name="spread" value="0" />
+        <enum name="wrap" value="1" />
+    </attr>
+    <attr name="layout_constraintHeight_max" format="dimension">
+        <enum name="wrap" value="-2" />
+    </attr>
+    <attr name="layout_constraintHeight_min" format="dimension">
+        <enum name="wrap" value="-2" />
+    </attr>
+    <attr name="layout_constraintHeight_percent" format="float" />
+    <attr name="layout_constraintHorizontal_bias" format="float" />
+    <attr name="layout_constraintHorizontal_chainStyle">
+        <enum name="packed" value="2" />
+        <enum name="spread" value="0" />
+        <enum name="spread_inside" value="1" />
+    </attr>
+    <attr name="layout_constraintHorizontal_weight" format="float" />
+    <attr name="layout_constraintLeft_creator" format="integer" />
+    <attr name="layout_constraintLeft_toLeftOf" format="reference">
+        <enum name="parent" value="0" />
+    </attr>
+    <attr name="layout_constraintLeft_toRightOf" format="reference">
+        <enum name="parent" value="0" />
+    </attr>
+    <attr name="layout_constraintRight_creator" format="integer" />
+    <attr name="layout_constraintRight_toLeftOf" format="reference">
+        <enum name="parent" value="0" />
+    </attr>
+    <attr name="layout_constraintRight_toRightOf" format="reference">
+        <enum name="parent" value="0" />
+    </attr>
+    <attr name="layout_constraintStart_toEndOf" format="reference">
+        <enum name="parent" value="0" />
+    </attr>
+    <attr name="layout_constraintStart_toStartOf" format="reference">
+        <enum name="parent" value="0" />
+    </attr>
+    <attr name="layout_constraintTag" format="string" />
+    <attr name="layout_constraintTop_creator" format="integer" />
+    <attr name="layout_constraintTop_toBottomOf" format="reference">
+        <enum name="parent" value="0" />
+    </attr>
+    <attr name="layout_constraintTop_toTopOf" format="reference">
+        <enum name="parent" value="0" />
+    </attr>
+    <attr name="layout_constraintVertical_bias" format="float" />
+    <attr name="layout_constraintVertical_chainStyle">
+        <enum name="packed" value="2" />
+        <enum name="spread" value="0" />
+        <enum name="spread_inside" value="1" />
+    </attr>
+    <attr name="layout_constraintVertical_weight" format="float" />
+    <attr name="layout_constraintWidth" format="string|dimension">
+        <enum name="match_constraint" value="-3" />
+        <enum name="match_parent" value="-1" />
+        <enum name="wrap_content" value="-2" />
+        <enum name="wrap_content_constrained" value="-4" />
+    </attr>
+    <attr name="layout_constraintWidth_default">
+        <enum name="percent" value="2" />
+        <enum name="spread" value="0" />
+        <enum name="wrap" value="1" />
+    </attr>
+    <attr name="layout_constraintWidth_max" format="dimension">
+        <enum name="wrap" value="-2" />
+    </attr>
+    <attr name="layout_constraintWidth_min" format="dimension">
+        <enum name="wrap" value="-2" />
+    </attr>
+    <attr name="layout_constraintWidth_percent" format="float" />
+    <attr name="layout_dodgeInsetEdges">
+        <flag name="all" value="0x77" />
+        <flag name="bottom" value="0x50" />
+        <flag name="end" value="0x800005" />
+        <flag name="left" value="0x3" />
+        <flag name="none" value="0x0" />
+        <flag name="right" value="0x5" />
+        <flag name="start" value="0x800003" />
+        <flag name="top" value="0x30" />
+    </attr>
+    <attr name="layout_editor_absoluteX" format="dimension" />
+    <attr name="layout_editor_absoluteY" format="dimension" />
+    <attr name="layout_flexBasisPercent" format="fraction" />
+    <attr name="layout_flexGrow" format="float" />
+    <attr name="layout_flexShrink" format="float" />
+    <attr name="layout_goneMarginBaseline" format="dimension" />
+    <attr name="layout_goneMarginBottom" format="dimension" />
+    <attr name="layout_goneMarginEnd" format="dimension" />
+    <attr name="layout_goneMarginLeft" format="dimension" />
+    <attr name="layout_goneMarginRight" format="dimension" />
+    <attr name="layout_goneMarginStart" format="dimension" />
+    <attr name="layout_goneMarginTop" format="dimension" />
+    <attr name="layout_heightPercent" format="fraction" />
+    <attr name="layout_insetEdge">
+        <enum name="bottom" value="0x50" />
+        <enum name="end" value="0x800005" />
+        <enum name="left" value="0x3" />
+        <enum name="none" value="0x0" />
+        <enum name="right" value="0x5" />
+        <enum name="start" value="0x800003" />
+        <enum name="top" value="0x30" />
+    </attr>
+    <attr name="layout_keyline" format="integer" />
+    <attr name="layout_marginBaseline" format="dimension" />
+    <attr name="layout_marginBottomPercent" format="fraction" />
+    <attr name="layout_marginEndPercent" format="fraction" />
+    <attr name="layout_marginLeftPercent" format="fraction" />
+    <attr name="layout_marginPercent" format="fraction" />
+    <attr name="layout_marginRightPercent" format="fraction" />
+    <attr name="layout_marginStartPercent" format="fraction" />
+    <attr name="layout_marginTopPercent" format="fraction" />
+    <attr name="layout_maxHeight" format="dimension" />
+    <attr name="layout_maxWidth" format="dimension" />
+    <attr name="layout_minHeight" format="dimension" />
+    <attr name="layout_minWidth" format="dimension" />
+    <attr name="layout_optimizationLevel">
+        <flag name="barrier" value="2" />
+        <flag name="cache_measures" value="256" />
+        <flag name="chains" value="4" />
+        <flag name="dependency_ordering" value="512" />
+        <flag name="dimensions" value="8" />
+        <flag name="direct" value="1" />
+        <flag name="graph" value="64" />
+        <flag name="graph_wrap" value="128" />
+        <flag name="grouping" value="1024" />
+        <flag name="groups" value="32" />
+        <flag name="legacy" value="0" />
+        <flag name="none" value="0" />
+        <flag name="ratio" value="16" />
+        <flag name="standard" value="257" />
+    </attr>
+    <attr name="layout_order" format="integer" />
+    <attr name="layout_scrollFlags">
+        <flag name="enterAlways" value="0x4" />
+        <flag name="enterAlwaysCollapsed" value="0x8" />
+        <flag name="exitUntilCollapsed" value="0x2" />
+        <flag name="noScroll" value="0x0" />
+        <flag name="scroll" value="0x1" />
+        <flag name="snap" value="0x10" />
+        <flag name="snapMargins" value="0x20" />
+    </attr>
+    <attr name="layout_scrollInterpolator" format="reference" />
+    <attr name="layout_widthPercent" format="fraction" />
+    <attr name="layout_wrapBefore" format="boolean" />
+    <attr name="layout_wrapBehaviorInParent">
+        <enum name="horizontal_only" value="1" />
+        <enum name="included" value="0" />
+        <enum name="skipped" value="3" />
+        <enum name="vertical_only" value="2" />
+    </attr>
+    <attr name="lc_bottomPadding" format="dimension" />
+    <attr name="lc_coordinateMode">
+        <enum name="across" value="1" />
+        <enum name="intersect" value="2" />
+        <enum name="x_across" value="3" />
+        <enum name="y_across" value="4" />
+    </attr>
+    <attr name="lc_leftPadding" format="dimension" />
+    <attr name="lc_rightPadding" format="dimension" />
+    <attr name="lc_startMarginX" format="dimension" />
+    <attr name="lc_startMarginY" format="dimension" />
+    <attr name="lc_step" format="dimension" />
+    <attr name="lc_topPadding" format="dimension" />
+    <attr name="letterColor" format="color|reference" />
+    <attr name="letterItemHeight" format="dimension|reference" />
+    <attr name="letterSelectedBackgroundColor" format="color|reference" />
+    <attr name="letterSelectedBackgroundRadius" format="dimension|reference" />
+    <attr name="letterSelectedColor" format="color|reference" />
+    <attr name="letterSize" format="dimension|reference" />
+    <attr name="letterUpper" format="boolean" />
+    <attr name="lib_loading_style">
+        <flag name="style_large" value="1" />
+        <flag name="style_normal" value="0" />
+        <flag name="style_small" value="2" />
+    </attr>
+    <attr name="liftOnScroll" format="boolean" />
+    <attr name="liftOnScrollTargetViewId" format="reference" />
+    <attr name="limitBoundsTo" format="reference" />
+    <attr name="lineHeight" format="dimension" />
+    <attr name="lineMargin" format="dimension" />
+    <attr name="linePosition">
+        <enum name="bottom" value="0" />
+        <enum name="top" value="1" />
+    </attr>
+    <attr name="lineSpacing" format="dimension" />
+    <attr name="lineViewColor" format="color" />
+    <attr name="lineViewWidth" format="dimension" />
+    <attr name="lineWidth" format="dimension" />
+    <attr name="line_color" format="color" />
+    <attr name="line_size" format="dimension|reference" />
+    <attr name="linearProgress" format="boolean" />
+    <attr name="linearProgressIndicatorStyle" format="reference" />
+    <attr name="linearType">
+        <enum name="leftToRight" value="0" />
+        <enum name="topToBottom" value="1" />
+    </attr>
+    <attr name="listChoiceBackgroundIndicator" format="reference" />
+    <attr name="listChoiceIndicatorMultipleAnimated" format="reference" />
+    <attr name="listChoiceIndicatorSingleAnimated" format="reference" />
+    <attr name="listDividerAlertDialog" format="reference" />
+    <attr name="listItemLayout" format="reference" />
+    <attr name="listLayout" format="reference" />
+    <attr name="listMenuViewStyle" format="reference" />
+    <attr name="listPopupWindowStyle" format="reference" />
+    <attr name="listPreferredItemHeight" format="dimension" />
+    <attr name="listPreferredItemHeightLarge" format="dimension" />
+    <attr name="listPreferredItemHeightSmall" format="dimension" />
+    <attr name="listPreferredItemPaddingEnd" format="dimension" />
+    <attr name="listPreferredItemPaddingLeft" format="dimension" />
+    <attr name="listPreferredItemPaddingRight" format="dimension" />
+    <attr name="listPreferredItemPaddingStart" format="dimension" />
+    <attr name="loading_color" format="color|reference" />
+    <attr name="loading_force_default" format="boolean" />
+    <attr name="loading_height" format="dimension|reference" />
+    <attr name="loading_layout" format="reference" />
+    <attr name="loading_stroke_width" format="dimension|reference" />
+    <attr name="loading_style">
+        <enum name="custom" value="5" />
+        <enum name="gradient" value="4" />
+        <enum name="gray" value="0" />
+        <enum name="gray_dark" value="2" />
+        <enum name="gray_light" value="1" />
+        <enum name="white" value="3" />
+    </attr>
+    <attr name="loading_text" format="string" />
+    <attr name="loading_width" format="dimension|reference" />
+    <attr name="logo" format="reference" />
+    <attr name="logoDescription" format="string" />
+    <attr name="lottieAnimationViewStyle" format="reference" />
+    <attr name="lottie_autoPlay" format="boolean" />
+    <attr name="lottie_cacheComposition" format="boolean" />
+    <attr name="lottie_colorFilter" format="color" />
+    <attr name="lottie_enableMergePathsForKitKatAndAbove" format="boolean" />
+    <attr name="lottie_fallbackRes" format="reference" />
+    <attr name="lottie_fileName" format="string" />
+    <attr name="lottie_imageAssetsFolder" format="string" />
+    <attr name="lottie_loop" format="boolean" />
+    <attr name="lottie_progress" format="float" />
+    <attr name="lottie_rawRes" format="reference" />
+    <attr name="lottie_renderMode">
+        <enum name="automatic" value="0" />
+        <enum name="hardware" value="1" />
+        <enum name="software" value="2" />
+    </attr>
+    <attr name="lottie_repeatCount" format="integer" />
+    <attr name="lottie_repeatMode">
+        <enum name="restart" value="1" />
+        <enum name="reverse" value="2" />
+    </attr>
+    <attr name="lottie_scale" format="float" />
+    <attr name="lottie_speed" format="float" />
+    <attr name="lottie_url" format="string" />
+    <attr name="lrcColor" format="color" />
+    <attr name="lrcEnableGradient" format="boolean" />
+    <attr name="lrcEnableKara" format="boolean" />
+    <attr name="lrcEnableStroke" format="boolean" />
+    <attr name="lrcGravity">
+        <enum name="center_horizontal" value="0" />
+        <enum name="left" value="1" />
+    </attr>
+    <attr name="lrcHighlightColor" format="color" />
+    <attr name="lrcLayoutType">
+        <enum name="bottom" value="2" />
+        <enum name="center" value="1" />
+        <enum name="top" value="0" />
+    </attr>
+    <attr name="lrcMaxLine" format="integer" />
+    <attr name="lrcMinHeight" format="dimension" />
+    <attr name="lrcPadding" format="dimension" />
+    <attr name="lrcTextSize" format="dimension" />
+    <attr name="ltrScale" format="float" />
+    <attr name="lwvAdditionalCenterMark" format="string|reference" />
+    <attr name="lwvCenterMarkTextSize" format="dimension" />
+    <attr name="lwvCursorSize" format="dimension" />
+    <attr name="lwvHighlightColor" format="color|reference" />
+    <attr name="lwvHighlightMarkTextSize" format="dimension" />
+    <attr name="lwvIntervalFactor" format="float" />
+    <attr name="lwvMarkColor" format="color|reference" />
+    <attr name="lwvMarkRatio" format="float" />
+    <attr name="lwvMarkTextColor" format="color|reference" />
+    <attr name="lwvMarkTextSize" format="dimension" />
+    <attr name="lwvPaddingTop" format="dimension" />
+    <attr name="lwvTextInterval" format="dimension" />
+    <attr name="marker_array" format="reference" />
+    <attr name="marqueeDuration" format="integer" />
+    <attr name="marquee_speed" format="integer" />
+    <attr name="maskShape" format="reference" />
+    <attr name="materialAlertDialogBodyTextStyle" format="reference" />
+    <attr name="materialAlertDialogTheme" format="reference" />
+    <attr name="materialAlertDialogTitleIconStyle" format="reference" />
+    <attr name="materialAlertDialogTitlePanelStyle" format="reference" />
+    <attr name="materialAlertDialogTitleTextStyle" format="reference" />
+    <attr name="materialButtonOutlinedStyle" format="reference" />
+    <attr name="materialButtonStyle" format="reference" />
+    <attr name="materialButtonToggleGroupStyle" format="reference" />
+    <attr name="materialCalendarDay" format="reference" />
+    <attr name="materialCalendarFullscreenTheme" format="reference" />
+    <attr name="materialCalendarHeaderCancelButton" format="reference" />
+    <attr name="materialCalendarHeaderConfirmButton" format="reference" />
+    <attr name="materialCalendarHeaderDivider" format="reference" />
+    <attr name="materialCalendarHeaderLayout" format="reference" />
+    <attr name="materialCalendarHeaderSelection" format="reference" />
+    <attr name="materialCalendarHeaderTitle" format="reference" />
+    <attr name="materialCalendarHeaderToggleButton" format="reference" />
+    <attr name="materialCalendarMonth" format="reference" />
+    <attr name="materialCalendarMonthNavigationButton" format="reference" />
+    <attr name="materialCalendarStyle" format="reference" />
+    <attr name="materialCalendarTheme" format="reference" />
+    <attr name="materialCalendarYearNavigationButton" format="reference" />
+    <attr name="materialCardViewStyle" format="reference" />
+    <attr name="materialCircleRadius" format="dimension" />
+    <attr name="materialClockStyle" format="reference" />
+    <attr name="materialThemeOverlay" format="reference" />
+    <attr name="materialTimePickerStyle" format="reference" />
+    <attr name="materialTimePickerTheme" format="reference" />
+    <attr name="max" format="integer" />
+    <attr name="maxAcceleration" format="float" />
+    <attr name="maxActionInlineWidth" format="dimension" />
+    <attr name="maxButtonHeight" format="dimension" />
+    <attr name="maxCharacterCount" format="integer" />
+    <attr name="maxChildHeight" format="dimension" />
+    <attr name="maxChildWidth" format="dimension" />
+    <attr name="maxHeight" format="dimension" />
+    <attr name="maxImageSize" format="dimension" />
+    <attr name="maxLine" format="integer" />
+    <attr name="maxLines" format="integer" />
+    <attr name="maxSelect" format="integer" />
+    <attr name="maxVelocity" format="float" />
+    <attr name="maxWidth" format="dimension" />
+    <attr name="max_text_size_with_scale" format="dimension|reference" />
+    <attr name="max_text_width" format="dimension" />
+    <attr name="max_value" format="integer" />
+    <attr name="max_vertical_height" format="dimension" />
+    <attr name="max_volume" format="integer" />
+    <attr name="mbridge_click" format="string" />
+    <attr name="mbridge_data" format="string" />
+    <attr name="mbridge_effect" format="string" />
+    <attr name="mbridge_effect_strategy" format="string" />
+    <attr name="mbridge_report">
+        <flag name="mbridgeAttached" value="1" />
+        <flag name="mbridgeClicked" value="3" />
+        <flag name="mbridgeDetached" value="2" />
+    </attr>
+    <attr name="mbridge_strategy" format="string" />
+    <attr name="measureWithLargestChild" format="boolean" />
+    <attr name="menu" format="reference" />
+    <attr name="menuGravity">
+        <enum name="bottom" value="81" />
+        <enum name="center" value="17" />
+        <enum name="top" value="49" />
+    </attr>
+    <attr name="menuText" format="string" />
+    <attr name="menuTextColor" format="color" />
+    <attr name="menuTextSize" format="dimension" />
+    <attr name="messageColor" format="color|reference" />
+    <attr name="messageFont" format="reference" />
+    <attr name="messageSize" format="dimension|reference" />
+    <attr name="messageTopMargin" format="dimension|reference" />
+    <attr name="methodName" format="string" />
+    <attr name="midBar_height" format="dimension" />
+    <attr name="mid_volume" format="integer" />
+    <attr name="min" format="integer" />
+    <attr name="minHeight" format="dimension" />
+    <attr name="minHideDelay" format="integer" />
+    <attr name="minIndicatorWidth" format="dimension" />
+    <attr name="minSeparation" format="dimension" />
+    <attr name="minTextSize" format="dimension" />
+    <attr name="minTouchTargetSize" format="dimension" />
+    <attr name="minWidth" format="dimension" />
+    <attr name="mixColor" format="color" />
+    <attr name="mock_diagonalsColor" format="color" />
+    <attr name="mock_label" format="string" />
+    <attr name="mock_labelBackgroundColor" format="color" />
+    <attr name="mock_labelColor" format="color" />
+    <attr name="mock_showDiagonals" format="boolean" />
+    <attr name="mock_showLabel" format="boolean" />
+    <attr name="mode">
+        <enum name="dark" value="1" />
+        <enum name="light" value="0" />
+    </attr>
+    <attr name="modeTextColor" format="color" />
+    <attr name="modeTextSize" format="dimension" />
+    <attr name="modeViewWidth" format="dimension" />
+    <attr name="motionDebug">
+        <enum name="NO_DEBUG" value="0" />
+        <enum name="SHOW_ALL" value="3" />
+        <enum name="SHOW_PATH" value="2" />
+        <enum name="SHOW_PROGRESS" value="1" />
+    </attr>
+    <attr name="motionDurationLong1" format="integer" />
+    <attr name="motionDurationLong2" format="integer" />
+    <attr name="motionDurationMedium1" format="integer" />
+    <attr name="motionDurationMedium2" format="integer" />
+    <attr name="motionDurationShort1" format="integer" />
+    <attr name="motionDurationShort2" format="integer" />
+    <attr name="motionEasingAccelerated" format="string" />
+    <attr name="motionEasingDecelerated" format="string" />
+    <attr name="motionEasingEmphasized" format="string" />
+    <attr name="motionEasingLinear" format="string" />
+    <attr name="motionEasingStandard" format="string" />
+    <attr name="motionEffect_alpha" format="float" />
+    <attr name="motionEffect_end" format="integer" />
+    <attr name="motionEffect_move">
+        <enum name="auto" value="-1" />
+        <enum name="east" value="2" />
+        <enum name="north" value="0" />
+        <enum name="south" value="1" />
+        <enum name="west" value="3" />
+    </attr>
+    <attr name="motionEffect_start" format="integer" />
+    <attr name="motionEffect_strict" format="boolean" />
+    <attr name="motionEffect_translationX" format="dimension" />
+    <attr name="motionEffect_translationY" format="dimension" />
+    <attr name="motionEffect_viewTransition" format="reference" />
+    <attr name="motionInterpolator" format="string|reference">
+        <enum name="anticipate" value="6" />
+        <enum name="bounce" value="4" />
+        <enum name="easeIn" value="1" />
+        <enum name="easeInOut" value="0" />
+        <enum name="easeOut" value="2" />
+        <enum name="linear" value="3" />
+        <enum name="overshoot" value="5" />
+    </attr>
+    <attr name="motionPath" format="string">
+        <enum name="arc" value="1" />
+        <enum name="linear" value="0" />
+    </attr>
+    <attr name="motionPathRotate" format="float" />
+    <attr name="motionProgress" format="float" />
+    <attr name="motionStagger" format="float" />
+    <attr name="motionTarget" format="string|reference" />
+    <attr name="motion_postLayoutCollision" format="boolean" />
+    <attr name="motion_triggerOnCollision" format="reference" />
+    <attr name="moveWhenScrollAtTop" format="boolean" />
+    <attr name="multiChoiceItemLayout" format="reference" />
+    <attr name="navigationContentDescription" format="string" />
+    <attr name="navigationIcon" format="reference" />
+    <attr name="navigationIconTint" format="color" />
+    <attr name="navigationMode">
+        <enum name="listMode" value="1" />
+        <enum name="normal" value="0" />
+        <enum name="tabMode" value="2" />
+    </attr>
+    <attr name="navigationRailStyle" format="reference" />
+    <attr name="navigationViewStyle" format="reference" />
+    <attr name="need_draw_line" format="boolean" />
+    <attr name="need_draw_outer_line" format="boolean" />
+    <attr name="negativeButtonBg" format="reference" />
+    <attr name="negativeButtonTitleColor" format="color|reference" />
+    <attr name="negativeButtonTitleSize" format="dimension|reference" />
+    <attr name="negativeButtonToken" format="reference" />
+    <attr name="nestedScrollFlags">
+        <flag name="disablePostScroll" value="1" />
+        <flag name="disableScroll" value="2" />
+        <flag name="none" value="0" />
+        <flag name="supportScrollUp" value="4" />
+    </attr>
+    <attr name="nestedScrollViewStyle" format="reference" />
+    <attr name="nestedScrollable" format="boolean" />
+    <attr name="networkResolveText" format="string|dimension" />
+    <attr name="networkTextColor" format="color|reference" />
+    <attr name="networkTextFont" format="reference" />
+    <attr name="normalLayout" format="reference" />
+    <attr name="normal_marker_height" format="dimension" />
+    <attr name="number" format="integer" />
+    <attr name="numberHorizontalPaddingBadge" format="dimension|reference" />
+    <attr name="numberText" format="string" />
+    <attr name="numberTextSize" format="dimension|reference" />
+    <attr name="numberVerticalPaddingBadge" format="dimension|reference" />
+    <attr name="numericModifiers">
+        <flag name="ALT" value="0x2" />
+        <flag name="CTRL" value="0x1000" />
+        <flag name="FUNCTION" value="0x8" />
+        <flag name="META" value="0x10000" />
+        <flag name="SHIFT" value="0x1" />
+        <flag name="SYM" value="0x4" />
+    </attr>
+    <attr name="offBg" format="integer|reference" />
+    <attr name="offText" format="string" />
+    <attr name="offTextColor" format="color" />
+    <attr name="offTintColor" format="color|reference" />
+    <attr name="onBg" format="integer|reference" />
+    <attr name="onCross" format="string" />
+    <attr name="onHide" format="boolean" />
+    <attr name="onNegativeCross" format="string" />
+    <attr name="onPositiveCross" format="string" />
+    <attr name="onShow" format="boolean" />
+    <attr name="onStateTransition">
+        <enum name="actionDown" value="1" />
+        <enum name="actionDownUp" value="3" />
+        <enum name="actionUp" value="2" />
+        <enum name="sharedValueSet" value="4" />
+        <enum name="sharedValueUnset" value="5" />
+    </attr>
+    <attr name="onText" format="string" />
+    <attr name="onTextColor" format="color" />
+    <attr name="onTintColor" format="color|reference" />
+    <attr name="onTouchUp">
+        <enum name="autoComplete" value="0" />
+        <enum name="autoCompleteToEnd" value="2" />
+        <enum name="autoCompleteToStart" value="1" />
+        <enum name="decelerate" value="4" />
+        <enum name="decelerateAndComplete" value="5" />
+        <enum name="neverCompleteToEnd" value="7" />
+        <enum name="neverCompleteToStart" value="6" />
+        <enum name="stop" value="3" />
+    </attr>
+    <attr name="optimizeDisplay" format="boolean" />
+    <attr name="originSpeedLinePaddingLeft" format="dimension" />
+    <attr name="otherPaddingEnd" format="dimension" />
+    <attr name="outerCircleColor" format="color" />
+    <attr name="outerCircleRadius" format="dimension" />
+    <attr name="outerCircleWidth" format="dimension" />
+    <attr name="outerColor" format="color" />
+    <attr name="outer_arc_color" format="color|reference" />
+    <attr name="outer_arc_width" format="dimension|reference" />
+    <attr name="outer_diameter" format="dimension|reference" />
+    <attr name="outlook" format="integer" />
+    <attr name="overlapAnchor" format="boolean" />
+    <attr name="overlay" format="boolean" />
+    <attr name="overlayColor" format="color" />
+    <attr name="overlayImage" format="reference" />
+    <attr name="paddingBottomNoButtons" format="dimension" />
+    <attr name="paddingBottomSystemWindowInsets" format="boolean" />
+    <attr name="paddingEnd" format="dimension" />
+    <attr name="paddingLeftSystemWindowInsets" format="boolean" />
+    <attr name="paddingRightSystemWindowInsets" format="boolean" />
+    <attr name="paddingStart" format="dimension" />
+    <attr name="paddingTopNoTitle" format="dimension" />
+    <attr name="paddingTopSystemWindowInsets" format="boolean" />
+    <attr name="padding_end" format="dimension" />
+    <attr name="padding_start" format="dimension" />
+    <attr name="pageColor" format="color" />
+    <attr name="pageIndicatorClickable" format="boolean" />
+    <attr name="pageIndicatorDrawable" format="reference" />
+    <attr name="pageIndicatorMargin" format="dimension" />
+    <attr name="pageIndicatorSelColor" format="color|reference" />
+    <attr name="pageIndicatorSelectedHeight" format="dimension" />
+    <attr name="pageIndicatorSelectedScale" format="float" />
+    <attr name="pageIndicatorSelectedWidth" format="dimension" />
+    <attr name="pageIndicatorSize" format="dimension" />
+    <attr name="pageIndicatorUnSelColor" format="color|reference" />
+    <attr name="panEnabled" format="boolean" />
+    <attr name="panelBackground" format="reference" />
+    <attr name="panelBackgroundColor" format="color" />
+    <attr name="panelMenuListTheme" format="reference" />
+    <attr name="panelMenuListWidth" format="dimension" />
+    <attr name="passwordToggleContentDescription" format="string" />
+    <attr name="passwordToggleDrawable" format="reference" />
+    <attr name="passwordToggleEnabled" format="boolean" />
+    <attr name="passwordToggleTint" format="color" />
+    <attr name="passwordToggleTintMode">
+        <enum name="multiply" value="14" />
+        <enum name="screen" value="15" />
+        <enum name="src_atop" value="9" />
+        <enum name="src_in" value="5" />
+        <enum name="src_over" value="3" />
+    </attr>
+    <attr name="pathMotionArc">
+        <enum name="flip" value="3" />
+        <enum name="none" value="0" />
+        <enum name="startHorizontal" value="2" />
+        <enum name="startVertical" value="1" />
+    </attr>
+    <attr name="path_percent" format="float" />
+    <attr name="pauseDuration" format="integer" />
+    <attr name="pay_actionbarBackground" format="color" />
+    <attr name="pay_actionbarDoScrollToTop" format="boolean" />
+    <attr name="pay_actionbarHeight" format="dimension" />
+    <attr name="pay_actionbarLeftButtonDoBackPressed" format="boolean" />
+    <attr name="pay_actionbarTitleTextColor" format="color" />
+    <attr name="pay_actionbarTitleTextSize" format="dimension" />
+    <attr name="pay_contentBackground" format="color" />
+    <attr name="pay_dividerColor" format="color" />
+    <attr name="pay_loading_height" format="dimension" />
+    <attr name="pay_loading_stroke_width" format="dimension|reference" />
+    <attr name="pay_loading_style">
+        <enum name="gradient" value="4" />
+        <enum name="gray" value="0" />
+        <enum name="gray_dark" value="2" />
+        <enum name="gray_light" value="1" />
+        <enum name="white" value="3" />
+    </attr>
+    <attr name="pay_loading_text" format="string" />
+    <attr name="pay_loading_width" format="dimension" />
+    <attr name="per_interval_num" format="integer" />
+    <attr name="percentHeight" format="float" />
+    <attr name="percentWidth" format="float" />
+    <attr name="percentX" format="float" />
+    <attr name="percentY" format="float" />
+    <attr name="perpendicularPath_percent" format="float" />
+    <attr name="pi_drawable_selected" format="reference" />
+    <attr name="pi_drawable_unselected" format="reference" />
+    <attr name="piece_padding" format="dimension" />
+    <attr name="piv_borderColor" format="color" />
+    <attr name="piv_borderWidth" format="dimension" />
+    <attr name="piv_cornerLeftBottomRadius" format="dimension" />
+    <attr name="piv_cornerLeftTopRadius" format="dimension" />
+    <attr name="piv_cornerRadius" format="dimension" />
+    <attr name="piv_cornerRightBottomRadius" format="dimension" />
+    <attr name="piv_cornerRightTopRadius" format="dimension" />
+    <attr name="piv_mask" format="color|reference" />
+    <attr name="piv_maxValue" format="integer" />
+    <attr name="piv_progress" format="integer" />
+    <attr name="piv_progressBackground" format="color" />
+    <attr name="piv_progressType">
+        <enum name="border" value="2" />
+        <enum name="flat" value="1" />
+        <enum name="none" value="0" />
+    </attr>
+    <attr name="piv_shapeType">
+        <enum name="oval" value="1" />
+        <enum name="rectangle" value="0" />
+    </attr>
+    <attr name="pivotAnchor" format="reference">
+        <enum name="parent" value="0" />
+    </attr>
+    <attr name="placeholder" format="reference" />
+    <attr name="placeholderDrawable" format="color" />
+    <attr name="placeholderImage" format="reference" />
+    <attr name="placeholderImageScaleType">
+        <enum name="center" value="4" />
+        <enum name="centerCrop" value="6" />
+        <enum name="centerInside" value="5" />
+        <enum name="fitBottomStart" value="8" />
+        <enum name="fitCenter" value="2" />
+        <enum name="fitEnd" value="3" />
+        <enum name="fitStart" value="1" />
+        <enum name="fitXY" value="0" />
+        <enum name="focusCrop" value="7" />
+        <enum name="none" value="-1" />
+    </attr>
+    <attr name="placeholderImage_light" format="color|reference" />
+    <attr name="placeholderImage_night" format="color|reference" />
+    <attr name="placeholderText" format="string" />
+    <attr name="placeholderTextAppearance" format="reference" />
+    <attr name="placeholderTextColor" format="color" />
+    <attr name="placeholder_emptyVisibility">
+        <enum name="gone" value="8" />
+        <enum name="invisible" value="4" />
+        <enum name="visible" value="0" />
+    </attr>
+    <attr name="polarRelativeTo" format="reference" />
+    <attr name="popupMenuBackground" format="reference" />
+    <attr name="popupMenuStyle" format="reference" />
+    <attr name="popupTheme" format="reference" />
+    <attr name="popupWindowStyle" format="reference" />
+    <attr name="positiveButtonBg" format="reference" />
+    <attr name="positiveButtonTitleColor" format="color|reference" />
+    <attr name="positiveButtonTitleSize" format="dimension|reference" />
+    <attr name="positiveButtonToken" format="reference" />
+    <attr name="prefixText" format="string" />
+    <attr name="prefixTextAppearance" format="reference" />
+    <attr name="prefixTextColor" format="color" />
+    <attr name="preserveIconSpacing" format="boolean" />
+    <attr name="pressedStateOverlayImage" format="reference" />
+    <attr name="pressedTranslationZ" format="dimension" />
+    <attr name="progressBarAutoRotateInterval" format="integer" />
+    <attr name="progressBarImage" format="reference" />
+    <attr name="progressBarImageScaleType">
+        <enum name="center" value="4" />
+        <enum name="centerCrop" value="6" />
+        <enum name="centerInside" value="5" />
+        <enum name="fitBottomStart" value="8" />
+        <enum name="fitCenter" value="2" />
+        <enum name="fitEnd" value="3" />
+        <enum name="fitStart" value="1" />
+        <enum name="fitXY" value="0" />
+        <enum name="focusCrop" value="7" />
+        <enum name="none" value="-1" />
+    </attr>
+    <attr name="progressBarPadding" format="dimension" />
+    <attr name="progressBarStyle" format="reference" />
+    <attr name="progress_arc_background_color" format="color" />
+    <attr name="progress_arc_color" format="color" />
+    <attr name="progress_arc_stroke_cap">
+        <enum name="butt" value="0" />
+        <enum name="round" value="1" />
+        <enum name="square" value="2" />
+    </attr>
+    <attr name="progress_arc_stroke_join">
+        <enum name="bevel" value="2" />
+        <enum name="miter" value="0" />
+        <enum name="round" value="1" />
+    </attr>
+    <attr name="progress_arc_width" format="dimension" />
+    <attr name="progress_bar_mode">
+        <flag name="circle" value="0x1" />
+        <flag name="linear" value="0x2" />
+        <flag name="none" value="0x0" />
+    </attr>
+    <attr name="progress_text_color" format="color" />
+    <attr name="progress_text_size" format="dimension" />
+    <attr name="pstTabBottomPadding" format="dimension|reference" />
+    <attr name="pstTabTextSize" format="dimension|reference" />
+    <attr name="pstTabTopPadding" format="dimension|reference" />
+    <attr name="pstsAverageWidth" format="boolean" />
+    <attr name="pstsBackgroundBottomCornerRadius" format="dimension|reference" />
+    <attr name="pstsBackgroundBottomRadius" format="dimension|reference" />
+    <attr name="pstsBackgroundTopCornerRadius" format="dimension|reference" />
+    <attr name="pstsBackgroundTopRadius" format="dimension|reference" />
+    <attr name="pstsDividerColor" format="color|reference" />
+    <attr name="pstsDividerPadding" format="dimension|reference" />
+    <attr name="pstsEnablePageLeftRightMargin" format="boolean" />
+    <attr name="pstsEnableShowIndicator" format="boolean" />
+    <attr name="pstsEqualLimitCount" format="integer" />
+    <attr name="pstsIndicatorColor" format="color|reference" />
+    <attr name="pstsIndicatorCorner" format="dimension|reference" />
+    <attr name="pstsIndicatorHeight" format="dimension|reference" />
+    <attr name="pstsIndicatorMarginBottom" format="dimension|reference" />
+    <attr name="pstsIndicatorPadding" format="dimension|reference" />
+    <attr name="pstsIndicatorPaddingBottom" format="dimension" />
+    <attr name="pstsIndicatorPaddingLeft" format="dimension" />
+    <attr name="pstsIndicatorPaddingRight" format="dimension" />
+    <attr name="pstsIndicatorPaddingTop" format="dimension|reference" />
+    <attr name="pstsIndicatorWidth" format="dimension|reference" />
+    <attr name="pstsIndicatorWidthFitText" format="boolean" />
+    <attr name="pstsRainbowIndicator" format="boolean" />
+    <attr name="pstsScrollOffset" format="dimension|reference" />
+    <attr name="pstsScrollSelectedTabToCenter" format="boolean" />
+    <attr name="pstsSelectedBoldFont" format="boolean" />
+    <attr name="pstsSelectedFontScale" format="float" />
+    <attr name="pstsShouldExpand" format="boolean" />
+    <attr name="pstsShouldOverScroll" format="boolean" />
+    <attr name="pstsTabBackground" format="reference" />
+    <attr name="pstsTabItemAlignment" format="integer" />
+    <attr name="pstsTabPaddingLeftRight" format="dimension|reference" />
+    <attr name="pstsTextAllCaps" format="boolean" />
+    <attr name="pstsUnderlineColor" format="color|reference" />
+    <attr name="pstsUnderlineHeight" format="dimension|reference" />
+    <attr name="quadColor" format="color" />
+    <attr name="quantizeMotionInterpolator" format="string|reference">
+        <enum name="bounce" value="4" />
+        <enum name="easeIn" value="1" />
+        <enum name="easeInOut" value="0" />
+        <enum name="easeOut" value="2" />
+        <enum name="linear" value="3" />
+        <enum name="overshoot" value="5" />
+    </attr>
+    <attr name="quantizeMotionPhase" format="float" />
+    <attr name="quantizeMotionSteps" format="integer" />
+    <attr name="queryBackground" format="reference" />
+    <attr name="queryHint" format="string" />
+    <attr name="queryPatterns" format="reference" />
+    <attr name="quickScaleEnabled" format="boolean" />
+    <attr name="radian" format="float" />
+    <attr name="radioButtonStyle" format="reference" />
+    <attr name="radius" format="dimension" />
+    <attr name="radius1" format="dimension" />
+    <attr name="radius2" format="dimension" />
+    <attr name="radiusDirection">
+        <enum name="BOTTOM" value="3" />
+        <enum name="FULL" value="0" />
+        <enum name="LEFT" value="1" />
+        <enum name="RIGHT" value="4" />
+        <enum name="TOP" value="2" />
+    </attr>
+    <attr name="radiusValue" format="dimension" />
+    <attr name="rangeFillColor" format="color" />
+    <attr name="ratingBarStyle" format="reference" />
+    <attr name="ratingBarStyleIndicator" format="reference" />
+    <attr name="ratingBarStyleSmall" format="reference" />
+    <attr name="reachColor" format="color" />
+    <attr name="reachable_color" format="color|reference" />
+    <attr name="reachedColor" format="color" />
+    <attr name="reactiveGuide_animateChange" format="boolean" />
+    <attr name="reactiveGuide_applyToAllConstraintSets" format="boolean" />
+    <attr name="reactiveGuide_applyToConstraintSet" format="reference" />
+    <attr name="reactiveGuide_valueId" format="reference" />
+    <attr name="realtimeBlurRadius" format="dimension" />
+    <attr name="realtimeDownsampleFactor" format="float" />
+    <attr name="realtimeOverlayColor" format="color" />
+    <attr name="recyclerViewId" format="reference" />
+    <attr name="recyclerViewStyle" format="reference" />
+    <attr name="redPacketProgressBarBackgroundColor" format="color" />
+    <attr name="redPacketProgressBarProgressColor" format="color" />
+    <attr name="redPacketProgressBarRingWidth" format="dimension" />
+    <attr name="redPointCenterVertical" format="boolean" />
+    <attr name="redPointCircleNumberBg" format="boolean" />
+    <attr name="redPointFlag">
+        <enum name="CONTENT_AREA_IMAGE" value="5" />
+        <enum name="RED_AREA_DOT" value="1" />
+        <enum name="RED_AREA_IMAGE" value="3" />
+        <enum name="RED_AREA_NUMBER" value="2" />
+        <enum name="RED_AREA_TRIANGLE" value="4" />
+    </attr>
+    <attr name="redPointGravity" />
+    <attr name="redPointImageDrawable" format="reference" />
+    <attr name="redPointLeftMargin" format="dimension" />
+    <attr name="redPointNumberGravity">
+        <flag name="align_top_and_left" value="4" />
+        <flag name="center" value="3" />
+        <flag name="center_horizontal" value="2" />
+        <flag name="center_vertical" value="1" />
+    </attr>
+    <attr name="redPointNumberHorizontalPadding" format="dimension" />
+    <attr name="redPointNumberVerticalPadding" format="dimension" />
+    <attr name="redPointRadius" format="dimension" />
+    <attr name="redPointStrokeColor" format="color" />
+    <attr name="redPointStrokeWidth" format="dimension" />
+    <attr name="redPointTopMargin" format="dimension" />
+    <attr name="refreshLayout" format="reference" />
+    <attr name="refreshViewHeight" format="dimension">
+        <enum name="match_parent" value="-1" />
+        <enum name="wrap_content" value="-2" />
+    </attr>
+    <attr name="refreshViewLayout" format="reference" />
+    <attr name="refreshViewWidth" format="dimension">
+        <enum name="match_parent" value="-1" />
+        <enum name="wrap_content" value="-2" />
+    </attr>
+    <attr name="region_heightLessThan" format="dimension" />
+    <attr name="region_heightMoreThan" format="dimension" />
+    <attr name="region_widthLessThan" format="dimension" />
+    <attr name="region_widthMoreThan" format="dimension" />
+    <attr name="removeDefaultPadding" format="boolean" />
+    <attr name="repeatCount" format="integer" />
+    <attr name="repeatImageRes" format="reference" />
+    <attr name="repeatImageSize" format="dimension" />
+    <attr name="retainTabIndicatorSize" format="boolean" />
+    <attr name="retryImage" format="reference" />
+    <attr name="retryImageScaleType">
+        <enum name="center" value="4" />
+        <enum name="centerCrop" value="6" />
+        <enum name="centerInside" value="5" />
+        <enum name="fitBottomStart" value="8" />
+        <enum name="fitCenter" value="2" />
+        <enum name="fitEnd" value="3" />
+        <enum name="fitStart" value="1" />
+        <enum name="fitXY" value="0" />
+        <enum name="focusCrop" value="7" />
+        <enum name="none" value="-1" />
+    </attr>
+    <attr name="reverseLayout" format="boolean" />
+    <attr name="ringBgColor" format="color" />
+    <attr name="ringColor" format="color" />
+    <attr name="ring_bgColor" format="color" />
+    <attr name="ring_color" format="color" />
+    <attr name="ring_width" format="dimension" />
+    <attr name="rippleColor" format="color" />
+    <attr name="rotationCenterId" format="reference" />
+    <attr name="round" format="dimension" />
+    <attr name="roundAsCircle" format="boolean" />
+    <attr name="roundBottomEnd" format="boolean" />
+    <attr name="roundBottomLeft" format="boolean" />
+    <attr name="roundBottomRight" format="boolean" />
+    <attr name="roundBottomStart" format="boolean" />
+    <attr name="roundPercent" format="float" />
+    <attr name="roundTopEnd" format="boolean" />
+    <attr name="roundTopLeft" format="boolean" />
+    <attr name="roundTopRight" format="boolean" />
+    <attr name="roundTopStart" format="boolean" />
+    <attr name="roundWithOverlayColor" format="color" />
+    <attr name="round_as_circle" format="boolean" />
+    <attr name="round_corner" format="integer|dimension" />
+    <attr name="round_corner_bottom_left" format="integer|dimension" />
+    <attr name="round_corner_bottom_right" format="integer|dimension" />
+    <attr name="round_corner_top_left" format="integer|dimension" />
+    <attr name="round_corner_top_right" format="integer|dimension" />
+    <attr name="roundedClip_cornerRadius" format="dimension|reference" />
+    <attr name="roundedCornerRadius" format="dimension" />
+    <attr name="rounded_radius" format="dimension" />
+    <attr name="rounded_style">
+        <enum name="large_16dp" value="5" />
+        <enum name="mid_12dp" value="4" />
+        <enum name="mid_8dp" value="3" />
+        <enum name="semi_circle" value="0" />
+        <enum name="small_2dp" value="1" />
+        <enum name="small_4dp" value="2" />
+    </attr>
+    <attr name="roundingBorderColor" format="color|reference" />
+    <attr name="roundingBorderPadding" format="dimension" />
+    <attr name="roundingBorderWidth" format="dimension" />
+    <attr name="rtlScale" format="float" />
+    <attr name="rtv_backgroundColor" format="color" />
+    <attr name="rtv_bottomLeftRadius" format="dimension" />
+    <attr name="rtv_bottomRightRadius" format="dimension" />
+    <attr name="rtv_cornerRadius" format="dimension" />
+    <attr name="rtv_strokeColor" format="color" />
+    <attr name="rtv_strokeWidth" format="dimension" />
+    <attr name="rtv_topLeftRadius" format="dimension" />
+    <attr name="rtv_topRightRadius" format="dimension" />
+    <attr name="ruler_view_arrow_bitmap" format="reference" />
+    <attr name="ruler_view_line_color" format="color" />
+    <attr name="ruler_view_select_line_color" format="color" />
+    <attr name="saturation" format="float" />
+    <attr name="scaleEndFraction" format="float" />
+    <attr name="scaleFromTextSize" format="dimension" />
+    <attr name="scaleRoundCorner" format="dimension" />
+    <attr name="scaleStartFraction" format="float" />
+    <attr name="scaleStrokeColor" format="color" />
+    <attr name="scaleStrokeWidth" format="dimension" />
+    <attr name="scopeUris" format="string|reference" />
+    <attr name="scoreCoverColor" format="color|reference" />
+    <attr name="scoreEndColor" format="color|reference" />
+    <attr name="scoreFillColor" format="color|reference" />
+    <attr name="scoreHorizontalSpace" format="dimension|reference" />
+    <attr name="scoreMaxNums" format="integer" />
+    <attr name="scoreStartColor" format="color|reference" />
+    <attr name="scoreStartNum" format="integer" />
+    <attr name="scoreTextColor" format="color|reference" />
+    <attr name="scoreTextSize" format="dimension|reference" />
+    <attr name="scoreUseGradient" format="boolean" />
+    <attr name="scrimAnimationDuration" format="integer" />
+    <attr name="scrimBackground" format="color|reference" />
+    <attr name="scrimVisibleHeightTrigger" format="dimension" />
+    <attr name="searchHintIcon" format="reference" />
+    <attr name="searchIcon" format="reference" />
+    <attr name="searchViewStyle" format="reference" />
+    <attr name="seekBarStyle" format="reference" />
+    <attr name="selectType">
+        <enum name="MULTI" value="4" />
+        <enum name="NONE" value="1" />
+        <enum name="SINGLE" value="2" />
+        <enum name="SINGLE_IRREVOCABLY" value="3" />
+    </attr>
+    <attr name="selectViewExtraHeight" format="dimension" />
+    <attr name="selectableItemBackground" format="reference" />
+    <attr name="selectableItemBackgroundBorderless" format="reference" />
+    <attr name="selectedBold" format="boolean" />
+    <attr name="selectedColor" format="color" />
+    <attr name="selectedTextColor" format="color|reference" />
+    <attr name="selectedTextFont" format="reference" />
+    <attr name="selected_line_color" format="color" />
+    <attr name="selectionRequired" format="boolean" />
+    <attr name="selectorSize" format="dimension" />
+    <attr name="separatorLineColor" format="reference" />
+    <attr name="setsTag" format="reference" />
+    <attr name="shadow" format="color" />
+    <attr name="shadowMargin" format="dimension" />
+    <attr name="shadowMarginBottom" format="dimension" />
+    <attr name="shadowMarginLeft" format="dimension" />
+    <attr name="shadowMarginRight" format="dimension" />
+    <attr name="shadowMarginTop" format="dimension" />
+    <attr name="shapeAppearance" format="reference" />
+    <attr name="shapeAppearanceLargeComponent" format="reference" />
+    <attr name="shapeAppearanceMediumComponent" format="reference" />
+    <attr name="shapeAppearanceOverlay" format="reference" />
+    <attr name="shapeAppearanceSmallComponent" format="reference" />
+    <attr name="sheetButtonMarginBottom" format="reference" />
+    <attr name="sheetButtonMarginHor" format="reference" />
+    <attr name="sheetButtonMarginTop" format="reference" />
+    <attr name="sheetButtonStyle" format="reference" />
+    <attr name="sheetButtonTopSpaceBgColor" format="reference" />
+    <attr name="sheetButtonTopSpaceHeight" format="reference" />
+    <attr name="sheetItemBgColor" format="reference" />
+    <attr name="sheetItemPressedBgColor" format="reference" />
+    <attr name="sheetItemTextFont" format="reference" />
+    <attr name="sheetLineColor" format="reference" />
+    <attr name="sheetMaskBgColor" format="reference" />
+    <attr name="sheetRadiusBottom" format="reference" />
+    <attr name="sheetRadiusTop" format="reference" />
+    <attr name="sheetSubTitleColor" format="reference" />
+    <attr name="sheetSubTitleFont" format="reference" />
+    <attr name="sheetTitleColor" format="reference" />
+    <attr name="sheetTitleFont" format="reference" />
+    <attr name="shortcutMatchRequired" format="boolean" />
+    <attr name="showAnimationBehavior">
+        <enum name="inward" value="2" />
+        <enum name="none" value="0" />
+        <enum name="outward" value="1" />
+    </attr>
+    <attr name="showAsAction">
+        <flag name="always" value="2" />
+        <flag name="collapseActionView" value="8" />
+        <flag name="ifRoom" value="1" />
+        <flag name="never" value="0" />
+        <flag name="withText" value="4" />
+    </attr>
+    <attr name="showDelay" format="integer" />
+    <attr name="showDivider">
+        <flag name="beginning" value="1" />
+        <flag name="end" value="4" />
+        <flag name="middle" value="2" />
+        <flag name="none" value="0" />
+    </attr>
+    <attr name="showDividerHorizontal">
+        <flag name="beginning" value="1" />
+        <flag name="end" value="4" />
+        <flag name="middle" value="2" />
+        <flag name="none" value="0" />
+    </attr>
+    <attr name="showDividerVertical">
+        <flag name="beginning" value="1" />
+        <flag name="end" value="4" />
+        <flag name="middle" value="2" />
+        <flag name="none" value="0" />
+    </attr>
+    <attr name="showDividers">
+        <flag name="beginning" value="1" />
+        <flag name="end" value="4" />
+        <flag name="middle" value="2" />
+        <flag name="none" value="0" />
+    </attr>
+    <attr name="showIfOnlyOne" format="boolean" />
+    <attr name="showMotionSpec" format="reference" />
+    <attr name="showPaths" format="boolean" />
+    <attr name="showProgress" format="boolean" />
+    <attr name="showRuleView" format="boolean" />
+    <attr name="showText" format="boolean" />
+    <attr name="showTitle" format="boolean" />
+    <attr name="showWave" format="boolean" />
+    <attr name="show_progress_text" format="boolean" />
+    <attr name="show_top_text" format="boolean" />
+    <attr name="shrinkMotionSpec" format="reference" />
+    <attr name="singleChoiceItemLayout" format="reference" />
+    <attr name="singleLine" format="boolean" />
+    <attr name="singleSelection" format="boolean" />
+    <attr name="sivBackgroundColor" format="color" />
+    <attr name="sivCornerRadius" format="dimension" />
+    <attr name="sivSearchIconVisible" format="boolean" />
+    <attr name="sizePercent" format="float" />
+    <attr name="skin_enable" format="boolean" />
+    <attr name="skin_image" format="color|reference" />
+    <attr name="sl_cornerRadius" format="dimension" />
+    <attr name="sl_dx" format="dimension" />
+    <attr name="sl_dy" format="dimension" />
+    <attr name="sl_shadowColor" format="color" />
+    <attr name="sl_shadowRadius" format="dimension" />
+    <attr name="slideItemPaddingB" format="dimension" />
+    <attr name="slideItemPaddingRL" format="dimension" />
+    <attr name="slideItemTextColor" format="color" />
+    <attr name="slideItemTextSize" format="dimension" />
+    <attr name="slideItemViewWidth" format="dimension" />
+    <attr name="sliderStyle" format="reference" />
+    <attr name="slipBg" format="integer|reference" />
+    <attr name="sll_item_count" format="integer" />
+    <attr name="sll_item_margin" format="dimension|reference" />
+    <attr name="snackBarbackgroundColor" format="color" />
+    <attr name="snackbarButtonStyle" format="reference" />
+    <attr name="snackbarStyle" format="reference" />
+    <attr name="snackbarTextViewStyle" format="reference" />
+    <attr name="snap" format="boolean" />
+    <attr name="spanCount" format="integer" />
+    <attr name="spannedNewline" format="boolean" />
+    <attr name="spannedTextBold" format="boolean" />
+    <attr name="spannedTextColor" format="color" />
+    <attr name="spb_max_step_count" format="integer" />
+    <attr name="spb_step_color" format="color|reference" />
+    <attr name="spb_step_space_width" format="dimension|reference" />
+    <attr name="speedLineColor" format="color" />
+    <attr name="speedLineWidth" format="dimension" />
+    <attr name="speedPointColor" format="color" />
+    <attr name="speedPointInColor" format="color" />
+    <attr name="speedPointInRadius" format="dimension" />
+    <attr name="speedPointOutRadius" format="dimension" />
+    <attr name="speed_array" format="reference" />
+    <attr name="spinBars" format="boolean" />
+    <attr name="spinnerDropDownItemStyle" format="reference" />
+    <attr name="spinnerStyle" format="reference" />
+    <attr name="splitTrack" format="boolean" />
+    <attr name="springBoundary">
+        <flag name="bounceBoth" value="3" />
+        <flag name="bounceEnd" value="2" />
+        <flag name="bounceStart" value="1" />
+        <flag name="overshoot" value="0" />
+    </attr>
+    <attr name="springDamping" format="float" />
+    <attr name="springMass" format="float" />
+    <attr name="springStiffness" format="float" />
+    <attr name="springStopThreshold" format="float" />
+    <attr name="spv_color" format="color" />
+    <attr name="spv_percent" format="float" />
+    <attr name="spv_startAngle" format="float" />
+    <attr name="sr_backToKeepDuration" format="integer" />
+    <attr name="sr_backToKeepFooterDuration" format="integer" />
+    <attr name="sr_backToKeepHeaderDuration" format="integer" />
+    <attr name="sr_closeDuration" format="integer" />
+    <attr name="sr_closeFooterDuration" format="integer" />
+    <attr name="sr_closeHeaderDuration" format="integer" />
+    <attr name="sr_content" format="reference" />
+    <attr name="sr_enableKeep" format="boolean" />
+    <attr name="sr_enableLoadMore" format="boolean" />
+    <attr name="sr_enableOverScroll" format="boolean" />
+    <attr name="sr_enablePinContent" format="boolean" />
+    <attr name="sr_enablePullToRefresh" format="boolean" />
+    <attr name="sr_enableRefresh" format="boolean" />
+    <attr name="sr_maxMoveRatio" format="float" />
+    <attr name="sr_maxMoveRatioOfFooter" format="float" />
+    <attr name="sr_maxMoveRatioOfHeader" format="float" />
+    <attr name="sr_mode">
+        <enum name="mode_default" value="0" />
+        <enum name="mode_scale" value="1" />
+    </attr>
+    <attr name="sr_ratioOfFooterToRefresh" format="float" />
+    <attr name="sr_ratioOfHeaderToRefresh" format="float" />
+    <attr name="sr_ratioToKeep" format="float" />
+    <attr name="sr_ratioToKeepFooter" format="float" />
+    <attr name="sr_ratioToKeepHeader" format="float" />
+    <attr name="sr_ratioToRefresh" format="float" />
+    <attr name="sr_resistance" format="float" />
+    <attr name="sr_resistanceOfFooter" format="float" />
+    <attr name="sr_resistanceOfHeader" format="float" />
+    <attr name="sr_stickyFooter" format="reference" />
+    <attr name="sr_stickyHeader" format="reference" />
+    <attr name="sr_style">
+        <enum name="style_default" value="0" />
+        <enum name="style_followCenter" value="5" />
+        <enum name="style_followPin" value="4" />
+        <enum name="style_followScale" value="3" />
+        <enum name="style_pin" value="2" />
+        <enum name="style_scale" value="1" />
+    </attr>
+    <attr name="src" format="reference" />
+    <attr name="srcCompat" format="reference" />
+    <attr name="src_light" format="color|reference" />
+    <attr name="src_night" format="color|reference" />
+    <attr name="stackFromEnd" format="boolean" />
+    <attr name="staggered" format="float" />
+    <attr name="startColor" format="color" />
+    <attr name="startIconCheckable" format="boolean" />
+    <attr name="startIconContentDescription" format="string" />
+    <attr name="startIconDrawable" format="reference" />
+    <attr name="startIconTint" format="color" />
+    <attr name="startIconTintMode">
+        <enum name="multiply" value="14" />
+        <enum name="screen" value="15" />
+        <enum name="src_atop" value="9" />
+        <enum name="src_in" value="5" />
+        <enum name="src_over" value="3" />
+    </attr>
+    <attr name="startSetText" format="string" />
+    <attr name="state_above_anchor" format="boolean" />
+    <attr name="state_collapsed" format="boolean" />
+    <attr name="state_collapsible" format="boolean" />
+    <attr name="state_dragged" format="boolean" />
+    <attr name="state_liftable" format="boolean" />
+    <attr name="state_lifted" format="boolean" />
+    <attr name="statusBarBackground" format="color|reference" />
+    <attr name="statusBarForeground" format="color" />
+    <attr name="statusBarScrim" format="color" />
+    <attr name="stepper_button_size" format="reference" />
+    <attr name="stepper_button_src" format="reference" />
+    <attr name="stepper_button_tintColor" format="reference" />
+    <attr name="stepper_decreaseButtonStyle" format="reference" />
+    <attr name="stepper_defaultValue" format="integer" />
+    <attr name="stepper_increaseButtonStyle" format="reference" />
+    <attr name="stepper_maxValue" format="integer" />
+    <attr name="stepper_minValue" format="integer" />
+    <attr name="stepper_stepValue" format="integer" />
+    <attr name="stepper_textStyle" format="reference" />
+    <attr name="stepper_text_bgColor" format="reference" />
+    <attr name="stepper_text_exactlyWidth" format="reference" />
+    <attr name="stepper_text_font" format="reference" />
+    <attr name="stepper_text_marginHori" format="reference" />
+    <attr name="stepper_text_paddingHori" format="reference" />
+    <attr name="stepper_text_radio" format="reference" />
+    <attr name="stroke" format="float" />
+    <attr name="strokeColor" format="color" />
+    <attr name="strokeCornerRadius" format="dimension" />
+    <attr name="strokeWidth" format="dimension" />
+    <attr name="stroke_color" format="color|reference" />
+    <attr name="stroke_width" format="integer|dimension" />
+    <attr name="subMenuArrow" format="reference" />
+    <attr name="subTitleColor" format="color|reference" />
+    <attr name="subTitleFont" format="reference" />
+    <attr name="submitBackground" format="reference" />
+    <attr name="subtitle" format="string" />
+    <attr name="subtitleCentered" format="boolean" />
+    <attr name="subtitleTextAppearance" format="reference" />
+    <attr name="subtitleTextColor" format="color" />
+    <attr name="subtitleTextStyle" format="reference" />
+    <attr name="suffixText" format="string" />
+    <attr name="suffixTextAppearance" format="reference" />
+    <attr name="suffixTextColor" format="color" />
+    <attr name="suggestionRowLayout" format="reference" />
+    <attr name="swipeRefreshLayoutProgressSpinnerBackgroundColor" format="color" />
+    <attr name="switchMinWidth" format="dimension" />
+    <attr name="switchPadding" format="dimension" />
+    <attr name="switchStyle" format="reference" />
+    <attr name="switchTextAppearance" format="reference" />
+    <attr name="switch_state" format="boolean" />
+    <attr name="tabBackground" format="reference" />
+    <attr name="tabBackground_light" format="color|reference" />
+    <attr name="tabBackground_night" format="color|reference" />
+    <attr name="tabContentEnd" format="dimension" />
+    <attr name="tabContentStart" format="dimension" />
+    <attr name="tabGravity">
+        <enum name="center" value="1" />
+        <enum name="fill" value="0" />
+        <enum name="start" value="2" />
+    </attr>
+    <attr name="tabIconTint" format="color" />
+    <attr name="tabIconTintMode">
+        <enum name="add" value="16" />
+        <enum name="multiply" value="14" />
+        <enum name="screen" value="15" />
+        <enum name="src_atop" value="9" />
+        <enum name="src_in" value="5" />
+        <enum name="src_over" value="3" />
+    </attr>
+    <attr name="tabIndicator" format="reference" />
+    <attr name="tabIndicatorAlign">
+        <enum name="center" value="0" />
+        <enum name="left" value="1" />
+        <enum name="right" value="2" />
+    </attr>
+    <attr name="tabIndicatorAnimationDuration" format="integer" />
+    <attr name="tabIndicatorAnimationMode">
+        <enum name="elastic" value="1" />
+        <enum name="linear" value="0" />
+    </attr>
+    <attr name="tabIndicatorColor" format="color" />
+    <attr name="tabIndicatorColor_light" format="color|reference" />
+    <attr name="tabIndicatorColor_night" format="color|reference" />
+    <attr name="tabIndicatorDrawable" format="reference" />
+    <attr name="tabIndicatorFixedWidth" format="dimension" />
+    <attr name="tabIndicatorFullWidth" format="boolean" />
+    <attr name="tabIndicatorGravity">
+        <enum name="bottom" value="0" />
+        <enum name="center" value="1" />
+        <enum name="stretch" value="3" />
+        <enum name="top" value="2" />
+    </attr>
+    <attr name="tabIndicatorGravity2">
+        <enum name="bottom" value="0" />
+        <enum name="center" value="1" />
+        <enum name="contentBottom" value="4" />
+        <enum name="contentTop" value="5" />
+        <enum name="stretch" value="3" />
+        <enum name="top" value="2" />
+    </attr>
+    <attr name="tabIndicatorHeight" format="dimension" />
+    <attr name="tabIndicatorHorizontalPadding" format="dimension" />
+    <attr name="tabIndicatorSticky" format="boolean" />
+    <attr name="tabIndicatorVerticalPadding" format="dimension" />
+    <attr name="tabIndicatorWidth" format="dimension" />
+    <attr name="tabInlineLabel" format="boolean" />
+    <attr name="tabMaxWidth" format="dimension" />
+    <attr name="tabMinWidth" format="dimension" />
+    <attr name="tabMode">
+        <enum name="auto" value="2" />
+        <enum name="fixed" value="1" />
+        <enum name="scrollable" value="0" />
+    </attr>
+    <attr name="tabPadding" format="dimension" />
+    <attr name="tabPaddingBottom" format="dimension" />
+    <attr name="tabPaddingEnd" format="dimension" />
+    <attr name="tabPaddingStart" format="dimension" />
+    <attr name="tabPaddingTop" format="dimension" />
+    <attr name="tabRippleColor" format="color" />
+    <attr name="tabSelectedTextColor" format="color" />
+    <attr name="tabSelectedTextColor_light" format="color|reference" />
+    <attr name="tabSelectedTextColor_night" format="color|reference" />
+    <attr name="tabSelectedTextSize" format="dimension" />
+    <attr name="tabStyle" format="reference" />
+    <attr name="tabTextAppearance" format="reference" />
+    <attr name="tabTextColor" format="color" />
+    <attr name="tabTextColor_light" format="color|reference" />
+    <attr name="tabTextColor_night" format="color|reference" />
+    <attr name="tabTextSize" format="dimension" />
+    <attr name="tabUnboundedRipple" format="boolean" />
+    <attr name="tab_Mode">
+        <enum name="mode_fixed" value="1" />
+        <enum name="mode_scrollable" value="2" />
+    </attr>
+    <attr name="tagText" format="string" />
+    <attr name="tagView_alignment">
+        <enum name="center" value="1" />
+        <enum name="left" value="0" />
+    </attr>
+    <attr name="tagView_lineSpace" format="dimension|reference" />
+    <attr name="tagView_maxLine" format="integer" />
+    <attr name="tagView_tagBackground" format="color|reference" />
+    <attr name="tagView_tagBorderColor" format="color|reference" />
+    <attr name="tagView_tagBorderWidth" format="dimension|reference" />
+    <attr name="tagView_tagColor" format="color|reference" />
+    <attr name="tagView_tagIcon" format="reference" />
+    <attr name="tagView_tagIconDrawRight" format="boolean" />
+    <attr name="tagView_tagMargin" format="dimension|reference" />
+    <attr name="tagView_tagMarginLeft" format="dimension|reference" />
+    <attr name="tagView_tagMarginRight" format="dimension|reference" />
+    <attr name="tagView_tagPadding" format="dimension|reference" />
+    <attr name="tagView_tagPaddingBottom" format="dimension|reference" />
+    <attr name="tagView_tagPaddingLeft" format="dimension|reference" />
+    <attr name="tagView_tagPaddingRight" format="dimension|reference" />
+    <attr name="tagView_tagPaddingTop" format="dimension|reference" />
+    <attr name="tagView_tagRadius" format="dimension|reference" />
+    <attr name="tagView_tagText" format="string" />
+    <attr name="tagView_tagTextSize" format="dimension|reference" />
+    <attr name="tagView_text" format="string|reference" />
+    <attr name="tagView_textColor" format="color|reference" />
+    <attr name="tagView_textSize" format="dimension|reference" />
+    <attr name="tapToRetry" format="boolean" />
+    <attr name="targetId" format="reference" />
+    <attr name="telltales_tailColor" format="color" />
+    <attr name="telltales_tailScale" format="float" />
+    <attr name="telltales_velocityMode">
+        <enum name="layout" value="0" />
+        <enum name="postLayout" value="1" />
+        <enum name="staticLayout" value="3" />
+        <enum name="staticPostLayout" value="2" />
+    </attr>
+    <attr name="textAllCaps" format="boolean|reference" />
+    <attr name="textAppearanceBody1" format="reference" />
+    <attr name="textAppearanceBody2" format="reference" />
+    <attr name="textAppearanceButton" format="reference" />
+    <attr name="textAppearanceCaption" format="reference" />
+    <attr name="textAppearanceHeadline1" format="reference" />
+    <attr name="textAppearanceHeadline2" format="reference" />
+    <attr name="textAppearanceHeadline3" format="reference" />
+    <attr name="textAppearanceHeadline4" format="reference" />
+    <attr name="textAppearanceHeadline5" format="reference" />
+    <attr name="textAppearanceHeadline6" format="reference" />
+    <attr name="textAppearanceLargePopupMenu" format="reference" />
+    <attr name="textAppearanceLineHeightEnabled" format="boolean" />
+    <attr name="textAppearanceListItem" format="reference" />
+    <attr name="textAppearanceListItemSecondary" format="reference" />
+    <attr name="textAppearanceListItemSmall" format="reference" />
+    <attr name="textAppearanceOverline" format="reference" />
+    <attr name="textAppearancePopupMenuHeader" format="reference" />
+    <attr name="textAppearanceSearchResultSubtitle" format="reference" />
+    <attr name="textAppearanceSearchResultTitle" format="reference" />
+    <attr name="textAppearanceSmallPopupMenu" format="reference" />
+    <attr name="textAppearanceSubtitle1" format="reference" />
+    <attr name="textAppearanceSubtitle2" format="reference" />
+    <attr name="textBackground" format="reference" />
+    <attr name="textBackgroundPanX" format="float" />
+    <attr name="textBackgroundPanY" format="float" />
+    <attr name="textBackgroundRotate" format="float" />
+    <attr name="textBackgroundZoom" format="float" />
+    <attr name="textColor" format="color" />
+    <attr name="textColorAlertDialogListItem" format="color|reference" />
+    <attr name="textColorHint_light" format="color|reference" />
+    <attr name="textColorHint_night" format="color|reference" />
+    <attr name="textColorSearchUrl" format="color|reference" />
+    <attr name="textColor_light" format="color|reference" />
+    <attr name="textColor_night" format="color|reference" />
+    <attr name="textEndPadding" format="dimension" />
+    <attr name="textFillColor" format="color" />
+    <attr name="textFontToken" format="reference" />
+    <attr name="textInputLayoutFocusedRectEnabled" format="boolean" />
+    <attr name="textInputStyle" format="reference" />
+    <attr name="textLocale" format="string" />
+    <attr name="textOutlineColor" format="color" />
+    <attr name="textOutlineThickness" format="dimension" />
+    <attr name="textPanX" format="float" />
+    <attr name="textPanY" format="float" />
+    <attr name="textSize" format="dimension" />
+    <attr name="textSizeAdjustWithHeight" format="boolean" />
+    <attr name="textSizeAdjustable" format="boolean" />
+    <attr name="textSizeStepGranularity" format="dimension" />
+    <attr name="textStartPadding" format="dimension" />
+    <attr name="textStrokeColor" format="color" />
+    <attr name="textStrokeSize" format="dimension" />
+    <attr name="text_icon_defaultColor" format="color" />
+    <attr name="text_icon_iconSize" format="integer" />
+    <attr name="text_icon_selectedColor" format="color" />
+    <attr name="textureBlurFactor" format="integer" />
+    <attr name="textureEffect">
+        <enum name="frost" value="1" />
+        <enum name="none" value="0" />
+    </attr>
+    <attr name="textureHeight" format="dimension" />
+    <attr name="textureWidth" format="dimension" />
+    <attr name="theme" format="reference" />
+    <attr name="themeLineHeight" format="dimension" />
+    <attr name="thickness" format="dimension" />
+    <attr name="thumbColor" format="color" />
+    <attr name="thumbDisabledDrawable" format="reference" />
+    <attr name="thumbDrawable" format="reference" />
+    <attr name="thumbDrawableWidth" format="dimension" />
+    <attr name="thumbElevation" format="dimension" />
+    <attr name="thumbRadius" format="dimension" />
+    <attr name="thumbStrokeColor" format="color" />
+    <attr name="thumbStrokeWidth" format="dimension" />
+    <attr name="thumbTextPadding" format="dimension" />
+    <attr name="thumbTint" format="color" />
+    <attr name="thumbTintColor" format="color|reference" />
+    <attr name="thumbTintMode">
+        <enum name="add" value="16" />
+        <enum name="multiply" value="14" />
+        <enum name="screen" value="15" />
+        <enum name="src_atop" value="9" />
+        <enum name="src_in" value="5" />
+        <enum name="src_over" value="3" />
+    </attr>
+    <attr name="thumb_drawable" format="reference" />
+    <attr name="thumb_drawable_width" format="reference" />
+    <attr name="thumbnailCornerRadius" format="dimension" />
+    <attr name="thumbnailFrameViewRatio" format="float" />
+    <attr name="thumbnailHorizontalMargin" format="dimension" />
+    <attr name="thumbnailLimitFrameSize" format="integer" />
+    <attr name="thumbnailScaleType">
+        <enum name="center" value="0" />
+        <enum name="centerCrop" value="1" />
+        <enum name="centerInside" value="2" />
+        <enum name="fitCenter" value="3" />
+        <enum name="fitEnd" value="4" />
+        <enum name="fitStart" value="5" />
+        <enum name="fitXY" value="6" />
+    </attr>
+    <attr name="tickColor" format="color" />
+    <attr name="tickColorActive" format="color" />
+    <attr name="tickColorInactive" format="color" />
+    <attr name="tickMark" format="reference" />
+    <attr name="tickMarkTint" format="color" />
+    <attr name="tickMarkTintMode">
+        <enum name="add" value="16" />
+        <enum name="multiply" value="14" />
+        <enum name="screen" value="15" />
+        <enum name="src_atop" value="9" />
+        <enum name="src_in" value="5" />
+        <enum name="src_over" value="3" />
+    </attr>
+    <attr name="tickVisible" format="boolean" />
+    <attr name="tileBackgroundColor" format="color" />
+    <attr name="timeDuration" format="integer" />
+    <attr name="tint" format="color" />
+    <attr name="tintMode">
+        <enum name="add" value="16" />
+        <enum name="multiply" value="14" />
+        <enum name="screen" value="15" />
+        <enum name="src_atop" value="9" />
+        <enum name="src_in" value="5" />
+        <enum name="src_over" value="3" />
+    </attr>
+    <attr name="tintTabIndicator" format="boolean" />
+    <attr name="title" format="string" />
+    <attr name="titleCentered" format="boolean" />
+    <attr name="titleCollapseMode">
+        <enum name="fade" value="1" />
+        <enum name="scale" value="0" />
+    </attr>
+    <attr name="titleColor" format="color|reference" />
+    <attr name="titleEnabled" format="boolean" />
+    <attr name="titleFont" format="reference" />
+    <attr name="titleMargin" format="dimension" />
+    <attr name="titleMarginBottom" format="dimension" />
+    <attr name="titleMarginEnd" format="dimension" />
+    <attr name="titleMarginHor" format="reference" />
+    <attr name="titleMarginStart" format="dimension" />
+    <attr name="titleMarginTop" format="dimension" />
+    <attr name="titleMargins" format="dimension" />
+    <attr name="titleMaxLines" format="integer" />
+    <attr name="titlePadding" format="dimension" />
+    <attr name="titleSize" format="dimension|reference" />
+    <attr name="titleTextAppearance" format="reference" />
+    <attr name="titleTextColor" format="color" />
+    <attr name="titleTextFont" format="dimension|reference" />
+    <attr name="titleTextStyle" format="reference" />
+    <attr name="titleTopMargin" format="dimension|reference" />
+    <attr name="title_text" format="string" />
+    <attr name="toastBackgroundColor" format="color|reference" />
+    <attr name="toastIcon" format="reference" />
+    <attr name="toastTextColor" format="color|reference" />
+    <attr name="toggleButtonYOffset" format="dimension" />
+    <attr name="token" format="reference" />
+    <attr name="toolbarId" format="reference" />
+    <attr name="toolbarNavigationButtonStyle" format="reference" />
+    <attr name="toolbarStyle" format="reference" />
+    <attr name="tooltipForegroundColor" format="color|reference" />
+    <attr name="tooltipFrameBackground" format="reference" />
+    <attr name="tooltipStyle" format="reference" />
+    <attr name="tooltipText" format="string" />
+    <attr name="topDrawable" format="reference" />
+    <attr name="topEnabled" format="boolean" />
+    <attr name="topLeftEnabled" format="boolean" />
+    <attr name="topLeftRadius" format="dimension" />
+    <attr name="topPadding" format="dimension" />
+    <attr name="topPaddingLine" format="integer" />
+    <attr name="topRightEnabled" format="boolean" />
+    <attr name="topRightRadius" format="dimension" />
+    <attr name="top_text_auto_dismiss" format="boolean" />
+    <attr name="top_text_size" format="reference" />
+    <attr name="touchAnchorId" format="reference" />
+    <attr name="touchAnchorSide">
+        <enum name="bottom" value="3" />
+        <enum name="end" value="6" />
+        <enum name="left" value="1" />
+        <enum name="middle" value="4" />
+        <enum name="right" value="2" />
+        <enum name="start" value="5" />
+        <enum name="top" value="0" />
+    </attr>
+    <attr name="touchRegionId" format="reference" />
+    <attr name="tpDefaultText" format="string" />
+    <attr name="tpHighLightLineCount" format="integer" />
+    <attr name="track" format="reference" />
+    <attr name="trackColor" format="color" />
+    <attr name="trackColorActive" format="color" />
+    <attr name="trackColorInactive" format="color" />
+    <attr name="trackCornerRadius" format="dimension" />
+    <attr name="trackHeight" format="dimension" />
+    <attr name="trackThickness" format="dimension" />
+    <attr name="trackTint" format="color" />
+    <attr name="trackTintMode">
+        <enum name="add" value="16" />
+        <enum name="multiply" value="14" />
+        <enum name="screen" value="15" />
+        <enum name="src_atop" value="9" />
+        <enum name="src_in" value="5" />
+        <enum name="src_over" value="3" />
+    </attr>
+    <attr name="transformPivotTarget" format="reference" />
+    <attr name="transitionDisable" format="boolean" />
+    <attr name="transitionEasing" format="string">
+        <enum name="accelerate" value="1" />
+        <enum name="decelerate" value="2" />
+        <enum name="linear" value="3" />
+        <enum name="standard" value="0" />
+    </attr>
+    <attr name="transitionFlags">
+        <flag name="beginOnFirstDraw" value="1" />
+        <flag name="disableIntraAutoTransition" value="2" />
+        <flag name="none" value="0" />
+    </attr>
+    <attr name="transitionPathRotate" format="float" />
+    <attr name="transitionShapeAppearance" format="reference" />
+    <attr name="triggerId" format="reference" />
+    <attr name="triggerReceiver" format="reference" />
+    <attr name="triggerSlack" format="float" />
+    <attr name="ttcIndex" format="integer" />
+    <attr name="ui_mode">
+        <enum name="dark" value="2" />
+        <enum name="light" value="1" />
+    </attr>
+    <attr name="unReachColor" format="color" />
+    <attr name="unSelectedTextFont" format="reference" />
+    <attr name="uncheckColor" format="color" />
+    <attr name="uncheckImageRes" format="reference" />
+    <attr name="unreachable_color" format="color|reference" />
+    <attr name="unreachedColor" format="color" />
+    <attr name="unselectedColor" format="color" />
+    <attr name="unselectedTextColor" format="color|reference" />
+    <attr name="upDuration" format="integer" />
+    <attr name="useCompatPadding" format="boolean" />
+    <attr name="useMaterialThemeColors" format="boolean" />
+    <attr name="useXml" format="boolean" />
+    <attr name="vMinIndicatorHeight" format="dimension" />
+    <attr name="vTabIndicatorFixedHeight" format="dimension" />
+    <attr name="vTabIndicatorFullHeight" format="boolean" />
+    <attr name="vTabIndicatorGravity">
+        <enum name="center" value="1" />
+        <enum name="contentLeft" value="5" />
+        <enum name="contentRight" value="4" />
+        <enum name="left" value="2" />
+        <enum name="right" value="0" />
+        <enum name="stretch" value="3" />
+    </attr>
+    <attr name="vTabIndicatorHorizontalPadding" format="dimension" />
+    <attr name="vTabIndicatorVerticalPadding" format="dimension" />
+    <attr name="vTabIndicatorWidth" format="dimension" />
+    <attr name="vTabMaxHeight" format="dimension" />
+    <attr name="vTabMinHeight" format="dimension" />
+    <attr name="values" format="reference" />
+    <attr name="vcv_et_bg" format="reference" />
+    <attr name="vcv_et_cursor" format="reference" />
+    <attr name="vcv_et_inputType">
+        <enum name="number" value="0" />
+        <enum name="numberPassword" value="1" />
+        <enum name="text" value="2" />
+        <enum name="textPassword" value="3" />
+    </attr>
+    <attr name="vcv_et_number" format="integer" />
+    <attr name="vcv_et_text_color" format="color|reference" />
+    <attr name="vcv_et_text_size" format="dimension|reference" />
+    <attr name="vcv_et_width" format="dimension|reference" />
+    <attr name="verticalOffset" format="dimension" />
+    <attr name="viewAspectRatio" format="float" />
+    <attr name="viewHeight" format="dimension" />
+    <attr name="viewInflaterClass" format="string" />
+    <attr name="viewTransitionMode">
+        <enum name="allStates" value="1" />
+        <enum name="currentState" value="0" />
+        <enum name="noState" value="2" />
+    </attr>
+    <attr name="viewTransitionOnCross" format="reference" />
+    <attr name="viewTransitionOnNegativeCross" format="reference" />
+    <attr name="viewTransitionOnPositiveCross" format="reference" />
+    <attr name="viewWidth" format="dimension" />
+    <attr name="visibilityMode">
+        <enum name="ignore" value="1" />
+        <enum name="normal" value="0" />
+    </attr>
+    <attr name="voiceIcon" format="reference" />
+    <attr name="vpiCirclePageIndicatorStyle" format="reference" />
+    <attr name="vpiIconPageIndicatorStyle" format="reference" />
+    <attr name="vpiLinePageIndicatorStyle" format="reference" />
+    <attr name="vpiTabPageIndicatorStyle" format="reference" />
+    <attr name="vpiTitlePageIndicatorStyle" format="reference" />
+    <attr name="vpiUnderlinePageIndicatorStyle" format="reference" />
+    <attr name="warmth" format="float" />
+    <attr name="waveDecay" format="integer" />
+    <attr name="waveLengthRatio" format="float" />
+    <attr name="waveOffset" format="float|dimension" />
+    <attr name="wavePeriod" format="float" />
+    <attr name="wavePhase" format="float" />
+    <attr name="waveShape" format="string">
+        <enum name="bounce" value="6" />
+        <enum name="cos" value="5" />
+        <enum name="reverseSawtooth" value="4" />
+        <enum name="sawtooth" value="3" />
+        <enum name="sin" value="0" />
+        <enum name="square" value="1" />
+        <enum name="triangle" value="2" />
+    </attr>
+    <attr name="waveShiftRatio" format="float" />
+    <attr name="waveVariesBy">
+        <enum name="path" value="1" />
+        <enum name="position" value="0" />
+    </attr>
+    <attr name="waveWaterLevel" format="float" />
+    <attr name="wbcfCustomDialogNoBtnTextColor" format="color" />
+    <attr name="wbcfCustomDialogTextColor" format="color" />
+    <attr name="wbcfCustomDialogTitleTextColor" format="color" />
+    <attr name="wbcfCustomDialogYesBtnTextColor" format="color" />
+    <attr name="wbcfCustomerLongTipBg" format="reference" />
+    <attr name="wbcfCustomerLongTipTextColor" format="color" />
+    <attr name="wbcfFaceVerifyBgColor" format="color" />
+    <attr name="wbcfProtocolBTipDetailsColor" format="color" />
+    <attr name="wbcfProtocolBTitleBg" format="reference" />
+    <attr name="wbcfProtocolBTitleTextColor" format="color" />
+    <attr name="wbcfProtocolBtnTextColor" format="color" />
+    <attr name="wbcfProtocolTextColor" format="color" />
+    <attr name="wbcfProtocolTitleColor" format="color" />
+    <attr name="wbcfTitleBarBg" format="color" />
+    <attr name="wheel_item_count" format="integer" />
+    <attr name="wheel_view_gravity">
+        <enum name="center" value="17" />
+        <enum name="left" value="3" />
+        <enum name="right" value="5" />
+    </attr>
+    <attr name="wheelview_dividerColor" format="color" />
+    <attr name="wheelview_lineSpacingMultiplier" format="float" />
+    <attr name="wheelview_textColorCenter" format="color" />
+    <attr name="wheelview_textColorOut" format="color" />
+    <attr name="wheelview_textSize" format="dimension" />
+    <attr name="widgetLayoutGravity">
+        <flag name="bottom" value="0x50" />
+        <flag name="center" value="0x11" />
+        <flag name="center_horizontal" value="0x1" />
+        <flag name="center_vertical" value="0x10" />
+        <flag name="left" value="0x3" />
+        <flag name="right" value="0x5" />
+        <flag name="top" value="0x30" />
+    </attr>
+    <attr name="widgetShadowBlur" format="dimension" />
+    <attr name="widgetShadowColor" format="color" />
+    <attr name="widgetShadowDx" format="dimension" />
+    <attr name="widgetShadowDy" format="dimension" />
+    <attr name="widget_actionbarBgColor" format="color" />
+    <attr name="widget_actionbarImmersiveColor" format="color" />
+    <attr name="widget_actionbarIsImmersiveMode" format="boolean" />
+    <attr name="widget_actionbarItemStr" format="string|reference" />
+    <attr name="widthToHeightRatio" format="float" />
+    <attr name="windowActionBar" format="boolean" />
+    <attr name="windowActionBarOverlay" format="boolean" />
+    <attr name="windowActionModeOverlay" format="boolean" />
+    <attr name="windowFixedHeightMajor" format="dimension|fraction" />
+    <attr name="windowFixedHeightMinor" format="dimension|fraction" />
+    <attr name="windowFixedWidthMajor" format="dimension|fraction" />
+    <attr name="windowFixedWidthMinor" format="dimension|fraction" />
+    <attr name="windowMinWidthMajor" format="dimension|fraction" />
+    <attr name="windowMinWidthMinor" format="dimension|fraction" />
+    <attr name="windowNoTitle" format="boolean" />
+    <attr name="windowWidth" format="float" />
+    <attr name="wlv_borderColor" format="color" />
+    <attr name="wlv_borderWidth" format="dimension" />
+    <attr name="wlv_progressValue" format="integer" />
+    <attr name="wlv_round_rectangle" format="boolean" />
+    <attr name="wlv_round_rectangle_x_and_y" format="integer" />
+    <attr name="wlv_shapeType">
+        <enum name="circle" value="1" />
+        <enum name="rectangle" value="3" />
+        <enum name="square" value="2" />
+        <enum name="triangle" value="0" />
+    </attr>
+    <attr name="wlv_titleBottom" format="string" />
+    <attr name="wlv_titleBottomColor" format="color" />
+    <attr name="wlv_titleBottomSize" format="dimension" />
+    <attr name="wlv_titleBottomStrokeColor" format="color" />
+    <attr name="wlv_titleBottomStrokeWidth" format="dimension" />
+    <attr name="wlv_titleCenter" format="string" />
+    <attr name="wlv_titleCenterColor" format="color" />
+    <attr name="wlv_titleCenterSize" format="dimension" />
+    <attr name="wlv_titleCenterStrokeColor" format="color" />
+    <attr name="wlv_titleCenterStrokeWidth" format="dimension" />
+    <attr name="wlv_titleTop" format="string" />
+    <attr name="wlv_titleTopColor" format="color" />
+    <attr name="wlv_titleTopSize" format="dimension" />
+    <attr name="wlv_titleTopStrokeColor" format="color" />
+    <attr name="wlv_titleTopStrokeWidth" format="dimension" />
+    <attr name="wlv_triangle_direction">
+        <enum name="east" value="2" />
+        <enum name="north" value="0" />
+        <enum name="south" value="1" />
+        <enum name="west" value="3" />
+    </attr>
+    <attr name="wlv_waveAmplitude" format="float" />
+    <attr name="wlv_waveColor" format="color" />
+    <attr name="wlv_wave_background_Color" format="color" />
+    <attr name="wordMargin" format="dimension" />
+    <attr name="yearSelectedStyle" format="reference" />
+    <attr name="yearStyle" format="reference" />
+    <attr name="yearTodayStyle" format="reference" />
+    <attr name="yg_alignContent">
+        <enum name="auto" value="0" />
+        <enum name="baseline" value="5" />
+        <enum name="center" value="2" />
+        <enum name="flex_end" value="3" />
+        <enum name="flex_start" value="1" />
+        <enum name="stretch" value="4" />
+    </attr>
+    <attr name="yg_alignItems">
+        <enum name="auto" value="0" />
+        <enum name="baseline" value="5" />
+        <enum name="center" value="2" />
+        <enum name="flex_end" value="3" />
+        <enum name="flex_start" value="1" />
+        <enum name="stretch" value="4" />
+    </attr>
+    <attr name="yg_alignSelf">
+        <enum name="auto" value="0" />
+        <enum name="baseline" value="5" />
+        <enum name="center" value="2" />
+        <enum name="flex_end" value="3" />
+        <enum name="flex_start" value="1" />
+        <enum name="stretch" value="4" />
+    </attr>
+    <attr name="yg_aspectRatio" format="float" />
+    <attr name="yg_borderAll" format="dimension" />
+    <attr name="yg_borderBottom" format="dimension" />
+    <attr name="yg_borderEnd" format="dimension" />
+    <attr name="yg_borderHorizontal" format="dimension" />
+    <attr name="yg_borderLeft" format="dimension" />
+    <attr name="yg_borderRight" format="dimension" />
+    <attr name="yg_borderStart" format="dimension" />
+    <attr name="yg_borderTop" format="dimension" />
+    <attr name="yg_borderVertical" format="dimension" />
+    <attr name="yg_direction">
+        <enum name="inherit" value="0" />
+        <enum name="ltr" value="1" />
+        <enum name="rtl" value="2" />
+    </attr>
+    <attr name="yg_display">
+        <enum name="flex" value="0" />
+        <enum name="none" value="1" />
+    </attr>
+    <attr name="yg_flex" format="float" />
+    <attr name="yg_flexBasis" format="string|float" />
+    <attr name="yg_flexDirection">
+        <enum name="column" value="0" />
+        <enum name="column_reverse" value="1" />
+        <enum name="row" value="2" />
+        <enum name="row_reverse" value="3" />
+    </attr>
+    <attr name="yg_flexGrow" format="float" />
+    <attr name="yg_flexShrink" format="float" />
+    <attr name="yg_height" format="string|dimension" />
+    <attr name="yg_justifyContent">
+        <enum name="center" value="1" />
+        <enum name="flex_end" value="2" />
+        <enum name="flex_start" value="0" />
+        <enum name="space_around" value="4" />
+        <enum name="space_between" value="3" />
+    </attr>
+    <attr name="yg_marginAll" format="string|dimension" />
+    <attr name="yg_marginBottom" format="string|dimension" />
+    <attr name="yg_marginEnd" format="string|dimension" />
+    <attr name="yg_marginHorizontal" format="string|dimension" />
+    <attr name="yg_marginLeft" format="string|dimension" />
+    <attr name="yg_marginRight" format="string|dimension" />
+    <attr name="yg_marginStart" format="string|dimension" />
+    <attr name="yg_marginTop" format="string|dimension" />
+    <attr name="yg_marginVertical" format="string|dimension" />
+    <attr name="yg_maxHeight" format="string|dimension" />
+    <attr name="yg_maxWidth" format="string|dimension" />
+    <attr name="yg_minHeight" format="string|dimension" />
+    <attr name="yg_minWidth" format="string|dimension" />
+    <attr name="yg_overflow">
+        <enum name="hidden" value="1" />
+        <enum name="scroll" value="2" />
+        <enum name="visible" value="0" />
+    </attr>
+    <attr name="yg_paddingAll" format="string|dimension" />
+    <attr name="yg_paddingBottom" format="string|dimension" />
+    <attr name="yg_paddingEnd" format="string|dimension" />
+    <attr name="yg_paddingHorizontal" format="string|dimension" />
+    <attr name="yg_paddingLeft" format="string|dimension" />
+    <attr name="yg_paddingRight" format="string|dimension" />
+    <attr name="yg_paddingStart" format="string|dimension" />
+    <attr name="yg_paddingTop" format="string|dimension" />
+    <attr name="yg_paddingVertical" format="string|dimension" />
+    <attr name="yg_positionAll" format="string|dimension" />
+    <attr name="yg_positionBottom" format="string|dimension" />
+    <attr name="yg_positionEnd" format="string|dimension" />
+    <attr name="yg_positionHorizontal" format="string|dimension" />
+    <attr name="yg_positionLeft" format="string|dimension" />
+    <attr name="yg_positionRight" format="string|dimension" />
+    <attr name="yg_positionStart" format="string|dimension" />
+    <attr name="yg_positionTop" format="string|dimension" />
+    <attr name="yg_positionType">
+        <enum name="absolute" value="1" />
+        <enum name="relative" value="0" />
+    </attr>
+    <attr name="yg_positionVertical" format="string|dimension" />
+    <attr name="yg_width" format="string|dimension" />
+    <attr name="yg_wrap">
+        <enum name="no_wrap" value="0" />
+        <enum name="wrap" value="1" />
+    </attr>
+    <attr name="zoomEnabled" format="boolean" />
+    <attr name="zxing_framing_rect_height" format="dimension" />
+    <attr name="zxing_framing_rect_width" format="dimension" />
+    <attr name="zxing_possible_result_points" format="color" />
+    <attr name="zxing_preview_scaling_strategy">
+        <enum name="centerCrop" value="1" />
+        <enum name="fitCenter" value="2" />
+        <enum name="fitXY" value="3" />
+    </attr>
+    <attr name="zxing_result_view" format="color" />
+    <attr name="zxing_scanner_layout" format="reference" />
+    <attr name="zxing_use_texture_view" format="boolean" />
+    <attr name="zxing_viewfinder_laser" format="color" />
+    <attr name="zxing_viewfinder_mask" format="color" />
+</resources>

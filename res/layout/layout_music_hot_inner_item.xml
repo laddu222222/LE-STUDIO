@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView android:id="@id/hot_header_name" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:layout_marginStart="@dimen/dp_5" android:layout_marginEnd="@dimen/dp_5" app:cardCornerRadius="@dimen/dp_8" app:cardElevation="@dimen/dp_0"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.yxcorp.gifshow.image.KwaiImageView android:background="@drawable/music_rank_bg" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center" android:id="@id/hot_list_name" android:layout_width="@dimen/dp_85" android:layout_height="@dimen/dp_16" android:maxWidth="@dimen/dp_100" android:layout_marginStart="@dimen/dp_2" />
+</androidx.cardview.widget.CardView>

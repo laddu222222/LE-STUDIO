@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <FrameLayout android:id="@id/fl_color_view" android:paddingLeft="@dimen/dp_6" android:paddingRight="@dimen/dp_6" android:layout_width="wrap_content" android:layout_height="wrap_content">
+        <com.color.wheel.ColorStateItemView android:id="@id/color_view" android:layout_width="@dimen/dp_25" android:layout_height="@dimen/dp_25" />
+    </FrameLayout>
+    <View android:id="@id/divider_line" android:background="@color/color_base_black_34" android:visibility="gone" android:layout_width="@dimen/dp_1" android:layout_height="@dimen/dp_12" android:layout_marginLeft="@dimen/dp_6" android:layout_toRightOf="@id/fl_color_view" android:layout_centerVertical="true" />
+</RelativeLayout>

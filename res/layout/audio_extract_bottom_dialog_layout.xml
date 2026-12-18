@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:gravity="center_horizontal" android:background="@drawable/bg_dialog_fragment_light" android:paddingLeft="@dimen/dimen_15dp" android:paddingRight="@dimen/dimen_15dp" android:layout_width="match_parent" android:layout_height="@dimen/dp_166" android:paddingHorizontal="@dimen/dimen_15dp" app:background_light="@drawable/bg_dialog_fragment_light" app:background_night="@drawable/bg_dialog_fragment"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <TextView android:textSize="@dimen/sp_15" android:textStyle="bold" android:textColor="@color/black90" android:ellipsize="end" android:gravity="center_horizontal" android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dimen_13dp" android:text="@string/ai_text_select_text_apply_method" android:maxLines="2" />
+    <ImageView android:layout_gravity="right|top" android:padding="@dimen/dp_10" android:layout_width="@dimen/dp_40" android:layout_height="@dimen/dp_40" android:layout_marginTop="@dimen/dp_6" android:layout_marginRight="@dimen/dp_6" android:src="@drawable/common_popupimage_close_gray" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_22_5" android:layout_marginTop="@dimen/dimen_44dp" android:layout_marginRight="@dimen/dp_22_5" android:layout_marginHorizontal="@dimen/dp_22_5">
+        <LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:id="@id/audio_extract_file" android:background="@drawable/radius_8_color_black06" android:layout_width="0.0dp" android:layout_height="@dimen/dp_76" android:layout_weight="1.0">
+            <LinearLayout android:gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dimen_18dp">
+                <ImageView android:layout_width="@dimen/dimen_20dp" android:layout_height="@dimen/dimen_20dp" android:src="@drawable/ky_common_ai_play_audiofileextraction" />
+                <TextView android:textSize="@dimen/sp_13" android:textStyle="bold" android:textColor="@color/black90" android:ellipsize="end" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dimen_4dp" android:text="@string/audio_file_extract" android:maxLines="2" />
+            </LinearLayout>
+            <TextView android:textSize="@dimen/sp_10" android:textColor="@color/black50" android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:text="@string/extract_text_from_audio_file" android:includeFontPadding="false" />
+        </LinearLayout>
+        <LinearLayout android:gravity="center_horizontal" android:layout_gravity="right" android:orientation="vertical" android:id="@id/audio_extract_music_lib" android:background="@drawable/radius_8_color_black06" android:layout_width="0.0dp" android:layout_height="@dimen/dp_76" android:layout_marginLeft="@dimen/dp_18" android:layout_weight="1.0">
+            <LinearLayout android:gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dimen_18dp">
+                <ImageView android:layout_width="@dimen/dimen_20dp" android:layout_height="@dimen/dimen_20dp" android:src="@drawable/ky_editor_music_extract_enable_light" />
+                <TextView android:textSize="@dimen/sp_13" android:textStyle="bold" android:textColor="@color/black90" android:ellipsize="end" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dimen_4dp" android:text="@string/music_lib_extract" android:maxLines="2" />
+            </LinearLayout>
+            <TextView android:textSize="@dimen/sp_10" android:textColor="@color/black50" android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:text="@string/extract_text_from_music" android:includeFontPadding="false" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,101 @@
+.class public final Landroid/content/pm/PackageParser$j;
+.super Landroid/content/pm/PackageParser$b;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Landroid/content/pm/PackageParser;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x19
+    name = "j"
+.end annotation
+
+
+# instance fields
+.field public final g:Landroid/content/pm/ProviderInfo;
+
+.field public h:Z
+
+
+# direct methods
+.method public constructor <init>(Landroid/content/pm/PackageParser$f;Landroid/content/pm/ProviderInfo;)V
+    .locals 0
+
+    invoke-direct {p0, p1, p2}, Landroid/content/pm/PackageParser$b;-><init>(Landroid/content/pm/PackageParser$f;Landroid/content/pm/ComponentInfo;)V
+
+    iput-object p2, p0, Landroid/content/pm/PackageParser$j;->g:Landroid/content/pm/ProviderInfo;
+
+    iget-object p1, p1, Landroid/content/pm/PackageParser$g;->a:Landroid/content/pm/PackageParser$e;
+
+    iget-object p1, p1, Landroid/content/pm/PackageParser$e;->b:Landroid/content/pm/ApplicationInfo;
+
+    iput-object p1, p2, Landroid/content/pm/ProviderInfo;->applicationInfo:Landroid/content/pm/ApplicationInfo;
+
+    const/4 p1, 0x0
+
+    iput-boolean p1, p0, Landroid/content/pm/PackageParser$j;->h:Z
+
+    return-void
+.end method
+
+.method public constructor <init>(Landroid/content/pm/PackageParser$j;)V
+    .locals 1
+
+    invoke-direct {p0, p1}, Landroid/content/pm/PackageParser$b;-><init>(Landroid/content/pm/PackageParser$b;)V
+
+    iget-object v0, p1, Landroid/content/pm/PackageParser$j;->g:Landroid/content/pm/ProviderInfo;
+
+    iput-object v0, p0, Landroid/content/pm/PackageParser$j;->g:Landroid/content/pm/ProviderInfo;
+
+    iget-boolean p1, p1, Landroid/content/pm/PackageParser$j;->h:Z
+
+    iput-boolean p1, p0, Landroid/content/pm/PackageParser$j;->h:Z
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public toString()Ljava/lang/String;
+    .locals 2
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, "Provider{"
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-static {p0}, Ljava/lang/System;->identityHashCode(Ljava/lang/Object;)I
+
+    move-result v1
+
+    invoke-static {v1}, Ljava/lang/Integer;->toHexString(I)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v1, " "
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    iget-object v1, p0, Landroid/content/pm/PackageParser$j;->g:Landroid/content/pm/ProviderInfo;
+
+    iget-object v1, v1, Landroid/content/pm/ProviderInfo;->name:Ljava/lang/String;
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v1, "}"
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method

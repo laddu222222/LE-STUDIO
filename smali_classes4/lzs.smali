@@ -1,0 +1,16 @@
+.class public final Llzs;
+.super Ljava/lang/Object;
+
+
+# direct methods
+.method public static final a(Lcom/google/android/gms/internal/play_billing/zzep;[B)Lcom/google/android/gms/internal/play_billing/zzei;
+    .locals 0
+
+    invoke-virtual {p0}, Lcom/google/android/gms/internal/play_billing/zzep;->e()V
+
+    new-instance p0, Lcom/google/android/gms/internal/play_billing/zzeg;
+
+    invoke-direct {p0, p1}, Lcom/google/android/gms/internal/play_billing/zzeg;-><init>([B)V
+
+    return-object p0
+.end method

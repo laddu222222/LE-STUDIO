@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/button" android:layout_width="match_parent" android:layout_height="@dimen/dialog_button_height"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <View android:id="@id/horizontal_divider" android:background="@color/dialog_divider_color" android:layout_width="match_parent" android:layout_height="@dimen/dialog_divider_size" />
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="@dimen/dialog_button_height">
+        <TextView android:textSize="@dimen/dialog_button_size" android:textColor="@color/dialog_negative_color" android:gravity="center" android:id="@id/negative" android:background="@drawable/dialog_button_background" android:paddingLeft="@dimen/dialog_button_side_padding" android:paddingRight="@dimen/dialog_button_side_padding" android:layout_width="0.0dp" android:layout_height="match_parent" android:singleLine="true" android:layout_weight="1.0" />
+        <View android:id="@id/vertical_divider" android:background="@color/dialog_divider_color" android:layout_width="@dimen/dialog_divider_size" android:layout_height="match_parent" />
+        <TextView android:textSize="@dimen/dialog_button_size" android:textColor="@color/dialog_positive_color" android:gravity="center" android:id="@id/positive" android:background="@drawable/dialog_button_background" android:paddingLeft="@dimen/dialog_button_side_padding" android:paddingRight="@dimen/dialog_button_side_padding" android:layout_width="0.0dp" android:layout_height="match_parent" android:singleLine="true" android:layout_weight="1.0" />
+    </LinearLayout>
+</LinearLayout>

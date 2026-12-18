@@ -1,0 +1,169 @@
+{
+  "result": 1,
+  "data": {
+    "aiTextList": [
+      {
+        "id": 0,
+        "name": "自定义输入",
+        "inputTipTextList": [
+          "请输入你想生成的自定义文案"
+        ],
+        "waitTipText": "AI正在加载中，请稍等",
+        "wordCountTitle": "字数",
+        "wordCountList": [
+          200,
+          300,
+          400
+        ],
+        "intonationTitle": "风格",
+        "intonationList": []
+      },
+      {
+        "id": 1,
+        "name": "情感语录",
+        "inputTipTextList": [
+          "请给我一个情感语录，如爱是克制"
+        ],
+        "waitTipText": "AI正在加载中，请稍等",
+        "wordCountTitle": "字数",
+        "wordCountList": [
+          50,
+          100,
+          150
+        ],
+        "intonationTitle": "风格",
+        "intonationList": [
+          "快乐",
+          "悲伤"
+        ]
+      },
+      {
+        "id": 2,
+        "name": "带货文案",
+        "inputTipTextList": [
+          "请输入你的产品名称",
+          "请输入你的产品名称，请输入你的产品卖点，如舒适、时尚"
+        ],
+        "waitTipText": "AI正在加载中，请稍等",
+        "wordCountTitle": "字数",
+        "wordCountList": [
+          200,
+          300,
+          400
+        ],
+        "intonationTitle": "风格",
+        "intonationList": [
+          "亲切自然",
+          "情感煽动",
+          "幽默诙谐"
+        ]
+      },
+      {
+        "id": 3,
+        "name": "恋爱指导",
+        "inputTipTextList": [
+          "请输入你想探讨的恋爱主题，如：如何追回前女友"
+        ],
+        "waitTipText": "AI正在加载中，请稍等",
+        "wordCountTitle": "字数",
+        "wordCountList": [
+          200,
+          300,
+          400
+        ],
+        "intonationTitle": "风格",
+        "intonationList": [
+          "实用",
+          "启发",
+          "情感"
+        ]
+      },
+      {
+        "id": 4,
+        "name": "情感故事",
+        "inputTipTextList": [
+          "请输入故事的简要情节描述，如：他为她折了1000颗纸星星"
+        ],
+        "waitTipText": "AI正在加载中，请稍等",
+        "wordCountTitle": "字数",
+        "wordCountList": [
+          200,
+          300,
+          400
+        ],
+        "intonationTitle": "视角",
+        "intonationList": [
+          "第一人称",
+          "第三人称"
+        ]
+      },
+      {
+        "id": 5,
+        "name": "讲解文案",
+        "inputTipTextList": [
+          "请输入你想讲解说明的内容，如：兵马俑"
+        ],
+        "waitTipText": "AI正在加载中，请稍等",
+        "wordCountTitle": "字数",
+        "wordCountList": [
+          200,
+          300,
+          400
+        ],
+        "intonationTitle": "语气",
+        "intonationList": [
+          "清晰明了",
+          "科学严谨",
+          "活泼生动"
+        ]
+      },
+      {
+        "id": 6,
+        "name": "影视解说",
+        "inputTipTextList": [
+          "请输入你想要解说的影视内容，如：天下无贼"
+        ],
+        "waitTipText": "AI正在加载中，请稍等",
+        "wordCountTitle": "字数",
+        "wordCountList": [
+          200,
+          300,
+          400
+        ],
+        "intonationTitle": "语气",
+        "intonationList": [
+          "客观陈述",
+          "深情解说",
+          "幽默调侃"
+        ]
+      }
+    ],
+    "estimateHandleTimeList": [
+      {
+        "count": 50,
+        "handleTime": 4500
+      },
+      {
+        "count": 100,
+        "handleTime": 6000
+      },
+      {
+        "count": 150,
+        "handleTime": 7000
+      },
+      {
+        "count": 200,
+        "handleTime": 7500
+      },
+      {
+        "count": 300,
+        "handleTime": 9000
+      },
+      {
+        "count": 400,
+        "handleTime": 10000
+      }
+    ]
+  },
+  "host": "bjrz-rs3825.lf"
+}

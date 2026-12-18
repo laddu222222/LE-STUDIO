@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:id="@id/talk_video_guide" android:background="@color/black80" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/step_1_1" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="right|bottom" android:id="@id/step_1_2" android:layout_width="320.0dp" android:layout_height="250.0dp" android:layout_marginRight="10.0dp" />
+    <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="right|bottom" android:id="@id/step_2_1" android:visibility="gone" android:layout_width="278.0dp" android:layout_height="186.0dp" android:layout_marginRight="45.0dp" android:layout_marginBottom="70.0dp" />
+    <TextView android:textSize="16.0dp" android:textColor="@color/white90" android:layout_gravity="right|bottom" android:id="@id/fake_btn" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="80.0dp" android:layout_marginBottom="40.0dp" android:text="@string/trendy_packaging" />
+    <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="right|bottom" android:id="@id/step_2_2" android:visibility="gone" android:layout_width="60.0dp" android:layout_height="60.0dp" android:layout_marginRight="45.0dp" />
+</FrameLayout>

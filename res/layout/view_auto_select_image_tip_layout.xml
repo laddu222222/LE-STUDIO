@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@drawable/bottom_dialog_bg_dark_20" android:paddingBottom="@dimen/dp_16" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/ll_header_container" android:paddingTop="@dimen/dp_18" android:paddingBottom="@dimen/dp_18" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingVertical="@dimen/dp_18">
+        <TextView android:textSize="@dimen/sp_13" android:textColor="@color/ky_color_base_white_1_a50" android:ellipsize="end" android:id="@id/tv_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_53_5" android:layout_marginRight="@dimen/dp_53_5" android:text="@string/set_title" android:maxLines="2" android:layout_marginHorizontal="@dimen/dp_53_5" />
+    </LinearLayout>
+    <View android:background="@color/ky_color_base_white_1_a6" android:layout_width="match_parent" android:layout_height="@dimen/dp_0_5" />
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/dialog_dimen_15sp" android:textColor="@color/action_sheet_fragment_default_text_color" android:gravity="center" android:id="@id/tv_fill_import" android:layout_width="match_parent" android:layout_height="@dimen/dimen_56dp" android:text="@string/vega_one_key_import" />
+    <View android:background="@color/color_1c1c1c" android:layout_width="match_parent" android:layout_height="@dimen/dp_8" />
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/dialog_dimen_15sp" android:textColor="@color/action_sheet_fragment_default_text_color" android:gravity="center" android:id="@id/tv_fill_cancel" android:layout_width="match_parent" android:layout_height="@dimen/dimen_56dp" android:text="@string/cancel" />
+    <View android:id="@id/navigation_bar_view" android:layout_width="match_parent" android:layout_height="0.0dp" />
+</LinearLayout>

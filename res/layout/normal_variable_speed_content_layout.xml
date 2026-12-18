@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:background="#222222" android:layout_width="match_parent" android:layout_height="@dimen/dp_186"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.kwai.videoeditor.widget.customView.speed.SpeedSeekBar android:id="@id/high_variable_speed_seek_bar" android:focusable="true" android:clickable="true" android:layout_width="match_parent" android:layout_height="@dimen/dp_90" android:layout_marginTop="@dimen/dp_10" app:base_line_height="@dimen/dp_50" app:highlight_marker_height="@dimen/dp_11" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" app:normal_marker_height="@dimen/dp_6" />
+    <include android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_15" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" layout="@layout/speed_bottom_common_layout" />
+</androidx.constraintlayout.widget.ConstraintLayout>

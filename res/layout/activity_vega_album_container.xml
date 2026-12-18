@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:fitsSystemWindows="true" android:clipChildren="false" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.kwai.videoeditor.widget.customView.viewpager.NoScrollViewPager android:id="@id/root_pager" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <FrameLayout android:id="@id/vega_album_guide_dialog_container" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_11" android:layout_above="@id/bottom_container_root" />
+    <include android:id="@id/one_step_vip_toast" android:visibility="invisible" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:layout_above="@id/bottom_container_root" layout="@layout/layout_vip_toast_bind_dialog_view" />
+    <FrameLayout android:id="@id/full_album_asset_container" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <com.kwai.videoeditor.previewview.EditorPreviewView android:layout_gravity="center" android:id="@id/preview_texture_view" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <com.kwai.videoeditor.vega.album.recommendmaterial.RecommendMaterialDialog android:id="@id/vega_album_recommend_dialog" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_above="@id/bottom_container_root" />
+    <include layout="@layout/vega_album_selected_container" />
+</RelativeLayout>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:background="@drawable/radius_8_borders_white08" android:layout_width="match_parent" android:layout_height="@dimen/dp_36"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/iv_icon" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginLeft="@dimen/dp_12" />
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_15" android:textColor="@color/ky_cs_common_text_white_1" android:ellipsize="middle" android:id="@id/tv_title" android:layout_width="@dimen/dp_0" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_8" android:layout_marginRight="@dimen/dp_8" android:text="@string/human_effect_string" android:singleLine="true" android:includeFontPadding="false" android:layout_weight="1.0" android:layout_marginHorizontal="@dimen/dp_8" />
+</LinearLayout>

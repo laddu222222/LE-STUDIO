@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:layout_gravity="bottom" android:orientation="vertical" android:id="@id/root_layout" android:background="@drawable/edit_pop_window_top_bar_new" android:paddingBottom="@dimen/dp_12" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_44">
+        <LinearLayout android:layout_gravity="center_vertical" android:orientation="horizontal" android:id="@id/reset_layout" android:padding="@dimen/sp_2" android:layout_width="wrap_content" android:layout_height="@dimen/dp_44" android:layout_marginStart="@dimen/dp_18">
+            <ImageView android:layout_gravity="center_vertical" android:id="@id/revert_icon" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/icon_reset_enable_wrapper" />
+            <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white90" android:layout_gravity="center_vertical" android:id="@id/revert_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/beauty_reset" android:layout_marginStart="@dimen/sp_2" />
+        </LinearLayout>
+        <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:layout_gravity="center" android:id="@id/title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/adjust_param" />
+        <ImageView android:layout_gravity="end|center" android:id="@id/confirm" android:padding="@dimen/dp_4" android:layout_width="@dimen/dp_26" android:layout_height="@dimen/dp_26" android:src="@drawable/ic_tts_confirm" android:layout_marginEnd="@dimen/dp_17" />
+    </FrameLayout>
+    <LinearLayout android:orientation="vertical" android:id="@id/volume_seek_bar_container" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <include android:id="@id/speed_seek_bar_container" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" layout="@layout/seekbar_layout" />
+        <include android:id="@id/tone_seek_bar_container" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" layout="@layout/seekbar_layout" />
+        <include android:layout_width="match_parent" android:layout_height="@dimen/dp_56" layout="@layout/volume_bar_layout" />
+    </LinearLayout>
+    <include android:id="@id/intensity_seek_bar_container" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" layout="@layout/seekbar_layout" />
+    <include android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:layout_marginBottom="@dimen/dp_37" layout="@layout/denoise_bar_layout" />
+</LinearLayout>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="@dimen/dp_14" android:id="@id/tab_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_4" />
+    <View android:layout_gravity="center_horizontal" android:id="@id/dot" android:background="@drawable/dot_custom_white" android:visibility="invisible" android:layout_width="@dimen/dp_4" android:layout_height="@dimen/dp_4" android:layout_marginTop="@dimen/dp_5" />
+</LinearLayout>

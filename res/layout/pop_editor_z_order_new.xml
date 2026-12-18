@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.kwai.videoeditor.widget.standard.header.ConfirmHeader android:id="@id/z_order_header" android:layout_width="match_parent" android:layout_height="@dimen/dp_45" />
+    <LinearLayout android:orientation="vertical" android:background="@color/edit_pop_window_top_background_color_new" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="@dimen/dimen_88dp">
+            <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white40" android:gravity="center_vertical" android:layout_gravity="center_vertical" android:id="@id/z_order_drag_tips" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/all_z_order_drag_tips" android:layout_marginStart="@dimen/dp_20" />
+            <LinearLayout android:gravity="center" android:layout_gravity="right|center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="@dimen/dimen_20dp">
+                <TextView android:textSize="@dimen/sp_14" android:textStyle="bold" android:textColor="@color/selector_white_90_30" android:gravity="center_vertical" android:layout_gravity="center_vertical" android:id="@id/tv_to_top" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pin_to_top" />
+                <View android:background="@color/white30" android:layout_width="@dimen/dp_0_5" android:layout_height="@dimen/dp_8" android:layout_marginLeft="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:layout_marginHorizontal="@dimen/dp_16" />
+                <TextView android:textSize="@dimen/sp_14" android:textStyle="bold" android:textColor="@color/selector_white_90_30" android:gravity="center_vertical" android:layout_gravity="center_vertical" android:id="@id/tv_to_bottom" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pin_to_bottom" />
+            </LinearLayout>
+        </FrameLayout>
+        <androidx.recyclerview.widget.RecyclerView android:id="@id/zorder_recycler_view" android:layout_width="match_parent" android:layout_height="@dimen/dp_264" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,632 @@
+{
+  "result": 1,
+  "data": [
+    {
+      "classificationId": 1,
+      "classificationName": "百变女声",
+      "list": [
+        {
+          "name": "晓晓",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/7023f1a49109b9378eca133aa7fa933efe7e9bce.jpg",
+          "selectColor": "#AB8466",
+          "textBgColor": "#AB8466",
+          "speakId": 1000002,
+          "langType": 1,
+          "ttsResInfo": null,
+          "emotions": [
+            {
+              "key": "general",
+              "value": "默认"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 22,
+          "vip": false
+        },
+        {
+          "name": "小姐姐",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/26a7b6d237e535f914a1a50974f20f357668e4fb.png",
+          "selectColor": "#E0AB69",
+          "textBgColor": "#E0AB69",
+          "speakId": 3,
+          "langType": 0,
+          "ttsResInfo": {
+            "hash": "c799f91ab81eaf910e9f21cfd370be8f8bf39f80",
+            "ext": ".aac",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/c799f91ab81eaf910e9f21cfd370be8f8bf39f80.aac",
+            "hashType": "SHA",
+            "backupUrls": [
+              "https://p4-ky.wsukwai.com/udata/pkg/admin-center/c799f91ab81eaf910e9f21cfd370be8f8bf39f80.aac",
+              "https://p4-ky.wsukwai.com/udata/pkg/admin-center/c799f91ab81eaf910e9f21cfd370be8f8bf39f80.aac"
+            ]
+          },
+          "emotions": [
+            {
+              "key": "general",
+              "value": "默认"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 1,
+          "vip": false
+        },
+        {
+          "name": "邻家女孩",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/d7f80a7b952ecad7f2bd96513d2e74be2e7e451f.png",
+          "selectColor": "#FCE689",
+          "textBgColor": "#FCE689",
+          "speakId": 13,
+          "langType": 0,
+          "ttsResInfo": null,
+          "emotions": [
+            {
+              "key": "general",
+              "value": "默认"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 54,
+          "vip": false
+        },
+        {
+          "name": "大小姐",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/b9e94a428dd30a4cae3e36ba80a744ad74d4da8f.png",
+          "selectColor": "#F8A863",
+          "textBgColor": "#F8A863",
+          "speakId": 16,
+          "langType": 0,
+          "ttsResInfo": null,
+          "emotions": [
+            {
+              "key": "general",
+              "value": "默认"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 51,
+          "vip": false
+        },
+        {
+          "name": "傲娇妹",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/1d325f1591ace2760e0714484c3a6a0932419ecd.png",
+          "selectColor": "#FFF1F1",
+          "textBgColor": "#FFF1F1",
+          "speakId": 17,
+          "langType": 0,
+          "ttsResInfo": null,
+          "emotions": [
+            {
+              "key": "general",
+              "value": "默认"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 53,
+          "vip": false
+        },
+        {
+          "name": "温柔女",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/1b9b118fda7aab46f00f416b2befc8c8493af3b4.png",
+          "selectColor": "#EF7177",
+          "textBgColor": "#EF7177",
+          "speakId": 105,
+          "langType": 0,
+          "ttsResInfo": null,
+          "emotions": [
+            {
+              "key": "general",
+              "value": "默认"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 8,
+          "vip": false
+        },
+        {
+          "name": "紫艺",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/6a92e2d6f89b7bbf500c5ace28389487deb88754.PNG",
+          "selectColor": "#D2F4BF",
+          "textBgColor": "#D2F4BF",
+          "speakId": 135,
+          "langType": 0,
+          "ttsResInfo": null,
+          "emotions": [
+            {
+              "key": "comforting",
+              "value": "默认"
+            },
+            {
+              "key": "cheerful",
+              "value": "开心"
+            },
+            {
+              "key": "sad",
+              "value": "悲伤"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 24,
+          "vip": false
+        }
+      ]
+    },
+    {
+      "classificationId": 2,
+      "classificationName": "经典男声",
+      "list": [
+        {
+          "name": "云希",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/63656b41a82859f9f4a8c23c3e0418f39933432c.jpg",
+          "selectColor": "#6CADB8",
+          "textBgColor": "#6CADB8",
+          "speakId": 1000003,
+          "langType": 1,
+          "ttsResInfo": null,
+          "emotions": [
+            {
+              "key": "general",
+              "value": "默认"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 38,
+          "vip": false
+        },
+        {
+          "name": "Rap男",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/61b1139c87f981d7bb153ae170aef53e6f6511b2.png",
+          "selectColor": "#CA89FF",
+          "textBgColor": "#CA89FF",
+          "speakId": 1001,
+          "langType": 0,
+          "ttsResInfo": null,
+          "emotions": [
+            {
+              "key": "general",
+              "value": "默认"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 2,
+          "vip": false
+        },
+        {
+          "name": "低音男嗓",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/01e6c337a7be5841a23139dc42f6311f4920e78d.png",
+          "selectColor": "#8DC4FD",
+          "textBgColor": "#8DC4FD",
+          "speakId": 19,
+          "langType": 0,
+          "ttsResInfo": null,
+          "emotions": [
+            {
+              "key": "general",
+              "value": "默认"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 52,
+          "vip": false
+        },
+        {
+          "name": "阳光男",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/1d2bb6835f38ede658d9b774bbd43050659b84ec.png",
+          "selectColor": "#7EBCBD",
+          "textBgColor": "#7EBCBD",
+          "speakId": 6,
+          "langType": 0,
+          "ttsResInfo": null,
+          "emotions": [
+            {
+              "key": "general",
+              "value": "默认"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 9,
+          "vip": false
+        },
+        {
+          "name": "小哥哥",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/893d29041421fb0f8c35cbac0636e444d59c0acb.png",
+          "selectColor": "#CDB74A",
+          "textBgColor": "#CDB74A",
+          "speakId": 11,
+          "langType": 0,
+          "ttsResInfo": null,
+          "emotions": [
+            {
+              "key": "general",
+              "value": "默认"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 13,
+          "vip": false
+        },
+        {
+          "name": "玄幻男",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/78b649f4c3fa9578bc0a3abc55587c4250380a7b.png",
+          "selectColor": "#7EBCBD",
+          "textBgColor": "#7EBCBD",
+          "speakId": 104,
+          "langType": 0,
+          "ttsResInfo": null,
+          "emotions": [
+            {
+              "key": "general",
+              "value": "默认"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 17,
+          "vip": false
+        },
+        {
+          "name": "黑佑",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/bc558f1549a29143a47d43dc85f493c93f06853a.PNG",
+          "selectColor": "#AAD5A8",
+          "textBgColor": "#AAD5A8",
+          "speakId": 130,
+          "langType": 0,
+          "ttsResInfo": null,
+          "emotions": [
+            {
+              "key": "comforting",
+              "value": "默认"
+            },
+            {
+              "key": "cheerful",
+              "value": "开心"
+            },
+            {
+              "key": "sad",
+              "value": "悲伤"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 23,
+          "vip": false
+        }
+      ]
+    },
+    {
+      "classificationId": 3,
+      "classificationName": "特色方言",
+      "list": [
+        {
+          "name": "川妹子",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/1858b88af2594cfd15467629f0cfa1abbb665c02.png",
+          "selectColor": "#7FA8E9",
+          "textBgColor": "#7FA8E9",
+          "speakId": 0,
+          "langType": 2,
+          "ttsResInfo": null,
+          "emotions": [
+            {
+              "key": "general",
+              "value": "默认"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 14,
+          "vip": false
+        },
+        {
+          "name": "东北老妹",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/37b9dc9e0c089a217cb19b10908da07f6edbdb5c.png",
+          "selectColor": "#7EBCBD",
+          "textBgColor": "#7EBCBD",
+          "speakId": 0,
+          "langType": 3,
+          "ttsResInfo": null,
+          "emotions": [
+            {
+              "key": "general",
+              "value": "默认"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 15,
+          "vip": false
+        },
+        {
+          "name": "广东靓妹",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/e6a2a0d960e85954e5f31709069372289ecfa5c8.png",
+          "selectColor": "#DD955A",
+          "textBgColor": "#DD955A",
+          "speakId": 0,
+          "langType": 1,
+          "ttsResInfo": null,
+          "emotions": [
+            {
+              "key": "general",
+              "value": "默认"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 16,
+          "vip": false
+        },
+        {
+          "name": "中英双语",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/945c643dbcef1a4b30141b7c8fa89f3799823754.png",
+          "selectColor": "#EF7177",
+          "textBgColor": "#EF7177",
+          "speakId": 100,
+          "langType": 0,
+          "ttsResInfo": null,
+          "emotions": [
+            {
+              "key": "general",
+              "value": "默认"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 7,
+          "vip": false
+        }
+      ]
+    },
+    {
+      "classificationId": 4,
+      "classificationName": "童趣音色",
+      "list": [
+        {
+          "name": "仿蜡笔小新",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/077fc3489c23d6814d0ef4ea4c9dfd0a570ee96a.png",
+          "selectColor": "#78A3E9",
+          "textBgColor": "#78A3E9",
+          "speakId": 2,
+          "langType": 0,
+          "ttsResInfo": null,
+          "emotions": [
+            {
+              "key": "general",
+              "value": "默认"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 5,
+          "vip": false
+        },
+        {
+          "name": "仿佩奇",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/66ae74753cc6a28856f3cdcba57da6662e993580.png",
+          "selectColor": "#EF7177",
+          "textBgColor": "#EF7177",
+          "speakId": 0,
+          "langType": 0,
+          "ttsResInfo": null,
+          "emotions": [
+            {
+              "key": "general",
+              "value": "默认"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 6,
+          "vip": false
+        },
+        {
+          "name": "童真",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/e158376b08efc03c28adc0940dc9fe4be8234790.png",
+          "selectColor": "#DD955A",
+          "textBgColor": "#DD955A",
+          "speakId": 4,
+          "langType": 0,
+          "ttsResInfo": null,
+          "emotions": [
+            {
+              "key": "general",
+              "value": "默认"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 12,
+          "vip": false
+        },
+        {
+          "name": "趣萌",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/14313113569ae231c9fe609a80d0903217d9cc17.png",
+          "selectColor": "#8592D2",
+          "textBgColor": "#8592D2",
+          "speakId": 5,
+          "langType": 0,
+          "ttsResInfo": null,
+          "emotions": [
+            {
+              "key": "general",
+              "value": "默认"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 11,
+          "vip": false
+        }
+      ]
+    },
+    {
+      "classificationId": 5,
+      "classificationName": "解说旁白",
+      "list": [
+        {
+          "name": "解说女",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/6dec78caa2f39a457d4f0ea64e1144e3f1c65e4d.png",
+          "selectColor": "#7EBCBD",
+          "textBgColor": "#7EBCBD",
+          "speakId": 102,
+          "langType": 0,
+          "ttsResInfo": null,
+          "emotions": [
+            {
+              "key": "general",
+              "value": "默认"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 3,
+          "vip": false
+        },
+        {
+          "name": "新闻男",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/b5b44b19af934937f70b058b303944c70af59985.png",
+          "selectColor": "#989898",
+          "textBgColor": "#989898",
+          "speakId": 12,
+          "langType": 0,
+          "ttsResInfo": null,
+          "emotions": [
+            {
+              "key": "general",
+              "value": "默认"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 4,
+          "vip": false
+        },
+        {
+          "name": "广告男",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/cb9e8565878573aff9deedf88a1565c013964753.png",
+          "selectColor": "#7FA8E9",
+          "textBgColor": "#7FA8E9",
+          "speakId": 103,
+          "langType": 0,
+          "ttsResInfo": null,
+          "emotions": [
+            {
+              "key": "general",
+              "value": "默认"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 18,
+          "vip": false
+        },
+        {
+          "name": "舌尖同款",
+          "coverPic": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/fa57eaca07d25c1559cab24411417c087aceda28.png",
+          "selectColor": "#DD955A",
+          "textBgColor": "#DD955A",
+          "speakId": 7,
+          "langType": 0,
+          "ttsResInfo": null,
+          "emotions": [
+            {
+              "key": "general",
+              "value": "默认"
+            }
+          ],
+          "showRate": false,
+          "showTone": false,
+          "tone": 1.0,
+          "rate": 1.0,
+          "previewText": "",
+          "bizId": 10,
+          "vip": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:gravity="center_vertical" android:background="#141414" android:layout_width="match_parent" android:layout_height="48.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <android.widget.TextView android:textSize="@dimen/sp_12" android:textColor="@color/ky_cs_common_text_white_3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/auto_add_subtitle" android:layout_marginStart="@dimen/dp_16" />
+    <LinearLayout android:orientation="horizontal" android:id="@id/keep_ll" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="@dimen/dp_16" android:layout_alignParentEnd="true">
+        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/ky_cs_common_text_white_1" android:background="@color/transparent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/keep_subtitle" android:layout_marginEnd="@dimen/dp_8" />
+        <com.kwai.videoeditor.widget.standard.KySwitch android:id="@id/keep_switch" android:layout_width="@dimen/dp_28" android:layout_height="@dimen/dp_16" />
+    </LinearLayout>
+    <LinearLayout android:orientation="horizontal" android:id="@id/refresh_ll" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="@dimen/dp_16" android:layout_alignParentEnd="true">
+        <ImageView android:layout_width="20.0dp" android:layout_height="20.0dp" android:src="@drawable/ky_editor_popup_reset" android:layout_marginEnd="@dimen/dp_4" />
+        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/ky_cs_common_text_white_1" android:background="@color/transparent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/refresh_subtitle" />
+    </LinearLayout>
+</RelativeLayout>

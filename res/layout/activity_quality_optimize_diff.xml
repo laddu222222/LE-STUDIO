@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center" android:orientation="vertical" android:background="@color/ky_cs_common_background_black_1" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:layout_marginLeft="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:layout_marginHorizontal="@dimen/dp_16" app:layout_constraintLeft_toLeftOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="start|center" android:id="@id/negative_button" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" android:src="@drawable/ky_common_edit_return" />
+        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/ky_cs_common_text_white_1" android:gravity="center" android:layout_width="match_parent" android:layout_height="match_parent" android:text="@string/tip_quality_optimize_diff" />
+    </FrameLayout>
+    <com.kwai.videoeditor.previewview.EditorPreviewView android:id="@id/edit_playerview" android:layout_width="match_parent" android:layout_height="@dimen/dp_556" app:layout_constraintLeft_toLeftOf="parent" app:layout_constraintRight_toRightOf="parent" app:layout_constraintTop_toTopOf="parent" />
+    <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@id/ll_play_control" android:paddingLeft="@dimen/dp_20" android:paddingRight="@dimen/dp_20" android:layout_width="match_parent" android:layout_height="@dimen/dp_24" android:layout_marginTop="@dimen/dp_24" android:layout_marginBottom="@dimen/dp_8">
+        <View android:id="@id/v_play_status" android:background="@drawable/ky_common_edit_play24" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" android:layout_marginEnd="@dimen/dp_12" />
+        <TextView android:textSize="@dimen/dp_10" android:textColor="@color/ky_cs_common_background_white_2" android:gravity="center" android:id="@id/tv_player_time_current" android:layout_width="wrap_content" android:layout_height="match_parent" android:text="@string/str_time_00_00" android:lines="1" />
+        <SeekBar android:id="@id/timeline_seekbar" android:background="@null" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_marginLeft="@dimen/dp_12" android:layout_marginRight="@dimen/dp_12" android:maxHeight="@dimen/dp_2" android:max="100" android:progressDrawable="@drawable/drawable_main_preview_seekbar" android:minHeight="@dimen/dp_2" android:thumb="@drawable/drawable_asset_replace_preview_thumb" android:layout_weight="1.0" android:layout_marginHorizontal="@dimen/dp_12" />
+        <TextView android:textSize="@dimen/dp_10" android:textColor="@color/ky_cs_common_background_white_2" android:gravity="center" android:id="@id/tv_player_time_duration" android:layout_width="wrap_content" android:layout_height="match_parent" android:text="@string/str_time_00_00" android:lines="1" />
+    </LinearLayout>
+    <View android:layout_width="0.0dp" android:layout_height="0.0dp" android:layout_weight="1.0" />
+    <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@id/ll_enable_preview" android:background="@drawable/bg_quality_optimize_btn_preview" android:layout_width="@dimen/dp_158" android:layout_height="@dimen/dp_44">
+        <View android:id="@id/v_enable_preview" android:background="@drawable/ky_editor_preview_previewopen" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginEnd="@dimen/dp_4" />
+        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/ky_cs_common_text_white_1" android:id="@id/tv_enable_preview" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/enable_preview" />
+    </LinearLayout>
+    <View android:layout_width="0.0dp" android:layout_height="0.0dp" android:layout_weight="1.0" />
+</LinearLayout>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:paddingLeft="@dimen/dp_18" android:paddingRight="@dimen/dp_18" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:paddingHorizontal="@dimen/dp_18"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="@dimen/sp_13" android:textStyle="bold" android:textColor="@color/white90" android:layout_gravity="center_vertical" android:id="@id/title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:lineSpacingExtra="@dimen/dp_16" />
+    <LinearLayout android:layout_gravity="right|center" android:orientation="horizontal" android:id="@id/all_show_more" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content">
+        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white40" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/all_more" />
+        <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/music_hot_header_more" android:layout_marginStart="@dimen/dp_6" />
+    </LinearLayout>
+</FrameLayout>

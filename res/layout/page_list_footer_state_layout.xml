@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@id/loading_more_progress_bar" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <com.airbnb.lottie.LottieAnimationView android:layout_gravity="center_horizontal" android:id="@id/loading_animation" android:layout_width="@dimen/lottie_loading_width" android:layout_height="@dimen/lottie_loading_height" app:lottie_autoPlay="true" app:lottie_fileName="lottie/loading/loading.json" app:lottie_loop="true" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/loading_more_tips" />
+    </LinearLayout>
+    <TextView android:layout_gravity="center" android:id="@id/loading_more_retry" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/network_failed_toast" />
+    <TextView android:layout_gravity="center" android:id="@id/no_more_tips" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/no_more_tips" />
+</FrameLayout>

@@ -1,0 +1,29 @@
+{
+  "easyGoVersion": "1.0",
+  "client": "com.kwai.videoeditor",
+  "logicEntities": [
+    {
+      "head": {
+        "function": "magicwindow",
+        "required": "true"
+      },
+      "body": {
+        "mode": "1",
+        "activityPairs": [
+          {
+            "from": "com.kwai.videoeditor.activity.MainActivity",
+            "to": "*"
+          }
+        ],
+        "transActivities": [
+          "com.kwai.videoeditor.activity.StartCreateActivity"
+        ],
+
+        "UX": {
+          "supportRotationUxCompat": "true",
+          "isDraggable": "false"
+        }
+      }
+    }
+  ]
+}

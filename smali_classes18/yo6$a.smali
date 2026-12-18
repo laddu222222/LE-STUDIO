@@ -1,0 +1,75 @@
+.class public final Lyo6$a;
+.super Lkotlin/coroutines/b;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lyo6;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x19
+    name = "a"
+.end annotation
+
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Lkotlin/coroutines/b<",
+        "La44;",
+        "Lyo6;",
+        ">;"
+    }
+.end annotation
+
+.annotation build Lkotlin/ExperimentalStdlibApi;
+.end annotation
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 2
+
+    sget-object v0, La44;->Key:La44$a;
+
+    sget-object v1, Lkotlinx/coroutines/n;->a:Lkotlinx/coroutines/n;
+
+    invoke-direct {p0, v0, v1}, Lkotlin/coroutines/b;-><init>(Lkotlin/coroutines/CoroutineContext$a;Lkotlin/jvm/functions/Function1;)V
+
+    return-void
+.end method
+
+.method public synthetic constructor <init>(Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+    .locals 0
+
+    invoke-direct {p0}, Lyo6$a;-><init>()V
+
+    return-void
+.end method
+
+.method public static synthetic c(Lkotlin/coroutines/CoroutineContext$Element;)Lyo6;
+    .locals 0
+
+    invoke-static {p0}, Lyo6$a;->d(Lkotlin/coroutines/CoroutineContext$Element;)Lyo6;
+
+    move-result-object p0
+
+    return-object p0
+.end method
+
+.method public static final d(Lkotlin/coroutines/CoroutineContext$Element;)Lyo6;
+    .locals 1
+
+    instance-of v0, p0, Lyo6;
+
+    if-eqz v0, :cond_0
+
+    check-cast p0, Lyo6;
+
+    goto :goto_0
+
+    :cond_0
+    const/4 p0, 0x0
+
+    :goto_0
+    return-object p0
+.end method

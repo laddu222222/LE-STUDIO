@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.kwai.videoeditor.widget.TouchDelayViewGroup android:id="@id/root_view" android:background="@color/black" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:id="@id/video_player_frame" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginBottom="@dimen/dp_61">
+        <TextureView android:id="@id/kwai_player_texture" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_centerInParent="true" />
+    </RelativeLayout>
+    <FrameLayout android:id="@id/control_layout" android:layout_width="match_parent" android:layout_height="match_parent">
+        <View android:layout_gravity="top" android:background="@drawable/course_float_view_mask_top" android:layout_width="match_parent" android:layout_height="@dimen/dp_160" />
+        <View android:layout_gravity="bottom" android:background="@drawable/course_float_view_mask_bottom" android:layout_width="match_parent" android:layout_height="@dimen/dp_160" />
+        <ImageView android:id="@id/back_btn" android:background="@drawable/ky_common_navigation_back" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginTop="@dimen/dp_20" android:layout_marginStart="@dimen/dp_16" />
+        <ImageView android:layout_gravity="center" android:id="@id/video_player_state_center" android:background="@drawable/course_full_start_in_preview" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <RelativeLayout android:layout_gravity="bottom" android:id="@id/player_progress_layout" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_48">
+            <TextView android:textSize="@dimen/sp_11" android:id="@id/player_progress_textview" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_10" android:layout_above="@id/video_progress_seekbar" android:layout_centerHorizontal="true" />
+            <TextView android:textSize="@dimen/sp_28" android:textStyle="bold" android:id="@id/player_progress_for_seek_textview" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_29" android:layout_above="@id/video_progress_seekbar" android:layout_centerHorizontal="true" />
+            <com.kwai.videoeditor.widget.standard.seekbar.PlayerProgressSeekBar android:id="@id/video_progress_seekbar" android:background="@null" android:layout_width="match_parent" android:layout_height="@dimen/dp_36" android:layout_marginTop="@dimen/dp_m_7" android:layout_alignParentBottom="true" app:thumbDrawable="@drawable/dot_white" app:thumbDrawableWidth="@dimen/dp_7" />
+        </RelativeLayout>
+        <RelativeLayout android:layout_gravity="bottom" android:id="@id/bottom_player_control_layout" android:layout_width="match_parent" android:layout_height="@dimen/dp_44">
+            <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white" android:id="@id/video_player_speed" android:paddingLeft="@dimen/dp_16" android:paddingTop="@dimen/dp_10" android:paddingRight="@dimen/dp_16" android:paddingBottom="@dimen/dp_10" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/course_player_speed" android:layout_alignParentLeft="true" android:layout_centerVertical="true" />
+            <ImageView android:id="@id/video_player_state" android:background="@drawable/course_full_player_pause" android:layout_width="@dimen/dp_40" android:layout_height="@dimen/dp_40" android:layout_centerInParent="true" />
+            <ImageView android:id="@id/video_player_small" android:background="@drawable/ky_common_edit_fullscreen_h20" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginBottom="@dimen/dp_8" android:layout_alignParentRight="true" android:layout_centerVertical="true" android:layout_marginEnd="@dimen/dp_8" />
+        </RelativeLayout>
+        <ViewStub android:layout_gravity="bottom" android:id="@id/speed_points_stub" android:layout="@layout/course_preview_speed_points_layout" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" />
+    </FrameLayout>
+</com.kwai.videoeditor.widget.TouchDelayViewGroup>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@id/root_view" android:background="@drawable/bg_auto_subtitle_type_item_check" android:layout_width="match_parent" android:layout_height="@dimen/dimen_44dp"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <CheckBox android:enabled="false" android:id="@id/subtitle_select_icon" android:clickable="false" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:checked="false" android:button="@drawable/subtitle_recognition_check_box_bg" />
+    <TextView android:textSize="@dimen/sp_14" android:textColor="@color/color_white_90" android:id="@id/subtitle_type_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_4" android:maxLines="1" />
+</LinearLayout>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:id="@id/spark_text_editor_panel_layout" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:id="@id/spark_text_panel" android:background="@drawable/editor_text_panel_top_bg" android:focusable="true" android:clickable="true" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_alignParentBottom="true">
+        <LinearLayout android:orientation="horizontal" android:id="@id/spark_text_input_layout" android:background="@drawable/bg_subtitle_panel_new" android:paddingTop="@dimen/dp_16" android:paddingBottom="@dimen/dp_16" android:focusable="true" android:focusableInTouchMode="true" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/dp_48" android:paddingVertical="@dimen/dp_16">
+            <include android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_weight="1.0" android:layout_marginStart="@dimen/dp_16" android:layout_marginEnd="@dimen/dp_16" layout="@layout/spark_editor_text_input" />
+            <ImageView android:layout_gravity="bottom" android:id="@id/subtitle_panel_confirm2" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginBottom="@dimen/dp_7" android:src="@drawable/pop_editor_ok_bg" android:layout_marginStart="@dimen/dp_4" android:layout_marginEnd="@dimen/dp_16" />
+        </LinearLayout>
+        <FrameLayout android:id="@id/subtitle_panel_container" android:layout_width="match_parent" android:layout_height="@dimen/spark_text_panel_container" android:layout_below="@id/spark_text_input_layout" />
+    </RelativeLayout>
+</RelativeLayout>

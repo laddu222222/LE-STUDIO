@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/ttv_manager_page_root_view" android:background="@color/edit_pop_window_top_background_color_new" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <FrameLayout android:id="@id/loading_layout" android:background="@color/white" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent">
+        <LinearLayout android:layout_gravity="center" android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <com.airbnb.lottie.LottieAnimationView android:layout_gravity="center_horizontal" android:id="@id/loading_animation" android:layout_width="@dimen/lottie_loading_width" android:layout_height="@dimen/lottie_loading_height" app:lottie_autoPlay="true" app:lottie_fileName="lottie/loading/loading.json" app:lottie_loop="true" />
+            <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white40" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_3" android:text="@string/loading_more" />
+        </LinearLayout>
+    </FrameLayout>
+    <com.kwai.videoeditor.widget.standard.EdgeTransparentView android:layout_width="match_parent" android:layout_height="match_parent" app:edge_position="bottom">
+        <ViewStub android:id="@id/page_list_view_stub" android:layout_width="match_parent" android:layout_height="match_parent" />
+    </com.kwai.videoeditor.widget.standard.EdgeTransparentView>
+</LinearLayout>

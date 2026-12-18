@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:id="@id/dialog_multi_input_layout_id" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="vertical" android:id="@id/ll_input_container" android:background="@drawable/dialog_edit_bg_round_rectangle_black" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:minHeight="@dimen/dp_61" android:layout_marginHorizontal="@dimen/dp_16">
+        <androidx.appcompat.widget.AppCompatEditText android:theme="@style/editor_subtitle_input_edit_text" android:textSize="@dimen/sp_13" android:textColor="@color/black90" android:textColorHint="@color/black20" android:id="@id/input_edit_text" android:background="@null" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_12" android:layout_marginTop="@dimen/dp_7" android:layout_marginRight="@dimen/dp_12" android:maxHeight="@dimen/dp_80" android:hint="@string/spark_notice_input_title" android:layout_marginHorizontal="@dimen/dp_12" />
+        <LinearLayout android:gravity="end|center" android:layout_gravity="bottom" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="@dimen/dp_34" android:layout_marginRight="@dimen/dp_8">
+            <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_13" android:textColor="@color/black" android:id="@id/tv_input_len" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:alpha="0.4" android:layout_marginEnd="@dimen/dp_6" />
+            <androidx.appcompat.widget.LinearLayoutCompat android:gravity="center_vertical" android:orientation="horizontal" android:id="@id/ll_action_clear" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_8">
+                <ImageView android:id="@id/iv_clear_icon" android:padding="@dimen/dp_2" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/ky_common_edit_remove" app:tint="@color/black30" />
+                <TextView android:textSize="@dimen/sp_11" android:textColor="@color/black" android:id="@id/tv_clear" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/all_clear_all" android:includeFontPadding="false" android:alpha="0.3" />
+            </androidx.appcompat.widget.LinearLayoutCompat>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

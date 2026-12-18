@@ -1,0 +1,40 @@
+.class public Lcom/facebook/login/R;
+.super Lcom/kwai/videoeditor/R;
+
+
+# annotations
+.annotation system Ldalvik/annotation/MemberClasses;
+    value = {
+        Lcom/facebook/login/R$anim;,
+        Lcom/facebook/login/R$animator;,
+        Lcom/facebook/login/R$array;,
+        Lcom/facebook/login/R$attr;,
+        Lcom/facebook/login/R$bool;,
+        Lcom/facebook/login/R$color;,
+        Lcom/facebook/login/R$dimen;,
+        Lcom/facebook/login/R$drawable;,
+        Lcom/facebook/login/R$font;,
+        Lcom/facebook/login/R$id;,
+        Lcom/facebook/login/R$integer;,
+        Lcom/facebook/login/R$interpolator;,
+        Lcom/facebook/login/R$layout;,
+        Lcom/facebook/login/R$menu;,
+        Lcom/facebook/login/R$mipmap;,
+        Lcom/facebook/login/R$plurals;,
+        Lcom/facebook/login/R$raw;,
+        Lcom/facebook/login/R$string;,
+        Lcom/facebook/login/R$style;,
+        Lcom/facebook/login/R$styleable;,
+        Lcom/facebook/login/R$xml;
+    }
+.end annotation
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Lcom/kwai/videoeditor/R;-><init>()V
+
+    return-void
+.end method

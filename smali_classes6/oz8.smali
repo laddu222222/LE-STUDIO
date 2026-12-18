@@ -1,0 +1,24 @@
+.class public interface abstract Loz8;
+.super Ljava/lang/Object;
+
+
+# virtual methods
+.method public abstract a(Ljava/lang/String;)Ljava/util/List;
+    .param p1    # Ljava/lang/String;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/lang/String;",
+            ")",
+            "Ljava/util/List<",
+            "Llbb;",
+            ">;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end method

@@ -1,0 +1,53 @@
+.class public Lcom/airbnb/android/react/lottie/LottieAnimationViewManager$d;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Ljava/lang/Runnable;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lcom/airbnb/android/react/lottie/LottieAnimationViewManager;->receiveCommand(Lcom/airbnb/lottie/LottieAnimationView;ILcom/facebook/react/bridge/ReadableArray;)V
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x1
+    name = null
+.end annotation
+
+
+# instance fields
+.field public final synthetic a:Lcom/airbnb/lottie/LottieAnimationView;
+
+
+# direct methods
+.method public constructor <init>(Lcom/airbnb/android/react/lottie/LottieAnimationViewManager;Lcom/airbnb/lottie/LottieAnimationView;)V
+    .locals 0
+
+    iput-object p2, p0, Lcom/airbnb/android/react/lottie/LottieAnimationViewManager$d;->a:Lcom/airbnb/lottie/LottieAnimationView;
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public run()V
+    .locals 1
+
+    iget-object v0, p0, Lcom/airbnb/android/react/lottie/LottieAnimationViewManager$d;->a:Lcom/airbnb/lottie/LottieAnimationView;
+
+    invoke-static {v0}, Landroidx/core/view/ViewCompat;->isAttachedToWindow(Landroid/view/View;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    iget-object v0, p0, Lcom/airbnb/android/react/lottie/LottieAnimationViewManager$d;->a:Lcom/airbnb/lottie/LottieAnimationView;
+
+    invoke-virtual {v0}, Lcom/airbnb/lottie/LottieAnimationView;->resumeAnimation()V
+
+    :cond_0
+    return-void
+.end method

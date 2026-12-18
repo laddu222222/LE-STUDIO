@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:id="@id/activity_editor_subtitle_panel" android:focusable="true" android:clickable="true" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_alignParentBottom="true"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.kwai.videoeditor.widget.KwaiNestedScrollRelativeLayoutParent android:id="@id/nested_layout" android:background="@drawable/editor_text_panel_top_bg" android:layout_width="match_parent" android:layout_height="wrap_content" app:expandHeight="@dimen/editor_search_expand_height">
+        <RelativeLayout android:id="@id/panel_home_layout" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/dp_328">
+            <FrameLayout android:id="@id/subtitle_input_layout" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content">
+                <include android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_10" layout="@layout/input_text_layout_v3" />
+                <include android:layout_gravity="bottom" android:layout_width="match_parent" android:layout_height="@dimen/editor_pop_window_divide_line_height" layout="@layout/editor_pop_window_divider_layout" />
+                <ImageView android:layout_gravity="right|center" android:id="@id/prev" android:background="@drawable/bg_change_btn" android:layout_width="20.0dp" android:layout_height="20.0dp" android:layout_marginRight="92.0dp" android:src="@drawable/ic_arrow_right_12dp" android:rotation="180.0" />
+                <ImageView android:layout_gravity="right|center" android:id="@id/next" android:background="@drawable/bg_change_btn" android:layout_width="20.0dp" android:layout_height="20.0dp" android:layout_marginRight="60.0dp" android:src="@drawable/ic_arrow_right_12dp" />
+            </FrameLayout>
+            <FrameLayout android:id="@id/pop_editor_subtitle_tab_parent" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:layout_below="@id/subtitle_input_layout">
+                <androidx.appcompat.widget.LinearLayoutCompat android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="match_parent">
+                    <com.kwai.videoeditor.widget.tablayout.KyTabLayout android:id="@id/subtitle_panel_tab" android:layout_width="@dimen/dp_154" android:layout_height="match_parent" android:layout_marginLeft="@dimen/dp_5" />
+                </androidx.appcompat.widget.LinearLayoutCompat>
+                <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="end|center" android:id="@id/tab_confirm" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/ky_editor_popup_fold" android:layout_marginEnd="@dimen/dp_12" />
+            </FrameLayout>
+            <include android:id="@id/subtitle_seperate_line" android:layout_width="match_parent" android:layout_height="@dimen/editor_pop_window_divide_line_height" android:layout_below="@id/pop_editor_subtitle_tab_parent" layout="@layout/editor_pop_window_divider_layout" />
+            <RelativeLayout android:id="@id/subtitle_panel_container" android:layout_width="match_parent" android:layout_height="@dimen/dp_268" android:layout_below="@id/subtitle_seperate_line">
+                <include android:id="@id/subtitle_font_layout" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/subtitle_font_layout" />
+                <include android:id="@id/subtitle_style_layout" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/subtitle_style_layout" />
+                <include android:id="@id/text_flowerword_layout" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/text_flowerword_layout" />
+                <include android:id="@id/subtitle_animation_layout" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/subtitle_animation_layout" />
+                <FrameLayout android:id="@id/subtitle_no_net_layout" android:background="@color/edit_pop_window_top_background_color_new" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent">
+                    <include android:layout_gravity="center" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/common_page_list_no_net_layout" />
+                </FrameLayout>
+                <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/tab_loading_view" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent">
+                    <com.airbnb.lottie.LottieAnimationView android:id="@id/loading_animation" android:layout_width="@dimen/lottie_loading_width" android:layout_height="@dimen/lottie_loading_height" app:lottie_autoPlay="true" app:lottie_fileName="lottie/loading/loading.json" app:lottie_loop="true" />
+                </LinearLayout>
+            </RelativeLayout>
+            <View android:id="@id/subtitle_mask_view" android:background="#cd141414" android:visibility="gone" android:clickable="true" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_alignTop="@id/pop_editor_subtitle_tab_parent" android:layout_alignBottom="@id/subtitle_panel_container" />
+            <View android:id="@id/lyric_mask_view" android:background="#cd141414" android:visibility="gone" android:clickable="true" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_alignTop="@id/subtitle_input_layout" android:layout_alignBottom="@id/subtitle_panel_container" />
+            <View android:id="@id/keyboard_view" android:clickable="false" android:layout_width="0.0dp" android:layout_height="0.0dp" />
+        </RelativeLayout>
+        <include android:id="@id/subtitle_search_layout" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/subtitle_search_grid_fragment" />
+    </com.kwai.videoeditor.widget.KwaiNestedScrollRelativeLayoutParent>
+</RelativeLayout>

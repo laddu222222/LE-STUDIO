@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/replace_template_panel" android:background="@drawable/preview_bottom_bg" android:paddingBottom="@dimen/dp_20" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_224" android:layout_alignParentBottom="true"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_44">
+        <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/replace_template" android:layout_centerInParent="true" />
+        <ImageView android:id="@id/replace_template_confirm_btn" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginRight="@dimen/dp_16" android:src="@drawable/ky_editor_popup_done" android:layout_alignParentRight="true" android:layout_centerVertical="true" />
+    </RelativeLayout>
+    <View android:background="#14ffffff" android:layout_width="match_parent" android:layout_height="@dimen/dp_0_5" />
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_12">
+        <ProgressBar android:id="@id/replace_template_loading" android:visibility="gone" android:layout_width="@dimen/dp_28" android:layout_height="@dimen/dp_28" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/icon_dialog_loading_animate" android:indeterminateBehavior="repeat" android:layout_centerInParent="true" />
+        <androidx.recyclerview.widget.RecyclerView android:id="@id/replace_template_list" android:visibility="gone" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginStart="@dimen/dp_3" />
+        <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/replace_template_error_panel" android:layout_width="match_parent" android:layout_height="match_parent">
+            <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white40" android:id="@id/replace_template_error_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white90" android:id="@id/replace_template_retry_tv" android:background="@drawable/radius_26_white_08" android:paddingLeft="@dimen/dp_27" android:paddingTop="@dimen/dp_14" android:paddingRight="@dimen/dp_27" android:paddingBottom="@dimen/dp_14" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_20" android:text="@string/all_retry" />
+        </LinearLayout>
+    </RelativeLayout>
+</LinearLayout>

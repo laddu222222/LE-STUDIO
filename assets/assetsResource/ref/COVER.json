@@ -1,0 +1,202 @@
+[
+  {
+    "id": "3",
+    "category_name": "经典",
+    "list": [
+      {
+        "id": "43",
+        "type": "type_web",
+        "icon_url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/gradient_blue_preview.png",
+        "cover_zip": {
+          "hash": "f41660bf40e24a62ead29f50021faebe2947b059",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/f41660bf40e24a62ead29f50021faebe2947b059.zip"
+        }
+      },
+      {
+        "id": "7",
+        "type": "type_android_native",
+        "cover_config_info": {
+          "main_title_max_lines": 5,
+          "default_maintitle": "生命中最美天使"
+        },
+        "icon_url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/cover_type_oneline.png"
+      },
+      {
+        "id": "45",
+        "type": "type_web",
+        "icon_url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/pureColor_yellow_preview.png",
+        "cover_zip": {
+          "hash": "81663cdaba7650ec226f323e8eea73f9af6a2a62",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/9533e86e40a49c14f95fd3866b9e807fd88cad5b.zip"
+        }
+      },
+      {
+        "id": "41",
+        "type": "type_web",
+        "icon_url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/angel_blue_preview.png",
+        "cover_zip": {
+          "hash": "5c1fcc391922a75360c7eb258159d7a7fc8fe1f9",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/5c1fcc391922a75360c7eb258159d7a7fc8fe1f9.zip"
+        }
+      },
+      {
+        "id": "8",
+        "type": "type_android_native",
+        "cover_config_info": {
+          "default_subtitle": "快手号",
+          "main_title_max_lines": 5,
+          "default_maintitle": "生命中最美天使",
+          "sub_title_max_lines": 5
+        },
+        "icon_url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/cover_type_twolines.png"
+      },
+      {
+        "id": "46",
+        "type": "type_web",
+        "icon_url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/angel_yellow_preview.png",
+        "cover_zip": {
+          "hash": "3300f5c31c656717294f1901fd22d7b570f99446",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/3300f5c31c656717294f1901fd22d7b570f99446.zip"
+        }
+      },
+      {
+        "id": "17",
+        "type": "type_android_native",
+        "cover_config_info": {
+          "default_subtitle": "爱自由",
+          "main_title_max_lines": 4,
+          "default_maintitle": "不羁放纵",
+          "sub_title_max_lines": 4
+        },
+        "icon_url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/cover_type_vlog_5.png"
+      },
+      {
+        "id": "16",
+        "type": "type_android_native",
+        "cover_config_info": {
+          "main_title_max_lines": 4,
+          "default_maintitle": "阳光总在风雨后"
+        },
+        "icon_url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/cover_type_vlog_4.png"
+      },
+      {
+        "id": "42",
+        "type": "type_web",
+        "icon_url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/dontLookAtMe_preview.png",
+        "cover_zip": {
+          "hash": "9a312a7b2daaf72ce616f2f11b13f1f3838ed362",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/9a312a7b2daaf72ce616f2f11b13f1f3838ed362.zip"
+        }
+      },
+      {
+        "id": "44",
+        "type": "type_web",
+        "icon_url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/threePeople_preview.png",
+        "cover_zip": {
+          "hash": "e34521cbba4c0fdc74e6cecdb8604c7a73979bc0",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/e34521cbba4c0fdc74e6cecdb8604c7a73979bc0.zip"
+        }
+      },
+      {
+        "id": "47",
+        "type": "type_web",
+        "icon_url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/attitude_preview.png",
+        "cover_zip": {
+          "hash": "f7c3862ebee0d0e40ea05100013bab5b1a99f972",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/f7c3862ebee0d0e40ea05100013bab5b1a99f972.zip"
+        }
+      },
+      {
+        "id": "15",
+        "type": "type_android_native",
+        "cover_config_info": {
+          "main_title_max_lines": 4,
+          "default_maintitle": "人间不值得"
+        },
+        "icon_url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/cover_type_vlog_3.png"
+      },
+      {
+        "id": "0",
+        "type": "type_android_native",
+        "cover_config_info": {
+          "max_input_main_title_count": 5,
+          "default_maintitle": "何必远方"
+        },
+        "icon_url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/cover_type_1.png"
+      },
+      {
+        "id": "1",
+        "type": "type_android_native",
+        "cover_config_info": {
+          "max_input_main_title_count": 4,
+          "default_maintitle": "Keep Real"
+        },
+        "icon_url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/cover_type_2.png"
+      },
+      {
+        "id": "2",
+        "type": "type_android_native",
+        "cover_config_info": {
+          "max_input_main_title_count": 7,
+          "default_maintitle": "甜食一刻"
+        },
+        "icon_url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/cover_type_3.png"
+      },
+      {
+        "id": "3",
+        "type": "type_android_native",
+        "cover_config_info": {
+          "max_input_main_title_count": 7,
+          "default_maintitle": "黑凤梨"
+        },
+        "icon_url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/cover_type_4.png"
+      },
+      {
+        "id": "4",
+        "type": "type_android_native",
+        "cover_config_info": {
+          "max_input_main_title_count": 5,
+          "default_maintitle": "遇见好时光"
+        },
+        "icon_url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/cover_type_5.png"
+      },
+      {
+        "id": "5",
+        "type": "type_android_native",
+        "cover_config_info": {
+          "max_input_main_title_count": 5,
+          "default_maintitle": "少女物语"
+        },
+        "icon_url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/cover_type_6.png"
+      },
+      {
+        "type": "type_android_native",
+        "id": "6",
+        "cover_config_info": {
+          "default_subtitle": "不负韶华",
+          "max_input_main_title_count": 5,
+          "default_maintitle": "以梦为马",
+          "max_input_sub_title_count": 9
+        },
+        "icon_url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/cover_type_7.png"
+      },
+      {
+        "id": "40",
+        "type": "type_web",
+        "icon_url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/roadless_preview.png",
+        "cover_zip": {
+          "hash": "56f6f7319f25a15b942ec8ab929c8d488afafe92",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/ec04180f13004418c78708bb65a2c1506bcaf584.zip"
+        }
+      }
+    ]
+  }
+]

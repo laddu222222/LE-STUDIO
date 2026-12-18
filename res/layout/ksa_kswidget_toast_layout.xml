@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center" android:layout_gravity="center" android:orientation="vertical" android:background="@drawable/ksa_kswidget_toast_background" android:paddingLeft="@dimen/ksa_kswidget_toast_padding_left_and_right" android:paddingTop="@dimen/ksa_kswidget_toast_padding_top_and_bottom" android:paddingRight="@dimen/ksa_kswidget_toast_padding_left_and_right" android:paddingBottom="@dimen/ksa_kswidget_toast_padding_top_and_bottom" android:layout_width="wrap_content" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView android:id="@id/toast_icon" android:background="@null" android:visibility="gone" android:layout_width="@dimen/ksa_kswidget_toast_icon_size" android:layout_height="@dimen/ksa_kswidget_toast_icon_size" android:layout_marginBottom="@dimen/ksa_kswidget_toast_icon_margin_bottom" />
+    <TextView android:textSize="@dimen/ksa_kswidget_toast_text_size" android:textColor="@android:color/white" android:ellipsize="end" android:gravity="center" android:id="@id/toast_text" android:background="@null" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxWidth="295.0dp" android:maxLines="2" android:lineSpacingExtra="@dimen/ksa_kswidget_toast_line_spacing_extra" />
+</LinearLayout>

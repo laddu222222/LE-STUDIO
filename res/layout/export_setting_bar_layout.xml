@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <FrameLayout android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <View android:layout_gravity="center_vertical" android:background="@drawable/bg_export_setting_seek_bar" android:layout_width="match_parent" android:layout_height="@dimen/dp_2" />
+        <com.kwai.videoeditor.widget.standard.seekbar.DotMarkSeekBar android:id="@id/seek_bar" android:background="@null" android:paddingLeft="@dimen/dp_7" android:paddingTop="@dimen/dp_3" android:paddingRight="@dimen/dp_7" android:paddingBottom="@dimen/dp_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxHeight="@dimen/dp_2" android:max="100" android:progressDrawable="@drawable/drawable_export_setting_seekbar" android:minHeight="@dimen/dp_2" android:thumb="@drawable/export_seekbar_thumb" android:paddingHorizontal="@dimen/dp_7" />
+    </FrameLayout>
+    <RelativeLayout android:orientation="horizontal" android:id="@id/label_container" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_6" />
+</LinearLayout>

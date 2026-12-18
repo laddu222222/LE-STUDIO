@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:background="@drawable/shape_music_search_item_round_bg" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="@dimen/dp_5" app:roundedCornerRadius="@dimen/dp_8"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white70" android:gravity="center" android:id="@id/music_theme_name_tv" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" />
+</FrameLayout>

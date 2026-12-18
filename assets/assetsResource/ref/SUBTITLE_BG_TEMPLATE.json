@@ -1,0 +1,402 @@
+{
+  "result": 1,
+  "data": {
+    "recoList": [{
+      "classificationId": 174,
+      "classificationName": "推荐",
+      "classificationCoverUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/14.8c59cb4ba2cd960f.jpeg",
+      "list": [{
+        "classificationId": 175,
+        "classificationName": "动态",
+        "classificationCoverUrl": null,
+        "list": [{
+          "id": 8321,
+          "resourceName": "水滴",
+          "type": "0",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/62964b1a065844b6f264b70da14fef4f344f7566.6db4a6b30f1d806b.png",
+          "coverZip": {
+            "hash": "4fda4c9787253d66989674856dfa24e6d51c0d48",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/4fda4c9787253d66989674856dfa24e6d51c0d48.3f874beb89704c0f.zip"
+          }
+        }, {
+          "id": 8323,
+          "resourceName": "紫红",
+          "type": "0",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/ce4071392744bbf00f2cb86564eb997875178440.4667e758a9766240.png",
+          "coverZip": {
+            "hash": "e34953be12f33ed0c7c186dac0a34f1c5fbceae8",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/e34953be12f33ed0c7c186dac0a34f1c5fbceae8.f151b63791ba3d71.zip"
+          }
+        }, {
+          "id": 8320,
+          "resourceName": "圣诞",
+          "type": "0",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/444cddcd79bbf78448c6f60e244c04833589ffb4.78892340cf52fde6.png",
+          "coverZip": {
+            "hash": "f4030fcf3fc7e94ff6c110289786b7cfe7e1bdc7",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/f4030fcf3fc7e94ff6c110289786b7cfe7e1bdc7.728840db0ccca450.zip"
+          }
+        }, {
+          "id": 8318,
+          "resourceName": "霓虹气泡",
+          "type": "0",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/94410db93fa59d38b98aa9688b4024434ac84fb1.66febc42164a1604.png",
+          "coverZip": {
+            "hash": "69db23ba9998e888d0a6c8bd415aae38578b0929",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/69db23ba9998e888d0a6c8bd415aae38578b0929.77ff9b4c4ea995de.zip"
+          }
+        }, {
+          "id": 8317,
+          "resourceName": "漫画气泡",
+          "type": "0",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/a083e47adb87be75ec89b4f97b428d466fd1c5f7.5c913980c697a9e4.png",
+          "coverZip": {
+            "hash": "c3ce0191e83973947b4d584ea1377bb970af64f6",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/c3ce0191e83973947b4d584ea1377bb970af64f6.772fadedcb0a937c.zip"
+          }
+        }, {
+          "id": 8316,
+          "resourceName": "蓝紫色条",
+          "type": "0",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/1fd2d5ce7f4c2106ce686ecadecb90d15884624c.3ee70507960d9c87.png",
+          "coverZip": {
+            "hash": "5b90a2fe0e4d367af3bc8182f23b022b8b6e62ec",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/5b90a2fe0e4d367af3bc8182f23b022b8b6e62ec.3ad4e207a0e7e736.zip"
+          }
+        }, {
+          "id": 8313,
+          "resourceName": "红色色条",
+          "type": "0",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/ea4ff7acbc3d7db86ceb247e669ab12b249c61bc.0a32e32947b39a34.png",
+          "coverZip": {
+            "hash": "005b87e136dfb59e63bd3cc6d4ca0fbfa59e07c0",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/005b87e136dfb59e63bd3cc6d4ca0fbfa59e07c0.e6bfbc0ccd85cf14.zip"
+          }
+        }, {
+          "id": 8310,
+          "resourceName": "电玩",
+          "type": "0",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/b7863fee9199980ffa4ad498272470c3ac1c413c.ff1a9b7cb8f26c79.png",
+          "coverZip": {
+            "hash": "1fec80391ebe5ac4214fd191544c1ddb3e652f57",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/1fec80391ebe5ac4214fd191544c1ddb3e652f57.399cc884821d1bbc.zip"
+          }
+        }, {
+          "id": 8307,
+          "resourceName": "彩虹",
+          "type": "0",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/1f113a081610d317d3ac4fa939b2eec41df26f61.68387b3f41cc395f.png",
+          "coverZip": {
+            "hash": "1d2b764e373279f5018a314d2d92c96bbf38376a",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/1d2b764e373279f5018a314d2d92c96bbf38376a.b3ad69b5ff4657de.zip"
+          }
+        }, {
+          "id": 8306,
+          "resourceName": "白色笔刷",
+          "type": "0",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/1f113a081610d317d3ac4fa939b2eec41df26f61.68387b3f41cc395f.png",
+          "coverZip": {
+            "hash": "1d2b764e373279f5018a314d2d92c96bbf38376a",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/1d2b764e373279f5018a314d2d92c96bbf38376a.e88de077fc6884aa.zip"
+          }
+        }, {
+          "id": 8322,
+          "resourceName": "像素气泡",
+          "type": "0",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/93e14a6f6cacd102c15d7503160a1cc943f19130.d89e55b2d4c48d6c.png",
+          "coverZip": {
+            "hash": "0cb84cb96d0babb35c01e3c0cd8e616aa7de700e",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/0cb84cb96d0babb35c01e3c0cd8e616aa7de700e.68294976411f61aa.zip"
+          }
+        }, {
+          "id": 8319,
+          "resourceName": "霓虹气泡2",
+          "type": "0",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/00ee92e83cde334a5e7d35815a929cddac86237c.5bddbcc03f97ecc8.png",
+          "coverZip": {
+            "hash": "de5232a2d8b49572451efe47c95b43ae7b383329",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/de5232a2d8b49572451efe47c95b43ae7b383329.e134512168f4f001.zip"
+          }
+        }, {
+          "id": 8315,
+          "resourceName": "蓝色笔刷",
+          "type": "0",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/9709e4a990286a4ba47ecc4be6dc8349f9d842db.85693301a9c27274.png",
+          "coverZip": {
+            "hash": "68ee7675aae399ad6ddf8a9277d42d284ea5e4ab",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/68ee7675aae399ad6ddf8a9277d42d284ea5e4ab.c20ca2941074265a.zip"
+          }
+        }, {
+          "id": 8314,
+          "resourceName": "黄绿",
+          "type": "0",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/12a7833a471166b039b0779bf7f7c13f2c2bc105.73b42227dba311ca.png",
+          "coverZip": {
+            "hash": "1b7cd28df341d5cc5a8a634f4767236fc4215b5c",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/1b7cd28df341d5cc5a8a634f4767236fc4215b5c.ed92228df167fc72.zip"
+          }
+        }, {
+          "id": 8312,
+          "resourceName": "黑板",
+          "type": "0",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/bd9869f50a9285805a1c68ef54baef382be0b89b.957444603c12834f.png",
+          "coverZip": {
+            "hash": "06d73712b9122a138b9d8ddd7dc3ff423d903dc2",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/06d73712b9122a138b9d8ddd7dc3ff423d903dc2.6baf4b8460be5aaf.zip"
+          }
+        }, {
+          "id": 8311,
+          "resourceName": "对话框",
+          "type": "0",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/836fec58587ad882113afc153059447dcb8b6465.79894b37c02f77a2.png",
+          "coverZip": {
+            "hash": "08715cd7a35e8a4af0dc9efc05b36abe7055f3dc",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/08715cd7a35e8a4af0dc9efc05b36abe7055f3dc.f72dc9fc8496ed50.zip"
+          }
+        }, {
+          "id": 8309,
+          "resourceName": "电商",
+          "type": "0",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/4502a872dbf8bf205b59d173b0f7e774822116da.a4d964f710cf7d57.png",
+          "coverZip": {
+            "hash": "0373f907628d5d53a96ef5af3c8edcdff8834f99",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/0373f907628d5d53a96ef5af3c8edcdff8834f99.b69b86e1bc0ab31b.zip"
+          }
+        }, {
+          "id": 8308,
+          "resourceName": "宠物气泡",
+          "type": "0",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/ed3ab28715ae340dc2cf48fc7d57b9c5cb6c77c3.739fcea93931826c.png",
+          "coverZip": {
+            "hash": "e9e4e6de2cb78adfa2a115b7d629d344860ad80c",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/e9e4e6de2cb78adfa2a115b7d629d344860ad80c.b6b94dc7ced078c5.zip"
+          }
+        }, {
+          "id": 8305,
+          "resourceName": "爱心",
+          "type": "0",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/ec73dad11456ff4d1f44d65e9048574afa8b1542.6cb06bf62b81c7b3.png",
+          "coverZip": {
+            "hash": "96a54306011e8c84381043bc3e1865aa81af0ac1",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/96a54306011e8c84381043bc3e1865aa81af0ac1.0fc93eb63880b9ad.zip"
+          }
+        }]
+      }]
+    }],
+    "resourceList": [{
+      "classificationId": 175,
+      "classificationName": "动态",
+      "classificationCoverUrl": null,
+      "list": [{
+        "id": 8321,
+        "resourceName": "水滴",
+        "type": "0",
+        "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/62964b1a065844b6f264b70da14fef4f344f7566.6db4a6b30f1d806b.png",
+        "coverZip": {
+          "hash": "4fda4c9787253d66989674856dfa24e6d51c0d48",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/4fda4c9787253d66989674856dfa24e6d51c0d48.3f874beb89704c0f.zip"
+        }
+      }, {
+        "id": 8323,
+        "resourceName": "紫红",
+        "type": "0",
+        "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/ce4071392744bbf00f2cb86564eb997875178440.4667e758a9766240.png",
+        "coverZip": {
+          "hash": "e34953be12f33ed0c7c186dac0a34f1c5fbceae8",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/e34953be12f33ed0c7c186dac0a34f1c5fbceae8.f151b63791ba3d71.zip"
+        }
+      }, {
+        "id": 8320,
+        "resourceName": "圣诞",
+        "type": "0",
+        "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/444cddcd79bbf78448c6f60e244c04833589ffb4.78892340cf52fde6.png",
+        "coverZip": {
+          "hash": "f4030fcf3fc7e94ff6c110289786b7cfe7e1bdc7",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/f4030fcf3fc7e94ff6c110289786b7cfe7e1bdc7.728840db0ccca450.zip"
+        }
+      }, {
+        "id": 8318,
+        "resourceName": "霓虹气泡",
+        "type": "0",
+        "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/94410db93fa59d38b98aa9688b4024434ac84fb1.66febc42164a1604.png",
+        "coverZip": {
+          "hash": "69db23ba9998e888d0a6c8bd415aae38578b0929",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/69db23ba9998e888d0a6c8bd415aae38578b0929.77ff9b4c4ea995de.zip"
+        }
+      }, {
+        "id": 8317,
+        "resourceName": "漫画气泡",
+        "type": "0",
+        "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/a083e47adb87be75ec89b4f97b428d466fd1c5f7.5c913980c697a9e4.png",
+        "coverZip": {
+          "hash": "c3ce0191e83973947b4d584ea1377bb970af64f6",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/c3ce0191e83973947b4d584ea1377bb970af64f6.772fadedcb0a937c.zip"
+        }
+      }, {
+        "id": 8316,
+        "resourceName": "蓝紫色条",
+        "type": "0",
+        "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/1fd2d5ce7f4c2106ce686ecadecb90d15884624c.3ee70507960d9c87.png",
+        "coverZip": {
+          "hash": "5b90a2fe0e4d367af3bc8182f23b022b8b6e62ec",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/5b90a2fe0e4d367af3bc8182f23b022b8b6e62ec.3ad4e207a0e7e736.zip"
+        }
+      }, {
+        "id": 8313,
+        "resourceName": "红色色条",
+        "type": "0",
+        "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/ea4ff7acbc3d7db86ceb247e669ab12b249c61bc.0a32e32947b39a34.png",
+        "coverZip": {
+          "hash": "005b87e136dfb59e63bd3cc6d4ca0fbfa59e07c0",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/005b87e136dfb59e63bd3cc6d4ca0fbfa59e07c0.e6bfbc0ccd85cf14.zip"
+        }
+      }, {
+        "id": 8310,
+        "resourceName": "电玩",
+        "type": "0",
+        "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/b7863fee9199980ffa4ad498272470c3ac1c413c.ff1a9b7cb8f26c79.png",
+        "coverZip": {
+          "hash": "1fec80391ebe5ac4214fd191544c1ddb3e652f57",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/1fec80391ebe5ac4214fd191544c1ddb3e652f57.399cc884821d1bbc.zip"
+        }
+      }, {
+        "id": 8307,
+        "resourceName": "彩虹",
+        "type": "0",
+        "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/1f113a081610d317d3ac4fa939b2eec41df26f61.68387b3f41cc395f.png",
+        "coverZip": {
+          "hash": "1d2b764e373279f5018a314d2d92c96bbf38376a",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/1d2b764e373279f5018a314d2d92c96bbf38376a.b3ad69b5ff4657de.zip"
+        }
+      }, {
+        "id": 8306,
+        "resourceName": "白色笔刷",
+        "type": "0",
+        "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/1f113a081610d317d3ac4fa939b2eec41df26f61.68387b3f41cc395f.png",
+        "coverZip": {
+          "hash": "1d2b764e373279f5018a314d2d92c96bbf38376a",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/1d2b764e373279f5018a314d2d92c96bbf38376a.e88de077fc6884aa.zip"
+        }
+      }, {
+        "id": 8322,
+        "resourceName": "像素气泡",
+        "type": "0",
+        "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/93e14a6f6cacd102c15d7503160a1cc943f19130.d89e55b2d4c48d6c.png",
+        "coverZip": {
+          "hash": "0cb84cb96d0babb35c01e3c0cd8e616aa7de700e",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/0cb84cb96d0babb35c01e3c0cd8e616aa7de700e.68294976411f61aa.zip"
+        }
+      }, {
+        "id": 8319,
+        "resourceName": "霓虹气泡2",
+        "type": "0",
+        "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/00ee92e83cde334a5e7d35815a929cddac86237c.5bddbcc03f97ecc8.png",
+        "coverZip": {
+          "hash": "de5232a2d8b49572451efe47c95b43ae7b383329",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/de5232a2d8b49572451efe47c95b43ae7b383329.e134512168f4f001.zip"
+        }
+      }, {
+        "id": 8315,
+        "resourceName": "蓝色笔刷",
+        "type": "0",
+        "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/9709e4a990286a4ba47ecc4be6dc8349f9d842db.85693301a9c27274.png",
+        "coverZip": {
+          "hash": "68ee7675aae399ad6ddf8a9277d42d284ea5e4ab",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/68ee7675aae399ad6ddf8a9277d42d284ea5e4ab.c20ca2941074265a.zip"
+        }
+      }, {
+        "id": 8314,
+        "resourceName": "黄绿",
+        "type": "0",
+        "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/12a7833a471166b039b0779bf7f7c13f2c2bc105.73b42227dba311ca.png",
+        "coverZip": {
+          "hash": "1b7cd28df341d5cc5a8a634f4767236fc4215b5c",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/1b7cd28df341d5cc5a8a634f4767236fc4215b5c.ed92228df167fc72.zip"
+        }
+      }, {
+        "id": 8312,
+        "resourceName": "黑板",
+        "type": "0",
+        "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/bd9869f50a9285805a1c68ef54baef382be0b89b.957444603c12834f.png",
+        "coverZip": {
+          "hash": "06d73712b9122a138b9d8ddd7dc3ff423d903dc2",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/06d73712b9122a138b9d8ddd7dc3ff423d903dc2.6baf4b8460be5aaf.zip"
+        }
+      }, {
+        "id": 8311,
+        "resourceName": "对话框",
+        "type": "0",
+        "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/836fec58587ad882113afc153059447dcb8b6465.79894b37c02f77a2.png",
+        "coverZip": {
+          "hash": "08715cd7a35e8a4af0dc9efc05b36abe7055f3dc",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/08715cd7a35e8a4af0dc9efc05b36abe7055f3dc.f72dc9fc8496ed50.zip"
+        }
+      }, {
+        "id": 8309,
+        "resourceName": "电商",
+        "type": "0",
+        "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/4502a872dbf8bf205b59d173b0f7e774822116da.a4d964f710cf7d57.png",
+        "coverZip": {
+          "hash": "0373f907628d5d53a96ef5af3c8edcdff8834f99",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/0373f907628d5d53a96ef5af3c8edcdff8834f99.b69b86e1bc0ab31b.zip"
+        }
+      }, {
+        "id": 8308,
+        "resourceName": "宠物气泡",
+        "type": "0",
+        "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/ed3ab28715ae340dc2cf48fc7d57b9c5cb6c77c3.739fcea93931826c.png",
+        "coverZip": {
+          "hash": "e9e4e6de2cb78adfa2a115b7d629d344860ad80c",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/e9e4e6de2cb78adfa2a115b7d629d344860ad80c.b6b94dc7ced078c5.zip"
+        }
+      }, {
+        "id": 8305,
+        "resourceName": "爱心",
+        "type": "0",
+        "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/ec73dad11456ff4d1f44d65e9048574afa8b1542.6cb06bf62b81c7b3.png",
+        "coverZip": {
+          "hash": "96a54306011e8c84381043bc3e1865aa81af0ac1",
+          "ext": ".zip",
+          "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/96a54306011e8c84381043bc3e1865aa81af0ac1.0fc93eb63880b9ad.zip"
+        }
+      }]
+    }]
+  }
+}

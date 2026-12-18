@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:orientation="vertical" android:id="@id/fragment_photo_promotion_parent" android:background="@drawable/promotion_bg" android:layout_width="match_parent" android:layout_height="@dimen/dp_48"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/promotion_img_icon" android:layout_width="@dimen/dp_36" android:layout_height="@dimen/dp_36" android:layout_marginLeft="@dimen/dp_6" android:layout_centerVertical="true" />
+    <LinearLayout android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_8" android:layout_toRightOf="@id/promotion_img_icon" android:layout_centerVertical="true">
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_13" android:textColor="@color/black90" android:id="@id/promotion_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Title" android:layout_centerVertical="true" />
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_11" android:textColor="@color/black50" android:id="@id/promotion_sub_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="subtitle" android:layout_below="@id/promotion_title" />
+    </LinearLayout>
+    <com.yxcorp.gifshow.image.KwaiImageView android:background="@drawable/ad_privacy_right_arrow" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:layout_alignParentRight="true" android:layout_centerVertical="true" />
+</RelativeLayout>

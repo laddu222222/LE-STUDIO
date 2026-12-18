@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true" android:drawable="@drawable/ky_editor_toolbar_scale_3_4_2" />
+    <item android:state_selected="false" android:drawable="@drawable/ky_editor_toolbar_scale_3_4_3" />
+</selector>

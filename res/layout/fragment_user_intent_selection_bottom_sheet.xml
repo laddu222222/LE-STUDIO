@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.kwai.videoeditor.widget.RoundAngleFrameLayout android:background="@color/color_141414" android:clipChildren="true" android:layout_width="match_parent" android:layout_height="@dimen/dp_480" app:topLeftRadius="@dimen/dp_20" app:topRightRadius="@dimen/dp_20"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <View android:background="@drawable/bg_user_intent_top_gradient" android:layout_width="match_parent" android:layout_height="@dimen/dp_201" />
+    <ImageView android:layout_gravity="end|top" android:id="@id/btn_close" android:background="?selectableItemBackgroundBorderless" android:padding="@dimen/dp_12" android:layout_width="@dimen/dp_44" android:layout_height="@dimen/dp_44" android:layout_marginTop="@dimen/dp_4" android:src="@drawable/universe_icon_close_white" android:scaleType="centerInside" android:layout_marginEnd="@dimen/dp_4" />
+    <LinearLayout android:orientation="vertical" android:paddingBottom="@dimen/dp_34" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="@dimen/dp_24" android:paddingEnd="@dimen/dp_24">
+        <TextView android:textSize="@dimen/sp_16" android:textStyle="bold" android:textColor="@color/ky_cs_common_text_white_1" android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_22" android:text="@string/choose_a_way_to_start" android:includeFontPadding="false" />
+        <include android:id="@id/btn_inspiration" android:layout_width="match_parent" android:layout_height="@dimen/dp_86" android:layout_marginTop="@dimen/dp_68" layout="@layout/item_user_intent_card" />
+        <include android:id="@id/btn_creator" android:layout_width="match_parent" android:layout_height="@dimen/dp_86" android:layout_marginTop="@dimen/dp_28" layout="@layout/item_user_intent_card" />
+    </LinearLayout>
+</com.kwai.videoeditor.widget.RoundAngleFrameLayout>

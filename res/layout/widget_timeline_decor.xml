@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView android:id="@id/slide_left" android:layout_width="@dimen/dp_22" android:layout_height="@dimen/timeline_main_track_clip_decor_height" android:src="@drawable/hollow_slider_left" android:scaleType="fitXY" />
+    <ViewStub android:id="@id/duration_view_stub" android:layout="@layout/widget_timeline_corner_label" android:inflatedId="@id/duration" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_4" android:layout_toRightOf="@id/slide_left" />
+    <View android:id="@id/widget_marker_decor_move_stretch_diver_top" android:background="@color/decor_line_color" android:layout_width="match_parent" android:layout_height="@dimen/timeline_decor_line_height" android:layout_marginLeft="@dimen/dp_22" android:layout_marginRight="@dimen/dp_22" android:layout_alignLeft="@id/slide_left" android:layout_alignRight="@id/slide_right" android:layout_alignParentTop="true" />
+    <View android:id="@id/widget_marker_decor_move_stretch_diver_bottom" android:background="@color/decor_line_color" android:layout_width="match_parent" android:layout_height="@dimen/timeline_decor_line_height" android:layout_marginLeft="@dimen/dp_22" android:layout_marginRight="@dimen/dp_22" android:layout_alignLeft="@id/slide_left" android:layout_alignRight="@id/slide_right" android:layout_alignParentBottom="true" />
+    <ImageView android:id="@id/slide_right" android:layout_width="@dimen/dp_22" android:layout_height="@dimen/timeline_main_track_clip_decor_height" android:src="@drawable/hollow_slider_right" android:scaleType="fitXY" android:layout_alignParentRight="true" />
+</merge>

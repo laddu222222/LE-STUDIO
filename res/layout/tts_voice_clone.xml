@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.recyclerview.widget.RecyclerView android:id="@id/recyclerview" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <FrameLayout android:id="@id/empty_view" android:layout_width="match_parent" android:layout_height="match_parent">
+        <include android:id="@id/empty_permission" android:visibility="gone" layout="@layout/voice_clone_permission" />
+        <include android:id="@id/empty_normal" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/voice_clone_tts_empty" />
+    </FrameLayout>
+    <include android:layout_gravity="bottom" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxHeight="364.0dp" layout="@layout/voice_clone_input_panel" />
+</FrameLayout>

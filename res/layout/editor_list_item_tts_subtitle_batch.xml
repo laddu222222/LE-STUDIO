@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <ImageView android:id="@id/subtitle_select_icon" android:background="@drawable/icon_select_item_gery" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginTop="@dimen/dp_25" android:layout_marginStart="@dimen/dp_16" />
+    <LinearLayout android:orientation="vertical" android:paddingTop="@dimen/dp_12" android:paddingBottom="@dimen/dp_12" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="@dimen/dp_18" android:layout_toStartOf="@id/subtitle_tts_play_icon" android:layout_toEndOf="@id/subtitle_select_icon">
+        <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white90" android:id="@id/subtitle_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:lineSpacingExtra="@dimen/dp_2" />
+        <FrameLayout android:id="@id/subtitle_bilingual_text_layout" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_7">
+            <ImageView android:layout_width="@dimen/dp_14" android:layout_height="@dimen/dp_14" android:layout_marginTop="@dimen/dp_1" android:src="@drawable/translated_text_icon" />
+            <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white90" android:gravity="start" android:id="@id/subtitle_bilingual_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:lineSpacingExtra="@dimen/sp_1" />
+        </FrameLayout>
+        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white40" android:id="@id/subtitle_duration" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_7" />
+    </LinearLayout>
+    <ImageView android:id="@id/subtitle_tts_play_icon" android:visibility="gone" android:layout_width="@dimen/dp_28" android:layout_height="@dimen/dp_28" android:layout_marginTop="@dimen/dp_25" android:src="@drawable/icon_tts_play" android:layout_marginStart="@dimen/dp_16" android:layout_marginEnd="@dimen/dp_16" android:layout_alignParentEnd="true" />
+    <View android:background="@color/white06" android:layout_width="match_parent" android:layout_height="@dimen/dp_1" android:layout_alignParentBottom="true" android:layout_marginStart="@dimen/dp_56" android:layout_alignParentEnd="true" />
+</RelativeLayout>

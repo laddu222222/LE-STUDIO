@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:paddingLeft="@dimen/dp_16" android:paddingTop="@dimen/dp_12" android:paddingRight="@dimen/dp_16" android:paddingBottom="@dimen/dp_12" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <FrameLayout android:id="@id/profile_layout" android:layout_width="@dimen/dp_84" android:layout_height="@dimen/dp_84" android:layout_alignParentLeft="true" android:layout_centerVertical="true">
+            <ImageView android:layout_gravity="center" android:background="@drawable/ic_cd_big" android:layout_width="match_parent" android:layout_height="match_parent" />
+            <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center" android:id="@id/cd_cover" android:layout_width="56.69998dp" android:layout_height="56.69998dp" app:roundAsCircle="true" />
+            <com.kwai.videoeditor.widget.RadiusCardView android:layout_gravity="center" android:layout_width="56.599976dp" android:layout_height="56.599976dp" android:topLeftRadius="23.299988dp" android:topRightRadius="23.299988dp" android:bottomLeftRadius="23.299988dp" android:bottomRightRadius="23.299988dp">
+                <View android:layout_gravity="center" android:background="@color/black30" android:layout_width="56.599976dp" android:layout_height="56.599976dp" />
+            </com.kwai.videoeditor.widget.RadiusCardView>
+            <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center" android:id="@id/music_player_controller" android:layout_width="29.649994dp" android:layout_height="29.649994dp" android:src="@drawable/ky_editor_toolbar_bofangqi_zanting" app:roundAsCircle="true" />
+        </FrameLayout>
+        <LinearLayout android:orientation="vertical" android:id="@id/text_layout" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_12" android:layout_toRightOf="@id/profile_layout" android:layout_centerVertical="true">
+            <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+                <ImageView android:layout_gravity="center_vertical" android:layout_width="@dimen/dp_18" android:layout_height="@dimen/dp_18" android:src="@drawable/ic_music_big" />
+                <TextView android:textSize="@dimen/sp_17" android:textColor="@color/white90" android:ellipsize="marquee" android:layout_gravity="center_vertical" android:id="@id/music_name" android:paddingBottom="@dimen/dp_0_5" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_4" android:layout_marginRight="@dimen/dp_21" android:singleLine="true" android:layout_weight="1.0" android:marqueeRepeatLimit="marquee_forever" app:marquee_speed="25" />
+                <LinearLayout android:layout_gravity="center_vertical" android:id="@id/full_music_container" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerVertical="true">
+                    <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white90" android:layout_gravity="center_vertical" android:id="@id/full_music_btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="0.5dp" android:text="@string/full_music" />
+                    <ImageView android:layout_gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ky_editor_toolbar_zhankai_90" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_10">
+                <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white50" android:id="@id/music_duration" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="0.5dp" />
+                <View android:background="@color/white50" android:layout_width="@dimen/dp_1" android:layout_height="@dimen/sp_12" android:layout_marginLeft="@dimen/dp_6" android:layout_marginRight="@dimen/dp_6" android:layout_marginHorizontal="@dimen/dp_6" />
+                <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white50" android:id="@id/use_count_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="0.5dp" />
+            </LinearLayout>
+        </LinearLayout>
+    </RelativeLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_12">
+        <LinearLayout android:gravity="center" android:layout_gravity="center" android:id="@id/edit_music_btn" android:background="@drawable/similar_music_edit_btn_bg" android:layout_width="0.0dp" android:layout_height="@dimen/dp_44" android:layout_weight="1.0">
+            <ImageView android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:src="@drawable/ky_editor_toolbar_edit" />
+            <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white90" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="6.0dp" android:text="@string/start_editor" />
+        </LinearLayout>
+        <LinearLayout android:gravity="center" android:layout_gravity="center" android:id="@id/collect_music_panel" android:background="@drawable/similar_music_edit_btn_bg" android:layout_width="0.0dp" android:layout_height="@dimen/dp_44" android:layout_marginLeft="@dimen/dimen_8dp" android:layout_weight="1.0">
+            <ImageView android:id="@id/collect_music_icon" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:src="@drawable/ky_common_edit_favorite_notselect" />
+            <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white90" android:gravity="center" android:id="@id/collect_music_btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_6" android:text="@string/community_collect" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

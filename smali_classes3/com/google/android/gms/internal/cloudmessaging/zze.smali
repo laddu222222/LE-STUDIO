@@ -1,0 +1,34 @@
+.class public final Lcom/google/android/gms/internal/cloudmessaging/zze;
+.super Ljava/lang/Object;
+
+
+# static fields
+.field public static final a:Lcom/google/android/gms/internal/cloudmessaging/zzb;
+
+.field public static volatile b:Lcom/google/android/gms/internal/cloudmessaging/zzb;
+
+
+# direct methods
+.method public static constructor <clinit>()V
+    .locals 2
+
+    new-instance v0, Lzus;
+
+    const/4 v1, 0x0
+
+    invoke-direct {v0, v1}, Lzus;-><init>(Lcom/google/android/gms/internal/cloudmessaging/zzc;)V
+
+    sput-object v0, Lcom/google/android/gms/internal/cloudmessaging/zze;->a:Lcom/google/android/gms/internal/cloudmessaging/zzb;
+
+    sput-object v0, Lcom/google/android/gms/internal/cloudmessaging/zze;->b:Lcom/google/android/gms/internal/cloudmessaging/zzb;
+
+    return-void
+.end method
+
+.method public static a()Lcom/google/android/gms/internal/cloudmessaging/zzb;
+    .locals 1
+
+    sget-object v0, Lcom/google/android/gms/internal/cloudmessaging/zze;->b:Lcom/google/android/gms/internal/cloudmessaging/zzb;
+
+    return-object v0
+.end method

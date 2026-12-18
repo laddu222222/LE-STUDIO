@@ -1,0 +1,99 @@
+.class public final Lcom/kwai/emotion/model/EmojiDataWrapper$a;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Landroid/os/Parcelable$Creator;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lcom/kwai/emotion/model/EmojiDataWrapper;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x19
+    name = "a"
+.end annotation
+
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Ljava/lang/Object;",
+        "Landroid/os/Parcelable$Creator<",
+        "Lcom/kwai/emotion/model/EmojiDataWrapper;",
+        ">;"
+    }
+.end annotation
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final a(Landroid/os/Parcel;)Lcom/kwai/emotion/model/EmojiDataWrapper;
+    .locals 3
+
+    const-string v0, "parcel"
+
+    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    new-instance v0, Lcom/kwai/emotion/model/EmojiDataWrapper;
+
+    invoke-virtual {p1}, Landroid/os/Parcel;->readInt()I
+
+    move-result v1
+
+    const-class v2, Lcom/kwai/emotion/model/EmojiDataWrapper;
+
+    invoke-virtual {v2}, Ljava/lang/Class;->getClassLoader()Ljava/lang/ClassLoader;
+
+    move-result-object v2
+
+    invoke-virtual {p1, v2}, Landroid/os/Parcel;->readValue(Ljava/lang/ClassLoader;)Ljava/lang/Object;
+
+    move-result-object v2
+
+    check-cast v2, Lcom/kwai/emotion/model/EmojiData;
+
+    invoke-virtual {p1}, Landroid/os/Parcel;->readString()Ljava/lang/String;
+
+    move-result-object p1
+
+    invoke-direct {v0, v1, v2, p1}, Lcom/kwai/emotion/model/EmojiDataWrapper;-><init>(ILcom/kwai/emotion/model/EmojiData;Ljava/lang/String;)V
+
+    return-object v0
+.end method
+
+.method public final b(I)[Lcom/kwai/emotion/model/EmojiDataWrapper;
+    .locals 0
+
+    new-array p1, p1, [Lcom/kwai/emotion/model/EmojiDataWrapper;
+
+    return-object p1
+.end method
+
+.method public bridge synthetic createFromParcel(Landroid/os/Parcel;)Ljava/lang/Object;
+    .locals 0
+
+    invoke-virtual {p0, p1}, Lcom/kwai/emotion/model/EmojiDataWrapper$a;->a(Landroid/os/Parcel;)Lcom/kwai/emotion/model/EmojiDataWrapper;
+
+    move-result-object p1
+
+    return-object p1
+.end method
+
+.method public bridge synthetic newArray(I)[Ljava/lang/Object;
+    .locals 0
+
+    invoke-virtual {p0, p1}, Lcom/kwai/emotion/model/EmojiDataWrapper$a;->b(I)[Lcom/kwai/emotion/model/EmojiDataWrapper;
+
+    move-result-object p1
+
+    return-object p1
+.end method

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_56"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <TextView android:textSize="@dimen/sp_12" android:textColor="@color/ky_cs_common_text_white_1" android:layout_gravity="center_vertical" android:id="@id/seek_bar_name" android:layout_width="68.0dp" android:layout_height="wrap_content" />
+    <com.kwai.videoeditor.widget.standard.seekbar.NoMarkerSeekBar android:layout_gravity="center_vertical" android:id="@id/seek_bar" android:background="@null" android:focusable="false" android:layout_width="match_parent" android:layout_height="22.0dp" android:layout_marginLeft="58.0dp" android:layout_marginRight="22.0dp" app:padding_end="@dimen/dp_20" app:padding_start="@dimen/dp_20" app:thumbDrawable="@drawable/icon_ball" />
+    <TextView android:textSize="@dimen/sp_12" android:textColor="@color/ky_cs_common_text_white_1" android:gravity="right|center" android:layout_gravity="right|center" android:id="@id/seek_bar_value" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" />
+</FrameLayout>

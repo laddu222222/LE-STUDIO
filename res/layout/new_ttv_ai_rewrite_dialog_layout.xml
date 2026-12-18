@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:id="@id/ai_rewrite_dialog_container" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <include android:id="@id/page_panel" layout="@layout/ai_graphic_novel_rewrite_dialog_page_panel_light" />
+    <include android:id="@id/page_generate" layout="@layout/new_ttv_generate_dialog_page_panel_light" />
+    <include android:id="@id/page_result" layout="@layout/ai_graphic_novel_rewrite_dialog_page_result_light" />
+</FrameLayout>

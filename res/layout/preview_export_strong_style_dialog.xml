@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:background="@drawable/preview_bottom_bg" android:layout_width="match_parent" android:layout_height="@dimen/dp_148"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:id="@id/rl_title" android:layout_width="match_parent" android:layout_height="@dimen/dp_45">
+        <LinearLayout android:id="@id/top_ratio_btn" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="@dimen/dp_28" android:layout_centerVertical="true">
+            <TextView android:textSize="@dimen/sp_12" android:textColor="@color/color_white_90" android:gravity="center" android:layout_gravity="center" android:id="@id/tv_top_ratio_btn" android:layout_width="wrap_content" android:layout_height="@dimen/dp_28" android:text="@string/export_options_setting" android:lines="1" android:layout_marginStart="@dimen/dp_16" android:layout_toStartOf="@id/tv_next_step" />
+            <View android:id="@id/line_top" android:layout_width="@dimen/dp_4" android:layout_height="wrap_content" />
+            <ImageView android:layout_gravity="center" android:id="@id/iv_top_ratio_drop" android:layout_width="@dimen/dp_12" android:layout_height="@dimen/dp_12" android:src="@drawable/ky_common_edit_expand_10" />
+        </LinearLayout>
+        <ImageView android:id="@id/iv_close" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ky_editor_popup_close" android:layout_alignParentRight="true" android:layout_centerVertical="true" android:layout_marginEnd="@dimen/dp_16" />
+        <LinearLayout android:orientation="horizontal" android:id="@id/export_btn_layout" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true">
+            <TextView android:textSize="@dimen/sp_15" android:textColor="#e6e6e6" android:id="@id/export_video_btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/editor_export_video" />
+            <TextView android:textSize="@dimen/sp_15" android:textColor="#e6e6e6" android:id="@id/export_atlas_btn" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_40" android:text="@string/export_in_picture" />
+        </LinearLayout>
+        <View android:id="@id/atlas_export_indicator" android:background="@drawable/atlas_export_indicator_bg" android:visibility="gone" android:layout_width="@dimen/dp_14" android:layout_height="@dimen/dp_2" android:layout_alignParentBottom="true" />
+        <View android:background="@color/white" android:layout_width="match_parent" android:layout_height="@dimen/dp_0_5" android:layout_alignParentBottom="true" android:alpha="0.08" />
+    </RelativeLayout>
+    <RelativeLayout android:id="@id/export_video_bottom" android:visibility="visible" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_47" android:layout_marginBottom="@dimen/dp_14">
+        <LinearLayout android:orientation="horizontal" android:clipChildren="false" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <Space android:layout_width="0.0dp" android:layout_height="1.0px" android:layout_weight="9.0" />
+            <TextView android:id="@id/export_directly" android:background="@drawable/template_export_setting_download_bg" android:paddingLeft="@dimen/dp_22" android:paddingTop="@dimen/dp_12" android:paddingRight="@dimen/dp_22" android:paddingBottom="@dimen/dp_12" android:layout_width="@dimen/dp_61" android:layout_height="@dimen/dp_44" android:layout_marginTop="@dimen/dp_28" android:layout_marginBottom="@dimen/dp_10" android:drawableTop="@drawable/icon_export_setting_download_new" android:paddingHorizontal="@dimen/dp_22" android:paddingVertical="@dimen/dp_12" />
+            <Space android:id="@id/export_space" android:layout_width="0.0dp" android:layout_height="1.0px" android:layout_weight="5.0" />
+            <RelativeLayout android:layout_width="@dimen/dp_215" android:layout_height="@dimen/dp_44" android:layout_marginTop="@dimen/dp_28" android:layout_marginBottom="@dimen/dp_10">
+                <FrameLayout android:id="@id/tv_share_export" android:background="@drawable/bg_spark_save_tags" android:layout_width="match_parent" android:layout_height="match_parent">
+                    <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white" android:gravity="center" android:layout_gravity="center" android:id="@id/share_and_export_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:text="@string/water_export_and_share" android:drawablePadding="@dimen/dp_3" android:drawableStart="@drawable/kuaishou_logo_wrapper" android:layout_marginHorizontal="@dimen/dp_16" />
+                </FrameLayout>
+                <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@id/template_gold_task_tips" android:background="@drawable/share_bubble_bg" android:paddingLeft="@dimen/dp_12" android:paddingRight="@dimen/dp_8" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="@dimen/dp_24" android:layout_marginTop="@dimen/dp_m_14" android:layout_marginRight="@dimen/dp_m_44" android:layout_alignParentTop="true" android:layout_alignParentRight="true">
+                    <TextView android:textSize="@dimen/sp_11" android:textStyle="bold" android:textColor="@color/main_theme_color" android:id="@id/template_publish_tips" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_publish_gold_coins" android:maxLines="1" />
+                    <ImageView android:id="@id/gold_coin_image" android:layout_width="@dimen/dp_13_45" android:layout_height="@dimen/dp_13_45" android:layout_marginLeft="@dimen/dp_2" android:src="@drawable/gold_icon" />
+                    <TextView android:textSize="@dimen/sp_12" android:textStyle="bold" android:textColor="#f5ab2b" android:id="@id/gold_coin_count_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_2" android:text="" android:maxLines="1" />
+                </LinearLayout>
+            </RelativeLayout>
+            <Space android:layout_width="0.0dp" android:layout_height="1.0px" android:layout_weight="9.0" />
+        </LinearLayout>
+    </RelativeLayout>
+    <RelativeLayout android:id="@id/export_atlas_bottom" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_47" android:layout_marginBottom="@dimen/dp_14">
+        <LinearLayout android:orientation="horizontal" android:clipChildren="false" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <Space android:layout_width="0.0dp" android:layout_height="1.0px" android:layout_weight="9.0" />
+            <RelativeLayout android:layout_width="@dimen/dp_215" android:layout_height="@dimen/dp_44" android:layout_marginTop="@dimen/dp_28" android:layout_marginBottom="@dimen/dp_10">
+                <FrameLayout android:id="@id/share_and_export_atlas" android:background="@drawable/bg_spark_save_tags" android:layout_width="match_parent" android:layout_height="match_parent">
+                    <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white" android:gravity="center" android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:text="@string/export_and_publish_without_watermark" android:drawablePadding="@dimen/dp_3" android:drawableStart="@drawable/ky_common_edit_images" android:layout_marginHorizontal="@dimen/dp_16" />
+                </FrameLayout>
+            </RelativeLayout>
+            <Space android:layout_width="0.0dp" android:layout_height="1.0px" android:layout_weight="9.0" />
+        </LinearLayout>
+    </RelativeLayout>
+</RelativeLayout>

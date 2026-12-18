@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:layout_gravity="bottom" android:orientation="horizontal" android:id="@id/dialog_panel" android:background="@drawable/bg_vega_album_guide_dialog" android:layout_width="match_parent" android:layout_height="@dimen/dp_72" android:layout_marginLeft="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:layout_marginHorizontal="@dimen/dp_16"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:fresco="http://schemas.android.com/apk/res-auto">
+    <com.yxcorp.gifshow.image.KwaiImageView android:gravity="center_vertical" android:layout_gravity="center_vertical" android:id="@id/dialog_icon" android:layout_width="@dimen/dp_48" android:layout_height="@dimen/dp_48" android:layout_marginStart="@dimen/dp_16" fresco:placeholderImage="@drawable/feeds_item_author_image_placeholder" fresco:roundAsCircle="true" />
+    <LinearLayout android:layout_gravity="center" android:orientation="vertical" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_weight="1.0" android:layout_marginStart="@dimen/dp_12">
+        <TextView android:textSize="@dimen/sp_14" android:textColor="@color/white90" android:ellipsize="end" android:id="@id/dialog_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:maxLength="15" />
+        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white40" android:ellipsize="end" android:gravity="center_vertical" android:id="@id/dialog_content" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:maxLines="1" android:maxLength="20" />
+    </LinearLayout>
+    <ImageView android:id="@id/dialog_close" android:padding="@dimen/dp_3" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:layout_margin="@dimen/dp_8" android:src="@drawable/vega_album_dialog_close" />
+</LinearLayout>

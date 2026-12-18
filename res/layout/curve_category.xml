@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:paddingTop="@dimen/dimen_18dp" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginEnd="@dimen/dimen_20dp"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.kwai.videoeditor.widget.HSLCategoryView android:layout_gravity="center_horizontal" android:id="@id/category" android:layout_width="@dimen/dimen_20dp" android:layout_height="@dimen/dimen_20dp" />
+    <View android:layout_gravity="center_horizontal" android:id="@id/index" android:background="@drawable/ffffff_02_dot" android:visibility="visible" android:layout_width="4.0dp" android:layout_height="4.0dp" android:layout_marginTop="@dimen/dimen_6dp" />
+</LinearLayout>

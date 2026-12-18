@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:layout_gravity="bottom" android:id="@id/custom_sticker_dialog_root" android:background="@drawable/editor_pop_window_top_bar_new" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <FrameLayout android:id="@id/fl_header_container" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" app:layout_constraintTop_toTopOf="parent">
+        <LinearLayout android:gravity="center" android:layout_gravity="center" android:orientation="horizontal" android:id="@id/ll_toolbar_select" android:layout_width="wrap_content" android:layout_height="match_parent">
+            <TextView android:textSize="@dimen/text_size_15" android:textColor="@color/white" android:id="@id/toolbar_select" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/photopick_album" android:layout_marginEnd="@dimen/dp_4" />
+            <ImageView android:id="@id/toolbar_select_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ky_editor_preview_dropdown" />
+        </LinearLayout>
+        <ImageView android:layout_gravity="end|center" android:id="@id/custom_sticker_category_close" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginRight="@dimen/dp_16" android:src="@drawable/dialog_header_ok_bg" />
+        <View android:layout_gravity="bottom" android:background="@color/white" android:layout_width="match_parent" android:layout_height="@dimen/dp_0_75" android:alpha="0.06" />
+    </FrameLayout>
+    <com.kwai.videoeditor.widget.standard.KYPageSlidingTabStrip android:id="@id/sticker_category" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" app:layout_constraintTop_toBottomOf="@id/fl_header_container" style="@style/red_tab_style" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="@dimen/edit_pop_window_top_bar_content_height" app:layout_constraintTop_toBottomOf="@id/sticker_category">
+        <androidx.viewpager2.widget.ViewPager2 android:id="@id/sticker_viewpager" android:layout_width="match_parent" android:layout_height="match_parent" />
+        <View android:layout_gravity="bottom" android:background="@drawable/bg_gradient_222222_horizontal" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" />
+        <com.airbnb.lottie.LottieAnimationView android:layout_gravity="center" android:id="@id/loading_view" android:layout_width="@dimen/lottie_loading_width" android:layout_height="@dimen/lottie_loading_height" app:lottie_autoPlay="true" app:lottie_fileName="lottie/loading/loading.json" app:lottie_loop="true" />
+    </FrameLayout>
+    <LinearLayout android:orientation="vertical" android:id="@id/album_layout" android:background="@drawable/editor_pop_window_top_bar_new" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_355" app:layout_constraintTop_toBottomOf="@id/fl_header_container">
+        <androidx.recyclerview.widget.RecyclerView android:id="@id/album_list" android:paddingTop="@dimen/dp_17" android:scrollbars="none" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="match_parent" android:overScrollMode="never" />
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

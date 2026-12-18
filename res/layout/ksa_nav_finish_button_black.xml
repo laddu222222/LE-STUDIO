@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.yxcorp.gifshow.album.widget.SizeAdjustableTextView android:textSize="@dimen/ksa_text_size_15" android:textColor="@color/ksa_tab_text_color" android:gravity="right|center" android:layout_gravity="center_vertical" android:id="@id/right_tv" android:background="@null" android:layout_width="wrap_content" android:layout_height="@dimen/ksa_title_bar_height" android:minWidth="@dimen/ksa_title_bar_height" android:text="@string/ksalbum_finish" android:singleLine="true" app:textSizeAdjustable="true"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" />

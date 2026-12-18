@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:id="@id/item_container" android:background="@color/white" android:layout_width="match_parent" android:layout_height="@dimen/dp_60"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/icon_head" android:layout_width="@dimen/dp_40" android:layout_height="@dimen/dp_40" android:layout_marginLeft="@dimen/dp_19" android:layout_centerVertical="true" />
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/text_size_12" android:textColor="#222222" android:id="@id/tv_user_name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_8" android:layout_toRightOf="@id/icon_head" android:layout_centerVertical="true" />
+    <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/select_image" android:background="@drawable/ky_editor_publish_gouxuan_zhong" android:visibility="gone" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" android:layout_marginRight="@dimen/dp_19" android:layout_alignParentRight="true" android:layout_centerVertical="true" />
+</RelativeLayout>

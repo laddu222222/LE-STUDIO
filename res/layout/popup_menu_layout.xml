@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.cardview.widget.CardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_alignParentBottom="true" app:cardBackgroundColor="@color/translucence" app:cardCornerRadius="@dimen/dp_12" app:cardElevation="0.0dp">
+        <androidx.recyclerview.widget.RecyclerView android:id="@id/menuRecyclerView" android:paddingBottom="8.0dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:overScrollMode="never" />
+    </androidx.cardview.widget.CardView>
+    <View android:id="@id/navigation_bar_view" android:layout_width="match_parent" android:layout_height="0.0dp" />
+</LinearLayout>

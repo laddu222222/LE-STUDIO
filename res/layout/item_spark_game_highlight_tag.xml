@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView android:textSize="@dimen/sp_12" android:textColor="@color/white90" android:gravity="center" android:layout_gravity="center_vertical" android:id="@id/game_highlight_type" android:background="@drawable/bg_alpha_08_radius_14" android:layout_width="53.69998dp" android:layout_height="26.879974dp" android:text="@string/kill" android:layout_marginStart="9.599976dp"
+  xmlns:android="http://schemas.android.com/apk/res/android" />

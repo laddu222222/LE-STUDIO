@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:clickable="true" android:layout_width="match_parent" android:layout_height="@dimen/dp_186"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.kwai.videoeditor.widget.standard.header.CloseHeader android:id="@id/header" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" />
+    <View android:background="@color/white06" android:layout_width="match_parent" android:layout_height="0.30000007dp" />
+    <LinearLayout android:gravity="center_horizontal" android:orientation="horizontal" android:background="@color/edit_pop_window_top_background_color_new" android:paddingTop="@dimen/dp_20" android:layout_width="match_parent" android:layout_height="@dimen/dp_142">
+        <LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:id="@id/from_link" android:background="@drawable/bg_white08_radius_08" android:layout_width="@dimen/dp_109" android:layout_height="@dimen/dp_76">
+            <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_13" android:textColor="@color/white90" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dimen_19dp" android:text="@string/extract_by_link" android:includeFontPadding="false" android:drawableLeft="@drawable/ky_editor_toolbar_link" />
+            <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/dimen_10sp" android:textColor="@color/color_white_50" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:text="@string/recognize_audio_of_kwai_video" android:includeFontPadding="false" />
+        </LinearLayout>
+        <LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:id="@id/from_video" android:background="@drawable/bg_white08_radius_08" android:layout_width="@dimen/dp_109" android:layout_height="@dimen/dp_76" android:layout_marginStart="@dimen/dp_8" android:layout_marginEnd="@dimen/dp_8">
+            <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_13" android:textColor="@color/white90" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dimen_19dp" android:text="@string/video_extract" android:includeFontPadding="false" android:drawableLeft="@drawable/ky_editor_ky_editor_popup_card_video" />
+            <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/dimen_10sp" android:textColor="@color/color_white_50" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:text="@string/recognize_audio_of_video" android:includeFontPadding="false" />
+        </LinearLayout>
+        <LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:id="@id/from_image" android:background="@drawable/bg_white08_radius_08" android:layout_width="@dimen/dp_109" android:layout_height="@dimen/dp_76">
+            <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_13" android:textColor="@color/white90" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dimen_19dp" android:text="@string/image_recognize" android:includeFontPadding="false" android:drawableLeft="@drawable/ky_editor_ky_editor_popup_card_photo" />
+            <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/dimen_10sp" android:textColor="@color/color_white_50" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:text="@string/recognize_text_of_image" android:includeFontPadding="false" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

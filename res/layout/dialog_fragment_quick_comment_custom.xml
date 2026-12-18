@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:layout_gravity="center_horizontal" android:orientation="vertical" android:background="@drawable/quick_comment_dialog_bg" android:layout_width="@dimen/dp_280" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="@dimen/dp_13" android:textColor="@color/ky_cs_common_text_black_1" android:gravity="center" android:id="@id/dialog_message" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_32" android:layout_marginTop="@dimen/dp_24" android:layout_marginRight="@dimen/dp_32" android:text="@string/fast_comment_change_tips" />
+    <LinearLayout android:gravity="center" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_15">
+        <ImageView android:id="@id/checkbox_no_more_show_again" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ky_common_template_comment_unchecked_1" android:text="@string/all_cancel" />
+        <TextView android:textSize="@dimen/dp_13" android:textColor="@color/ky_color_base_black_3_a50" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_6" android:text="@string/not_show_tips" />
+    </LinearLayout>
+    <View android:background="@color/color_black_06" android:layout_width="match_parent" android:layout_height="@dimen/dp_0_5" android:layout_marginTop="23.5dp" />
+    <LinearLayout android:gravity="center" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="@dimen/dp_48">
+        <Button android:textColor="@color/color_black_60" android:id="@id/button_cancel" android:background="@color/white" android:layout_width="0.0dp" android:layout_height="match_parent" android:text="@string/not_show_tips" android:layout_weight="1.0" />
+        <View android:background="@color/color_black_06" android:layout_width="1.0dp" android:layout_height="@dimen/dp_48" />
+        <Button android:textColor="@color/color_black_90" android:id="@id/button_replace" android:background="@color/white" android:layout_width="0.0dp" android:layout_height="match_parent" android:text="@string/editor_replace" android:layout_weight="1.0" />
+    </LinearLayout>
+</LinearLayout>

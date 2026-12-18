@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="horizontal" android:clipChildren="false" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <Space android:layout_width="0.0dp" android:layout_height="1.0px" android:layout_weight="9.0" />
+    <FrameLayout android:id="@id/export_directly" android:background="@drawable/ai_template_export_setting_download_bg" android:layout_width="@dimen/dp_76" android:layout_height="@dimen/dp_52" android:layout_marginTop="@dimen/dp_20" android:layout_marginBottom="@dimen/dp_8">
+        <ImageView android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/icon_export_setting_download_new" />
+    </FrameLayout>
+    <Space android:id="@id/export_space" android:layout_width="0.0dp" android:layout_height="1.0px" android:layout_weight="5.0" />
+    <RelativeLayout android:layout_width="@dimen/dp_235" android:layout_height="@dimen/dp_52" android:layout_marginTop="@dimen/dp_20" android:layout_marginBottom="@dimen/dp_8">
+        <FrameLayout android:id="@id/tv_share_export" android:background="@drawable/bg_ai_template_save_tags" android:layout_width="match_parent" android:layout_height="match_parent">
+            <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white" android:gravity="center" android:layout_gravity="center" android:id="@id/share_and_export_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/water_export_and_share" android:drawablePadding="@dimen/dp_3" android:drawableStart="@drawable/kuaishou_logo_wrapper" />
+        </FrameLayout>
+        <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@id/template_gold_task_tips" android:background="@drawable/share_bubble_bg" android:paddingLeft="@dimen/dp_12" android:paddingRight="@dimen/dp_8" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="@dimen/dp_24" android:layout_marginTop="@dimen/dp_m_14" android:layout_marginRight="@dimen/dp_m_44" android:layout_alignParentTop="true" android:layout_alignParentRight="true">
+            <TextView android:textSize="@dimen/sp_11" android:textStyle="bold" android:textColor="@color/main_theme_color" android:id="@id/template_publish_tips" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_publish_gold_coins" android:maxLines="1" />
+            <ImageView android:id="@id/gold_coin_image" android:layout_width="@dimen/dp_13_45" android:layout_height="@dimen/dp_13_45" android:layout_marginLeft="@dimen/dp_2" android:src="@drawable/gold_icon" />
+            <TextView android:textSize="@dimen/sp_12" android:textStyle="bold" android:textColor="#f5ab2b" android:id="@id/gold_coin_count_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_2" android:text="" android:maxLines="1" />
+        </LinearLayout>
+    </RelativeLayout>
+    <Space android:layout_width="0.0dp" android:layout_height="1.0px" android:layout_weight="9.0" />
+</LinearLayout>

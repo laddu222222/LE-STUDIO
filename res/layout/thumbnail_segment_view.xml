@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.kwai.videoeditor.timeline.widget.ThumbnailSegmentView android:layout_width="wrap_content" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <FrameLayout android:id="@id/animationContainer" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent">
+        <com.kwai.videoeditor.timeline.widget.label.AnimationLabelView android:layout_gravity="left" android:id="@id/inAnimation" android:visibility="gone" android:layout_width="0.0dp" android:layout_height="match_parent" />
+        <com.kwai.videoeditor.timeline.widget.label.AnimationLabelView android:layout_gravity="left" android:id="@id/composeAnimation" android:visibility="gone" android:layout_width="0.0dp" android:layout_height="match_parent" />
+        <com.kwai.videoeditor.timeline.widget.label.AnimationLabelView android:layout_gravity="right" android:id="@id/outAnimation" android:visibility="gone" android:layout_width="0.0dp" android:layout_height="match_parent" />
+    </FrameLayout>
+    <FrameLayout android:layout_gravity="end" android:id="@id/status_label_view" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="match_parent">
+        <TextView android:textSize="@dimen/dp_12" android:textColor="@color/white" android:ellipsize="end" android:gravity="center" android:layout_gravity="center" android:id="@id/tv_status_label_view" android:layout_width="wrap_content" android:layout_height="match_parent" android:maxLines="1" />
+    </FrameLayout>
+    <com.kwai.videoeditor.freepoint.KeyPointView android:layout_gravity="bottom" android:id="@id/key_point_view" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_8" android:layout_marginBottom="@dimen/dp_2" />
+    <com.kwai.videoeditor.timeline.widget.label.PriorityCornerLabelContainer android:id="@id/topLabelContainer" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <com.kwai.videoeditor.timeline.widget.label.KeyFrameContainer android:id="@id/keyFrameContainer" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <com.kwai.videoeditor.timeline.widget.label.PureColorLabelContainer android:id="@id/pureColorLabelContainer" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <com.kwai.videoeditor.timeline.widget.Diver android:id="@id/diver" style="@style/style_diver" />
+    <ImageView android:id="@id/conner_label_view" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <ImageView android:id="@id/conner_label_view_mid" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <ImageView android:layout_gravity="end" android:id="@id/conner_label_view_right" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <TextView android:textSize="9.0sp" android:textColor="@color/white90" android:layout_gravity="center" android:id="@id/tv_trailed_edit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/all_trailer" android:drawableTop="@drawable/ky_common_camera_prompter_edit" android:drawablePadding="3.0dp" />
+    <TextView android:textSize="12.0sp" android:textColor="@color/white50" android:layout_gravity="left|center" android:id="@id/empty_add" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_8" android:text="@string/tap_to_add_material" android:maxLines="1" android:drawableLeft="@drawable/add_music_icon" android:drawablePadding="4.0dp" android:drawableTint="#d9d9d9" />
+</com.kwai.videoeditor.timeline.widget.ThumbnailSegmentView>

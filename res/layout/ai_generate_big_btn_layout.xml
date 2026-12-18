@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_gravity="center" android:id="@id/ttv_manager_ai_generate_btn" android:background="@color/edit_pop_window_top_background_color_new" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_80"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <FrameLayout android:layout_gravity="center" android:background="@drawable/bg_write06_r8" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:layout_marginLeft="@dimen/dp_16" android:layout_marginTop="@dimen/dp_12" android:layout_marginRight="@dimen/dp_16" android:layout_marginBottom="@dimen/dp_12" android:foreground="@drawable/button_click_effect_r8" android:layout_marginHorizontal="@dimen/dp_16">
+        <LinearLayout android:layout_gravity="center" android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <ImageView android:layout_width="wrap_content" android:layout_height="@dimen/dp_24" android:src="@drawable/ky_editor_copywritingtool_copywritingbutton" />
+            <TextView android:textSize="@dimen/sp_10" android:textColor="@color/color_white_30" android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3.0dp" android:text="@string/ttv_text_generate_btn_desc" android:fontFamily="PingFangSC" />
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>

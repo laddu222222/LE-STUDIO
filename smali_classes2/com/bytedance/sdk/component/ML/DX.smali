@@ -1,0 +1,13 @@
+.class public interface abstract Lcom/bytedance/sdk/component/ML/DX;
+.super Ljava/lang/Object;
+
+
+# virtual methods
+.method public abstract pA(Ljava/lang/String;)Lcom/bytedance/sdk/component/ML/SGo;
+.end method
+
+.method public abstract pA(Ljava/lang/String;Ljava/lang/String;)Ljava/io/InputStream;
+.end method
+
+.method public abstract pA(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z
+.end method

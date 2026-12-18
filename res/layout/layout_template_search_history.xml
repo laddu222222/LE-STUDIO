@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout android:background="#141414" android:clipChildren="false" android:layout_width="match_parent" android:layout_height="match_parent" app:background_light="@color/color_F8F8F8" app:background_night="@color/color_141414"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.constraintlayout.widget.ConstraintLayout android:id="@id/new_hotword_list_container" android:visibility="gone" android:clipChildren="false" android:layout_width="match_parent" android:layout_height="match_parent" app:layout_behavior="@string/appbar_scrolling_view_behavior">
+        <FrameLayout android:id="@id/bg_container" android:background="@drawable/shape_hot_word_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_m_52" app:background_light="@drawable/shape_hot_word_bg_light" app:background_night="@drawable/shape_hot_word_bg" />
+        <com.yxcorp.gifshow.image.KwaiImageView android:layout_width="match_parent" android:layout_height="0.0dp" app:layout_constraintDimensionRatio="686:390" app:layout_constraintEnd_toEndOf="@id/bg_container" app:layout_constraintStart_toStartOf="@id/bg_container" app:layout_constraintTop_toTopOf="@id/bg_container" app:placeholderImage="@drawable/bg_hot_word_gradient" app:placeholderImageScaleType="fitXY" app:placeholderImage_light="@drawable/ky_template_search_hotchart_bg_light" app:placeholderImage_night="@drawable/bg_hot_word_gradient" app:roundBottomLeft="false" app:roundBottomRight="false" app:roundTopLeft="true" app:roundTopRight="true" app:roundedCornerRadius="8.0dp" />
+        <View android:background="@color/white08" android:layout_width="0.0dp" android:layout_height="1.0px" app:background_light="@color/black06" app:background_night="@color/white08" app:layout_constraintEnd_toEndOf="@id/new_hot_word_view_pager" app:layout_constraintStart_toStartOf="@id/new_hot_word_view_pager" app:layout_constraintTop_toTopOf="parent" />
+        <androidx.viewpager2.widget.ViewPager2 android:id="@id/new_hot_word_view_pager" android:clipChildren="true" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="@dimen/dp_4" android:paddingEnd="@dimen/dp_6" app:layout_constraintTop_toTopOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+    <com.google.android.material.appbar.AppBarLayout android:background="@android:color/transparent" android:layout_width="match_parent" android:layout_height="wrap_content" android:elevation="0.0dp" android:outlineSpotShadowColor="@color/transparent">
+        <com.google.android.material.appbar.CollapsingToolbarLayout android:layout_width="match_parent" android:layout_height="wrap_content" app:layout_scrollFlags="scroll|exitUntilCollapsed">
+            <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+                <LinearLayout android:orientation="vertical" android:id="@id/history_layout" android:layout_width="match_parent" android:layout_height="wrap_content">
+                    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_15">
+                        <TextView android:textSize="@dimen/sp_13" android:textStyle="bold" android:textColor="@color/white" android:layout_gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/search_history" android:alpha="0.9" app:textColor_light="@color/black90" app:textColor_night="@color/white" />
+                        <ImageView android:textColor="@color/white" android:layout_gravity="end|center" android:id="@id/clear_history" android:layout_width="16.0dp" android:layout_height="16.0dp" android:src="@drawable/delete_btn" android:scaleType="fitXY" app:src_light="@drawable/ky_template_search_history_delete_light" app:src_night="@drawable/delete_btn" />
+                    </FrameLayout>
+                    <com.kwai.videoeditor.vega.search.view.FlexTextLayout android:id="@id/history_search_view" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_4" />
+                </LinearLayout>
+                <LinearLayout android:orientation="vertical" android:id="@id/guess_search_layout" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content">
+                    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_15">
+                        <TextView android:textSize="@dimen/sp_13" android:textStyle="bold" android:textColor="@color/white" android:layout_gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_guess_you_search" android:alpha="0.9" app:textColor_light="@color/black" app:textColor_night="@color/white" />
+                        <LinearLayout android:textColor="@color/white" android:gravity="center_vertical" android:layout_gravity="end|center" android:orientation="horizontal" android:id="@id/replace_view" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                            <TextView android:textSize="@dimen/sp_12" android:textColor="@color/color_white_50" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_change_batch" app:textColor_light="@color/color_black_50" app:textColor_night="@color/color_white_50" />
+                            <ImageView android:textColor="@color/white" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:layout_marginLeft="@dimen/dp_5" android:src="@drawable/icon_replace" android:scaleType="fitXY" app:src_light="@drawable/ky_template_search_switch_light" app:src_night="@drawable/icon_replace" />
+                        </LinearLayout>
+                    </FrameLayout>
+                    <androidx.recyclerview.widget.RecyclerView android:id="@id/guess_search_word_list" android:layout_width="match_parent" android:layout_height="wrap_content" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.appbar.CollapsingToolbarLayout>
+        <RelativeLayout android:id="@id/new_hotword_tab_container" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_52" android:layout_marginTop="@dimen/dp_23">
+            <com.kwai.videoeditor.widget.standard.KYPageSlidingTabStrip android:id="@id/new_hot_word_tab_layout" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginStart="@dimen/dp_8" />
+        </RelativeLayout>
+    </com.google.android.material.appbar.AppBarLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

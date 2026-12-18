@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:orientation="vertical" android:id="@id/feed_hot_list_container" android:background="@drawable/bg_template_hot_list_dialog" android:layout_width="match_parent" android:layout_height="@dimen/dp_565" app:background_light="@drawable/bg_template_hot_list_dialog_white" app:background_night="@drawable/bg_template_hot_list_dialog"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="match_parent">
+        <com.yxcorp.gifshow.image.KwaiImageView android:layout_width="match_parent" android:layout_height="0.0dp" app:layout_constraintDimensionRatio="686:390" app:placeholderImage="@drawable/bg_hot_word_gradient" app:placeholderImageScaleType="fitXY" app:placeholderImage_light="@drawable/ky_template_search_hotchart_bg_light" app:placeholderImage_night="@drawable/bg_hot_word_gradient" app:roundBottomLeft="false" app:roundBottomRight="false" app:roundTopLeft="true" app:roundTopRight="true" app:roundedCornerRadius="8.0dp" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+        <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@id/title_layout_2" android:layout_width="match_parent" android:layout_height="@dimen/dp_52">
+            <com.kwai.videoeditor.widget.standard.KYPageSlidingTabStrip android:id="@id/tab_layout" android:layout_width="0.0dp" android:layout_height="@dimen/dp_38" android:layout_weight="1.0" android:layout_marginStart="@dimen/dp_8" />
+            <ImageView android:id="@id/dialog_close" android:padding="@dimen/dp_8" android:layout_width="@dimen/dp_36" android:layout_height="@dimen/dp_36" android:src="@drawable/ky_common_popupimage_close" android:layout_marginEnd="@dimen/dp_8" app:src_light="@drawable/ky_template_popup_close_light" app:src_night="@drawable/ky_common_popupimage_close" />
+        </LinearLayout>
+        <View android:background="@color/white08" android:layout_width="match_parent" android:layout_height="1.0px" android:layout_marginLeft="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:layout_marginHorizontal="@dimen/dp_16" app:background_light="@color/black06" app:background_night="@color/white08" />
+        <androidx.viewpager2.widget.ViewPager2 android:id="@id/hot_list_dialog_view_pager" android:layout_width="match_parent" android:layout_height="match_parent" />
+    </LinearLayout>
+    <View android:background="@drawable/bg_language_shadow" android:layout_width="match_parent" android:layout_height="@dimen/dp_34" android:layout_alignParentBottom="true" app:background_light="@drawable/bg_language_shadow_white" app:background_night="@drawable/bg_language_shadow" />
+</RelativeLayout>

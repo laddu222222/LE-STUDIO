@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:layout_gravity="center" android:id="@id/guide_comment_layout_id" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_24" android:layout_marginBottom="@dimen/dp_28"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/dimen_16dp" android:textStyle="bold" android:textColor="@color/ky_cs_common_text_white_1" android:gravity="center" android:layout_width="match_parent" android:layout_height="@dimen/dimen_24dp" android:text="@string/pip_segment_supports_settings" />
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/dimen_14dp" android:textColor="@color/ky_cs_common_text_white_3" android:gravity="center" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="@dimen/dimen_8dp" android:text="@string/set_segment_movable_description" android:layout_marginStart="@dimen/dp_46" android:layout_marginEnd="@dimen/dp_46" />
+        <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/asset_pip_help_image" android:layout_width="@dimen/dp_248" android:layout_height="@dimen/dp_330" android:layout_marginTop="@dimen/dp_16" app:roundedCornerRadius="@dimen/dp_8" />
+        <LinearLayout android:gravity="center_horizontal" android:orientation="horizontal" android:padding="@dimen/dp_8" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8">
+            <TextView android:textSize="@dimen/sp_15" android:textStyle="bold" android:textColor="@color/color_white" android:gravity="center" android:id="@id/confirm_button" android:background="@drawable/push_switch_dialog_btn_bg" android:layout_width="@dimen/dp_152" android:layout_height="@dimen/dp_42" android:text="@string/dialog_positive_content" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

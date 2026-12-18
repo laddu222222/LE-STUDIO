@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:id="@id/root_view" android:background="@color/black_1c1c1c" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+        <FrameLayout android:id="@id/preview_container" android:layout_width="match_parent" android:layout_height="@dimen/dp_270" app:layout_constraintBottom_toTopOf="@id/activity_editor_child_scrollview" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+            <com.kwai.videoeditor.previewview.EditorPreviewView android:id="@id/edit_playerview" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_8" android:layout_marginBottom="@dimen/dp_8" />
+        </FrameLayout>
+        <FrameLayout android:id="@id/activity_editor_child_scrollview" android:paddingTop="@dimen/dp_8" android:paddingBottom="@dimen/dp_8" android:layout_width="match_parent" android:layout_height="@dimen/dp_80">
+            <com.kwai.videoeditor.widget.TimeLineRuleView android:id="@id/timeline_rule_view" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_27" />
+            <com.kwai.videoeditor.timeline.TimeLineAxisView android:layout_gravity="center" android:id="@id/axis_time_view" android:layout_width="match_parent" android:layout_height="@dimen/dp_64" />
+        </FrameLayout>
+        <include android:id="@id/editor_menu_scrollview_play_parentlayout" android:layout_width="match_parent" android:layout_height="@dimen/dp_42" layout="@layout/activity_editor_play_controller_layout" />
+        <com.kwai.videoeditor.widget.TimeLineProgressView android:id="@id/timeline_progress_view" android:background="#2d2d2d" android:layout_width="match_parent" android:layout_height="@dimen/dp_0_5" />
+        <TextView android:textSize="@dimen/sp_15" android:textColor="@color/color_white_90" android:gravity="center" android:id="@id/textView_selected" android:background="@color/color_141414" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:textAlignment="center" />
+        <View android:background="@color/color_white_06" android:layout_width="match_parent" android:layout_height="@dimen/dp_0_75" />
+        <com.kwai.videoeditor.widget.standard.KYPageSlidingTabStrip android:textSize="@dimen/sp_15" android:textStyle="normal" android:id="@id/game_tab_layout" android:background="@color/color_141414" android:paddingTop="@dimen/dp_4" android:paddingBottom="@dimen/dp_4" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" app:pstsShouldExpand="true" style="@style/red_tab_style" />
+        <androidx.viewpager2.widget.ViewPager2 android:id="@id/game_viewpager" android:background="@color/color_141414" android:layout_width="match_parent" android:layout_height="0.0dp" android:layout_weight="1.0" />
+    </LinearLayout>
+    <ImageView android:id="@id/back_btn" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginTop="@dimen/dp_20" android:src="@drawable/ky_common_navigation_back" android:layout_marginStart="@dimen/dp_16" />
+    <ImageView android:id="@id/guide_btn" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" android:layout_marginTop="@dimen/dp_18" android:src="@drawable/icon_dialog_guide" android:layout_toLeftOf="@id/next_btn" android:layout_marginEnd="@dimen/dp_20" />
+    <Button android:textSize="@dimen/sp_12" android:textColor="@color/color_white" android:id="@id/next_btn" android:background="@drawable/drawable_nextstep_bg_selector" android:layout_width="@dimen/dp_55" android:layout_height="@dimen/dp_28" android:layout_marginTop="@dimen/dp_16" android:text="@string/finish_cut" android:layout_marginEnd="@dimen/dp_16" android:layout_alignParentEnd="true" />
+</RelativeLayout>

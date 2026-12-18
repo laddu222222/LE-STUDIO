@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/result_root_layout" android:background="@color/ky_cs_common_background_black_1" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:id="@id/header" android:paddingLeft="@dimen/dp_6" android:paddingRight="@dimen/dp_20" android:layout_width="match_parent" android:layout_height="@dimen/dp_44">
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/back_iv" android:padding="@dimen/dp_10" android:layout_width="@dimen/dimen_44dp" android:layout_height="@dimen/dp_44" android:src="@drawable/ky_editor_popup_back" />
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_16" android:textColor="@color/ky_cs_common_text_white_1" android:id="@id/title_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/generate_result" android:layout_centerInParent="true" />
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_12" android:textColor="@color/ky_cs_common_text_white_1" android:gravity="center" android:id="@id/record_tv" android:background="@drawable/bg_white08_radius_16" android:paddingLeft="@dimen/dp_12" android:paddingRight="@dimen/dp_12" android:layout_width="wrap_content" android:layout_height="@dimen/dp_32" android:text="@string/processing_record" android:layout_alignParentRight="true" android:layout_centerVertical="true" android:paddingHorizontal="@dimen/dp_12" />
+    </RelativeLayout>
+    <FrameLayout android:id="@id/content_fl" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_below="@id/header">
+        <RelativeLayout android:layout_gravity="center" android:id="@id/result_fl" android:layout_width="match_parent" android:layout_height="match_parent">
+            <androidx.recyclerview.widget.RecyclerView android:id="@id/result_list_rv" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_above="@id/result_btn_ll" />
+            <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@id/result_btn_ll" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_10" android:layout_alignParentBottom="true">
+                <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:gravity="center" android:id="@id/generate_more_btn" android:background="@drawable/bg_ffffff_08_corner_22" android:layout_width="@dimen/dp_160" android:layout_height="@dimen/dp_44" android:text="@string/generate_more" android:layout_alignParentBottom="true" android:layout_centerHorizontal="true" />
+                <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:gravity="center" android:id="@id/result_save_btn" android:background="@drawable/main_theme_color_corner_22_btn_bg" android:layout_width="@dimen/dp_160" android:layout_height="@dimen/dp_44" android:layout_marginLeft="@dimen/dp_16" android:text="@string/save_image" android:layout_alignParentBottom="true" android:layout_centerHorizontal="true" />
+            </LinearLayout>
+        </RelativeLayout>
+        <RelativeLayout android:layout_gravity="center" android:id="@id/preview_fl" android:layout_width="match_parent" android:layout_height="match_parent">
+            <com.youth.banner.Banner android:id="@id/cover_banner" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_above="@id/satisfied_btn_ll" app:banner_infinite_loop="false" />
+            <LinearLayout android:id="@id/satisfied_btn_ll" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="@dimen/dp_24" android:layout_marginBottom="@dimen/dp_28" android:layout_above="@id/preview_btn_ll" android:layout_alignParentRight="true">
+                <androidx.appcompat.widget.AppCompatImageView android:id="@id/satisfied_iv" android:layout_width="@dimen/dimen_20dp" android:layout_height="@dimen/dimen_20dp" android:src="@drawable/edit_satisfied_selector" />
+                <androidx.appcompat.widget.AppCompatImageView android:id="@id/dissatisfied_iv" android:layout_width="@dimen/dimen_20dp" android:layout_height="@dimen/dimen_20dp" android:layout_marginLeft="@dimen/dp_24" android:src="@drawable/edit_dissatisfied_selector" />
+            </LinearLayout>
+            <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@id/preview_btn_ll" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_10" android:layout_alignParentBottom="true">
+                <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:gravity="center" android:id="@id/edit_pic_btn" android:background="@drawable/bg_ffffff_08_corner_22" android:layout_width="@dimen/dp_160" android:layout_height="@dimen/dp_44" android:text="@string/edit_img" android:layout_alignParentBottom="true" android:layout_centerHorizontal="true" />
+                <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:gravity="center" android:id="@id/preview_save_btn" android:background="@drawable/main_theme_color_corner_22_btn_bg" android:layout_width="@dimen/dp_160" android:layout_height="@dimen/dp_44" android:layout_marginLeft="@dimen/dp_16" android:text="@string/save_image" android:layout_alignParentBottom="true" android:layout_centerHorizontal="true" />
+            </LinearLayout>
+        </RelativeLayout>
+    </FrameLayout>
+</LinearLayout>

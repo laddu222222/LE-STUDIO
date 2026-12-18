@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="@dimen/dp_56"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white90" android:gravity="left|center" android:layout_gravity="center_vertical" android:id="@id/seek_bar_label_name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="@dimen/dp_36" android:text="@string/editor_music_editor_voice" android:layout_marginStart="@dimen/dp_18" />
+    <com.kwai.videoeditor.widget.standard.seekbar.NoMarkerSeekBar android:id="@id/seek_bar" android:background="@null" android:focusable="false" android:layout_width="0.0dp" android:layout_height="@dimen/dp_56" android:layout_weight="1.0" app:enable_seekbar_opt="false" app:padding_end="@dimen/dp_13" app:padding_start="@dimen/dp_13" app:thumbDrawable="@drawable/icon_ball" />
+    <TextView android:textSize="@dimen/dp_12" android:textColor="@color/white90" android:gravity="end" android:layout_gravity="center_vertical" android:id="@id/seekbar_value" android:layout_width="@dimen/dp_28" android:layout_height="wrap_content" android:minWidth="@dimen/dp_20" android:maxLines="1" android:layout_marginEnd="@dimen/dp_16" />
+</LinearLayout>

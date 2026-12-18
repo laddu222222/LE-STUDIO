@@ -1,0 +1,24 @@
+.class public final Lcom/kwai/modules/middleware/databinding/DefaultLoadingEmptyStateBinding;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Landroidx/viewbinding/ViewBinding;
+
+
+# instance fields
+.field public final a:Landroid/view/View;
+    .annotation build Landroidx/annotation/NonNull;
+    .end annotation
+.end field
+
+
+# virtual methods
+.method public getRoot()Landroid/view/View;
+    .locals 1
+    .annotation build Landroidx/annotation/NonNull;
+    .end annotation
+
+    iget-object v0, p0, Lcom/kwai/modules/middleware/databinding/DefaultLoadingEmptyStateBinding;->a:Landroid/view/View;
+
+    return-object v0
+.end method

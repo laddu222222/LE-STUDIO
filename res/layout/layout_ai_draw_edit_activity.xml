@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:id="@id/root_view" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:gravity="center_vertical" android:id="@id/tab_item_parent" android:background="@color/background_F8F8F8" android:paddingBottom="@dimen/dp_4" android:layout_width="match_parent" android:layout_height="@dimen/dp_48">
+        <ImageView android:id="@id/iv_back" android:padding="@dimen/dp_6" android:layout_width="@dimen/dp_36" android:layout_height="@dimen/dp_36" android:layout_marginLeft="@dimen/dp_10" android:src="@drawable/ky_common_navigation_back_black" android:layout_centerVertical="true" />
+        <TextView android:textSize="@dimen/text_size_15" android:textStyle="bold" android:textColor="@color/black" android:id="@id/iv_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true" />
+        <TextView android:textSize="@dimen/text_size_12" android:textColor="@color/white" android:gravity="center" android:id="@id/tv_save" android:background="@drawable/ai_draw_create_bg" android:paddingTop="@dimen/dp_6" android:paddingBottom="@dimen/dp_6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="@dimen/dp_16" android:minWidth="@dimen/dp_56" android:text="@string/all_finish" android:layout_alignParentRight="true" android:layout_centerVertical="true" android:paddingStart="@dimen/dp_12" android:paddingEnd="@dimen/dp_12" />
+    </RelativeLayout>
+    <FrameLayout android:id="@id/content_container" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_below="@id/tab_item_parent" />
+    <FrameLayout android:id="@id/vip_tip_layout" android:background="@drawable/bg_shape_ai_sketch_vip_float_view" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:layout_marginLeft="@dimen/dp_12" android:layout_marginTop="@dimen/dp_12" android:layout_marginRight="@dimen/dp_12" android:layout_below="@id/tab_item_parent">
+        <TextView android:textSize="@dimen/text_size_13" android:textColor="@color/black" android:layout_gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_24" android:text="@string/buy_vip_tips" />
+        <ImageView android:layout_gravity="right|center" android:id="@id/vip_tip_close" android:padding="@dimen/dp_12" android:layout_width="@dimen/dp_44" android:layout_height="@dimen/dp_44" android:src="@drawable/ky_common_ai_play_input_field_off_black" />
+    </FrameLayout>
+    <LinearLayout android:orientation="horizontal" android:id="@id/agree_protocol_ll" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dimen_15dp" android:layout_alignParentBottom="true" android:layout_centerHorizontal="true">
+        <ImageView android:layout_gravity="center_vertical" android:id="@id/image_agree_protocol" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:src="@drawable/ky_common_ai_play_selected_unselected" />
+        <TextView android:textSize="@dimen/text_size_12" android:textColor="@color/color_base_black_6" android:gravity="left" android:layout_gravity="center_vertical" android:id="@id/agree_tips_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dimen_4dp" android:text="@string/i_have_read_and_agree" android:lineSpacingExtra="4.0dp" />
+    </LinearLayout>
+</RelativeLayout>

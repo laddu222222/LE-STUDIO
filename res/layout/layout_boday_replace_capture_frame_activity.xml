@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:gravity="center_horizontal" android:orientation="vertical" android:id="@id/root_layout" android:background="@color/ky_cs_common_background_black_1" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:id="@id/header" android:paddingLeft="@dimen/dp_6" android:paddingRight="@dimen/dp_20" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:layout_alignParentBottom="true">
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/back_iv" android:padding="@dimen/dp_10" android:layout_width="@dimen/dimen_44dp" android:layout_height="@dimen/dp_44" android:src="@drawable/ky_editor_popup_back" />
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_12" android:textColor="@color/ky_cs_common_text_white_1" android:gravity="center" android:id="@id/capture_frame_next_step_tv" android:background="@drawable/bg_main_theme_color_gradient_radius_16" android:layout_width="@dimen/dp_54" android:layout_height="@dimen/dp_32" android:text="@string/confirm" android:layout_alignParentRight="true" android:layout_centerVertical="true" />
+    </RelativeLayout>
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_12" android:textColor="@color/tips_color" android:gravity="center" android:id="@id/capture_frame_tips_text" android:layout_width="wrap_content" android:layout_height="44.0dp" android:text="@string/ai_mainpart_capture_frame_tips" android:layout_centerHorizontal="true" />
+    <FrameLayout android:id="@id/preview_fl" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_24" android:layout_marginBottom="@dimen/dp_24" android:layout_above="@id/operate_container_fl" android:layout_below="@id/capture_frame_tips_text" android:layout_marginVertical="@dimen/dp_24">
+        <FrameLayout android:layout_gravity="center" android:id="@id/playerview_container_fl" android:layout_width="match_parent" android:layout_height="match_parent">
+            <com.kwai.videoeditor.previewview.EditorPreviewView android:id="@id/edit_playerview" android:layout_width="match_parent" android:layout_height="match_parent" />
+        </FrameLayout>
+    </FrameLayout>
+    <FrameLayout android:id="@id/operate_container_fl" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_47" android:layout_above="@id/header">
+        <com.kwai.videoeditor.timeline.SimpleMainTrackAxisView android:id="@id/timeline" android:layout_width="match_parent" android:layout_height="@dimen/dp_88" />
+    </FrameLayout>
+</RelativeLayout>

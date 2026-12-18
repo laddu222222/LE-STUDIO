@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:clickable="true" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.kwai.videoeditor.widget.standard.header.ConfirmHeader android:id="@id/header" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" />
+    <LinearLayout android:orientation="vertical" android:background="@color/edit_pop_window_top_background_color_new" android:layout_width="match_parent" android:layout_height="@dimen/dp_190">
+        <com.kwai.videoeditor.widget.customView.waveview.AudioRangeWaveView android:id="@id/music_editor_audio_wave_view" android:layout_width="match_parent" android:layout_height="@dimen/dp_106" android:layout_marginTop="@dimen/dp_23" />
+        <TextView android:textSize="@dimen/sp_11" android:textColor="@color/white_trans_50p" android:layout_gravity="center" android:id="@id/tv_music_start_point_tips" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_23" android:layout_marginBottom="@dimen/dp_20" android:text="@string/music_scroll_to_change_location" />
+    </LinearLayout>
+</LinearLayout>

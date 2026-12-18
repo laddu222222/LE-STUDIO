@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:background="@color/ky_cs_common_background_white_a4" android:layout_width="match_parent" android:layout_height="@dimen/dp_64"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/iv_img_left" android:layout_width="@dimen/dp_123" android:layout_height="match_parent" app:actualImageScaleType="centerCrop" />
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_8" android:textColor="@color/ky_cs_common_text_white" android:gravity="center" android:background="@drawable/bg_black30_radius2" android:paddingLeft="@dimen/dp_2" android:paddingRight="@dimen/dp_2" android:layout_width="wrap_content" android:layout_height="@dimen/dp_12" android:layout_marginTop="@dimen/dp_2" android:text="@string/str_ad" android:layout_alignTop="@id/iv_img_left" android:layout_marginEnd="@dimen/dp_2" android:layout_alignEnd="@id/iv_img_left" android:paddingHorizontal="@dimen/dp_2" />
+    <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/iv_img_right" android:layout_width="match_parent" android:layout_height="@dimen/dp_36" android:layout_centerVertical="true" android:layout_marginStart="@dimen/dp_10" android:layout_marginEnd="@dimen/dp_10" android:layout_toEndOf="@id/iv_img_left" />
+</RelativeLayout>

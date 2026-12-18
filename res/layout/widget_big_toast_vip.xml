@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat android:orientation="vertical" android:background="@drawable/bg_95_color_12_radius" android:layout_width="@dimen/dp_120" android:layout_height="@dimen/dp_120"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center_horizontal" android:id="@id/image_view" android:layout_width="@dimen/dp_64" android:layout_height="@dimen/dp_64" android:layout_marginTop="16.0dp" android:src="@drawable/vip_succeed" />
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_13" android:textColor="#ffd6af" android:layout_gravity="center_horizontal" android:id="@id/text_view" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_6" android:text="@string/str_congratulations_vip" />
+</androidx.appcompat.widget.LinearLayoutCompat>

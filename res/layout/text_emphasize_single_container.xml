@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.kwai.videoeditor.widget.KwaiNestedScrollRelativeLayoutParent android:id="@id/nested_layout" android:layout_width="match_parent" android:layout_height="wrap_content" app:expandHeight="@dimen/editor_search_expand_height"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+        <androidx.coordinatorlayout.widget.CoordinatorLayout android:id="@id/coordinator" android:layout_width="match_parent" android:layout_height="match_parent">
+            <com.google.android.material.appbar.AppBarLayout android:id="@id/space" android:background="@color/transparent" android:layout_width="match_parent" android:layout_height="wrap_content" app:elevation="8.0dp">
+                <View android:id="@id/collapse" android:layout_width="match_parent" android:layout_height="116.0dp" app:layout_scrollFlags="scroll" />
+                <View android:id="@id/sticky" android:layout_width="match_parent" android:layout_height="200.0dp" />
+            </com.google.android.material.appbar.AppBarLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="510.0dp" app:layout_behavior="@string/appbar_scrolling_view_behavior">
+                <include android:id="@id/single_emphasize_panel" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/text_emphasize_single" />
+                <include android:id="@id/subtitle_search_layout" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/subtitle_search_grid_fragment" />
+            </FrameLayout>
+        </androidx.coordinatorlayout.widget.CoordinatorLayout>
+        <View android:id="@id/guide_mask" android:background="@color/black80" android:layout_width="match_parent" android:layout_height="match_parent" />
+        <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center" android:id="@id/guide" android:layout_width="375.0dp" android:layout_height="102.0dp" />
+    </FrameLayout>
+</com.kwai.videoeditor.widget.KwaiNestedScrollRelativeLayoutParent>

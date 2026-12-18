@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_gravity="bottom" android:id="@id/editor_sticker_select_content" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:id="@id/rl_sticker_tab" android:background="@drawable/editor_pop_window_top_bar_new" android:layout_width="match_parent" android:layout_height="@dimen/edit_pop_window_top_bar_height">
+        <ImageView android:id="@id/custom_sticker_category_close" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/dialog_header_ok_bg" android:layout_centerVertical="true" android:layout_marginStart="@dimen/dp_14" android:layout_marginEnd="@dimen/dp_16" android:layout_alignParentEnd="true" />
+        <View android:id="@id/divider" android:background="#ffffff" android:layout_width="match_parent" android:layout_height="@dimen/dp_0_75" android:layout_alignParentBottom="true" android:alpha="0.06" />
+    </RelativeLayout>
+    <com.kwai.videoeditor.widget.standard.KYPageSlidingTabStrip android:id="@id/sticker_category" android:background="@color/edit_pop_window_top_background_color_new" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:layout_below="@id/rl_sticker_tab" style="@style/red_tab_style" />
+    <RelativeLayout android:id="@id/rl_sticker_content" android:background="@color/edit_pop_window_top_background_color_new" android:layout_width="match_parent" android:layout_height="@dimen/edit_pop_window_top_bar_content_height" android:layout_below="@id/sticker_category">
+        <androidx.viewpager2.widget.ViewPager2 android:id="@id/sticker_viewpager" android:layout_width="match_parent" android:layout_height="match_parent" />
+        <View android:background="@drawable/bg_gradient_222222_horizontal" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:layout_alignParentBottom="true" />
+    </RelativeLayout>
+    <include android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/custom_sticker_album_layout" />
+</RelativeLayout>

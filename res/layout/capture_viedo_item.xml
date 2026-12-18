@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:id="@id/root_view" android:layout_width="@dimen/dp_64" android:layout_height="@dimen/dp_64"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.cardview.widget.CardView android:id="@id/content_container" android:layout_width="wrap_content" android:layout_height="wrap_content" android:elevation="0.0dp" app:cardBackgroundColor="@color/transparent" app:cardCornerRadius="@dimen/dp_6" app:cardElevation="0.0dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent">
+        <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/media_preview" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_56" />
+        <ImageView android:layout_gravity="center" android:layout_width="@dimen/dp_10" android:layout_height="@dimen/dp_12" android:src="@drawable/thumbnail_btn_stop" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" />
+    </androidx.cardview.widget.CardView>
+    <androidx.constraintlayout.widget.ConstraintLayout android:id="@id/delete_container" android:layout_width="@dimen/dp_22" android:layout_height="@dimen/dp_22" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <ImageView android:id="@id/delete_img" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/ky_common_album_media_delete" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

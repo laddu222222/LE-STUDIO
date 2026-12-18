@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:id="@id/pop_dialog_root" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <View android:id="@id/mask_view" android:background="@color/black80" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <com.kwai.videoeditor.widget.KwaiNestedScrollRelativeLayoutParent android:layout_gravity="bottom" android:orientation="vertical" android:id="@id/ll_dialog_content" android:background="@drawable/editor_pop_window_top_bar_new" android:clickable="true" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <com.kwai.videoeditor.widget.standard.header.CloseHeader android:id="@id/header" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" app:icon="@drawable/ky_editor_popup_close" />
+        <androidx.recyclerview.widget.RecyclerView android:id="@id/menu_list" android:paddingLeft="@dimen/dp_12" android:paddingRight="@dimen/dp_12" android:clipChildren="false" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_below="@id/header" android:paddingHorizontal="@dimen/dp_12" />
+    </com.kwai.videoeditor.widget.KwaiNestedScrollRelativeLayoutParent>
+</FrameLayout>

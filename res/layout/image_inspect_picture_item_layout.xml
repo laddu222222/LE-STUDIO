@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_width="90.0dp" android:layout_height="90.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.cardview.widget.CardView android:id="@id/picture_card_view" android:layout_width="74.0dp" android:layout_height="74.0dp" android:layout_marginLeft="6.0dp" android:layout_marginTop="10.0dp" app:cardCornerRadius="6.0dp" app:cardElevation="0.0dp">
+        <com.kwai.videoeditor.widget.fresco.RecyclingImageView android:id="@id/picture_iv" android:layout_width="match_parent" android:layout_height="match_parent" app:actualImageScaleType="centerCrop" app:placeholderImage="@color/color_base_black_10" />
+        <FrameLayout android:id="@id/check_fl" android:background="@color/color_base_black_1_a40" android:visibility="visible" android:layout_width="match_parent" android:layout_height="match_parent">
+            <ProgressBar android:layout_gravity="center" android:id="@id/check_progressbar" android:visibility="gone" android:layout_width="@dimen/dp_23" android:layout_height="@dimen/dp_23" android:indeterminateDuration="500" style="@style/CustomProgressBar" />
+            <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/check_failed_ll" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" android:src="@drawable/common_median_size_prohibit_white" />
+                <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white90" android:gravity="center" android:id="@id/check_failed_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_4" android:text="Failed" />
+            </LinearLayout>
+        </FrameLayout>
+    </androidx.cardview.widget.CardView>
+    <ImageView android:id="@id/delete_iv" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/common_small_size_clear_white" android:layout_alignParentRight="true" />
+</RelativeLayout>

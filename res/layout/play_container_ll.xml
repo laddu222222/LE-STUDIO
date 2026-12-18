@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="horizontal" android:id="@id/player_center_group" android:background="@color/ky_cs_common_background_white_a8" android:layout_width="match_parent" android:layout_height="@dimen/dp_40"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <ImageView android:layout_gravity="center_vertical" android:id="@id/play_iv" android:layout_width="16.0dp" android:layout_height="16.0dp" android:src="@drawable/ksa_edit_icon_play_white" android:layout_marginStart="@dimen/dp_18" />
+    <LinearLayout android:layout_gravity="center_vertical" android:orientation="horizontal" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0">
+        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white90" android:layout_gravity="center_vertical" android:id="@id/value_text_left" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="00:00" android:layout_marginStart="@dimen/dp_20" />
+        <com.kwai.videoeditor.widget.standard.seekbar.NoMarkerSeekBar android:id="@id/play_seekbar" android:background="@null" android:focusable="false" android:layout_width="0.0dp" android:layout_height="@dimen/dp_56" android:layout_marginLeft="@dimen/dp_12" android:layout_marginTop="@dimen/dp_m_6" android:layout_marginRight="@dimen/dp_12" android:layout_weight="1.0" android:layout_marginHorizontal="@dimen/dp_12" app:padding_end="@dimen/dp_13" app:padding_start="@dimen/dp_13" app:thumbDrawable="@drawable/dot_white" app:thumbDrawableWidth="@dimen/dp_6" />
+        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white90" android:layout_gravity="end|center" android:id="@id/value_text_right" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="00:39" android:layout_marginEnd="@dimen/dp_18" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:gravity="center" android:orientation="vertical" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="0.66">
+        <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white" android:gravity="center" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_8" android:text="@string/upload_example_1" />
+        <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/seller_indicator_img1" android:background="@drawable/bg_black_90_r_6" android:layout_width="@dimen/dp_64" android:layout_height="@dimen/dp_64" app:roundedCornerRadius="@dimen/dp_8" />
+            <ImageView android:layout_gravity="right|bottom" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:layout_margin="2.0dp" android:src="@drawable/image_inspector_ok" />
+        </FrameLayout>
+        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:text="@string/vhuman_photo_guide_show_product_half" />
+    </LinearLayout>
+    <ImageView android:background="@color/white" android:layout_width="@dimen/dp_0_5" android:layout_height="@dimen/dp_64" android:layout_marginLeft="@dimen/dp_5" android:layout_marginRight="@dimen/dp_5" android:layout_marginHorizontal="@dimen/dp_5" />
+    <LinearLayout android:gravity="center" android:orientation="vertical" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0">
+        <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white" android:gravity="center" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_8" android:text="@string/upload_example_2" />
+        <LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_10" android:layout_marginRight="@dimen/dp_10" android:layout_marginHorizontal="@dimen/dp_10">
+                <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/seller_indicator_img2" android:background="@drawable/bg_black_90_r_6" android:layout_width="@dimen/dp_64" android:layout_height="@dimen/dp_64" app:roundedCornerRadius="@dimen/dp_8" />
+                <ImageView android:layout_gravity="right|bottom" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:layout_margin="2.0dp" android:src="@drawable/image_inspector_ok" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_10" android:layout_marginRight="@dimen/dp_10" android:layout_marginHorizontal="@dimen/dp_10">
+                <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/seller_indicator_img3" android:background="@drawable/bg_black_90_r_6" android:layout_width="@dimen/dp_64" android:layout_height="@dimen/dp_64" app:roundedCornerRadius="@dimen/dp_8" />
+                <ImageView android:layout_gravity="right|bottom" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:layout_margin="2.0dp" android:src="@drawable/image_inspector_ok" />
+            </FrameLayout>
+        </LinearLayout>
+        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:text="@string/half_body_plus_product_image" />
+    </LinearLayout>
+</LinearLayout>

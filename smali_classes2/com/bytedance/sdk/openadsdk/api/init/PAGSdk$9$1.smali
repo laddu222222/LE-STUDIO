@@ -1,0 +1,42 @@
+.class public Lcom/bytedance/sdk/openadsdk/api/init/PAGSdk$9$1;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Lcom/bytedance/sdk/openadsdk/TX/pA$pA;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lcom/bytedance/sdk/openadsdk/api/init/PAGSdk$9;->run()V
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x1
+    name = null
+.end annotation
+
+
+# instance fields
+.field public final synthetic pA:Lcom/bytedance/sdk/openadsdk/api/init/PAGSdk$9;
+
+
+# direct methods
+.method public constructor <init>(Lcom/bytedance/sdk/openadsdk/api/init/PAGSdk$9;)V
+    .locals 0
+
+    iput-object p1, p0, Lcom/bytedance/sdk/openadsdk/api/init/PAGSdk$9$1;->pA:Lcom/bytedance/sdk/openadsdk/api/init/PAGSdk$9;
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public onGdprChanged(I)V
+    .locals 0
+
+    invoke-static {p1}, Lcom/bytedance/sdk/openadsdk/api/init/PAGConfig;->setGDPRConsent(I)V
+
+    return-void
+.end method

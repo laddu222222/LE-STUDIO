@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:id="@id/krn_container" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <ViewStub android:id="@id/kds_top_bar_title_layout_stub" android:layout="@layout/krn_top_bar" android:inflatedId="@id/kds_top_bar_title_layout_inflated" android:layout_width="match_parent" android:layout_height="@dimen/kdsTitleBarHeight" />
+    <FrameLayout android:id="@id/krn_content_container" android:layout_width="match_parent" android:layout_height="match_parent">
+        <com.kuaishou.krn.widget.react.KrnReactRootView android:id="@id/krn_content_view" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+        <com.kwai.library.widget.refresh.KwaiLoadingView android:id="@id/krn_loading_view" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+        <com.kwai.library.widget.emptyview.KwaiEmptyStateView android:id="@id/krn_error_view" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" app:emptyStatus="status_failed" app:emptyStatusButton="@string/empty_refresh" app:emptyStatusDesc="@string/empty_network_failed" app:emptyStatusIcon="@drawable/common_emptystate_nonetwork" />
+    </FrameLayout>
+</FrameLayout>

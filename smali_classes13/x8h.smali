@@ -1,0 +1,59 @@
+.class public final synthetic Lx8h;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Landroid/view/View$OnClickListener;
+
+
+# instance fields
+.field public final synthetic a:Lcom/kwai/videoeditor/support/albumnew/modelbuilder/PhotoModelBuilder;
+
+.field public final synthetic b:Lcom/kwai/videoeditor/mvpModel/entity/gallery/Media;
+
+.field public final synthetic c:Landroidx/fragment/app/Fragment;
+
+.field public final synthetic d:I
+
+.field public final synthetic e:Ljava/lang/String;
+
+
+# direct methods
+.method public synthetic constructor <init>(Lcom/kwai/videoeditor/support/albumnew/modelbuilder/PhotoModelBuilder;Lcom/kwai/videoeditor/mvpModel/entity/gallery/Media;Landroidx/fragment/app/Fragment;ILjava/lang/String;)V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lx8h;->a:Lcom/kwai/videoeditor/support/albumnew/modelbuilder/PhotoModelBuilder;
+
+    iput-object p2, p0, Lx8h;->b:Lcom/kwai/videoeditor/mvpModel/entity/gallery/Media;
+
+    iput-object p3, p0, Lx8h;->c:Landroidx/fragment/app/Fragment;
+
+    iput p4, p0, Lx8h;->d:I
+
+    iput-object p5, p0, Lx8h;->e:Ljava/lang/String;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final onClick(Landroid/view/View;)V
+    .locals 6
+
+    iget-object v0, p0, Lx8h;->a:Lcom/kwai/videoeditor/support/albumnew/modelbuilder/PhotoModelBuilder;
+
+    iget-object v1, p0, Lx8h;->b:Lcom/kwai/videoeditor/mvpModel/entity/gallery/Media;
+
+    iget-object v2, p0, Lx8h;->c:Landroidx/fragment/app/Fragment;
+
+    iget v3, p0, Lx8h;->d:I
+
+    iget-object v4, p0, Lx8h;->e:Ljava/lang/String;
+
+    move-object v5, p1
+
+    invoke-static/range {v0 .. v5}, Lcom/kwai/videoeditor/support/albumnew/modelbuilder/PhotoModelBuilder;->e(Lcom/kwai/videoeditor/support/albumnew/modelbuilder/PhotoModelBuilder;Lcom/kwai/videoeditor/mvpModel/entity/gallery/Media;Landroidx/fragment/app/Fragment;ILjava/lang/String;Landroid/view/View;)V
+
+    return-void
+.end method

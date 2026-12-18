@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:gravity="center" android:id="@id/emotion" android:paddingLeft="14.0dp" android:paddingRight="14.0dp" android:layout_width="wrap_content" android:layout_height="40.0dp" android:text="@string/delete_all_emotion" android:drawableLeft="@drawable/ic_select_box" android:drawablePadding="10.0dp" android:paddingHorizontal="14.0dp" />
+    <View android:background="#3f3f3f" android:layout_width="match_parent" android:layout_height="0.5dp" android:layout_marginLeft="10.0dp" android:layout_marginRight="10.0dp" android:layout_marginHorizontal="10.0dp" />
+    <TextView android:gravity="center" android:id="@id/no_voice" android:paddingLeft="14.0dp" android:paddingRight="14.0dp" android:layout_width="wrap_content" android:layout_height="40.0dp" android:text="@string/select_all_no_voice" android:drawableLeft="@drawable/ic_select_box" android:drawablePadding="10.0dp" android:paddingHorizontal="14.0dp" />
+</LinearLayout>

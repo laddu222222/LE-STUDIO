@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView android:layout_width="@dimen/dp_280" android:layout_height="wrap_content" app:cardBackgroundColor="@color/black222222" app:cardCornerRadius="@dimen/dp_12" app:cardElevation="0.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="vertical" android:background="@drawable/pop_dialog_round_bg" android:clipChildren="true" android:clipToPadding="true" android:layout_width="@dimen/dp_280" android:layout_height="wrap_content" android:minHeight="@dimen/dp_121">
+        <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/ll_dialog_content" android:paddingTop="@dimen/dp_24" android:paddingBottom="@dimen/dp_24" android:focusable="true" android:clickable="true" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/dp_71" android:paddingStart="@dimen/dp_32" android:paddingEnd="@dimen/dp_32">
+            <LinearLayout android:gravity="center" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+                <ImageView android:id="@id/iv_icon" android:background="@color/colorPrimary" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:contentDescription="@null" android:layout_marginEnd="@dimen/dp_1" />
+                <TextView android:textSize="@dimen/sp_15" android:textColor="@color/color_white_90" android:gravity="center" android:id="@id/tv_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:singleLine="false" android:lineSpacingExtra="@dimen/dp_2" />
+            </LinearLayout>
+            <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white40" android:gravity="center" android:id="@id/tv_content" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:singleLine="false" android:lineSpacingExtra="@dimen/dp_2" />
+            <ProgressBar android:id="@id/pb_progress" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_20" style="@style/Widget.AppCompat.ProgressBar.Horizontal" />
+            <CheckBox android:textSize="@dimen/sp_13" android:textColor="@color/white50" android:gravity="center" android:id="@id/cb_check_box" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="@dimen/dp_20" android:layout_marginTop="10.0dp" android:button="@drawable/dialog_common_check_box" android:includeFontPadding="true" />
+        </LinearLayout>
+        <View android:background="@color/white06" android:layout_width="match_parent" android:layout_height="@dimen/dp_0_5" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_50">
+            <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white40" android:gravity="center" android:id="@id/tv_left_btn" android:background="@drawable/bottom_left_round_bg" android:focusable="true" android:clickable="true" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0" />
+            <View android:id="@id/view_btn_divider" android:background="@color/white06" android:layout_width="@dimen/dp_0_5" android:layout_height="match_parent" />
+            <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:gravity="center" android:id="@id/tv_right_btn" android:background="@drawable/bottom_right_round_bg" android:focusable="true" android:clickable="true" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0" android:fontFamily="sans-serif-medium" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.cardview.widget.CardView>

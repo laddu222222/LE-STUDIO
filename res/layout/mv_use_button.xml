@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:id="@id/root_view" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/static_mv_use_bg" android:background="@drawable/mv_use_bg" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" app:actualImageScaleType="fitCenter" />
+    <com.airbnb.lottie.LottieAnimationView android:layout_gravity="center" android:id="@id/mv_use_lottie" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <LinearLayout android:layout_gravity="center" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content">
+        <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white" android:gravity="center" android:layout_gravity="center" android:id="@id/txt_mv_use" android:layout_width="wrap_content" android:layout_height="@dimen/dp_48" />
+        <TextView android:textSize="@dimen/sp_11" android:textColor="@color/white" android:gravity="center" android:layout_gravity="center_vertical" android:id="@id/txt_use_free" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="@dimen/dp_48" android:layout_marginLeft="@dimen/dp_4" android:text="@string/limited_free" />
+    </LinearLayout>
+    <TextView android:textSize="@dimen/sp_16" android:textColor="@color/white" android:gravity="center" android:layout_gravity="center" android:id="@id/mv_download_progress" android:background="@drawable/mv_use_bg" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_48" android:layout_marginLeft="@dimen/dp_12" android:layout_marginRight="@dimen/dp_12" />
+</FrameLayout>

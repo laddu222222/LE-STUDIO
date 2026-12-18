@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="50.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:layout_gravity="center" android:id="@id/title_tv_wrapper" android:layout_width="wrap_content" android:layout_height="@dimen/ksa_title_bar_height">
+        <com.yxcorp.gifshow.album.widget.SizeAdjustableTextView android:textSize="@dimen/ksa_directory_text_size" android:textStyle="bold" android:textColor="@color/ksa_color_text" android:gravity="center" android:layout_gravity="center" android:id="@id/tab_text" android:layout_width="wrap_content" android:layout_height="@dimen/ksa_title_bar_height" android:maxWidth="100.0dp" android:text="@string/ksalbum_camera_album" app:textSizeAdjustable="false" style="@style/Theme.Navigator.Title" />
+    </LinearLayout>
+    <ImageView android:layout_gravity="center" android:id="@id/album_indicator" android:clickable="false" android:layout_width="wrap_content" android:layout_height="@dimen/ksa_title_bar_height" android:layout_marginLeft="@dimen/ksa_margin_narrow" android:src="@drawable/ksa_list_arrow_btn" android:tint="@color/ksa_color_title_indicator" />
+</LinearLayout>

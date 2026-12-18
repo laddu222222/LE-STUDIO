@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_width="match_parent" android:layout_height="@dimen/dimen_44dp"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="@dimen/sp_13" android:textColor="#ffffff" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_16" android:text="@string/key_open_smart_insert_frame_tips" android:layout_toLeftOf="@id/go_set_smart_insert_frame" android:layout_alignParentLeft="true" android:layout_centerVertical="true" />
+    <Button android:textSize="@dimen/sp_10" android:textColor="#ffffff" android:id="@id/go_set_smart_insert_frame" android:background="@drawable/smart_frames_insert_go_set_bg" android:layout_width="@dimen/dp_52" android:layout_height="@dimen/dp_24" android:layout_marginRight="@dimen/dp_16" android:text="@string/noti_open_permission_goopen" android:layout_alignParentRight="true" android:layout_centerVertical="true" android:textAllCaps="false" />
+</RelativeLayout>

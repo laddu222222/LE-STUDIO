@@ -1,0 +1,56 @@
+.class public final Lcom/oplus/ocs/base/task/catch;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Ljava/lang/Runnable;
+
+
+# instance fields
+.field public a:Lcom/oplus/ocs/base/task/break;
+
+.field public b:Lcom/oplus/ocs/base/task/Task;
+
+
+# direct methods
+.method public constructor <init>(Lcom/oplus/ocs/base/task/break;Lcom/oplus/ocs/base/task/Task;)V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lcom/oplus/ocs/base/task/catch;->a:Lcom/oplus/ocs/base/task/break;
+
+    iput-object p2, p0, Lcom/oplus/ocs/base/task/catch;->b:Lcom/oplus/ocs/base/task/Task;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final run()V
+    .locals 2
+
+    iget-object v0, p0, Lcom/oplus/ocs/base/task/catch;->a:Lcom/oplus/ocs/base/task/break;
+
+    invoke-virtual {v0}, Lcom/oplus/ocs/base/task/break;->a()Lcom/oplus/ocs/base/task/OnSuccessListener;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_0
+
+    iget-object v0, p0, Lcom/oplus/ocs/base/task/catch;->a:Lcom/oplus/ocs/base/task/break;
+
+    invoke-virtual {v0}, Lcom/oplus/ocs/base/task/break;->a()Lcom/oplus/ocs/base/task/OnSuccessListener;
+
+    move-result-object v0
+
+    iget-object v1, p0, Lcom/oplus/ocs/base/task/catch;->b:Lcom/oplus/ocs/base/task/Task;
+
+    invoke-virtual {v1}, Lcom/oplus/ocs/base/task/Task;->getResult()Ljava/lang/Object;
+
+    move-result-object v1
+
+    invoke-interface {v0, v1}, Lcom/oplus/ocs/base/task/OnSuccessListener;->onSuccess(Ljava/lang/Object;)V
+
+    :cond_0
+    return-void
+.end method

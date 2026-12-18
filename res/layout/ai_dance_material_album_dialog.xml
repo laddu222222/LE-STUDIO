@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@drawable/ai_dance_bottom_dialog" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="47.0dp">
+        <TextView android:textSize="@dimen/sp_15" android:textColor="@color/color_white" android:gravity="center_horizontal" android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="@dimen/dp_23" android:layout_marginTop="@dimen/dp_24" android:text="@string/custom_image_requirements" />
+        <ImageView android:gravity="right" android:layout_gravity="right" android:id="@id/iv_ai_draw_share" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginTop="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:src="@drawable/ky_editor_popup_close" />
+    </FrameLayout>
+    <TextView android:textSize="@dimen/sp_15" android:textColor="@color/color_white" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_20" android:layout_marginTop="@dimen/dp_20" android:text="@string/correct_demonstration" />
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="128.0dp" android:layout_marginLeft="@dimen/dp_20" android:layout_marginTop="@dimen/dp_16">
+        <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/ai_correct_example" android:layout_width="@dimen/dp_128" android:layout_height="@dimen/dp_128" android:src="@drawable/ky_common_ai_play_signal_proper2" />
+        <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+            <LinearLayout android:gravity="center_vertical" android:layout_gravity="center_vertical" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="23.0dp" android:layout_marginLeft="@dimen/dp_20">
+                <ImageView android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:src="@drawable/ky_common_ai_play_correct" />
+                <TextView android:textSize="@dimen/sp_13" android:textColor="@color/color_white" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_8" android:text="@string/standing_face_up" />
+            </LinearLayout>
+            <LinearLayout android:gravity="center_vertical" android:layout_gravity="center_vertical" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="23.0dp" android:layout_marginLeft="@dimen/dp_20" android:layout_marginTop="@dimen/dp_12">
+                <ImageView android:gravity="center_vertical" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:src="@drawable/ky_common_ai_play_correct" />
+                <TextView android:textSize="@dimen/sp_13" android:textColor="@color/color_white" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_8" android:text="@string/ai_dancer_full_body_shot" />
+            </LinearLayout>
+            <LinearLayout android:gravity="center_vertical" android:layout_gravity="center_vertical" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="23.0dp" android:layout_marginLeft="@dimen/dp_20" android:layout_marginTop="@dimen/dp_12">
+                <ImageView android:gravity="center_vertical" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:src="@drawable/ky_common_ai_play_correct" />
+                <TextView android:textSize="@dimen/sp_13" android:textColor="@color/color_white" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_8" android:text="@string/body_unobstructed" />
+            </LinearLayout>
+            <LinearLayout android:gravity="center_vertical" android:layout_gravity="center_vertical" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="23.0dp" android:layout_marginLeft="@dimen/dp_20" android:layout_marginTop="@dimen/dp_12">
+                <ImageView android:gravity="center_vertical" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:src="@drawable/ky_common_ai_play_correct" />
+                <TextView android:textSize="@dimen/sp_13" android:textColor="@color/color_white" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_8" android:text="@string/no_pitch_angle" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:textSize="@dimen/sp_15" android:textColor="@color/color_white" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_24" android:layout_marginTop="@dimen/dp_24" android:text="@string/error_demonstration" />
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="@dimen/dp_106" android:layout_marginLeft="@dimen/dp_20" android:layout_marginTop="@dimen/dp_16" android:layout_marginRight="@dimen/dp_19" android:layout_centerHorizontal="true">
+        <LinearLayout android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="match_parent">
+            <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/ai_error_example_portable" android:background="@drawable/bg_ai_dance_dialog" android:layout_width="@dimen/dp_75" android:layout_height="@dimen/dp_75" />
+            <LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_8">
+                <ImageView android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:src="@drawable/ky_common_ai_play_error" />
+                <TextView android:textSize="@dimen/sp_13" android:textColor="@color/ky_cs_common_text_white_1" android:layout_width="match_parent" android:layout_height="@dimen/dp_23" android:layout_marginLeft="@dimen/dp_5" android:layout_marginTop="-3.0dp" android:text="@string/ai_dancer_carrying_item" />
+            </LinearLayout>
+        </LinearLayout>
+        <View android:layout_width="0.0dp" android:layout_height="0.0dp" android:layout_weight="1.0" />
+        <LinearLayout android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="match_parent">
+            <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/ai_error_example_occlusion" android:background="@drawable/bg_ai_dance_dialog" android:layout_width="@dimen/dp_75" android:layout_height="@dimen/dp_75" />
+            <LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_8">
+                <ImageView android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:src="@drawable/ky_common_ai_play_error" />
+                <TextView android:textSize="@dimen/sp_13" android:textColor="@color/ky_cs_common_text_white_1" android:layout_width="match_parent" android:layout_height="@dimen/dp_23" android:layout_marginLeft="@dimen/dp_5" android:layout_marginTop="-3.0dp" android:text="@string/ai_dancer_face_covered" />
+            </LinearLayout>
+        </LinearLayout>
+        <View android:layout_width="0.0dp" android:layout_height="0.0dp" android:layout_weight="1.0" />
+        <LinearLayout android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="match_parent">
+            <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/ai_error_example_vague" android:background="@drawable/bg_ai_dance_dialog" android:layout_width="@dimen/dp_75" android:layout_height="@dimen/dp_75" />
+            <LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_8">
+                <ImageView android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:src="@drawable/ky_common_ai_play_error" />
+                <TextView android:textSize="@dimen/sp_13" android:textColor="@color/ky_cs_common_text_white_1" android:layout_width="match_parent" android:layout_height="@dimen/dp_23" android:layout_marginLeft="@dimen/dp_5" android:layout_marginTop="-3.0dp" android:text="@string/ai_dancer_blurred_image_quality" />
+            </LinearLayout>
+        </LinearLayout>
+        <View android:layout_width="0.0dp" android:layout_height="0.0dp" android:layout_weight="1.0" />
+        <LinearLayout android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="match_parent">
+            <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/ai_error_example_complex" android:background="@drawable/bg_ai_dance_dialog" android:layout_width="@dimen/dp_75" android:layout_height="@dimen/dp_75" />
+            <LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_8">
+                <ImageView android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:src="@drawable/ky_common_ai_play_error" />
+                <TextView android:textSize="@dimen/sp_13" android:textColor="@color/ky_cs_common_text_white_1" android:layout_width="match_parent" android:layout_height="@dimen/dp_23" android:layout_marginLeft="@dimen/dp_5" android:layout_marginTop="-3.0dp" android:text="@string/complex_background" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:textSize="@dimen/sp_11" android:textColor="@color/ky_color_base_white_1_a40" android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_19" android:layout_marginTop="@dimen/dp_16" android:layout_marginRight="@dimen/dp_19" android:text="@string/you_will_upload_photos_for_the_aigc_service" android:lineSpacingExtra="4.0dp" />
+    <Button android:textSize="15.0sp" android:textColor="@color/ky_color_base_white_1" android:gravity="center" android:layout_gravity="center" android:id="@id/open_album" android:background="@drawable/bg_mv_use_static_v2" android:layout_width="158.0dp" android:layout_height="44.0dp" android:layout_marginTop="@dimen/dp_24" android:layout_marginBottom="@dimen/dp_30" android:text="@string/upload_photo_btn" />
+</LinearLayout>

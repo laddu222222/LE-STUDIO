@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="banner_items_on_screen">1</integer>
+    <integer name="banner_items_spacing">0</integer>
+    <integer name="common_album_column_count">5</integer>
+    <integer name="common_draft_show_span_count">5</integer>
+    <integer name="common_item_menu_item_count">8</integer>
+    <integer name="common_main_function_menu_show_count">7</integer>
+    <integer name="common_mv_span_count">3</integer>
+</resources>

@@ -1,0 +1,71 @@
+.class public final Lcom/kwai/videoeditor/compoundeffect/blur/EditorFilterBlurDialogPresenter$header$2;
+.super Lkotlin/jvm/internal/Lambda;
+
+# interfaces
+.implements Lkotlin/jvm/functions/Function0;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lcom/kwai/videoeditor/compoundeffect/blur/EditorFilterBlurDialogPresenter;-><init>(Lcom/kwai/videoeditor/proto/kn/EffectKey;)V
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x19
+    name = null
+.end annotation
+
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Lkotlin/jvm/internal/Lambda;",
+        "Lkotlin/jvm/functions/Function0<",
+        "Lcom/kwai/videoeditor/widget/standard/header/TabHeader;",
+        ">;"
+    }
+.end annotation
+
+
+# instance fields
+.field public final synthetic this$0:Lcom/kwai/videoeditor/compoundeffect/blur/EditorFilterBlurDialogPresenter;
+
+
+# direct methods
+.method public constructor <init>(Lcom/kwai/videoeditor/compoundeffect/blur/EditorFilterBlurDialogPresenter;)V
+    .locals 0
+
+    iput-object p1, p0, Lcom/kwai/videoeditor/compoundeffect/blur/EditorFilterBlurDialogPresenter$header$2;->this$0:Lcom/kwai/videoeditor/compoundeffect/blur/EditorFilterBlurDialogPresenter;
+
+    const/4 p1, 0x0
+
+    invoke-direct {p0, p1}, Lkotlin/jvm/internal/Lambda;-><init>(I)V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final invoke()Lcom/kwai/videoeditor/widget/standard/header/TabHeader;
+    .locals 2
+
+    iget-object v0, p0, Lcom/kwai/videoeditor/compoundeffect/blur/EditorFilterBlurDialogPresenter$header$2;->this$0:Lcom/kwai/videoeditor/compoundeffect/blur/EditorFilterBlurDialogPresenter;
+
+    sget v1, Lcom/kwai/videoeditor/R$id;->compound_effect_header:I
+
+    invoke-static {v0, v1}, Lcom/kwai/videoeditor/compoundeffect/blur/EditorFilterBlurDialogPresenter;->W3(Lcom/kwai/videoeditor/compoundeffect/blur/EditorFilterBlurDialogPresenter;I)Landroid/view/View;
+
+    move-result-object v0
+
+    check-cast v0, Lcom/kwai/videoeditor/widget/standard/header/TabHeader;
+
+    return-object v0
+.end method
+
+.method public bridge synthetic invoke()Ljava/lang/Object;
+    .locals 1
+
+    invoke-virtual {p0}, Lcom/kwai/videoeditor/compoundeffect/blur/EditorFilterBlurDialogPresenter$header$2;->invoke()Lcom/kwai/videoeditor/widget/standard/header/TabHeader;
+
+    move-result-object v0
+
+    return-object v0
+.end method

@@ -1,0 +1,101 @@
+.class public final Lcom/bykv/vk/openvk/preload/a/d$1;
+.super Lcom/bykv/vk/openvk/preload/a/q;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lcom/bykv/vk/openvk/preload/a/d;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x1
+    name = null
+.end annotation
+
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Lcom/bykv/vk/openvk/preload/a/q<",
+        "Ljava/lang/Number;",
+        ">;"
+    }
+.end annotation
+
+
+# instance fields
+.field public synthetic a:Lcom/bykv/vk/openvk/preload/a/d;
+
+
+# direct methods
+.method public constructor <init>(Lcom/bykv/vk/openvk/preload/a/d;)V
+    .locals 0
+
+    iput-object p1, p0, Lcom/bykv/vk/openvk/preload/a/d$1;->a:Lcom/bykv/vk/openvk/preload/a/d;
+
+    invoke-direct {p0}, Lcom/bykv/vk/openvk/preload/a/q;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final synthetic a(Lcom/bykv/vk/openvk/preload/a/d/a;)Ljava/lang/Object;
+    .locals 2
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/io/IOException;
+        }
+    .end annotation
+
+    invoke-virtual {p1}, Lcom/bykv/vk/openvk/preload/a/d/a;->f()Lcom/bykv/vk/openvk/preload/a/d/b;
+
+    move-result-object v0
+
+    sget-object v1, Lcom/bykv/vk/openvk/preload/a/d/b;->i:Lcom/bykv/vk/openvk/preload/a/d/b;
+
+    if-ne v0, v1, :cond_0
+
+    invoke-virtual {p1}, Lcom/bykv/vk/openvk/preload/a/d/a;->j()V
+
+    const/4 p1, 0x0
+
+    return-object p1
+
+    :cond_0
+    invoke-virtual {p1}, Lcom/bykv/vk/openvk/preload/a/d/a;->k()D
+
+    move-result-wide v0
+
+    invoke-static {v0, v1}, Ljava/lang/Double;->valueOf(D)Ljava/lang/Double;
+
+    move-result-object p1
+
+    return-object p1
+.end method
+
+.method public final synthetic a(Lcom/bykv/vk/openvk/preload/a/d/c;Ljava/lang/Object;)V
+    .locals 2
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/io/IOException;
+        }
+    .end annotation
+
+    check-cast p2, Ljava/lang/Number;
+
+    if-nez p2, :cond_0
+
+    invoke-virtual {p1}, Lcom/bykv/vk/openvk/preload/a/d/c;->h()Lcom/bykv/vk/openvk/preload/a/d/c;
+
+    return-void
+
+    :cond_0
+    invoke-virtual {p2}, Ljava/lang/Number;->doubleValue()D
+
+    move-result-wide v0
+
+    invoke-static {v0, v1}, Lcom/bykv/vk/openvk/preload/a/d;->a(D)V
+
+    invoke-virtual {p1, p2}, Lcom/bykv/vk/openvk/preload/a/d/c;->a(Ljava/lang/Number;)Lcom/bykv/vk/openvk/preload/a/d/c;
+
+    return-void
+.end method

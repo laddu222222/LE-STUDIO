@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+        <LinearLayout android:orientation="vertical" android:id="@id/search_input_layout" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <LinearLayout android:orientation="horizontal" android:id="@id/ll_input_container" android:background="@drawable/editor_pop_window_top_bar_new" android:focusable="true" android:focusableInTouchMode="true" android:layout_width="match_parent" android:layout_height="@dimen/edit_pop_window_material_input_height" android:minHeight="@dimen/dp_34">
+                <ImageView android:layout_gravity="center_vertical" android:id="@id/cancel_btn" android:visibility="visible" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginTop="@dimen/dp_3" android:src="@drawable/ky_common_navigation_back" android:layout_marginStart="@dimen/dp_16" />
+                <com.kwai.videoeditor.widget.SearchInputView android:id="@id/material_search_input" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_10" android:layout_marginBottom="@dimen/dp_4" android:layout_weight="1.0" android:layout_marginStart="@dimen/dp_16" />
+                <TextView android:textSize="@dimen/sp_13" android:textColor="@color/ky_cs_common_text_white_1" android:layout_gravity="center_vertical" android:id="@id/search_btn" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_16" android:layout_marginTop="@dimen/dp_3" android:layout_marginRight="@dimen/dp_16" android:text="@string/search" android:layout_marginHorizontal="@dimen/dp_16" />
+                <ImageView android:layout_gravity="center_vertical" android:id="@id/confirm_btn" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginLeft="@dimen/dp_16" android:layout_marginTop="@dimen/dp_3" android:layout_marginRight="@dimen/dp_16" android:src="@drawable/ky_editor_popup_done" android:layout_marginHorizontal="@dimen/dp_16" />
+            </LinearLayout>
+            <LinearLayout android:orientation="vertical" android:id="@id/material_hot_word_container" android:layout_width="match_parent" android:layout_height="wrap_content">
+                <TextView android:textSize="13.0sp" android:textColor="@color/white" android:id="@id/hot_word_list_hint" android:paddingLeft="@dimen/dp_16" android:paddingRight="@dimen/dp_16" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_16" android:text="@string/sticker_hot_key_words" android:paddingHorizontal="@dimen/dp_16" />
+                <com.kwai.videoeditor.widget.standard.EdgeTransparentView android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_10" android:layout_marginBottom="@dimen/dp_16" app:edge_position="left|right">
+                    <androidx.recyclerview.widget.RecyclerView android:id="@id/hot_word_list" android:paddingLeft="@dimen/dp_16" android:paddingRight="@dimen/dp_16" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="match_parent" android:nestedScrollingEnabled="false" android:paddingHorizontal="@dimen/dp_16" />
+                </com.kwai.videoeditor.widget.standard.EdgeTransparentView>
+            </LinearLayout>
+        </LinearLayout>
+        <FrameLayout android:id="@id/material_search_layout" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent">
+            <com.kwai.videoeditor.widget.standard.KYPageSlidingTabStrip android:id="@id/search_result_tab_layout" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" style="@style/white_tab_style_cover_template" />
+            <View android:id="@id/divider_view" android:background="@color/edit_pop_window_top_bar_divide_line" android:layout_width="match_parent" android:layout_height="@dimen/dp_0_5" android:layout_marginTop="@dimen/dp_44" />
+            <androidx.viewpager2.widget.ViewPager2 android:id="@id/search_result_view_pager" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_47" />
+            <include android:id="@id/search_result_no_net_layout" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_16" layout="@layout/common_page_list_no_net_no_icon_layout" />
+            <include android:id="@id/search_result_loading_animation" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/loading_animation_layout" />
+        </FrameLayout>
+    </LinearLayout>
+    <View android:id="@id/keyboard_container" android:layout_width="match_parent" android:layout_height="@dimen/dp_174" />
+</FrameLayout>

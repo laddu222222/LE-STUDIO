@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:id="@id/waiting_card_root" android:clickable="false" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:fresco="http://schemas.android.com/apk/res-auto">
+    <View android:id="@id/background_overlay" android:background="@drawable/bg_waiting_card_overlay" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/loading_container" android:padding="16.0dp" android:layout_width="match_parent" android:layout_height="match_parent">
+        <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center" android:id="@id/loading_animation" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="@dimen/dp_70" android:minHeight="@dimen/dp_70" fresco:actualImageScaleType="centerCrop" />
+        <TextView android:textSize="14.0sp" android:textStyle="bold" android:textColor="@color/white" android:id="@id/loading_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12.0dp" android:text="@string/sales_video_generating_0_percent" />
+        <TextSwitcher android:textSize="11.0sp" android:textColor="#999999" android:gravity="center" android:id="@id/description_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8.0dp" android:text="@string/showing_final_video" android:inAnimation="@android:anim/fade_in" android:outAnimation="@android:anim/fade_out" android:lineSpacingMultiplier="1.2" />
+        <TextView android:textSize="13.0sp" android:textStyle="bold" android:textColor="#ffffff" android:gravity="center" android:layout_gravity="center" android:id="@id/view_later_btn" android:background="@drawable/ky_common_bg_rounded_button" android:paddingLeft="@dimen/dp_12" android:paddingRight="@dimen/dp_12" android:focusable="true" android:visibility="gone" android:clickable="true" android:layout_width="wrap_content" android:layout_height="@dimen/dp_44" android:layout_marginTop="12.0dp" android:minWidth="@dimen/dp_96" android:text="@string/view_later" />
+    </LinearLayout>
+    <View android:id="@id/mask_view" android:background="#000000" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" android:alpha="0.3" />
+</RelativeLayout>

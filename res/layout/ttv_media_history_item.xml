@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_gravity="center" android:id="@id/root_view" android:clipChildren="false" android:layout_width="@dimen/dp_56" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:fresco="http://schemas.android.com/apk/res-auto">
+    <androidx.appcompat.widget.LinearLayoutCompat android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <com.kwai.videoeditor.widget.SquareRelativeLayout android:id="@id/square_layout" android:layout_width="match_parent" android:layout_height="match_parent">
+            <androidx.cardview.widget.CardView android:id="@id/card_view" android:padding="0.0dp" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="@dimen/dp_4" android:elevation="0.0dp" fresco:cardBackgroundColor="@color/transparent" fresco:cardCornerRadius="@dimen/dp_8" fresco:cardElevation="0.0dp">
+                <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/img_cover" android:layout_width="match_parent" android:layout_height="match_parent" fresco:failureImage="@drawable/item_image_error" />
+            </androidx.cardview.widget.CardView>
+            <ImageView android:id="@id/iv_icon_play" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/icon_tts_play" android:layout_centerInParent="true" />
+            <View android:layout_gravity="center" android:id="@id/border_view" android:background="@drawable/border_material" android:layout_width="match_parent" android:layout_height="match_parent" android:alpha="0.0" />
+        </com.kwai.videoeditor.widget.SquareRelativeLayout>
+        <com.kwai.videoeditor.widget.standard.EdgeTransparentView android:id="@id/marquee_edge" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_4" android:layout_marginTop="@dimen/dp_4" android:layout_marginRight="@dimen/dp_4" android:layout_marginHorizontal="@dimen/dp_4" fresco:edge_position="right" fresco:edge_width="0.0dp">
+            <com.kwai.videoeditor.widget.standard.textview.AutoMarqueeTextView android:textSize="@dimen/sp_10" android:textColor="@color/white40" android:gravity="center" android:id="@id/marquee_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:lines="1" />
+        </com.kwai.videoeditor.widget.standard.EdgeTransparentView>
+    </androidx.appcompat.widget.LinearLayoutCompat>
+</FrameLayout>

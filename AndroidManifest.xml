@@ -1,0 +1,819 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:compileSdkVersion="34" android:compileSdkVersionCodename="14" package="com.kwai.editor" platformBuildVersionCode="34" platformBuildVersionName="14">
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:maxSdkVersion="32" android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+    <uses-permission android:maxSdkVersion="32" android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
+    <queries>
+        <package android:name="com.facebook.katana"/>
+        <package android:name="com.facebook.orca"/>
+        <package android:name="com.kwai.bulldog"/>
+        <package android:name="com.kwai.video"/>
+        <package android:name="com.kwai.kuaishou.video.live"/>
+        <package android:name="com.smile.gifmaker"/>
+        <package android:name="com.kuaishou.nebula"/>
+        <provider android:authorities="com.facebook.katana.provider.PlatformProvider"/>
+        <package android:name="com.sec.android.app.samsungapps"/>
+        <package android:name="zte.com.market"/>
+        <package android:name="com.yulong.android.coolmart"/>
+        <package android:name="com.heytap.market"/>
+        <package android:name="com.oppo.market"/>
+        <package android:name="com.lenovo.leos.appstore"/>
+        <package android:name="com.lenovo.leos.appstore.pad"/>
+        <package android:name="com.huawei.appmarket"/>
+        <package android:name="com.hihonor.mediadatacenter"/>
+        <package android:name="com.coloros.gallery3d"/>
+        <package android:name="com.oneplus.gallery"/>
+        <intent>
+            <action android:name="com.appsflyer.referrer.INSTALL_PROVIDER"/>
+        </intent>
+        <package android:name="com.instagram.android"/>
+        <package android:name="com.facebook.lite"/>
+        <package android:name="com.whatsapp"/>
+        <package android:name="com.tencent.mobileqq"/>
+        <package android:name="com.tencent.minihd.qq"/>
+        <package android:name="com.tencent.tim"/>
+        <package android:name="com.qzone"/>
+        <package android:name="com.tencent.mm"/>
+        <package android:name="com.xingin.xhs"/>
+        <package android:name="com.google.android.gms"/>
+        <package android:name="com.eg.android.AlipayGphone"/>
+        <package android:name="com.eg.android.AlipayGphoneRC"/>
+        <package android:name="hk.alipay.wallet"/>
+        <package android:name="cn.cyberIdentity.certification"/>
+        <intent>
+            <action android:name="com.android.vending.billing.InAppBillingService.BIND"/>
+        </intent>
+        <intent>
+            <action android:name="com.google.android.apps.play.billingtestcompanion.BillingOverrideService.BIND"/>
+        </intent>
+        <package android:name="com.android.vending"/>
+        <package android:name="com.android.creator"/>
+        <package android:name="com.mdid.msa"/>
+        <package android:name="com.samsung.android.deviceidservice"/>
+        <package android:name="com.coolpad.deviceidsupport"/>
+        <package android:name="com.heytap.openid"/>
+        <package android:name="com.huawei.hwid"/>
+        <package android:name="com.huawei.hwid.tv"/>
+        <package android:name="com.huawei.hms"/>
+        <package android:name="com.asus.msa.SupplementaryDID"/>
+        <package android:name="com.zui.deviceidservice"/>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <category android:name="android.intent.category.BROWSABLE"/>
+            <data android:scheme="https"/>
+        </intent>
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.INSERT"/>
+            <data android:mimeType="vnd.android.cursor.dir/event"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="sms"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.DIAL"/>
+            <data android:path="tel:"/>
+        </intent>
+        <intent>
+            <action android:name="androidx.browser.customtabs.CustomTabsService"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <category android:name="android.intent.category.BROWSABLE"/>
+            <data android:scheme="http"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="market"/>
+        </intent>
+        <intent>
+            <action android:name="com.applovin.am.intent.action.APPHUB_SERVICE"/>
+        </intent>
+        <package android:name="com.coloros.ocs.opencapabilityservice"/>
+        <package android:name="com.oplus.ocs"/>
+        <package android:name="com.xianyu.gaotong"/>
+        <package android:name="virtual.camera.app"/>
+        <package android:name="com.example.vcam"/>
+        <package android:name="com.wangyiheng.vcamsx"/>
+        <package android:name="com.telegram.a1064"/>
+        <package android:name="com.pedia.vcamsx"/>
+        <package android:name="com.paint.yssh"/>
+        <package android:name="com.youdao.youdaomath"/>
+        <package android:name="com.yztc.studio.plugin"/>
+        <package android:name="com.variable.apkhook"/>
+        <package android:name="cn.porsche.app"/>
+        <package android:name="com.tsng.hidemyapplist"/>
+        <package android:name="me.weishu.kernelsu"/>
+        <package android:name="com.topjohnwu.magisk"/>
+        <package android:name="me.bmax.apatch"/>
+        <package android:name="io.github.huskydg.magisk"/>
+        <package android:name="com.rifsxd.ksunext"/>
+        <package android:name="com.sukisu.ultra"/>
+        <package android:name="me.garfieldhan.apatch.next"/>
+        <package android:name="icu.nullptr.nativetest"/>
+        <package android:name="io.github.vvb2060.mahoshojo"/>
+        <package android:name="com.byxiaorun.detector"/>
+        <package android:name="com.netease.cloudmusic"/>
+        <package android:name="com.andorid.music"/>
+        <package android:name="com.android.music"/>
+        <package android:name="com.kugou.android"/>
+        <intent>
+            <action android:name="android.intent.action.MAIN"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+        </intent>
+        <intent>
+            <action android:name="*"/>
+            <data android:scheme="tbopen"/>
+        </intent>
+        <package android:name="hk.alipay.walletRC"/>
+    </queries>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.CAPTURE_VIDEO_OUTPUT"/>
+    <uses-permission android:name="android.permission.RECORD_VIDEO"/>
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-feature android:name="android.hardware.camera"/>
+    <uses-permission android:name="android.permission.READ_LOGS"/>
+    <uses-permission android:name="android.permission.REORDER_TASKS"/>
+    <uses-permission android:name="android.permission.DEVICE_POWER"/>
+    <uses-permission android:name="android.permission.BLUETOOTH"/>
+    <uses-permission android:name="android.permission.WRITE_CALENDAR"/>
+    <uses-permission android:name="android.permission.GET_TASKS"/>
+    <uses-permission android:name="MediaStore.Images.Media.INTERNAL_CONTENT_URI"/>
+    <uses-permission android:name="MediaStore.Images.Media.EXTERNAL_CONTENT_URI"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="android.permission.RAISED_THREAD_PRIORITY"/>
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/>
+    <uses-permission android:name="android.permission.MOUNT_UNMOUNT_FILESYSTEMS"/>
+    <permission android:name="com.kwai.editor.openadsdk.permission.TT_PANGOLIN" android:protectionLevel="signature"/>
+    <uses-permission android:name="com.kwai.editor.openadsdk.permission.TT_PANGOLIN"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+    <uses-permission android:name="com.huawei.appmarket.service.commondata.permission.GET_COMMON_DATA"/>
+    <uses-permission android:name="android.permission.NFC"/>
+    <permission android:name="com.kwai.editor.permission.KUIKLY_NOTIFY" android:protectionLevel="signature"/>
+    <uses-permission android:name="com.kwai.editor.permission.KUIKLY_NOTIFY"/>
+    <uses-permission android:name="com.kwai.editor.KWAI_LINK_PERMISSION_BROADCAST"/>
+    <permission android:name="com.kwai.editor.KWAI_LINK_PERMISSION_BROADCAST" android:protectionLevel="signature"/>
+    <uses-permission android:name="com.kwai.editor.PERMISSION_UPDATE_SDK_CONFIG"/>
+    <permission android:name="com.kwai.editor.PERMISSION_UPDATE_SDK_CONFIG" android:protectionLevel="signature"/>
+    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE"/>
+    <uses-permission android:name="com.asus.msa.SupplementaryDID.ACCESS"/>
+    <uses-permission android:name="freemme.permission.msa"/>
+    <permission android:name="com.kwai.editor.refreshToken.ALLOW_RECEIVED" android:protectionLevel="signature"/>
+    <uses-permission android:name="com.kwai.editor.refreshToken.ALLOW_RECEIVED"/>
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+    <uses-permission android:name="android.permission.USE_FINGERPRINT"/>
+    <uses-feature android:name="android.hardware.camera.front" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera.flash" android:required="false"/>
+    <uses-feature android:name="android.hardware.screen.landscape" android:required="false"/>
+    <uses-feature android:name="android.hardware.wifi" android:required="false"/>
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+    <uses-feature android:glEsVersion="0x20000" android:required="true"/>
+    <uses-permission android:name="com.sec.android.provider.badge.permission.READ"/>
+    <uses-permission android:name="com.sec.android.provider.badge.permission.WRITE"/>
+    <uses-permission android:name="com.htc.launcher.permission.READ_SETTINGS"/>
+    <uses-permission android:name="com.htc.launcher.permission.UPDATE_SHORTCUT"/>
+    <uses-permission android:name="com.sonyericsson.home.permission.BROADCAST_BADGE"/>
+    <uses-permission android:name="com.sonymobile.home.permission.PROVIDER_INSERT_BADGE"/>
+    <uses-permission android:name="com.anddoes.launcher.permission.UPDATE_COUNT"/>
+    <uses-permission android:name="com.majeur.launcher.permission.UPDATE_BADGE"/>
+    <uses-permission android:name="com.huawei.android.launcher.permission.CHANGE_BADGE"/>
+    <uses-permission android:name="com.huawei.android.launcher.permission.READ_SETTINGS"/>
+    <uses-permission android:name="com.huawei.android.launcher.permission.WRITE_SETTINGS"/>
+    <uses-permission android:name="android.permission.READ_APP_BADGE"/>
+    <uses-permission android:name="com.oppo.launcher.permission.READ_SETTINGS"/>
+    <uses-permission android:name="com.oppo.launcher.permission.WRITE_SETTINGS"/>
+    <uses-permission android:name="me.everything.badger.permission.BADGE_COUNT_READ"/>
+    <uses-permission android:name="me.everything.badger.permission.BADGE_COUNT_WRITE"/>
+    <application android:allowBackup="false" android:appComponentFactory="androidx.core.app.CoreComponentFactory" android:dataExtractionRules="@xml/appsflyer_data_extraction_rules" android:enableOnBackInvokedCallback="false" android:extractNativeLibs="true" android:fullBackupContent="@xml/appsflyer_backup_rules" android:icon="@mipmap/ic_launcher" android:label="@string/app_name" android:largeHeap="true" android:name="com.kwai.videoeditor.VideoEditorProxyApplication" android:networkSecurityConfig="@xml/network_security_config_release" android:preserveLegacyExternalStorage="true" android:requestLegacyExternalStorage="true" android:resizeableActivity="true" android:roundIcon="@mipmap/ic_launcher_round" android:supportsRtl="false" android:theme="@style/AppTheme">
+        <meta-data android:name="com.facebook.sdk.ApplicationId" android:value="@string/facebook_app_id"/>
+        <meta-data android:name="com.facebook.sdk.AutoLogAppEventsEnabled" android:value="false"/>
+        <meta-data android:name="com.facebook.sdk.AutoInitEnabled" android:value="false"/>
+        <meta-data android:name="com.facebook.sdk.ClientToken" android:value="@string/facebook_client_token"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize" android:exported="false" android:label="@string/app_name" android:name="com.facebook.FacebookActivity" android:theme="@style/com_facebook_activity_theme"/>
+        <activity android:exported="true" android:name="com.facebook.CustomTabActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="fb1434059834060701"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:host="cct.com.kwai.editor" android:scheme="fbconnect"/>
+            </intent-filter>
+        </activity>
+        <provider android:authorities="com.facebook.app.FacebookContentProvider1434059834060701" android:exported="true" android:name="com.facebook.FacebookContentProvider"/>
+        <service android:exported="false" android:name="com.kwai.video.push.KwaiFirebaseMessagingService">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT"/>
+            </intent-filter>
+        </service>
+        <provider android:authorities="com.spark.shine.kyfileprovider" android:exported="false" android:grantUriPermissions="true" android:name="com.kwai.videoeditor.provider.KYFileProvider">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/>
+        </provider>
+        <receiver android:exported="true" android:name="com.kwai.yoda.hybrid.NetworkConnectChangedReceiver">
+            <intent-filter android:priority="100">
+                <action android:name="android.net.wifi.STATE_CHANGE"/>
+            </intent-filter>
+        </receiver>
+        <meta-data android:name="asset_statements" android:resource="@string/asset_statements"/>
+        <meta-data android:name="EasyGoClient" android:value="true"/>
+        <meta-data android:name="Mob-Https" android:value="yes"/>
+        <meta-data android:name="android.supports_size_changes" android:value="true"/>
+        <meta-data android:name="miui.supportAppContinuity" android:value="true"/>
+        <meta-data android:name="LandscapeForPad" android:value="true"/>
+        <provider android:authorities="com.kwai.editor.fileprovider" android:exported="false" android:grantUriPermissions="true" android:name="androidx.core.content.FileProvider">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/>
+        </provider>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.activity.NewSplashActivity" android:screenOrientation="portrait" android:theme="@style/NewSplashTheme"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.activity.splash.operation.OperationSplashActivity" android:screenOrientation="portrait" android:theme="@style/SplashTheme"/>
+        <activity android:configChanges="keyboardHidden|orientation" android:exported="false" android:label="@string/app_name" android:launchMode="singleTop" android:name="com.kwai.videoeditor.commercialization.splash.GeneralAdSplashActivity" android:screenOrientation="portrait" android:theme="@style/BaiduAdSplashTheme"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize" android:enabled="true" android:exported="true" android:icon="@mipmap/ic_launcher" android:launchMode="singleTop" android:name="com.kwai.videoeditor.activity.MainActivity" android:roundIcon="@mipmap/ic_launcher" android:screenOrientation="portrait" android:taskAffinity="com.kwai.editor" android:theme="@style/KwaiYingMainTheme">
+            <intent-filter>
+                <action android:name="douyin.callback.action"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_vip" android:name="com.kwai.videoeditor.icon.MainActivityAlias1" android:roundIcon="@mipmap/ic_launcher_vip" android:targetActivity="com.kwai.videoeditor.activity.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_red_dot" android:name="com.kwai.videoeditor.activity.MainActivityAlias" android:roundIcon="@mipmap/ic_launcher_red_dot" android:targetActivity="com.kwai.videoeditor.activity.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:hardwareAccelerated="true" android:name="com.kwai.videoeditor.userprofile.UserInfoSettingActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:hardwareAccelerated="true" android:name="com.kwai.videoeditor.screenrecord.EmptyActivity" android:noHistory="true" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:hardwareAccelerated="true" android:name="com.kwai.videoeditor.userprofile.login.LoginActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:hardwareAccelerated="true" android:name="com.kwai.videoeditor.userprofile.login.ChangeNameActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:hardwareAccelerated="true" android:name="com.kwai.videoeditor.userprofile.AccountManageActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:hardwareAccelerated="true" android:name="com.kwai.videoeditor.userprofile.BindPhoneActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:hardwareAccelerated="true" android:name="com.kwai.videoeditor.userprofile.VerifyPhoneActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:hardwareAccelerated="true" android:name="com.kwai.videoeditor.userprofile.AvatarModifyActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:excludeFromRecents="true" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.screenrecord.ScreenRecordActivity" android:screenOrientation="portrait" android:taskAffinity=".recordProxy" android:theme="@style/Theme.FullScreen.screenRecord" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.screenrecord.ImportRecordVideoDialogActivity" android:theme="@style/fresco_dialog_style" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:excludeFromRecents="true" android:exported="false" android:launchMode="singleInstance" android:name="com.kwai.videoeditor.screenrecord.ScreenRecordProxyActivity" android:theme="@style/OnePixelActivity" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.mvpPresenter.mainPresenter.aiPersonalAvatar.create.AiPersonalAvatarMainActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.cover.activity.CoverEditorActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreenEditor" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="true" android:launchMode="singleTask" android:name="com.kwai.videoeditor.activity.RouterActivity" android:theme="@style/RouterActivityThemeTranslucent">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <action android:name="com.kwai.videoeditor.activity.RouterActivity"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:host="edit" android:scheme="kwaiying"/>
+                <data android:host="web" android:scheme="kwaiying"/>
+                <data android:host="draft_home" android:scheme="kwaiying"/>
+                <data android:host="krn" android:scheme="kwaiying"/>
+                <data android:host="krn_dialog" android:scheme="kwaiying"/>
+                <data android:host="pick" android:scheme="kwaiying"/>
+                <data android:host="ttv" android:scheme="kwaiying"/>
+                <data android:host="oneclip" android:scheme="kwaiying"/>
+                <data android:host="one_step" android:scheme="kwaiying"/>
+                <data android:host="musicmv" android:scheme="kwaiying"/>
+                <data android:host="main" android:scheme="kwaiying"/>
+                <data android:host="mv" android:scheme="kwaiying"/>
+                <data android:host="textvideo" android:scheme="kwaiying"/>
+                <data android:host="camera" android:scheme="kwaiying"/>
+                <data android:host="discovery" android:scheme="kwaiying"/>
+                <data android:host="my_favorites_page" android:scheme="kwaiying"/>
+                <data android:host="setting" android:scheme="kwaiying"/>
+                <data android:host="language_setting" android:scheme="kwaiying"/>
+                <data android:host="popular" android:scheme="kwaiying"/>
+                <data android:host="profile" android:scheme="kwaiying"/>
+                <data android:host="create" android:scheme="kwaiying"/>
+                <data android:host="profile_other" android:scheme="kwaiying"/>
+                <data android:host="feedback" android:scheme="kwaiying"/>
+                <data android:host="service_center" android:scheme="kwaiying"/>
+                <data android:host="creator" android:scheme="kwaiying"/>
+                <data android:host="test" android:scheme="kwaiying"/>
+                <data android:host="collection" android:scheme="kwaiying"/>
+                <data android:host="login" android:scheme="kwaiying"/>
+                <data android:host="template_server" android:scheme="kwaiying"/>
+                <data android:host="vega_gallery" android:scheme="kwaiying"/>
+                <data android:host="my_template" android:scheme="kwaiying"/>
+                <data android:host="music_collection" android:scheme="kwaiying"/>
+                <data android:host="relay_edit" android:scheme="kwaiying1024"/>
+                <data android:host="relay_edit" android:scheme="kwaiying1025"/>
+                <data android:host="similar_template" android:scheme="kwaiying"/>
+                <data android:host="screencast" android:scheme="kwaiying"/>
+                <data android:host="gamemv" android:scheme="kwaiying"/>
+                <data android:host="search_input" android:scheme="kwaiying"/>
+                <data android:host="music_extract_audio" android:scheme="kwaiying"/>
+                <data android:host="open_web_activity" android:scheme="kwaiying"/>
+                <data android:host="report_out_side" android:scheme="kwaiying"/>
+                <data android:host="picture_editor" android:scheme="kwaiying"/>
+                <data android:host="open-socket" android:scheme="kstool"/>
+                <data android:host="ai_video_cut" android:scheme="kwaiying"/>
+                <data android:host="costume_film_preview" android:scheme="kwaiying"/>
+                <data android:host="*" android:scheme="kwaiying"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="video/*"/>
+                <data android:mimeType="image/*"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="video/*"/>
+                <data android:mimeType="image/*"/>
+            </intent-filter>
+        </activity>
+        <activity android:exported="true" android:name="com.kwai.videoeditor.activity.AppLinkRouterActivity" android:theme="@style/RouterActivityTheme">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:host="ky.ksurl.cn" android:scheme="https"/>
+                <data android:scheme="http"/>
+            </intent-filter>
+        </activity>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:hardwareAccelerated="true" android:name="com.kwai.videoeditor.activity.WebActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:hardwareAccelerated="true" android:name="com.kwai.videoeditor.activity.WebActivity$WebFullActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreenTranslucent" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:hardwareAccelerated="true" android:multiprocess="true" android:name="com.kwai.videoeditor.activity.EditorCourseActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.activity.PhotoPickPreviewActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.activity.MainRouteActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Transparent"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.music.NewMusicActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.materialCreator.activity.LocalMusicSelectionActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.materialCreator.activity.MaterialConfigActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustPan"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.materialCreator.activity.MaterialConfigCoverEditActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.activity.SettingActivity" android:screenOrientation="portrait" android:theme="@style/SettingStatusBarTheme"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.support.freespace.strategy.manualclean.ManualCacheCleanActivity" android:screenOrientation="portrait" android:theme="@style/SettingStatusBarTheme"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.support.freespace.strategy.manualclean.DraftPreviewActivity" android:screenOrientation="portrait" android:theme="@style/SettingStatusBarTheme"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.support.freespace.strategy.manualclean.ManualCacheCleanDraftActivity" android:screenOrientation="portrait" android:theme="@style/SettingStatusBarTheme"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.support.freespace.strategy.manualclean.RecycleBinCacheManageActivity" android:screenOrientation="portrait" android:theme="@style/SettingStatusBarTheme"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.draftbox.RecycleBinManageActivity" android:screenOrientation="portrait" android:theme="@style/SettingStatusBarTheme"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize" android:exported="false" android:name="com.kwai.videoeditor.homepage.AllDraftActivity" android:screenOrientation="portrait" android:theme="@style/SettingStatusBarTheme"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.video.ui.VideoEditorAboutActivity" android:screenOrientation="portrait" android:theme="@style/SettingStatusBarTheme"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.video.ui.LanguageSettingActivity" android:screenOrientation="portrait" android:theme="@style/SettingStatusBarTheme"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.activity.MainPreviewActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreenEditor"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:excludeFromRecents="true" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.vega.slideplay.picture.PictureFullScreenActivity" android:theme="@style/FullScreenActivityTheme"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.setting.activity.LogReportActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.textToVideo.textvideo.activity.TextVideoPickerActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.textToVideo.textvideo.activity.TextVideoPickerPreviewActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.vega.album.VegaMediaPickActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega" android:windowSoftInputMode="adjustPan"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.vega.album.VegaAlbumMaterialActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega" android:windowSoftInputMode="adjustPan"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.vega.oneshot.refactor.VegaNewOneStepActivity" android:screenOrientation="portrait" android:theme="@style/Theme.AI" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.vega.aiplay.AiPlayPreviewActivity" android:screenOrientation="portrait" android:theme="@style/Theme.AI" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.vega.aidraw.preview.AiDrawPreviewActivity" android:screenOrientation="portrait" android:theme="@style/Theme.AI" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.vega.aiillusion.AiIllusionPreviewActivity" android:screenOrientation="portrait" android:theme="@style/Theme.AI" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.vega.aicamera.AiCameraPreviewActivity" android:screenOrientation="portrait" android:theme="@style/Theme.AI" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.vega.aimultitext.AiMultiTextPreviewActivity" android:screenOrientation="portrait" android:theme="@style/Theme.AI" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.vega.aidress.AiDressingPreviewActivity" android:screenOrientation="portrait" android:theme="@style/Theme.AI" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.vega.aiplay.TextToPicturePreviewActivity" android:screenOrientation="portrait" android:theme="@style/Theme.AI" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.musicMv.activity.MusicMvPreviewActivity" android:screenOrientation="portrait" android:theme="@style/MusicMvActivityTheme" android:windowSoftInputMode="adjustNothing|stateHidden"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.musicMv.activity.MusicMvEditActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega" android:windowSoftInputMode="adjustNothing|stateHidden"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.musicMv.activity.MusicMvAlbumSelectionActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega" android:windowSoftInputMode="adjustNothing|stateHidden"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.musicMv.activity.v2.MusicMvPreviewActivity" android:screenOrientation="portrait" android:theme="@style/MusicMvActivityTheme" android:windowSoftInputMode="adjustNothing|stateHidden"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.musicMv.activity.v2.MusicMvEditActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega" android:windowSoftInputMode="adjustNothing|stateHidden"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.musicMv.activity.v2.MusicMvAlbumSelectionActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega" android:windowSoftInputMode="adjustNothing|stateHidden"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.vega.album.VegaMediaReplaceActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustPan"/>
+        <activity android:exported="false" android:name="com.kwai.videoeditor.camera.complete.CameraMvCompleteActivity" android:screenOrientation="portrait" android:theme="@style/Theme.Transparent.FullScreen"/>
+        <activity android:exported="false" android:name="com.kwai.videoeditor.camera.complete.CameraCompleteActivity" android:screenOrientation="portrait" android:theme="@style/Theme.Transparent.FullScreen"/>
+        <receiver android:enabled="true" android:exported="false" android:name="com.xiaomi.push.service.receivers.NetworkStatusReceiver"/>
+        <receiver android:exported="false" android:name="com.kwai.chat.kwailink.receiver.AlarmReceiver" android:process=":messagesdk">
+            <intent-filter>
+                <action android:name="com.kwai.chat.kwailink.heartbeat"/>
+            </intent-filter>
+        </receiver>
+        <activity android:exported="false" android:launchMode="standard" android:name="com.kwai.videoeditor.support.crop.FrameCropActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize" android:exported="false" android:multiprocess="true" android:name="com.kwai.videoeditor.support.album.StartCreateActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:multiprocess="true" android:name="com.kwai.videoeditor.activity.SingleCameraActivity" android:screenOrientation="portrait" android:theme="@style/Theme.Transparent.FullScreen" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:exported="false" android:name="com.kwai.videoeditor.utils.marketing.MarketingVideoRouterActivity" android:screenOrientation="portrait" android:theme="@style/RouterTranslucent" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:name="com.kwai.videoeditor.support.album.KrnMaterialCenterPreviewActivity" android:screenOrientation="portrait" android:theme="@style/Theme.Transparent.FullScreen" android:windowSoftInputMode="adjustNothing"/>
+        <service android:enabled="true" android:exported="false" android:name="com.kwai.videoeditor.mediapreprocess.transcode.service.TransCodeService"/>
+        <service android:enabled="true" android:exported="false" android:name="com.kwai.videoeditor.mvpPresenter.preSynthesize.manager.PreSynthesisCacheService"/>
+        <service android:enabled="true" android:exported="false" android:name="com.kwai.videoeditor.support.freespace.services.SqlWriteService"/>
+        <activity android:exported="false" android:name="com.kwai.videoeditor.activity.SparkEditActivity" android:screenOrientation="portrait" android:theme="@style/Theme.Transparent.FullScreen"/>
+        <activity android:exported="false" android:name="com.kwai.videoeditor.activity.SparkExportActivity" android:screenOrientation="portrait" android:theme="@style/Theme.Transparent.FullScreen"/>
+        <activity android:exported="false" android:name="com.kwai.videoeditor.pictureeditor.encode.activity.PictureTemplateEditActivity" android:screenOrientation="portrait" android:theme="@style/Theme.Transparent.FullScreen"/>
+        <activity android:exported="false" android:name="com.kwai.videoeditor.pictureeditor.encode.activity.PictureTemplateExportActivity" android:screenOrientation="portrait" android:theme="@style/Theme.Transparent.FullScreen"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.activity.SparkListActivity" android:screenOrientation="portrait"/>
+        <activity android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.vega.slideplay.SlidePlayActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega" android:windowSoftInputMode="adjustResize"/>
+        <activity android:exported="false" android:launchMode="standard" android:name="com.kwai.videoeditor.vega.slideplay.v2.activity.SlidePlayActivityV2" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:exported="false" android:launchMode="standard" android:name="com.kwai.videoeditor.vega.slideplay.v2.activity.SlidePlayActivityV2$SlidePlayTransparentActivityV2" android:screenOrientation="portrait" android:theme="@style/Theme.FullTransparentScreen.Vega" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.vega.visitor.activity.VSlidePlayActivityV2" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.vega.preview.NewSparkPreviewActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.pictureeditor.editor.PictureDraftEditorActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.pictureeditor.template.activity.PictureTemplatePickActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustPan"/>
+        <activity android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.vega.materials.newEdit.NewMaterialEditActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega"/>
+        <activity android:exported="false" android:name="com.kwai.videoeditor.vega.slideplay.SinglePlayActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega"/>
+        <activity android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.vega.purchase.PurchaseTemplateDraftActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:hardwareAccelerated="true" android:name="com.kwai.videoeditor.activity.ModifyNickNameActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustResize"/>
+        <activity android:exported="false" android:name="com.kwai.videoeditor.vega.profile.ProfileActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.vega.search.TemplateSearchActivity" android:screenOrientation="portrait" android:theme="@style/Theme.TransparentFullScreen"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|uiMode|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.vega.search.MarketTemplateSearchActivity" android:screenOrientation="portrait" android:theme="@style/Theme.TransparentFullScreen"/>
+        <activity android:exported="false" android:name="com.kwai.videoeditor.activity.WebPrivacyActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen"/>
+        <activity android:exported="false" android:name="com.kwai.videoeditor.textToVideo.textvideo.activity.TextVideoActivityV2" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="stateAlwaysHidden|adjustPan"/>
+        <activity android:exported="false" android:name="com.kwai.videoeditor.textToVideo.textvideo.activity.TextLineEditActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustResize"/>
+        <activity android:exported="false" android:name="com.kwai.videoeditor.textToVideo.textvideo.activity.TextVideoCoverEditActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustResize"/>
+        <activity android:exported="false" android:name="com.kwai.videoeditor.textToVideo.textvideo.activity.TextVideoTrailerEditActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustResize"/>
+        <activity android:exported="false" android:multiprocess="true" android:name="com.kwai.videoeditor.support.crop.material.MediaCropActivity" android:screenOrientation="portrait" android:theme="@style/KwaiYingMainTheme" android:windowSoftInputMode="adjustResize"/>
+        <activity android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.vega.slideplay.SecondShareSlidePlayActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega"/>
+        <service android:enabled="true" android:exported="false" android:name="com.kwai.videoeditor.service.AppUpgradeAdvanceService"/>
+        <activity android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.vega.similar.activity.SimilarMusicTemplateActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega"/>
+        <activity android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.vega.similar.activity.TemplateWorkActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega"/>
+        <activity android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.vega.similar.activity.SimilarTypeTemplateActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega"/>
+        <activity android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.vega.similar.activity.TemplateFilterActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega"/>
+        <activity android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.tabSelected.TabSelectedActivity" android:screenOrientation="portrait" android:theme="@style/KwaiYingMainThemeTab"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="true" android:launchMode="singleTask" android:name="com.yxcorp.gateway.pay.activity.WXPayEntryActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <activity-alias android:exported="true" android:name="com.kwai.videoeditor.wxapi.WXPayEntryActivity" android:targetActivity="com.yxcorp.gateway.pay.activity.WXPayEntryActivity"/>
+        <activity android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.activity.MediaRecognizeActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:name="com.kwai.krn.KrnKyActivity" android:screenOrientation="portrait" android:theme="@style/Theme.KrnFullScreen" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:name="com.kwai.krn.KrnKyActivity$KrnKyFullActivity" android:screenOrientation="portrait" android:theme="@style/Theme.KrnFullScreenTranslucent" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:exported="false" android:name="com.kwai.krn.container.KrnDialogActivity" android:theme="@style/krnContainerTranslucent" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.krn.container.TemplateKrnPageActivity" android:screenOrientation="portrait" android:theme="@style/Theme.KrnFullScreen" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:multiprocess="true" android:name="com.kwai.videoeditor.activity.CourseFullPreviewActivity" android:theme="@style/Theme.FullScreenCourse"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.activity.CoursePublishEditActivity" android:screenOrientation="portrait" android:theme="@style/CoursePublishActivityTheme"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="true" android:launchMode="singleTop" android:name="com.kwai.videoeditor.vega.aidraw.AiDrawEditActivity" android:screenOrientation="portrait" android:theme="@style/WhiteBackgroundTheme" android:windowSoftInputMode="adjustNothing"/>
+        <meta-data android:name="KWAI_APP_ID_FOR_KY" android:value="ks666251272521931708"/>
+        <meta-data android:name="KWAI_APP_STAGING_ID" android:value="ks662310624375905384"/>
+        <meta-data android:name="KWAI_APP_STAGING_SCOPE" android:value="user_info,following,user_music_collection"/>
+        <service android:enabled="true" android:exported="false" android:name="com.kwai.video.push.PushService" android:process=":push_v3"/>
+        <service android:enabled="true" android:exported="false" android:name="com.kwai.videoeditor.service.RemoteExportService" android:process=":remote_export"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="true" android:name="com.yxcorp.gateway.pay.activity.UriRouterActivity" android:screenOrientation="behind" android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:host="kspay" android:path="/agreement/alipay" android:scheme="kwaiying"/>
+            </intent-filter>
+        </activity>
+        <activity android:exported="true" android:name="com.yxcorp.gifshow.push.oppo.OppoRouterActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.ACTION_ROUTER"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity>
+        <activity android:exported="true" android:name="com.yxcorp.gifshow.push.huawei.HuaweiPushActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.HUAWEI_PUSH"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity>
+        <provider android:authorities="com.kwai.editor.androidx-startup" android:exported="false" android:name="androidx.startup.InitializationProvider">
+            <meta-data android:name="androidx.work.WorkManagerInitializer" android:value="androidx.startup"/>
+            <meta-data android:name="androidx.lifecycle.ProcessLifecycleInitializer" android:value="androidx.startup"/>
+        </provider>
+        <activity android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.vega.materials.v2.MaterialEditActivityV2" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.activity.AIImageExpansionActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreenEditor" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.edit.main.EditorActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreenEditorNew" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.marketing.MarketingVideoActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.marketVHuman.MarketVHumanPreviewActivity" android:screenOrientation="portrait" android:theme="@style/Theme.KrnFullScreen" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:name="com.kwai.videoeditor.edit.main.EditorActivityV2" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreenEditorNew" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.edit.sections.EditorSectionsActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreenEditorNew" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.aieditor.AiEditorActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.activity.GameHighlightsEditActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreenEditor" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.activity.TrailerSetActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustPan"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.edit.textquick.VideoTextQuickEditActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreenEditor" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.edit.textquick.VideoTalkEditActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreenEditor" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.ai_emphasize.TextAITextEmphasizeActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreenEditor" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.edit.wipe.OneStepWipeActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreenEditor" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTask" android:name="com.kwai.videoeditor.material.MaterialFilterDetailActivity" android:screenOrientation="portrait" android:theme="@style/SettingStatusBarTheme" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.mvpPresenter.editorpresenter.subjectlock.SubjectLockEditActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreenEditor" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.mvpPresenter.editorpresenter.videopuzzle.VideoPuzzleActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreenEditor" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:multiprocess="true" android:name="com.kwai.videoeditor.mvpPresenter.editorpresenter.subtitle.BatchEditTextActivity" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:multiprocess="true" android:name="com.kwai.videoeditor.cloneFilter.CloneFilterVideoFrameSelectActivity" android:theme="@style/Theme.FullScreenEditor" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTask" android:name="com.kwai.videoeditor.share.DraftShareActivity" android:screenOrientation="portrait" android:theme="@style/SettingStatusBarTheme" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.matting.MattingEditActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreenEditor" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTask" android:name="com.kwai.videoeditor.qualityOptimize.manual.QualityOptimizeDiffActivity" android:screenOrientation="portrait" android:theme="@style/SettingStatusBarTheme" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.activity.EditorFullScreenPreviewActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreenEditor" android:windowSoftInputMode="adjustNothing"/>
+        <service android:name="com.kwai.videoeditor.heavy.HeavyTaskService" android:process=":heavy_task"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.litecut.LiteEditorActivity" android:screenOrientation="portrait" android:theme="@style/LiteEditorStyle" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.bodyreplace.AIBodyReplaceCaptureFrameActivity" android:screenOrientation="portrait" android:theme="@style/LiteEditorStyle" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.talkvideo.TalkVideoEditActivity" android:screenOrientation="portrait" android:theme="@style/LiteEditorStyle" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.pictureeditor.template.activity.PictureTemplateEditorActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.textToVideo.playlet.activity.CharacterLineEditActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.textToVideo.TTVAiMediaHistoryActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.textToVideo.TTVTextEditActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega" android:windowSoftInputMode="stateHidden|adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.textToVideo.teleprompter.TeleprompterDraftActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega" android:windowSoftInputMode="stateHidden|adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.textToVideo.TTVPreviewActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.textToVideo.AIGraphicNovelEditActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega" android:windowSoftInputMode="stateHidden|adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.textToVideo.aigraphic.AIGraphicNovelConfigActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega" android:windowSoftInputMode="stateHidden|adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.textToVideo.aicomic.AIComicNovelGeneratingActivity" android:screenOrientation="portrait" android:theme="@style/GenerateDialogTheme" android:windowSoftInputMode="stateHidden|adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.textToVideo.AIGenerateActivity" android:screenOrientation="portrait" android:theme="@style/GenerateDialogTheme" android:windowSoftInputMode="stateHidden|adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.textToVideo.aiText.AIGenerateTextActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega" android:windowSoftInputMode="stateHidden|adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.textToVideo.aiemotion.preview.AIEmotionPreviewActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.textToVideo.vhuman.preview.TTVVhmanPreviewActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.textToVideo.emoji.PreviewActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.textToVideo.quicksubtitle.edit.activity.QuickSubtitleTextActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.textToVideo.quicksubtitle.match.QuickSubtitleEditActivity" android:screenOrientation="portrait" android:theme="@style/QuickSubtitleEditTheme" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.textToVideo.quicksubtitle.record.AudioEditActivity" android:screenOrientation="portrait" android:theme="@style/QuickSubtitleEditTheme" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.aiProduct.ProductImageEditActivity" android:screenOrientation="portrait" android:theme="@style/FullScreenActivityThemeLight" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.marketing.v2.MarketingVideoActivityV2" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen.Vega" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.ai.dress.AiDressPreviewActivity" android:screenOrientation="portrait" android:theme="@style/Theme.AppCompat.Light.NoActionBar" android:windowSoftInputMode="adjustResize"/>
+        <service android:name="com.kwai.videoeditor.export.core.ExportService"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:excludeFromRecents="true" android:exported="false" android:launchMode="singleTask" android:name="com.kwai.videoeditor.activity.KwaiAuthProxyActivity" android:theme="@style/TransparentActivity" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:excludeFromRecents="true" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.export.publish.activity.ExportPublishActivity" android:theme="@style/FullScreenActivityTheme"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.export.newExport.base.NewExportActivity" android:screenOrientation="portrait" android:theme="@style/FullScreenActivityTheme"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.export.newExport.base.ExportPartVisibilityActivity" android:screenOrientation="portrait" android:theme="@style/FullScreenActivityTheme"/>
+        <meta-data android:name="android.max_aspect" android:value="2.4"/>
+        <meta-data android:name="android.notch_support" android:value="true"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.ktv.record.KtvActivity" android:screenOrientation="portrait" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.ktv.result.KtvResultActivity" android:screenOrientation="portrait" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.marketcover.MarketCoverEditActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.marketcover.MarketCoverResultActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.kwai.videoeditor.commercialization.apiad.base.interstitial.FullScreenInterstitialActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.kwai.videoeditor.commercialization.apiad.kyb.reware.SelfRenderRewardAdActivity" android:screenOrientation="portrait" android:theme="@style/CommercialSplashTheme"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTask" android:name="com.kwai.imageinspector.ImageInspectActivity" android:screenOrientation="portrait" android:theme="@style/Theme.FullScreen" android:windowSoftInputMode="adjustNothing"/>
+        <provider android:authorities="com.kwai.editor.skinPackContentProvider" android:exported="false" android:grantUriPermissions="true" android:name="com.kwai.videoeditor.component.skin.provider.SkinPackContentProvider"/>
+        <meta-data android:name="com.oplus.ocs.gallery.AUTH_CODE" android:value="ADBGAiEAiNKPZrL69rK6dDCXqsVSxdvVZpSuoI7UjRQk13msqnECIQCFij6iTxSkPxHxxjFrshnozgPOv+Q+SLM0YNYfKIbMqHIA3eA="/>
+        <activity android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" android:exported="false" android:name="com.kwai.framework.kcmp.KwaiKcmpActivity" android:screenOrientation="portrait">
+            <intent-filter>
+                <data android:host="kcmp" android:scheme="kwai"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <action android:name="android.intent.action.VIEW"/>
+            </intent-filter>
+        </activity>
+        <activity android:exported="false" android:name="com.kwai.videoeditor.mvpPresenter.editorpresenter.sticker.search.LoginTraslucentActivity" android:screenOrientation="behind" android:theme="@style/TranslucentTheme"/>
+        <activity android:exported="false" android:name="com.kwai.account.login.TransparentKwaiLoginActivity" android:screenOrientation="behind" android:theme="@style/TranslucentTheme"/>
+        <meta-data android:name="com.hihonor.mcs.client.appid" android:value="104412726"/>
+        <meta-data android:name="com.hihonor.mcs.client.developerid" android:value="\8550086000002483143"/>
+        <activity android:excludeFromRecents="true" android:launchMode="singleInstance" android:name="com.kwai.videoeditor.pushguide.pushsetting.TransparentActivity" android:taskAffinity="" android:theme="@style/PushSettingAnimTheme"/>
+        <activity android:excludeFromRecents="true" android:launchMode="singleTask" android:name="com.kwai.videoeditor.pushguide.pushsetting.InterHelpActivity" android:theme="@style/PushSettingAnimTheme"/>
+        <service android:enabled="true" android:exported="false" android:foregroundServiceType="mediaProjection" android:name="com.kwai.videoeditor.screenrecord.ScreenRecordService"/>
+        <meta-data android:name="QQ_APP_ID" android:value="1105907020"/>
+        <activity android:exported="false" android:launchMode="singleTask" android:name="com.tencent.tauth.AuthActivity" android:noHistory="true"/>
+        <meta-data android:name="WX_APP_ID" android:value="wxb0a1224c62ee23b3"/>
+        <activity android:exported="true" android:launchMode="singleTask" android:name="com.incubation.android.component.sharekit.sharewechat.WXEntryActivity" android:taskAffinity="com.kwai.editor" android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen"/>
+        <activity-alias android:exported="true" android:launchMode="singleTask" android:name="com.kwai.editor.wxapi.WXEntryActivity" android:targetActivity="com.incubation.android.component.sharekit.sharewechat.WXEntryActivity" android:taskAffinity="com.kwai.editor" android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen"/>
+        <meta-data android:name="XHS_APP_KEY" android:value="294677419e4e59c0103a66e17a9b2d23"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:launchMode="standard" android:name="com.incubation.android.component.sharekit.google.GoogleLoginActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:launchMode="standard" android:name="com.incubation.android.component.sharekit.google.GoogleOneTapLoginActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <activity android:configChanges="keyboardHidden|orientation" android:exported="false" android:name="com.incubation.android.component.sharekit.ShareProxyActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" android:windowSoftInputMode="stateAlwaysHidden"/>
+        <provider android:authorities="com.kwai.editor.sharekit.fileprovider" android:exported="false" android:grantUriPermissions="true" android:name="com.incubation.android.component.sharekit.util.ShareFileProvider">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/share_provider_paths"/>
+        </provider>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:name="com.kuaishou.krn.page.KrnActivity" android:screenOrientation="portrait" android:theme="@style/Theme.AppCompat.NoActionBar" android:windowSoftInputMode="stateHidden|adjustPan"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:name="com.yxcorp.gateway.pay.h5pay.activity.GatewayH5PayActivity" android:screenOrientation="behind" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:name="com.yxcorp.gateway.pay.activity.GatewayPayActivity" android:screenOrientation="behind" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:name="com.yxcorp.gateway.pay.activity.GatewayPayOrderActivity" android:screenOrientation="behind" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:name="com.yxcorp.gateway.pay.activity.GatewayPayOrderV2Activity" android:screenOrientation="behind" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:name="com.yxcorp.gateway.pay.activity.GatewayOrderPrepayActivity" android:screenOrientation="behind" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:name="com.yxcorp.gateway.pay.activity.FrontCashierOneStepActivity" android:screenOrientation="behind" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:name="com.yxcorp.gateway.pay.nativepay.BankCardInAppPay" android:screenOrientation="behind" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:name="com.yxcorp.gateway.pay.activity.FrontCashierActivity" android:screenOrientation="behind" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:name="com.yxcorp.gateway.pay.activity.AuthThirdActivity" android:screenOrientation="behind" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:name="com.yxcorp.gateway.pay.activity.WithDrawBindActivity" android:screenOrientation="behind" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:name="com.yxcorp.gateway.pay.activity.PayYodaWebViewActivity" android:screenOrientation="behind" android:theme="@style/Pay.Theme.White.WebView.Translucent" android:windowSoftInputMode="stateHidden|adjustPan"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:name="com.yxcorp.gateway.pay.activity.WechatSSOActivity" android:screenOrientation="behind" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:name="com.yxcorp.gateway.pay.activity.WechatAuthActivity" android:screenOrientation="behind" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:windowSoftInputMode="stateAlwaysHidden"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:name="com.yxcorp.gateway.pay.activity.UnionPayActivity" android:screenOrientation="behind" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:windowSoftInputMode="stateAlwaysHidden"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:name="com.yxcorp.gateway.pay.activity.WechatAuthWithdrawActivity" android:screenOrientation="behind" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <activity android:configChanges="locale|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|density|layoutDirection|fontScale" android:exported="true" android:launchMode="singleTask" android:name="com.alipay.sdk.app.AlipayResultActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="kwaipaysdk"/>
+            </intent-filter>
+        </activity>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:name="com.yxcorp.gateway.pay.activity.PayLoadingActivity" android:screenOrientation="behind" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:windowSoftInputMode="stateAlwaysHidden"/>
+        <activity android:configChanges="orientation|screenLayout|uiMode|screenSize|smallestScreenSize" android:name="com.kwai.middleware.facerecognition.FaceRecognitionActivity" android:screenOrientation="portrait" android:theme="@style/FaceRecognitionTheme"/>
+        <receiver android:exported="true" android:name="com.yxcorp.download.DownloadReceiver">
+            <intent-filter>
+                <action android:name="download.intent.action.DOWNLOAD_PAUSE"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="download.intent.action.DOWNLOAD_RESUME"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="download.intent.action.DOWNLOAD_CANCEL"/>
+            </intent-filter>
+        </receiver>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:name="com.kwai.yoda.v2.YodaWebViewActivity" android:screenOrientation="portrait" android:theme="@style/YodaAppTheme" android:windowSoftInputMode="stateHidden|adjustPan"/>
+        <service android:enabled="true" android:exported="false" android:name="com.kwai.logger.internal.LogService"/>
+        <service android:exported="true" android:name="com.kwai.chat.kwailink.service.KwaiLinkService" android:process=":messagesdk">
+            <intent-filter>
+                <action android:name="com.kwai.chat.kwailink.service.KwaiLinkService"/>
+            </intent-filter>
+        </service>
+        <service android:exported="false" android:name="com.kwai.chat.kwailink.service.NewKwaiLinkService" android:process=":messagesdk">
+            <intent-filter>
+                <action android:name="com.kwai.chat.kwailink.service.NewKwaiLinkService"/>
+            </intent-filter>
+        </service>
+        <provider android:authorities="PASSPORT_PROVIDER.com.kwai.editor" android:exported="false" android:grantUriPermissions="true" android:name="com.yxcorp.passport.PassportProvider"/>
+        <service android:enabled="true" android:name="com.baidu.location.f" android:process=":remote"/>
+        <service android:enabled="true" android:exported="false" android:name="com.kwai.kanas.services.KanasService"/>
+        <receiver android:enabled="true" android:exported="true" android:name="com.kwai.yoda.event.YodaPhoneCallReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.PHONE_STATE"/>
+            </intent-filter>
+        </receiver>
+        <service android:enabled="true" android:exported="false" android:name="com.kwai.yoda.cache.codecache.service.YodaKwService" android:process=":yodakw"/>
+        <service android:directBootAware="true" android:exported="false" android:name="com.google.firebase.components.ComponentDiscoveryService">
+            <meta-data android:name="com.google.firebase.components:com.google.firebase.crashlytics.ktx.FirebaseCrashlyticsKtxRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+            <meta-data android:name="com.google.firebase.components:com.google.firebase.messaging.ktx.FirebaseMessagingLegacyRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+            <meta-data android:name="com.google.firebase.components:com.google.firebase.perf.ktx.FirebasePerfLegacyRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+            <meta-data android:name="com.google.firebase.components:com.google.firebase.crashlytics.FirebaseCrashlyticsKtxRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+            <meta-data android:name="com.google.firebase.components:com.google.firebase.crashlytics.CrashlyticsRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+            <meta-data android:name="com.google.firebase.components:com.google.firebase.analytics.connector.internal.AnalyticsConnectorRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+            <meta-data android:name="com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingKtxRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+            <meta-data android:name="com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+            <meta-data android:name="com.google.firebase.components:com.google.firebase.perf.FirebasePerfKtxRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+            <meta-data android:name="com.google.firebase.components:com.google.firebase.perf.FirebasePerfRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+            <meta-data android:name="com.google.firebase.components:com.google.firebase.sessions.FirebaseSessionsRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+            <meta-data android:name="com.google.firebase.components:com.google.firebase.remoteconfig.FirebaseRemoteConfigKtxRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+            <meta-data android:name="com.google.firebase.components:com.google.firebase.remoteconfig.RemoteConfigRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+            <meta-data android:name="com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsKtxRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+            <meta-data android:name="com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+            <meta-data android:name="com.google.firebase.components:com.google.firebase.ktx.FirebaseCommonLegacyRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+            <meta-data android:name="com.google.firebase.components:com.google.firebase.datatransport.TransportRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+            <meta-data android:name="com.google.firebase.components:com.google.firebase.FirebaseCommonKtxRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+            <meta-data android:name="com.google.firebase.components:com.google.firebase.abt.component.AbtRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+        </service>
+        <provider android:authorities="com.kwai.editor.initialize.provider" android:exported="false" android:name="com.kwai.module.component.toast.kstoast.KSInitializationProvider"/>
+        <receiver android:exported="true" android:name="com.google.firebase.iid.FirebaseInstanceIdReceiver" android:permission="com.google.android.c2dm.permission.SEND">
+            <intent-filter>
+                <action android:name="com.google.android.c2dm.intent.RECEIVE"/>
+            </intent-filter>
+            <meta-data android:name="com.google.android.gms.cloudmessaging.FINISHED_AFTER_HANDLED" android:value="true"/>
+        </receiver>
+        <service android:directBootAware="true" android:exported="false" android:name="com.google.firebase.messaging.FirebaseMessagingService">
+            <intent-filter android:priority="-500">
+                <action android:name="com.google.firebase.MESSAGING_EVENT"/>
+            </intent-filter>
+        </service>
+        <service android:enabled="true" android:exported="false" android:name="com.google.firebase.sessions.SessionLifecycleService"/>
+        <service android:exported="false" android:name="com.kwai.android.dispatcher.PushV3ProcessLauncherService" android:process=":push_v3"/>
+        <service android:name="com.mediatek.magt.LocalMAGTService"/>
+        <service android:name="com.kwai.performance.stability.oom.monitor.analysis.HeapAnalysisService" android:process=":heap_analysis"/>
+        <service android:exported="false" android:isolatedProcess="true" android:name="com.kuaishou.dfp.DfpAssistService" android:process=":DfpAssist"/>
+        <provider android:authorities="com.kwai.editor.DfpBridgeContentProvider" android:exported="false" android:name="com.kuaishou.dfp.cloudid.bridge.DfpBridgeContentProvider" android:protectionLevel="signature"/>
+        <meta-data android:name="KWAI_APP_ID" android:value="string/ks666251272521931708"/>
+        <meta-data android:name="KWAI_SCOPE" android:value="user_info,following,user_music_collection"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:launchMode="singleTop" android:name="com.kwai.auth.login.kwailogin.h5login.KwaiH5LoginActivity" android:screenOrientation="behind" android:theme="@style/Kwai.Theme.CustomTranslucent"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="true" android:label="@string/title_activity_kwai_handler" android:name="com.kwai.auth.login.kwailogin.applogin.RouteHandlerActivity" android:screenOrientation="behind" android:theme="@style/Kwai.Theme.CustomTranslucent"/>
+        <activity-alias android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="true" android:name="com.kwai.editor.kwai.KwaiHandlerActivity" android:screenOrientation="behind" android:targetActivity="com.kwai.auth.login.kwailogin.applogin.RouteHandlerActivity"/>
+        <provider android:authorities="com.kwai.editor.universal-provider" android:exported="true" android:name="com.kwai.performance.component.manager.provider.UniversalProvider"/>
+        <activity android:exported="false" android:name="com.facebook.react.devsupport.DevSettingsActivity"/>
+        <provider android:authorities="com.kwai.editor.provider" android:exported="false" android:grantUriPermissions="true" android:name="com.RNFetchBlob.Utils.FileProvider">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/provider_paths"/>
+        </provider>
+        <provider android:authorities="com.kwai.editor.fileprovider" android:exported="false" android:grantUriPermissions="true" android:name="com.reactnativecommunity.webview.RNCWebViewFileProvider">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_provider_paths"/>
+        </provider>
+        <activity android:exported="false" android:name="com.kwai.android.register.core.notification.fall_ground.PassThroughFallToGroundActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <service android:exported="false" android:name="com.kwai.android.register.processor.services.MainProcessorService"/>
+        <service android:exported="false" android:name="com.kwai.android.register.processor.services.SuicideProcessorService" android:process=":suicide_notification"/>
+        <activity android:name="com.smile.gifmaker.mvps.debug.DebugRelativeInfoActivity"/>
+        <uses-library android:name="com.huawei.camerakit.impl" android:required="false"/>
+        <service android:name="zlc.season.rxdownload3.core.DownloadService"/>
+        <provider android:authorities="com.kwai.editor.rxdownload.provider" android:exported="false" android:grantUriPermissions="true" android:name="zlc.season.rxdownload3.helper.RxDownloadFileProvider">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/provider_paths"/>
+        </provider>
+        <activity android:name="zlc.season.rxdownload3.extension.ApkInstallExtension$ApkInstallActivity"/>
+        <activity android:exported="true" android:name="androidx.biometric.DeviceCredentialHandlerActivity" android:theme="@style/DeviceCredentialHandlerTheme"/>
+        <activity android:name="com.facebook.CustomTabMainActivity"/>
+        <activity android:clearTaskOnLaunch="true" android:name="com.journeyapps.barcodescanner.CaptureActivity" android:screenOrientation="sensorLandscape" android:stateNotNeeded="true" android:theme="@style/zxing_CaptureTheme" android:windowSoftInputMode="stateAlwaysHidden"/>
+        <activity android:excludeFromRecents="true" android:exported="false" android:name="com.google.android.gms.auth.api.signin.internal.SignInHubActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <service android:exported="true" android:name="com.google.android.gms.auth.api.signin.RevocationBoundService" android:permission="com.google.android.gms.auth.api.signin.permission.REVOCATION_NOTIFICATION" android:visibleToInstantApps="true"/>
+        <provider android:authorities="com.kwai.editor.firebaseinitprovider" android:directBootAware="true" android:exported="false" android:initOrder="100" android:name="com.google.firebase.provider.FirebaseInitProvider"/>
+        <activity android:exported="false" android:name="com.google.android.gms.common.api.GoogleApiActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <provider android:authorities="com.kwai.editor.FacebookInitProvider" android:exported="false" android:name="com.facebook.internal.FacebookInitProvider"/>
+        <receiver android:exported="false" android:name="com.facebook.CurrentAccessTokenExpirationBroadcastReceiver">
+            <intent-filter>
+                <action android:name="com.facebook.sdk.ACTION_CURRENT_ACCESS_TOKEN_CHANGED"/>
+            </intent-filter>
+        </receiver>
+        <receiver android:exported="false" android:name="com.facebook.AuthenticationTokenManager$CurrentAuthenticationTokenChangedBroadcastReceiver">
+            <intent-filter>
+                <action android:name="com.facebook.sdk.ACTION_CURRENT_AUTHENTICATION_TOKEN_CHANGED"/>
+            </intent-filter>
+        </receiver>
+        <service android:directBootAware="false" android:enabled="@bool/enable_system_alarm_service_default" android:exported="false" android:name="androidx.work.impl.background.systemalarm.SystemAlarmService"/>
+        <service android:directBootAware="false" android:enabled="@bool/enable_system_job_service_default" android:exported="true" android:name="androidx.work.impl.background.systemjob.SystemJobService" android:permission="android.permission.BIND_JOB_SERVICE"/>
+        <service android:directBootAware="false" android:enabled="@bool/enable_system_foreground_service_default" android:exported="false" android:name="androidx.work.impl.foreground.SystemForegroundService"/>
+        <receiver android:directBootAware="false" android:enabled="true" android:exported="false" android:name="androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver"/>
+        <receiver android:directBootAware="false" android:enabled="false" android:exported="false" android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy">
+            <intent-filter>
+                <action android:name="android.intent.action.ACTION_POWER_CONNECTED"/>
+                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED"/>
+            </intent-filter>
+        </receiver>
+        <receiver android:directBootAware="false" android:enabled="false" android:exported="false" android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy">
+            <intent-filter>
+                <action android:name="android.intent.action.BATTERY_OKAY"/>
+                <action android:name="android.intent.action.BATTERY_LOW"/>
+            </intent-filter>
+        </receiver>
+        <receiver android:directBootAware="false" android:enabled="false" android:exported="false" android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy">
+            <intent-filter>
+                <action android:name="android.intent.action.DEVICE_STORAGE_LOW"/>
+                <action android:name="android.intent.action.DEVICE_STORAGE_OK"/>
+            </intent-filter>
+        </receiver>
+        <receiver android:directBootAware="false" android:enabled="false" android:exported="false" android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy">
+            <intent-filter>
+                <action android:name="android.net.conn.CONNECTIVITY_CHANGE"/>
+            </intent-filter>
+        </receiver>
+        <receiver android:directBootAware="false" android:enabled="false" android:exported="false" android:name="androidx.work.impl.background.systemalarm.RescheduleReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+            </intent-filter>
+        </receiver>
+        <receiver android:directBootAware="false" android:enabled="@bool/enable_system_alarm_service_default" android:exported="false" android:name="androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver">
+            <intent-filter>
+                <action android:name="androidx.work.impl.background.systemalarm.UpdateProxies"/>
+            </intent-filter>
+        </receiver>
+        <service android:exported="false" android:name="com.kwai.plugin.dva.install.remote.PluginInstallService"/>
+        <provider android:authorities="com.kwai.editor.data.provider" android:enabled="false" android:exported="false" android:name="com.kwai.plugin.dva.repository.store.PluginContentProvider"/>
+        <provider android:authorities="com.kwai.editor.proxy.provider" android:grantUriPermissions="true" android:name="com.kwai.plugin.dva.hook.component.contentprovider.ProxyContentProvider"/>
+        <service android:exported="false" android:name="com.kwai.plugin.dva.hook.component.service.container.DvaContainerServiceMainProcess"/>
+        <meta-data android:name="com.google.android.gms.version" android:value="@integer/google_play_services_version"/>
+        <provider android:authorities="com.kwai.editor.com.squareup.picasso" android:exported="false" android:name="com.squareup.picasso.PicassoProvider"/>
+        <meta-data android:name="APP_ID" android:value="ks666251272521931708"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="true" android:launchMode="singleTask" android:name="com.kwai.opensdk.sdk.openapi.KwaiHandlerActivity" android:screenOrientation="behind" android:taskAffinity="net.sourceforge.simcpux" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <activity-alias android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="true" android:name="com.kwai.editor.KwaiHandlerActivity" android:screenOrientation="behind" android:targetActivity="com.kwai.opensdk.sdk.openapi.KwaiHandlerActivity"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="true" android:name="com.kwai.opensdk.sdk.openapi.KwaiRouterActivity" android:screenOrientation="behind" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <activity-alias android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="true" android:name="com.kwai.editor.KwaiRouterActivity" android:screenOrientation="behind" android:targetActivity="com.kwai.opensdk.sdk.openapi.KwaiRouterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:host="router" android:scheme="kwaisdk"/>
+            </intent-filter>
+        </activity-alias>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:label="@string/loading_activity_handler" android:name="com.kwai.opensdk.sdk.LoadingActivity" android:screenOrientation="behind" android:theme="@style/dialog_style"/>
+        <provider android:authorities="com.kwai.editor.applicationprovider" android:exported="false" android:initOrder="100" android:name="com.kuaishou.android.vader.VaderContextProvider"/>
+        <service android:directBootAware="true" android:exported="false" android:name="androidx.room.MultiInstanceInvalidationService"/>
+        <uses-library android:name="com.oppo.camera.unit.sdk" android:required="false"/>
+        <service android:exported="false" android:name="com.kwai.video.devicepersonabenchmark.DPBenchmarkTestService" android:process=":dpbenchmark"/>
+        <activity android:label="clip_filter" android:name="com.kwai.video.devicepersonabenchmark.baseinfo.GpuInfoToolActivity" android:screenOrientation="portrait"/>
+        <service android:exported="false" android:name="com.kwai.video.kscamerakit.hardware.HardwareEncodeTestService" android:process=":cameracompatibility"/>
+        <provider android:authorities="CAMERKIT_PROVIDER_AUTHORITY.com.kwai.editor" android:exported="false" android:name="com.kwai.video.kscamerakit.sharedpreferences.SPContentProvider"/>
+        <meta-data android:name="com.kuaishou.webkit.process.ChildProcessService.NUM_SANDBOXED_SERVICES" android:value="10"/>
+        <meta-data android:name="com.kuaishou.webkit.process.ChildProcessService.NUM_PRIVILEGED_SERVICES" android:value="3"/>
+        <service android:name="com.kuaishou.webkit.process.UtilsProcessService" android:process=":kwv_utils_process"/>
+        <service android:name="com.kuaishou.webkit.process.PrivilegedProcessService0" android:process=":kwv_privileged_p0"/>
+        <service android:name="com.kuaishou.webkit.process.PrivilegedProcessService1" android:process=":kwv_privileged_p1"/>
+        <service android:name="com.kuaishou.webkit.process.PrivilegedProcessService2" android:process=":kwv_privileged_p2"/>
+        <service android:name="com.kuaishou.webkit.process.SandboxedProcessService0" android:process=":kwv_sandboxed_p0"/>
+        <service android:name="com.kuaishou.webkit.process.SandboxedProcessService1" android:process=":kwv_sandboxed_p1"/>
+        <service android:name="com.kuaishou.webkit.process.SandboxedProcessService2" android:process=":kwv_sandboxed_p2"/>
+        <service android:name="com.kuaishou.webkit.process.SandboxedProcessService3" android:process=":kwv_sandboxed_p3"/>
+        <service android:name="com.kuaishou.webkit.process.SandboxedProcessService4" android:process=":kwv_sandboxed_p4"/>
+        <service android:name="com.kuaishou.webkit.process.SandboxedProcessService5" android:process=":kwv_sandboxed_p5"/>
+        <service android:name="com.kuaishou.webkit.process.SandboxedProcessService6" android:process=":kwv_sandboxed_p6"/>
+        <service android:name="com.kuaishou.webkit.process.SandboxedProcessService7" android:process=":kwv_sandboxed_p7"/>
+        <service android:name="com.kuaishou.webkit.process.SandboxedProcessService8" android:process=":kwv_sandboxed_p8"/>
+        <service android:name="com.kuaishou.webkit.process.SandboxedProcessService9" android:process=":kwv_sandboxed_p9"/>
+        <activity android:name="com.kwai.video.hodor_debug_tools.network_probe.NetworkProbeActivity" android:screenOrientation="portrait"/>
+        <meta-data android:name="com.facebook.soloader.enabled" android:value="false"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:exported="true" android:launchMode="singleTask" android:name="com.xingin.xhssharesdk.core.XhsShareActivity" android:screenOrientation="behind" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <provider android:authorities="com.kwai.editor.installFileProvider" android:exported="false" android:grantUriPermissions="true" android:name="com.kwai.chat.components.utils.InstallFileProvider">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/install_paths"/>
+        </provider>
+        <activity android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:launchMode="singleTop" android:name="com.tencent.cloud.huiyansdk.ui.iKycActivity" android:theme="@style/wbcfFaceThemeBlack"/>
+        <activity android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:launchMode="singleTop" android:name="com.tencent.cloud.huiyansdk.ui.GuideActivity" android:theme="@style/wbcfFaceProtocolThemeBlack"/>
+        <activity android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:launchMode="singleTop" android:name="com.tencent.cloud.huiyansdk.ui.ProtocalActivity" android:theme="@style/wbcfFaceThemeBlack"/>
+        <meta-data android:name="android.webkit.WebView.EnableSafeBrowsing" android:value="true"/>
+        <meta-data android:name="wb_version_WbCloudFaceSdk" android:value="v6.6.8-c12cbda3"/>
+        <meta-data android:name="kycgm_version" android:value="2.0.2"/>
+        <meta-data android:name="wb_version_gmssl" android:value="v2.0.2-31f544c"/>
+        <meta-data android:name="wb_version_WbCloudFaceLiveSdk" android:value="v6.6.8-c12cbda3"/>
+        <uses-library android:name="org.apache.http.legacy" android:required="false"/>
+        <activity android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:name="com.dtf.face.ui.PortFaceLoadingActivity" android:resizeableActivity="false" android:screenOrientation="portrait" android:theme="@style/DtfToygerTransLoadingAppTheme"/>
+        <activity android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:name="com.dtf.face.ui.LandFaceLoadingActivity" android:resizeableActivity="false" android:screenOrientation="landscape" android:theme="@style/DtfToygerTransLoadingAppTheme"/>
+        <activity android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:name="com.dtf.face.ui.PortOpaqueFaceLoadingActivity" android:resizeableActivity="false" android:screenOrientation="portrait" android:theme="@style/DtfToygerLoadingAppTheme"/>
+        <activity android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:name="com.dtf.face.ui.LandOpaqueFaceLoadingActivity" android:resizeableActivity="false" android:screenOrientation="landscape" android:theme="@style/DtfToygerLoadingAppTheme"/>
+        <activity android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:name="com.dtf.face.ui.ToygerLandActivity" android:resizeableActivity="false" android:screenOrientation="landscape" android:theme="@style/DtfToygerAppTheme"/>
+        <activity android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:name="com.dtf.face.ui.ToygerPortActivity" android:resizeableActivity="false" android:screenOrientation="portrait" android:theme="@style/DtfToygerAppTheme"/>
+        <activity android:configChanges="locale|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|density|layoutDirection|fontScale" android:exported="false" android:name="com.alipay.sdk.app.H5PayActivity" android:theme="@android:style/Theme.NoTitleBar"/>
+        <activity android:configChanges="locale|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|density|layoutDirection|fontScale" android:exported="false" android:name="com.alipay.sdk.app.H5AuthActivity" android:theme="@android:style/Theme.NoTitleBar"/>
+        <activity android:configChanges="locale|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|density|layoutDirection|fontScale" android:exported="true" android:launchMode="singleInstance" android:name="com.alipay.sdk.app.PayResultActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <activity android:configChanges="locale|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|density|layoutDirection|fontScale" android:exported="false" android:name="com.alipay.sdk.app.H5OpenAuthActivity" android:screenOrientation="behind" android:windowSoftInputMode="stateHidden|adjustResize"/>
+        <activity android:configChanges="locale|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|density|layoutDirection|fontScale" android:exported="false" android:name="com.alipay.sdk.app.APayEntranceActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+    </application>
+</manifest>

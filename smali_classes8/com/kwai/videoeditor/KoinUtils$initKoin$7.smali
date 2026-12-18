@@ -1,0 +1,86 @@
+.class public final Lcom/kwai/videoeditor/KoinUtils$initKoin$7;
+.super Lkotlin/jvm/internal/Lambda;
+
+# interfaces
+.implements Lkotlin/jvm/functions/Function1;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lcom/kwai/videoeditor/KoinUtils;->a(Landroid/app/Application;)V
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x19
+    name = null
+.end annotation
+
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Lkotlin/jvm/internal/Lambda;",
+        "Lkotlin/jvm/functions/Function1<",
+        "Luca;",
+        "Lkotlin/Unit;",
+        ">;"
+    }
+.end annotation
+
+
+# static fields
+.field public static final INSTANCE:Lcom/kwai/videoeditor/KoinUtils$initKoin$7;
+
+
+# direct methods
+.method public static constructor <clinit>()V
+    .locals 1
+
+    new-instance v0, Lcom/kwai/videoeditor/KoinUtils$initKoin$7;
+
+    invoke-direct {v0}, Lcom/kwai/videoeditor/KoinUtils$initKoin$7;-><init>()V
+
+    sput-object v0, Lcom/kwai/videoeditor/KoinUtils$initKoin$7;->INSTANCE:Lcom/kwai/videoeditor/KoinUtils$initKoin$7;
+
+    return-void
+.end method
+
+.method public constructor <init>()V
+    .locals 1
+
+    const/4 v0, 0x1
+
+    invoke-direct {p0, v0}, Lkotlin/jvm/internal/Lambda;-><init>(I)V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public bridge synthetic invoke(Ljava/lang/Object;)Ljava/lang/Object;
+    .locals 0
+
+    check-cast p1, Luca;
+
+    invoke-virtual {p0, p1}, Lcom/kwai/videoeditor/KoinUtils$initKoin$7;->invoke(Luca;)V
+
+    sget-object p1, Lkotlin/Unit;->a:Lkotlin/Unit;
+
+    return-object p1
+.end method
+
+.method public final invoke(Luca;)V
+    .locals 1
+
+    const-string v0, "it"
+
+    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    sget-object v0, Lsca;->a:Lsca;
+
+    invoke-virtual {v0}, Lsca;->a()Lqca;
+
+    move-result-object v0
+
+    invoke-virtual {p1, v0}, Luca;->b(Lqca;)V
+
+    return-void
+.end method

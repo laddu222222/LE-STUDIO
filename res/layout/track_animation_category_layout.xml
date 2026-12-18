@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:id="@id/dialog_content_rl" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:id="@id/rl_tab" android:layout_width="match_parent" android:layout_height="@dimen/dp_44">
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/search_bar_mini" android:visibility="gone" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginLeft="@dimen/dp_16" android:src="@drawable/ic_search" android:layout_centerVertical="true" />
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/clear_btn" android:padding="@dimen/dp_6" android:layout_width="@dimen/dp_32" android:layout_height="@dimen/dp_32" android:src="@drawable/mask_clear2" android:layout_centerVertical="true" android:layout_marginStart="@dimen/dp_10" android:layout_toEndOf="@id/search_bar_mini" />
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/commercial_btn" android:padding="@dimen/dp_6" android:layout_width="@dimen/dp_36" android:layout_height="@dimen/dp_36" android:src="@drawable/ky_common_edit_copyright_off" android:layout_centerVertical="true" android:layout_toEndOf="@id/clear_btn" />
+        <com.kwai.videoeditor.widget.standard.EdgeTransparentView android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:layout_toEndOf="@id/commercial_btn" app:edge_position="left|right">
+            <com.kwai.videoeditor.widget.standard.KYPageSlidingTabStrip android:id="@id/tab_layout" android:layout_width="match_parent" android:layout_height="match_parent" style="@style/red_tab_style" />
+        </com.kwai.videoeditor.widget.standard.EdgeTransparentView>
+    </RelativeLayout>
+    <RelativeLayout android:id="@id/rl_content" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_below="@id/rl_tab">
+        <androidx.viewpager2.widget.ViewPager2 android:id="@id/view_pager" android:layout_width="match_parent" android:layout_height="match_parent" />
+    </RelativeLayout>
+    <com.airbnb.lottie.LottieAnimationView android:id="@id/loading_icon_view" android:visibility="gone" android:layout_width="@dimen/lottie_loading_width" android:layout_height="@dimen/lottie_loading_height" android:layout_marginTop="@dimen/dp_44" android:layout_centerInParent="true" app:lottie_autoPlay="true" app:lottie_fileName="lottie/loading/loading.json" app:lottie_loop="true" />
+    <FrameLayout android:id="@id/no_net_layout" android:background="@color/edit_pop_window_top_background_color_new" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_centerInParent="true">
+        <include android:layout_gravity="center" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/common_page_list_no_net_layout" />
+    </FrameLayout>
+</RelativeLayout>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="horizontal" android:background="@drawable/shape_round_black_alpha_bg" android:layout_width="wrap_content" android:layout_height="66.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.kwai.videoeditor.widget.SelectableIconView android:layout_gravity="center" android:id="@id/layout_full" android:layout_width="@dimen/dp_30" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_16" android:src="@drawable/camera_ratio_full" android:contentDescription="@null" />
+    <com.kwai.videoeditor.widget.SelectableIconView android:layout_gravity="center" android:id="@id/layout_9_16" android:layout_width="@dimen/dp_30" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_23" android:src="@drawable/camera_ratio_9x16" android:contentDescription="@null" />
+    <com.kwai.videoeditor.widget.SelectableIconView android:layout_gravity="center" android:id="@id/layout_3_4" android:layout_width="@dimen/dp_30" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_23" android:src="@drawable/camera_ratio_3x4" android:contentDescription="@null" />
+    <com.kwai.videoeditor.widget.SelectableIconView android:layout_gravity="center" android:id="@id/layout_1_1" android:layout_width="@dimen/dp_30" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_23" android:src="@drawable/camera_ratio_1x1" android:contentDescription="@null" />
+    <com.kwai.videoeditor.widget.SelectableIconView android:layout_gravity="center" android:id="@id/layout_16_9" android:layout_width="@dimen/dp_30" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_23" android:layout_marginRight="@dimen/dp_16" android:src="@drawable/camera_ratio_16x9" android:contentDescription="@null" />
+</LinearLayout>

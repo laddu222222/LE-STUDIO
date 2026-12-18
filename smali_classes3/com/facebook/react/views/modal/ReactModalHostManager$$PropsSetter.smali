@@ -1,0 +1,986 @@
+.class public Lcom/facebook/react/views/modal/ReactModalHostManager$$PropsSetter;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Lcom/facebook/react/uimanager/l$f;
+
+
+# annotations
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Ljava/lang/Object;",
+        "Lcom/facebook/react/uimanager/l$f<",
+        "Lcom/facebook/react/views/modal/ReactModalHostManager;",
+        "Lcom/facebook/react/views/modal/ReactModalHostView;",
+        ">;"
+    }
+.end annotation
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public b(Ljava/util/Map;)V
+    .locals 5
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/util/Map<",
+            "Ljava/lang/String;",
+            "Ljava/lang/String;",
+            ">;)V"
+        }
+    .end annotation
+
+    const-string v0, "accessibilityActions"
+
+    const-string v1, "Array"
+
+    invoke-interface {p1, v0, v1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    const-string v0, "accessibilityHint"
+
+    const-string v2, "String"
+
+    invoke-interface {p1, v0, v2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    const-string v0, "accessibilityLabel"
+
+    invoke-interface {p1, v0, v2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    const-string v0, "accessibilityLiveRegion"
+
+    invoke-interface {p1, v0, v2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    const-string v0, "accessibilityRole"
+
+    invoke-interface {p1, v0, v2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    const-string v0, "accessibilityState"
+
+    const-string v3, "Map"
+
+    invoke-interface {p1, v0, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    const-string v0, "accessibilityValue"
+
+    invoke-interface {p1, v0, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    const-string v0, "animationType"
+
+    invoke-interface {p1, v0, v2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    const-string v0, "backgroundColor"
+
+    const-string v3, "Color"
+
+    invoke-interface {p1, v0, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    const-string v0, "elevation"
+
+    const-string v3, "number"
+
+    invoke-interface {p1, v0, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    const-string v0, "hardwareAccelerated"
+
+    const-string v4, "boolean"
+
+    invoke-interface {p1, v0, v4}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    const-string v0, "importantForAccessibility"
+
+    invoke-interface {p1, v0, v2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    const-string v0, "nativeID"
+
+    invoke-interface {p1, v0, v2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    const-string v0, "opacity"
+
+    invoke-interface {p1, v0, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    const-string v0, "renderToHardwareTextureAndroid"
+
+    invoke-interface {p1, v0, v4}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    const-string v0, "rotation"
+
+    invoke-interface {p1, v0, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    const-string v0, "scaleX"
+
+    invoke-interface {p1, v0, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    const-string v0, "scaleY"
+
+    invoke-interface {p1, v0, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    const-string v0, "sessionId"
+
+    invoke-interface {p1, v0, v2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    const-string v0, "statusBarTranslucent"
+
+    invoke-interface {p1, v0, v4}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    const-string v0, "testID"
+
+    invoke-interface {p1, v0, v2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    const-string v0, "transform"
+
+    invoke-interface {p1, v0, v1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    const-string v0, "translateX"
+
+    invoke-interface {p1, v0, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    const-string v0, "translateY"
+
+    invoke-interface {p1, v0, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    const-string v0, "transparent"
+
+    invoke-interface {p1, v0, v4}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    const-string v0, "zIndex"
+
+    invoke-interface {p1, v0, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    return-void
+.end method
+
+.method public bridge synthetic c(Lcom/facebook/react/uimanager/ViewManager;Landroid/view/View;Ljava/lang/String;Ljava/lang/Object;)V
+    .locals 0
+
+    check-cast p1, Lcom/facebook/react/views/modal/ReactModalHostManager;
+
+    check-cast p2, Lcom/facebook/react/views/modal/ReactModalHostView;
+
+    invoke-virtual {p0, p1, p2, p3, p4}, Lcom/facebook/react/views/modal/ReactModalHostManager$$PropsSetter;->d(Lcom/facebook/react/views/modal/ReactModalHostManager;Lcom/facebook/react/views/modal/ReactModalHostView;Ljava/lang/String;Ljava/lang/Object;)V
+
+    return-void
+.end method
+
+.method public d(Lcom/facebook/react/views/modal/ReactModalHostManager;Lcom/facebook/react/views/modal/ReactModalHostView;Ljava/lang/String;Ljava/lang/Object;)V
+    .locals 3
+
+    invoke-virtual {p3}, Ljava/lang/String;->hashCode()I
+
+    invoke-virtual {p3}, Ljava/lang/String;->hashCode()I
+
+    move-result v0
+
+    const/4 v1, 0x0
+
+    const/4 v2, -0x1
+
+    sparse-switch v0, :sswitch_data_0
+
+    goto/16 :goto_0
+
+    :sswitch_0
+    const-string v0, "nativeID"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_0
+
+    goto/16 :goto_0
+
+    :cond_0
+    const/16 v2, 0x19
+
+    goto/16 :goto_0
+
+    :sswitch_1
+    const-string v0, "animationType"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_1
+
+    goto/16 :goto_0
+
+    :cond_1
+    const/16 v2, 0x18
+
+    goto/16 :goto_0
+
+    :sswitch_2
+    const-string v0, "accessibilityActions"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_2
+
+    goto/16 :goto_0
+
+    :cond_2
+    const/16 v2, 0x17
+
+    goto/16 :goto_0
+
+    :sswitch_3
+    const-string v0, "backgroundColor"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_3
+
+    goto/16 :goto_0
+
+    :cond_3
+    const/16 v2, 0x16
+
+    goto/16 :goto_0
+
+    :sswitch_4
+    const-string v0, "hardwareAccelerated"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_4
+
+    goto/16 :goto_0
+
+    :cond_4
+    const/16 v2, 0x15
+
+    goto/16 :goto_0
+
+    :sswitch_5
+    const-string v0, "accessibilityValue"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_5
+
+    goto/16 :goto_0
+
+    :cond_5
+    const/16 v2, 0x14
+
+    goto/16 :goto_0
+
+    :sswitch_6
+    const-string v0, "accessibilityState"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_6
+
+    goto/16 :goto_0
+
+    :cond_6
+    const/16 v2, 0x13
+
+    goto/16 :goto_0
+
+    :sswitch_7
+    const-string v0, "accessibilityLabel"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_7
+
+    goto/16 :goto_0
+
+    :cond_7
+    const/16 v2, 0x12
+
+    goto/16 :goto_0
+
+    :sswitch_8
+    const-string v0, "transform"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_8
+
+    goto/16 :goto_0
+
+    :cond_8
+    const/16 v2, 0x11
+
+    goto/16 :goto_0
+
+    :sswitch_9
+    const-string v0, "importantForAccessibility"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_9
+
+    goto/16 :goto_0
+
+    :cond_9
+    const/16 v2, 0x10
+
+    goto/16 :goto_0
+
+    :sswitch_a
+    const-string v0, "sessionId"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_a
+
+    goto/16 :goto_0
+
+    :cond_a
+    const/16 v2, 0xf
+
+    goto/16 :goto_0
+
+    :sswitch_b
+    const-string v0, "accessibilityLiveRegion"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_b
+
+    goto/16 :goto_0
+
+    :cond_b
+    const/16 v2, 0xe
+
+    goto/16 :goto_0
+
+    :sswitch_c
+    const-string v0, "elevation"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_c
+
+    goto/16 :goto_0
+
+    :cond_c
+    const/16 v2, 0xd
+
+    goto/16 :goto_0
+
+    :sswitch_d
+    const-string v0, "rotation"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_d
+
+    goto/16 :goto_0
+
+    :cond_d
+    const/16 v2, 0xc
+
+    goto/16 :goto_0
+
+    :sswitch_e
+    const-string v0, "renderToHardwareTextureAndroid"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_e
+
+    goto/16 :goto_0
+
+    :cond_e
+    const/16 v2, 0xb
+
+    goto/16 :goto_0
+
+    :sswitch_f
+    const-string v0, "accessibilityRole"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_f
+
+    goto/16 :goto_0
+
+    :cond_f
+    const/16 v2, 0xa
+
+    goto/16 :goto_0
+
+    :sswitch_10
+    const-string v0, "accessibilityHint"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_10
+
+    goto/16 :goto_0
+
+    :cond_10
+    const/16 v2, 0x9
+
+    goto/16 :goto_0
+
+    :sswitch_11
+    const-string v0, "zIndex"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_11
+
+    goto/16 :goto_0
+
+    :cond_11
+    const/16 v2, 0x8
+
+    goto/16 :goto_0
+
+    :sswitch_12
+    const-string v0, "testID"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_12
+
+    goto :goto_0
+
+    :cond_12
+    const/4 v2, 0x7
+
+    goto :goto_0
+
+    :sswitch_13
+    const-string v0, "scaleY"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_13
+
+    goto :goto_0
+
+    :cond_13
+    const/4 v2, 0x6
+
+    goto :goto_0
+
+    :sswitch_14
+    const-string v0, "scaleX"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_14
+
+    goto :goto_0
+
+    :cond_14
+    const/4 v2, 0x5
+
+    goto :goto_0
+
+    :sswitch_15
+    const-string v0, "statusBarTranslucent"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_15
+
+    goto :goto_0
+
+    :cond_15
+    const/4 v2, 0x4
+
+    goto :goto_0
+
+    :sswitch_16
+    const-string v0, "opacity"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_16
+
+    goto :goto_0
+
+    :cond_16
+    const/4 v2, 0x3
+
+    goto :goto_0
+
+    :sswitch_17
+    const-string v0, "translateY"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_17
+
+    goto :goto_0
+
+    :cond_17
+    const/4 v2, 0x2
+
+    goto :goto_0
+
+    :sswitch_18
+    const-string v0, "translateX"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_18
+
+    goto :goto_0
+
+    :cond_18
+    const/4 v2, 0x1
+
+    goto :goto_0
+
+    :sswitch_19
+    const-string v0, "transparent"
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-nez p3, :cond_19
+
+    goto :goto_0
+
+    :cond_19
+    move v2, v1
+
+    :goto_0
+    const/high16 p3, 0x3f800000    # 1.0f
+
+    const/4 v0, 0x0
+
+    packed-switch v2, :pswitch_data_0
+
+    goto/16 :goto_e
+
+    :pswitch_0
+    check-cast p4, Ljava/lang/String;
+
+    invoke-virtual {p1, p2, p4}, Lcom/facebook/react/uimanager/BaseViewManager;->setNativeId(Landroid/view/View;Ljava/lang/String;)V
+
+    goto/16 :goto_e
+
+    :pswitch_1
+    check-cast p4, Ljava/lang/String;
+
+    invoke-virtual {p1, p2, p4}, Lcom/facebook/react/views/modal/ReactModalHostManager;->setAnimationType(Lcom/facebook/react/views/modal/ReactModalHostView;Ljava/lang/String;)V
+
+    goto/16 :goto_e
+
+    :pswitch_2
+    check-cast p4, Lcom/facebook/react/bridge/ReadableArray;
+
+    invoke-virtual {p1, p2, p4}, Lcom/facebook/react/uimanager/BaseViewManager;->setAccessibilityActions(Landroid/view/View;Lcom/facebook/react/bridge/ReadableArray;)V
+
+    goto/16 :goto_e
+
+    :pswitch_3
+    if-nez p4, :cond_1a
+
+    goto :goto_1
+
+    :cond_1a
+    check-cast p4, Ljava/lang/Double;
+
+    invoke-virtual {p4}, Ljava/lang/Double;->intValue()I
+
+    move-result v1
+
+    :goto_1
+    invoke-virtual {p1, p2, v1}, Lcom/facebook/react/uimanager/BaseViewManager;->setBackgroundColor(Landroid/view/View;I)V
+
+    goto/16 :goto_e
+
+    :pswitch_4
+    if-nez p4, :cond_1b
+
+    goto :goto_2
+
+    :cond_1b
+    check-cast p4, Ljava/lang/Boolean;
+
+    invoke-virtual {p4}, Ljava/lang/Boolean;->booleanValue()Z
+
+    move-result v1
+
+    :goto_2
+    invoke-virtual {p1, p2, v1}, Lcom/facebook/react/views/modal/ReactModalHostManager;->setHardwareAccelerated(Lcom/facebook/react/views/modal/ReactModalHostView;Z)V
+
+    goto/16 :goto_e
+
+    :pswitch_5
+    check-cast p4, Lcom/facebook/react/bridge/ReadableMap;
+
+    invoke-virtual {p1, p2, p4}, Lcom/facebook/react/uimanager/BaseViewManager;->setAccessibilityValue(Landroid/view/View;Lcom/facebook/react/bridge/ReadableMap;)V
+
+    goto/16 :goto_e
+
+    :pswitch_6
+    check-cast p4, Lcom/facebook/react/bridge/ReadableMap;
+
+    invoke-virtual {p1, p2, p4}, Lcom/facebook/react/uimanager/BaseViewManager;->setViewState(Landroid/view/View;Lcom/facebook/react/bridge/ReadableMap;)V
+
+    goto/16 :goto_e
+
+    :pswitch_7
+    check-cast p4, Ljava/lang/String;
+
+    invoke-virtual {p1, p2, p4}, Lcom/facebook/react/uimanager/BaseViewManager;->setAccessibilityLabel(Landroid/view/View;Ljava/lang/String;)V
+
+    goto/16 :goto_e
+
+    :pswitch_8
+    check-cast p4, Lcom/facebook/react/bridge/ReadableArray;
+
+    invoke-virtual {p1, p2, p4}, Lcom/facebook/react/uimanager/BaseViewManager;->setTransform(Landroid/view/View;Lcom/facebook/react/bridge/ReadableArray;)V
+
+    goto/16 :goto_e
+
+    :pswitch_9
+    check-cast p4, Ljava/lang/String;
+
+    invoke-virtual {p1, p2, p4}, Lcom/facebook/react/uimanager/BaseViewManager;->setImportantForAccessibility(Landroid/view/View;Ljava/lang/String;)V
+
+    goto/16 :goto_e
+
+    :pswitch_a
+    check-cast p4, Ljava/lang/String;
+
+    invoke-virtual {p1, p2, p4}, Lcom/facebook/react/views/modal/ReactModalHostManager;->setSessionId(Lcom/facebook/react/views/modal/ReactModalHostView;Ljava/lang/String;)V
+
+    goto/16 :goto_e
+
+    :pswitch_b
+    check-cast p4, Ljava/lang/String;
+
+    invoke-virtual {p1, p2, p4}, Lcom/facebook/react/uimanager/BaseViewManager;->setAccessibilityLiveRegion(Landroid/view/View;Ljava/lang/String;)V
+
+    goto/16 :goto_e
+
+    :pswitch_c
+    if-nez p4, :cond_1c
+
+    goto :goto_3
+
+    :cond_1c
+    check-cast p4, Ljava/lang/Double;
+
+    invoke-virtual {p4}, Ljava/lang/Double;->floatValue()F
+
+    move-result v0
+
+    :goto_3
+    invoke-virtual {p1, p2, v0}, Lcom/facebook/react/uimanager/BaseViewManager;->setElevation(Landroid/view/View;F)V
+
+    goto/16 :goto_e
+
+    :pswitch_d
+    if-nez p4, :cond_1d
+
+    goto :goto_4
+
+    :cond_1d
+    check-cast p4, Ljava/lang/Double;
+
+    invoke-virtual {p4}, Ljava/lang/Double;->floatValue()F
+
+    move-result v0
+
+    :goto_4
+    invoke-virtual {p1, p2, v0}, Lcom/facebook/react/uimanager/BaseViewManager;->setRotation(Landroid/view/View;F)V
+
+    goto/16 :goto_e
+
+    :pswitch_e
+    if-nez p4, :cond_1e
+
+    goto :goto_5
+
+    :cond_1e
+    check-cast p4, Ljava/lang/Boolean;
+
+    invoke-virtual {p4}, Ljava/lang/Boolean;->booleanValue()Z
+
+    move-result v1
+
+    :goto_5
+    invoke-virtual {p1, p2, v1}, Lcom/facebook/react/uimanager/BaseViewManager;->setRenderToHardwareTexture(Landroid/view/View;Z)V
+
+    goto/16 :goto_e
+
+    :pswitch_f
+    check-cast p4, Ljava/lang/String;
+
+    invoke-virtual {p1, p2, p4}, Lcom/facebook/react/uimanager/BaseViewManager;->setAccessibilityRole(Landroid/view/View;Ljava/lang/String;)V
+
+    goto/16 :goto_e
+
+    :pswitch_10
+    check-cast p4, Ljava/lang/String;
+
+    invoke-virtual {p1, p2, p4}, Lcom/facebook/react/uimanager/BaseViewManager;->setAccessibilityHint(Landroid/view/View;Ljava/lang/String;)V
+
+    goto/16 :goto_e
+
+    :pswitch_11
+    if-nez p4, :cond_1f
+
+    goto :goto_6
+
+    :cond_1f
+    check-cast p4, Ljava/lang/Double;
+
+    invoke-virtual {p4}, Ljava/lang/Double;->floatValue()F
+
+    move-result v0
+
+    :goto_6
+    invoke-virtual {p1, p2, v0}, Lcom/facebook/react/uimanager/BaseViewManager;->setZIndex(Landroid/view/View;F)V
+
+    goto/16 :goto_e
+
+    :pswitch_12
+    check-cast p4, Ljava/lang/String;
+
+    invoke-virtual {p1, p2, p4}, Lcom/facebook/react/uimanager/BaseViewManager;->setTestId(Landroid/view/View;Ljava/lang/String;)V
+
+    goto :goto_e
+
+    :pswitch_13
+    if-nez p4, :cond_20
+
+    goto :goto_7
+
+    :cond_20
+    check-cast p4, Ljava/lang/Double;
+
+    invoke-virtual {p4}, Ljava/lang/Double;->floatValue()F
+
+    move-result p3
+
+    :goto_7
+    invoke-virtual {p1, p2, p3}, Lcom/facebook/react/uimanager/BaseViewManager;->setScaleY(Landroid/view/View;F)V
+
+    goto :goto_e
+
+    :pswitch_14
+    if-nez p4, :cond_21
+
+    goto :goto_8
+
+    :cond_21
+    check-cast p4, Ljava/lang/Double;
+
+    invoke-virtual {p4}, Ljava/lang/Double;->floatValue()F
+
+    move-result p3
+
+    :goto_8
+    invoke-virtual {p1, p2, p3}, Lcom/facebook/react/uimanager/BaseViewManager;->setScaleX(Landroid/view/View;F)V
+
+    goto :goto_e
+
+    :pswitch_15
+    if-nez p4, :cond_22
+
+    goto :goto_9
+
+    :cond_22
+    check-cast p4, Ljava/lang/Boolean;
+
+    invoke-virtual {p4}, Ljava/lang/Boolean;->booleanValue()Z
+
+    move-result v1
+
+    :goto_9
+    invoke-virtual {p1, p2, v1}, Lcom/facebook/react/views/modal/ReactModalHostManager;->setStatusBarTranslucent(Lcom/facebook/react/views/modal/ReactModalHostView;Z)V
+
+    goto :goto_e
+
+    :pswitch_16
+    if-nez p4, :cond_23
+
+    goto :goto_a
+
+    :cond_23
+    check-cast p4, Ljava/lang/Double;
+
+    invoke-virtual {p4}, Ljava/lang/Double;->floatValue()F
+
+    move-result p3
+
+    :goto_a
+    invoke-virtual {p1, p2, p3}, Lcom/facebook/react/uimanager/BaseViewManager;->setOpacity(Landroid/view/View;F)V
+
+    goto :goto_e
+
+    :pswitch_17
+    if-nez p4, :cond_24
+
+    goto :goto_b
+
+    :cond_24
+    check-cast p4, Ljava/lang/Double;
+
+    invoke-virtual {p4}, Ljava/lang/Double;->floatValue()F
+
+    move-result v0
+
+    :goto_b
+    invoke-virtual {p1, p2, v0}, Lcom/facebook/react/uimanager/BaseViewManager;->setTranslateY(Landroid/view/View;F)V
+
+    goto :goto_e
+
+    :pswitch_18
+    if-nez p4, :cond_25
+
+    goto :goto_c
+
+    :cond_25
+    check-cast p4, Ljava/lang/Double;
+
+    invoke-virtual {p4}, Ljava/lang/Double;->floatValue()F
+
+    move-result v0
+
+    :goto_c
+    invoke-virtual {p1, p2, v0}, Lcom/facebook/react/uimanager/BaseViewManager;->setTranslateX(Landroid/view/View;F)V
+
+    goto :goto_e
+
+    :pswitch_19
+    if-nez p4, :cond_26
+
+    goto :goto_d
+
+    :cond_26
+    check-cast p4, Ljava/lang/Boolean;
+
+    invoke-virtual {p4}, Ljava/lang/Boolean;->booleanValue()Z
+
+    move-result v1
+
+    :goto_d
+    invoke-virtual {p1, p2, v1}, Lcom/facebook/react/views/modal/ReactModalHostManager;->setTransparent(Lcom/facebook/react/views/modal/ReactModalHostView;Z)V
+
+    :goto_e
+    return-void
+
+    :sswitch_data_0
+    .sparse-switch
+        -0x66e3a2ae -> :sswitch_19
+        -0x66a2c736 -> :sswitch_18
+        -0x66a2c735 -> :sswitch_17
+        -0x4b8807f5 -> :sswitch_16
+        -0x44e94228 -> :sswitch_15
+        -0x3621dfb2 -> :sswitch_14
+        -0x3621dfb1 -> :sswitch_13
+        -0x34488ed3 -> :sswitch_12
+        -0x2b988b88 -> :sswitch_11
+        -0x60f430b -> :sswitch_10
+        -0x60aa11c -> :sswitch_f
+        -0x4d24f13 -> :sswitch_e
+        -0x266f082 -> :sswitch_d
+        -0x42d1a3 -> :sswitch_c
+        0x22936ee -> :sswitch_b
+        0x243a3e51 -> :sswitch_a
+        0x2c861b47 -> :sswitch_9
+        0x3ebe6b6c -> :sswitch_8
+        0x445b6e46 -> :sswitch_7
+        0x44c6b3e3 -> :sswitch_6
+        0x44e880c3 -> :sswitch_5
+        0x4749621f -> :sswitch_4
+        0x4cb7f6d5 -> :sswitch_3
+        0x59bdabcf -> :sswitch_2
+        0x7911bcde -> :sswitch_1
+        0x79eeaf72 -> :sswitch_0
+    .end sparse-switch
+
+    :pswitch_data_0
+    .packed-switch 0x0
+        :pswitch_19
+        :pswitch_18
+        :pswitch_17
+        :pswitch_16
+        :pswitch_15
+        :pswitch_14
+        :pswitch_13
+        :pswitch_12
+        :pswitch_11
+        :pswitch_10
+        :pswitch_f
+        :pswitch_e
+        :pswitch_d
+        :pswitch_c
+        :pswitch_b
+        :pswitch_a
+        :pswitch_9
+        :pswitch_8
+        :pswitch_7
+        :pswitch_6
+        :pswitch_5
+        :pswitch_4
+        :pswitch_3
+        :pswitch_2
+        :pswitch_1
+        :pswitch_0
+    .end packed-switch
+.end method

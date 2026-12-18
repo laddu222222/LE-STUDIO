@@ -1,0 +1,666 @@
+.class public final Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Lkypbandk/d;
+
+
+# annotations
+.annotation runtime Lcom/kwai/kmp/napi/generator/KNapiBindClass;
+.end annotation
+
+.annotation system Ldalvik/annotation/MemberClasses;
+    value = {
+        Lcom/kwai/videoeditor/proto/kn/MvMTimeRange$a;,
+        Lcom/kwai/videoeditor/proto/kn/MvMTimeRange$b;,
+        Lcom/kwai/videoeditor/proto/kn/MvMTimeRange$JsonMapper;
+    }
+.end annotation
+
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Ljava/lang/Object;",
+        "Lkypbandk/d<",
+        "Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;",
+        ">;"
+    }
+.end annotation
+
+.annotation runtime Lkotlinx/serialization/Serializable;
+.end annotation
+
+
+# static fields
+.field public static final Companion:Lcom/kwai/videoeditor/proto/kn/MvMTimeRange$b;
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+.field public static final defaultInstance$delegate:Lndc;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Lndc<",
+            "Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;",
+            ">;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+
+# instance fields
+.field public final _cacheProtoSize:Lk81;
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+.field public duration:D
+
+.field public start:D
+
+.field public final unknownFields:Ljava/util/Map;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Ljava/util/Map<",
+            "Ljava/lang/Integer;",
+            "Lkypbandk/h;",
+            ">;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+
+# direct methods
+.method public static constructor <clinit>()V
+    .locals 2
+
+    new-instance v0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange$b;
+
+    const/4 v1, 0x0
+
+    invoke-direct {v0, v1}, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange$b;-><init>(Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+
+    sput-object v0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->Companion:Lcom/kwai/videoeditor/proto/kn/MvMTimeRange$b;
+
+    sget-object v0, Lcom/kwai/videoeditor/proto/kn/zp;->a:Lcom/kwai/videoeditor/proto/kn/zp;
+
+    invoke-static {v0}, Leec;->b(Lkotlin/jvm/functions/Function0;)Lndc;
+
+    move-result-object v0
+
+    sput-object v0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->defaultInstance$delegate:Lndc;
+
+    return-void
+.end method
+
+.method public constructor <init>()V
+    .locals 8
+
+    const-wide/16 v1, 0x0
+
+    const-wide/16 v3, 0x0
+
+    const/4 v5, 0x0
+
+    const/4 v6, 0x7
+
+    const/4 v7, 0x0
+
+    move-object v0, p0
+
+    invoke-direct/range {v0 .. v7}, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;-><init>(DDLjava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+
+    return-void
+.end method
+
+.method public constructor <init>(DDLjava/util/Map;)V
+    .locals 1
+    .param p5    # Ljava/util/Map;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(DD",
+            "Ljava/util/Map<",
+            "Ljava/lang/Integer;",
+            "Lkypbandk/h;",
+            ">;)V"
+        }
+    .end annotation
+
+    const-string v0, "unknownFields"
+
+    invoke-static {p5, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-wide p1, p0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->start:D
+
+    iput-wide p3, p0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->duration:D
+
+    iput-object p5, p0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->unknownFields:Ljava/util/Map;
+
+    const/4 p1, -0x1
+
+    invoke-static {p1}, Lj81;->c(I)Lk81;
+
+    move-result-object p1
+
+    iput-object p1, p0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->_cacheProtoSize:Lk81;
+
+    return-void
+.end method
+
+.method public synthetic constructor <init>(DDLjava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+    .locals 4
+
+    and-int/lit8 p7, p6, 0x1
+
+    const-wide/16 v0, 0x0
+
+    if-eqz p7, :cond_0
+
+    move-wide v2, v0
+
+    goto :goto_0
+
+    :cond_0
+    move-wide v2, p1
+
+    :goto_0
+    and-int/lit8 p1, p6, 0x2
+
+    if-eqz p1, :cond_1
+
+    goto :goto_1
+
+    :cond_1
+    move-wide v0, p3
+
+    :goto_1
+    and-int/lit8 p1, p6, 0x4
+
+    if-eqz p1, :cond_2
+
+    invoke-static {}, Lvgd;->i()Ljava/util/Map;
+
+    move-result-object p5
+
+    :cond_2
+    move-object p6, p5
+
+    move-object p1, p0
+
+    move-wide p2, v2
+
+    move-wide p4, v0
+
+    invoke-direct/range {p1 .. p6}, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;-><init>(DDLjava/util/Map;)V
+
+    return-void
+.end method
+
+.method public synthetic constructor <init>(IDDLkotlinx/serialization/internal/SerializationConstructorMarker;)V
+    .locals 2
+
+    and-int/lit8 p6, p1, 0x0
+
+    if-eqz p6, :cond_0
+
+    sget-object p6, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange$a;->a:Lcom/kwai/videoeditor/proto/kn/MvMTimeRange$a;
+
+    invoke-virtual {p6}, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange$a;->getDescriptor()Lkotlinx/serialization/descriptors/SerialDescriptor;
+
+    move-result-object p6
+
+    const/4 v0, 0x0
+
+    invoke-static {p1, v0, p6}, Lkotlinx/serialization/internal/PluginExceptionsKt;->throwMissingFieldException(IILkotlinx/serialization/descriptors/SerialDescriptor;)V
+
+    :cond_0
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    and-int/lit8 p6, p1, 0x1
+
+    const-wide/16 v0, 0x0
+
+    if-nez p6, :cond_1
+
+    iput-wide v0, p0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->start:D
+
+    goto :goto_0
+
+    :cond_1
+    iput-wide p2, p0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->start:D
+
+    :goto_0
+    and-int/lit8 p1, p1, 0x2
+
+    if-nez p1, :cond_2
+
+    iput-wide v0, p0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->duration:D
+
+    goto :goto_1
+
+    :cond_2
+    iput-wide p4, p0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->duration:D
+
+    :goto_1
+    invoke-static {}, Lvgd;->i()Ljava/util/Map;
+
+    move-result-object p1
+
+    iput-object p1, p0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->unknownFields:Ljava/util/Map;
+
+    const/4 p1, -0x1
+
+    invoke-static {p1}, Lj81;->c(I)Lk81;
+
+    move-result-object p1
+
+    iput-object p1, p0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->_cacheProtoSize:Lk81;
+
+    return-void
+.end method
+
+.method public static synthetic a()Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;
+    .locals 1
+
+    invoke-static {}, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->defaultInstance_delegate$lambda$0()Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public static final synthetic access$getDefaultInstance$delegate$cp()Lndc;
+    .locals 1
+
+    sget-object v0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->defaultInstance$delegate:Lndc;
+
+    return-object v0
+.end method
+
+.method public static final defaultInstance_delegate$lambda$0()Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;
+    .locals 9
+
+    new-instance v8, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;
+
+    const-wide/16 v1, 0x0
+
+    const-wide/16 v3, 0x0
+
+    const/4 v5, 0x0
+
+    const/4 v6, 0x7
+
+    const/4 v7, 0x0
+
+    move-object v0, v8
+
+    invoke-direct/range {v0 .. v7}, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;-><init>(DDLjava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+
+    return-object v8
+.end method
+
+.method public static synthetic getDuration$annotations()V
+    .locals 0
+    .annotation runtime Lcom/kwai/kmp/napi/generator/KNapiBindProperty;
+    .end annotation
+
+    return-void
+.end method
+
+.method public static synthetic getStart$annotations()V
+    .locals 0
+    .annotation runtime Lcom/kwai/kmp/napi/generator/KNapiBindProperty;
+    .end annotation
+
+    return-void
+.end method
+
+.method public static synthetic getUnknownFields$annotations()V
+    .locals 0
+    .annotation runtime Lkotlinx/serialization/Transient;
+    .end annotation
+
+    return-void
+.end method
+
+.method public static synthetic get_cacheProtoSize$annotations()V
+    .locals 0
+    .annotation runtime Lkotlinx/serialization/Transient;
+    .end annotation
+
+    return-void
+.end method
+
+.method public static final synthetic write$Self$framework_proto_release(Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;Lkotlinx/serialization/encoding/d;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+    .locals 7
+    .annotation runtime Lkotlin/jvm/JvmStatic;
+    .end annotation
+
+    const/4 v0, 0x0
+
+    invoke-interface {p1, p2, v0}, Lkotlinx/serialization/encoding/d;->shouldEncodeElementDefault(Lkotlinx/serialization/descriptors/SerialDescriptor;I)Z
+
+    move-result v1
+
+    const-wide/16 v2, 0x0
+
+    const/4 v4, 0x1
+
+    if-eqz v1, :cond_0
+
+    :goto_0
+    move v1, v4
+
+    goto :goto_1
+
+    :cond_0
+    iget-wide v5, p0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->start:D
+
+    invoke-static {v5, v6, v2, v3}, Ljava/lang/Double;->compare(DD)I
+
+    move-result v1
+
+    if-eqz v1, :cond_1
+
+    goto :goto_0
+
+    :cond_1
+    move v1, v0
+
+    :goto_1
+    if-eqz v1, :cond_2
+
+    iget-wide v5, p0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->start:D
+
+    invoke-interface {p1, p2, v0, v5, v6}, Lkotlinx/serialization/encoding/d;->encodeDoubleElement(Lkotlinx/serialization/descriptors/SerialDescriptor;ID)V
+
+    :cond_2
+    invoke-interface {p1, p2, v4}, Lkotlinx/serialization/encoding/d;->shouldEncodeElementDefault(Lkotlinx/serialization/descriptors/SerialDescriptor;I)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_3
+
+    :goto_2
+    move v0, v4
+
+    goto :goto_3
+
+    :cond_3
+    iget-wide v5, p0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->duration:D
+
+    invoke-static {v5, v6, v2, v3}, Ljava/lang/Double;->compare(DD)I
+
+    move-result v1
+
+    if-eqz v1, :cond_4
+
+    goto :goto_2
+
+    :cond_4
+    :goto_3
+    if-eqz v0, :cond_5
+
+    iget-wide v0, p0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->duration:D
+
+    invoke-interface {p1, p2, v4, v0, v1}, Lkotlinx/serialization/encoding/d;->encodeDoubleElement(Lkotlinx/serialization/descriptors/SerialDescriptor;ID)V
+
+    :cond_5
+    return-void
+.end method
+
+
+# virtual methods
+.method public final clone()Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;
+    .locals 9
+    .annotation runtime Lcom/kwai/kmp/napi/generator/KNapiBindMethod;
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    new-instance v8, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;
+
+    iget-wide v1, p0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->start:D
+
+    iget-wide v3, p0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->duration:D
+
+    const/4 v5, 0x0
+
+    const/4 v6, 0x4
+
+    const/4 v7, 0x0
+
+    move-object v0, v8
+
+    invoke-direct/range {v0 .. v7}, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;-><init>(DDLjava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+
+    return-object v8
+.end method
+
+.method public getCachedProtoSize()I
+    .locals 1
+
+    iget-object v0, p0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->_cacheProtoSize:Lk81;
+
+    invoke-virtual {v0}, Lk81;->c()I
+
+    move-result v0
+
+    return v0
+.end method
+
+.method public final getDuration()D
+    .locals 2
+
+    iget-wide v0, p0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->duration:D
+
+    return-wide v0
+.end method
+
+.method public getProtoSize()I
+    .locals 1
+
+    invoke-static {p0}, Lcom/kwai/videoeditor/proto/kn/op;->t(Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;)I
+
+    move-result v0
+
+    return v0
+.end method
+
+.method public final getStart()D
+    .locals 2
+
+    iget-wide v0, p0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->start:D
+
+    return-wide v0
+.end method
+
+.method public final getUnknownFields()Ljava/util/Map;
+    .locals 1
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()",
+            "Ljava/util/Map<",
+            "Ljava/lang/Integer;",
+            "Lkypbandk/h;",
+            ">;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    iget-object v0, p0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->unknownFields:Ljava/util/Map;
+
+    return-object v0
+.end method
+
+.method public jsonMarshal()Ljava/lang/String;
+    .locals 1
+    .annotation runtime Lcom/kwai/kmp/napi/generator/KNapiBindMethod;
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    invoke-static {p0}, Lkypbandk/d$b;->b(Lkypbandk/d;)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public jsonMarshal(Lw2a;)Ljava/lang/String;
+    .locals 1
+    .param p1    # Lw2a;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    const-string v0, "json"
+
+    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    invoke-static {p0, p1}, Lcom/kwai/videoeditor/proto/kn/op;->h(Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;Lw2a;)Ljava/lang/String;
+
+    move-result-object p1
+
+    return-object p1
+.end method
+
+.method public plus(Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;)Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;
+    .locals 0
+    .param p1    # Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;
+        .annotation build Lorg/jetbrains/annotations/Nullable;
+        .end annotation
+    .end param
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    invoke-static {p0, p1}, Lcom/kwai/videoeditor/proto/kn/op;->p(Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;)Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;
+
+    move-result-object p1
+
+    return-object p1
+.end method
+
+.method public bridge synthetic plus(Lkypbandk/d;)Lkypbandk/d;
+    .locals 0
+
+    check-cast p1, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;
+
+    invoke-virtual {p0, p1}, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->plus(Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;)Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;
+
+    move-result-object p1
+
+    return-object p1
+.end method
+
+.method public protoMarshal(Lkypbandk/c;)V
+    .locals 1
+    .param p1    # Lkypbandk/c;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+
+    const-string v0, "m"
+
+    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    invoke-static {p0, p1}, Lcom/kwai/videoeditor/proto/kn/op;->l(Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;Lkypbandk/c;)V
+
+    return-void
+.end method
+
+.method public protoMarshal()[B
+    .locals 1
+    .annotation runtime Lcom/kwai/kmp/napi/generator/KNapiBindMethod;
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    invoke-static {p0}, Lkypbandk/d$b;->d(Lkypbandk/d;)[B
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public setCachedProtoSize(I)V
+    .locals 1
+
+    iget-object v0, p0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->_cacheProtoSize:Lk81;
+
+    invoke-virtual {v0, p1}, Lk81;->b(I)I
+
+    return-void
+.end method
+
+.method public final setDuration(D)V
+    .locals 0
+
+    iput-wide p1, p0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->duration:D
+
+    return-void
+.end method
+
+.method public final setStart(D)V
+    .locals 0
+
+    iput-wide p1, p0, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->start:D
+
+    return-void
+.end method
+
+.method public final toJsonMapper()Lcom/kwai/videoeditor/proto/kn/MvMTimeRange$JsonMapper;
+    .locals 1
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    invoke-static {p0}, Lcom/kwai/videoeditor/proto/kn/op;->B(Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;)Lcom/kwai/videoeditor/proto/kn/MvMTimeRange$JsonMapper;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public final toJsonString()Ljava/lang/String;
+    .locals 1
+    .annotation runtime Lcom/kwai/kmp/napi/generator/KNapiBindMethod;
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    invoke-virtual {p0}, Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;->jsonMarshal()Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public toString()Ljava/lang/String;
+    .locals 1
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    invoke-static {p0}, Lcom/kwai/videoeditor/proto/kn/op;->J(Lcom/kwai/videoeditor/proto/kn/MvMTimeRange;)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method

@@ -1,0 +1,39 @@
+.class public final synthetic Lcom/google/android/gms/internal/ads/zzbpd;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Lcom/google/android/gms/internal/ads/zzcam;
+
+
+# instance fields
+.field public final synthetic a:Lcom/google/android/gms/internal/ads/zzcak;
+
+
+# direct methods
+.method public synthetic constructor <init>(Lcom/google/android/gms/internal/ads/zzcak;)V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lcom/google/android/gms/internal/ads/zzbpd;->a:Lcom/google/android/gms/internal/ads/zzcak;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final zza()V
+    .locals 2
+
+    new-instance v0, Lcom/google/android/gms/internal/ads/zzbol;
+
+    const-string v1, "Cannot get Javascript Engine"
+
+    invoke-direct {v0, v1}, Lcom/google/android/gms/internal/ads/zzbol;-><init>(Ljava/lang/String;)V
+
+    iget-object v1, p0, Lcom/google/android/gms/internal/ads/zzbpd;->a:Lcom/google/android/gms/internal/ads/zzcak;
+
+    invoke-virtual {v1, v0}, Lcom/google/android/gms/internal/ads/zzcak;->d(Ljava/lang/Throwable;)Z
+
+    return-void
+.end method

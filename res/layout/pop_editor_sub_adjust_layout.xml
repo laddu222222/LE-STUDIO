@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:id="@id/ll_layout" android:background="@drawable/edit_pop_window_speed_top_bar" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.recyclerview.widget.RecyclerView android:id="@id/rv_adjust_params" android:layout_width="match_parent" android:layout_height="@dimen/dp_96" android:layout_marginTop="@dimen/dp_16" />
+    <LinearLayout android:gravity="center_vertical" android:layout_gravity="bottom" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="@dimen/dp_56">
+        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/reset_text_color_new" android:gravity="center_vertical" android:layout_gravity="center_vertical" android:id="@id/tv_reset_btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/beauty_reset" android:drawablePadding="@dimen/dp_4" android:paddingStart="@dimen/dp_16" android:paddingEnd="@dimen/dp_2" app:drawableStartCompat="@drawable/reset_reverse_selector_new" />
+        <include android:id="@id/value_seek_panel" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/seekbar_layout" />
+    </LinearLayout>
+</FrameLayout>

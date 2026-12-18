@@ -1,0 +1,45 @@
+.class public final synthetic Lvmk;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Landroid/view/View$OnClickListener;
+
+
+# instance fields
+.field public final synthetic a:Lcom/kwai/videoeditor/vip/core/PotentialVipEntry;
+
+.field public final synthetic b:Lcom/kwai/videoeditor/export/publish/presenter/ShareToolbarPresenter;
+
+.field public final synthetic c:Ljava/lang/String;
+
+
+# direct methods
+.method public synthetic constructor <init>(Lcom/kwai/videoeditor/vip/core/PotentialVipEntry;Lcom/kwai/videoeditor/export/publish/presenter/ShareToolbarPresenter;Ljava/lang/String;)V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lvmk;->a:Lcom/kwai/videoeditor/vip/core/PotentialVipEntry;
+
+    iput-object p2, p0, Lvmk;->b:Lcom/kwai/videoeditor/export/publish/presenter/ShareToolbarPresenter;
+
+    iput-object p3, p0, Lvmk;->c:Ljava/lang/String;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final onClick(Landroid/view/View;)V
+    .locals 3
+
+    iget-object v0, p0, Lvmk;->a:Lcom/kwai/videoeditor/vip/core/PotentialVipEntry;
+
+    iget-object v1, p0, Lvmk;->b:Lcom/kwai/videoeditor/export/publish/presenter/ShareToolbarPresenter;
+
+    iget-object v2, p0, Lvmk;->c:Ljava/lang/String;
+
+    invoke-static {v0, v1, v2, p1}, Lcom/kwai/videoeditor/export/publish/presenter/ShareToolbarPresenter;->c4(Lcom/kwai/videoeditor/vip/core/PotentialVipEntry;Lcom/kwai/videoeditor/export/publish/presenter/ShareToolbarPresenter;Ljava/lang/String;Landroid/view/View;)V
+
+    return-void
+.end method

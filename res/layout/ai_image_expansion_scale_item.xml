@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:orientation="vertical" android:background="@drawable/bg_ai_image_expansion_scale_item" android:layout_width="@dimen/dimen_80dp" android:layout_height="@dimen/dimen_48dp"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white" android:gravity="center" android:layout_gravity="center" android:id="@id/ratio_name_tv" android:background="@drawable/bg_ai_image_expansion_scale_text_item" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="4.0dp" android:text="125%" android:singleLine="true" />
+</FrameLayout>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_gravity="center" android:id="@id/preview_container" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.kwai.videoeditor.previewview.EditorPreviewView android:layout_gravity="center" android:id="@id/preview_texture_view" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <View android:id="@id/preview_texture_view_stroke" android:background="@drawable/mv_materials_deit_material_stroke" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+</FrameLayout>

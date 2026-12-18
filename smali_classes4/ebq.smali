@@ -1,0 +1,50 @@
+.class public final Lebq;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Ls0o;
+
+
+# static fields
+.field public static final a:Lebq;
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+
+# direct methods
+.method public static constructor <clinit>()V
+    .locals 1
+
+    new-instance v0, Lebq;
+
+    invoke-direct {v0}, Lebq;-><init>()V
+
+    sput-object v0, Lebq;->a:Lebq;
+
+    return-void
+.end method
+
+.method public constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public a()J
+    .locals 4
+
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+
+    move-result-wide v0
+
+    const-wide/16 v2, 0x3e8
+
+    mul-long/2addr v0, v2
+
+    return-wide v0
+.end method

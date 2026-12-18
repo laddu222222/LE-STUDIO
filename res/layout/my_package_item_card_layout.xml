@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/root_view" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.kwai.videoeditor.widget.SquareRelativeLayout android:id="@id/square_layout" android:layout_width="match_parent" android:layout_height="match_parent">
+        <androidx.cardview.widget.CardView android:id="@id/item_card_root_view" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="@dimen/dp_4" app:cardBackgroundColor="#2f2f2f" app:cardCornerRadius="@dimen/dp_6" app:cardElevation="0.0dp">
+            <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/item_card_image" android:background="@null" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null" />
+            <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center" android:id="@id/item_card_edit_icon" android:visibility="gone" android:layout_width="@dimen/dp_35" android:layout_height="@dimen/dp_35" android:layout_marginBottom="@dimen/dp_4" android:src="@drawable/ky_editor_toolbar_adjust" />
+            <androidx.appcompat.widget.AppCompatImageView android:id="@id/new_label" android:layout_width="wrap_content" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" app:srcCompat="@drawable/ky_common_vip_label_h13" />
+        </androidx.cardview.widget.CardView>
+        <View android:layout_gravity="center" android:id="@id/border_view" android:background="@drawable/border_material" android:layout_width="match_parent" android:layout_height="match_parent" android:alpha="0.0" />
+    </com.kwai.videoeditor.widget.SquareRelativeLayout>
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_10" android:textColor="@color/white50" android:ellipsize="end" android:gravity="center" android:layout_gravity="center_horizontal" android:id="@id/item_card_title" android:paddingLeft="@dimen/dp_3" android:paddingRight="@dimen/dp_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_4" android:maxLines="1" android:lines="1" android:singleLine="true" android:textIsSelectable="true" android:textAlignment="center" android:paddingHorizontal="@dimen/dp_3" />
+</LinearLayout>

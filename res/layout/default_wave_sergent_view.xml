@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:background="@drawable/sergent_view_bg_wave" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.kwai.videoeditor.widget.customView.waveview.AudioWaveView2 android:id="@id/audio_wave_view" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <com.kwai.videoeditor.widget.MusicFadeView android:id="@id/audio_fade_mask" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <com.kwai.videoeditor.freepoint.KeyPointView android:layout_gravity="bottom" android:id="@id/music_key_point_view" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_4" android:layout_marginBottom="@dimen/dp_4" />
+    <com.kwai.videoeditor.timeline.widget.label.PriorityCornerLabelContainer android:id="@id/topLabelContainer" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" app:layout_constraintTop_toTopOf="parent" />
+    <com.kwai.videoeditor.timeline.widget.label.KeyFrameContainer android:id="@id/keyFrameContainer" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <TextView android:ellipsize="end" android:id="@id/tv_title" style="@style/tv_segment_default_style" />
+    <com.kwai.videoeditor.timeline.widget.Diver android:id="@id/diver" style="@style/style_diver" />
+    <ImageView android:id="@id/conner_label_view" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@id/layout_ai_music_loading" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginStart="8.0dp">
+        <ProgressBar android:id="@id/loading_progress_bar" android:layout_width="14.0dp" android:layout_height="14.0dp" android:indeterminate="true" android:indeterminateTint="@android:color/white" />
+        <TextView android:textSize="10.0sp" android:textColor="@android:color/white" android:id="@id/tv_loading_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/ai_music_generating" android:layout_marginStart="4.0dp" />
+    </LinearLayout>
+    <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@id/layout_ai_music_failed" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginStart="8.0dp">
+        <ImageView android:layout_width="14.0dp" android:layout_height="14.0dp" android:src="@drawable/ic_ai_music_failed" android:contentDescription="@null" />
+        <TextView android:textSize="10.0sp" android:textColor="@android:color/white" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/ai_music_generate_failed" android:layout_marginStart="4.0dp" />
+    </LinearLayout>
+</FrameLayout>

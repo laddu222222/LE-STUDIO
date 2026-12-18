@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:gravity="center" android:id="@id/dialog_error_layout" android:background="@color/color_141414" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:id="@id/click_refresh_layout" android:layout_width="match_parent" android:layout_height="match_parent">
+        <ImageView android:id="@id/click_refresh_close" android:padding="@dimen/dp_8" android:layout_width="@dimen/dp_32" android:layout_height="@dimen/dp_32" android:src="@drawable/float_window_close" android:layout_alignParentTop="true" android:layout_alignParentRight="true" />
+        <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/click_refresh" android:visibility="visible" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true">
+            <TextView android:textSize="@dimen/sp_11" android:textColor="@color/color_white_40" android:id="@id/click_refresh_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/course_network_error" />
+            <LinearLayout android:gravity="center" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_19">
+                <ImageView android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/course_click_refresh" />
+                <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_2" android:src="@drawable/course_click_refresh_text" />
+            </LinearLayout>
+        </LinearLayout>
+    </RelativeLayout>
+    <LinearLayout android:orientation="vertical" android:id="@id/loading_layout" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content">
+        <ProgressBar android:layout_gravity="center_horizontal" android:id="@id/circle_loading_progress_bar" android:layout_width="@dimen/dp_40" android:layout_height="@dimen/dp_40" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/course_loading" android:indeterminateBehavior="repeat" />
+        <TextView android:textSize="@dimen/sp_12" android:textColor="#f0f0f0" android:id="@id/loadingTextView" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_15" android:text="@string/all_loading" android:lines="1" />
+    </LinearLayout>
+</RelativeLayout>

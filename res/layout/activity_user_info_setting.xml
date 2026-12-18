@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="#0b0b0b" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_50">
+        <ImageView android:id="@id/setting_back" android:clickable="true" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/universal_icon_back_white" android:layout_centerVertical="true" android:layout_marginStart="@dimen/dp_9" />
+        <TextView android:textSize="@dimen/sp_16" android:textColor="@color/color_white_90" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/user_info" android:layout_centerInParent="true" />
+        <ImageView android:id="@id/setting_more" android:layout_width="@dimen/dp_30" android:layout_height="@dimen/dp_30" android:src="@drawable/icon_more" android:layout_centerVertical="true" android:layout_marginEnd="@dimen/dp_9" android:layout_alignParentEnd="true" />
+    </RelativeLayout>
+    <View android:background="@color/white" android:layout_width="match_parent" android:layout_height="1.0px" android:alpha="0.1" />
+    <RelativeLayout android:id="@id/user_icon_layout" android:layout_width="match_parent" android:layout_height="@dimen/dp_66" android:layout_marginStart="@dimen/dp_17" android:layout_marginEnd="@dimen/dp_17">
+        <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/all_icon" android:layout_centerVertical="true" />
+        <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/user_icon" android:layout_width="@dimen/dp_40" android:layout_height="@dimen/dp_40" android:layout_centerVertical="true" android:layout_alignParentEnd="true" app:failureImage="@drawable/ic_login_avatar_placeholder" app:failureImageScaleType="centerCrop" app:placeholderImage="@drawable/ic_login_avatar_placeholder" app:placeholderImageScaleType="centerCrop" app:roundedCornerRadius="@dimen/dp_4" />
+        <View android:background="@color/white" android:layout_width="match_parent" android:layout_height="1.0px" android:layout_alignParentBottom="true" android:alpha="0.1" />
+    </RelativeLayout>
+    <RelativeLayout android:id="@id/user_nickname_layout" android:layout_width="match_parent" android:layout_height="@dimen/dp_66" android:layout_marginStart="@dimen/dp_17" android:layout_marginEnd="@dimen/dp_12">
+        <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nick_name" android:layout_centerVertical="true" />
+        <TextView android:id="@id/user_nickname" android:layout_width="wrap_content" android:layout_height="wrap_content" style="@style/acount_setting_text_style" />
+        <View android:background="@color/white" android:layout_width="match_parent" android:layout_height="1.0px" android:layout_alignParentBottom="true" android:alpha="0.1" />
+    </RelativeLayout>
+    <RelativeLayout android:id="@id/user_phone_layout" android:layout_width="match_parent" android:layout_height="@dimen/dp_66" android:layout_marginStart="@dimen/dp_17" android:layout_marginEnd="@dimen/dp_12">
+        <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/all_phone_number" android:layout_centerVertical="true" />
+        <TextView android:id="@id/user_phone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/bind_phone" style="@style/acount_setting_text_style" />
+        <View android:background="@color/white" android:layout_width="match_parent" android:layout_height="1.0px" android:layout_alignParentBottom="true" android:alpha="0.1" />
+    </RelativeLayout>
+    <RelativeLayout android:id="@id/user_kwai_layout" android:layout_width="match_parent" android:layout_height="@dimen/dp_66" android:layout_marginStart="@dimen/dp_17" android:layout_marginEnd="@dimen/dp_12">
+        <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/all_kwai_account" android:layout_centerVertical="true" />
+        <TextView android:id="@id/user_kwai" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/bind_kwai" style="@style/acount_setting_text_style" />
+        <View android:background="@color/white" android:layout_width="match_parent" android:layout_height="1.0px" android:layout_alignParentBottom="true" android:alpha="0.1" />
+    </RelativeLayout>
+</LinearLayout>

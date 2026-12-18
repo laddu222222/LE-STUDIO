@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_horizontal" android:orientation="horizontal" android:id="@id/dialog_double_button_layout_id" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.appcompat.widget.LinearLayoutCompat android:gravity="center" android:orientation="horizontal" android:id="@id/btn_double_left" android:background="@drawable/bg_negative_btn" android:layout_width="@dimen/dp_124" android:layout_height="@dimen/dp_44" android:layout_marginRight="@dimen/dp_16">
+        <ImageView android:id="@id/logo_btn_double_left" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginRight="@dimen/dp_4" android:src="@drawable/ky_editor_toolbar_kwai" />
+        <TextView android:textSize="@dimen/sp_15" android:textStyle="bold" android:textColor="@color/color_white_90" android:gravity="center" android:id="@id/tv_btn_double_left" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/all_cancel" />
+    </androidx.appcompat.widget.LinearLayoutCompat>
+    <androidx.appcompat.widget.LinearLayoutCompat android:gravity="center" android:orientation="horizontal" android:id="@id/btn_double_right" android:background="@drawable/push_switch_dialog_btn_bg" android:layout_width="wrap_content" android:layout_height="@dimen/dp_44" android:minWidth="@dimen/dp_124" android:paddingStart="@dimen/dp_11" android:paddingEnd="@dimen/dp_11">
+        <ImageView android:id="@id/logo_btn_double_right" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginRight="@dimen/dp_4" android:src="@drawable/ky_editor_toolbar_kwai" />
+        <TextView android:textSize="@dimen/sp_15" android:textStyle="bold" android:textColor="@color/color_white_90" android:gravity="center" android:id="@id/tv_btn_double_right" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/all_sure" />
+    </androidx.appcompat.widget.LinearLayoutCompat>
+</LinearLayout>

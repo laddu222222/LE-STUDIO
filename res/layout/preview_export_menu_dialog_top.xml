@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:background="@drawable/preview_bottom_bg" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_44"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:id="@id/rl_title" android:layout_width="match_parent" android:layout_height="@dimen/dp_45">
+        <ImageView android:id="@id/iv_close" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/ky_common_navigation_back" android:layout_centerVertical="true" android:layout_marginStart="@dimen/dp_16" />
+        <TextView android:textSize="@dimen/sp_15" android:textColor="#e6e6e6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/ratio_setting" android:layout_centerInParent="true" />
+        <View android:background="@color/white" android:layout_width="match_parent" android:layout_height="@dimen/dp_0_5" android:layout_alignParentBottom="true" android:alpha="0.08" />
+    </RelativeLayout>
+    <include android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_16" layout="@layout/activity_spark_export_menu" />
+</RelativeLayout>

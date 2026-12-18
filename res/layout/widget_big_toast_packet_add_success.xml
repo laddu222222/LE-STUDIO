@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:orientation="vertical" android:background="@drawable/bg_95_color_22_radius" android:layout_width="@dimen/dp_351" android:layout_height="@dimen/dp_44"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_13" android:textStyle="bold" android:textColor="@color/white" android:layout_gravity="left|center" android:id="@id/title_view" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_20" android:text="@string/toast_filter_add" />
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_12" android:textStyle="bold" android:textColor="@color/white" android:gravity="center" android:layout_gravity="right|center" android:id="@id/to_use_tv" android:background="@drawable/bg_shape_white08_radius14" android:layout_width="@dimen/dp_60" android:layout_height="@dimen/dp_28" android:layout_marginRight="@dimen/dp_8" android:text="@string/to_use" />
+</FrameLayout>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:id="@id/gold_conin_work_diagnosis_parent" android:background="@drawable/drawable_common_incon_bg" android:paddingRight="@dimen/dp_4" android:layout_width="wrap_content" android:layout_height="@dimen/dp_13"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/export_quality_layout_item_super_hd_export_pay_icon_info_icon" android:background="@drawable/ky_common_ai_play_diamond" android:layout_width="@dimen/dp_13" android:layout_height="@dimen/dp_13" android:layout_marginLeft="@dimen/dp_2" android:layout_centerVertical="true" />
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_9" android:textColor="#0066af" android:gravity="center" android:id="@id/export_quality_layout_item_super_hd_export_pay_icon_info_degress" android:layout_width="wrap_content" android:layout_height="@dimen/dp_30" android:text="300" android:layout_toRightOf="@id/export_quality_layout_item_super_hd_export_pay_icon_info_icon" />
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_9" android:textColor="#0066af" android:gravity="center" android:id="@id/export_quality_layout_item_super_hd_export_pay_icon_info_degress_scroe" android:layout_width="wrap_content" android:layout_height="@dimen/dp_30" android:text="@string/text_integral" android:layout_toRightOf="@id/export_quality_layout_item_super_hd_export_pay_icon_info_degress" />
+</RelativeLayout>

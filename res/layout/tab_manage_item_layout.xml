@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:background="@drawable/tab_manage_item_bg_selector" android:layout_width="@dimen/dp_75" android:layout_height="36.0dp" android:layout_margin="@dimen/dp_5"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="@dimen/sp_13" android:textColor="@color/tab_manage_item_text_color" android:gravity="center" android:id="@id/tab_name_tv" android:duplicateParentState="true" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <ImageView android:id="@id/tab_icon_iv" android:visibility="visible" android:duplicateParentState="true" android:layout_width="match_parent" android:layout_height="@dimen/dp_14" android:layout_centerInParent="true" />
+    <ImageView android:id="@id/drag_icon_iv" android:visibility="gone" android:layout_width="@dimen/dp_8" android:layout_height="@dimen/dp_8" android:layout_marginTop="@dimen/dp_4" android:layout_marginRight="@dimen/dp_4" android:src="@drawable/ky_common_template_tab_drag" android:scaleType="fitXY" android:layout_alignRight="@id/tab_name_tv" />
+</RelativeLayout>

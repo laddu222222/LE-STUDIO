@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/voice_clone_input_page" android:background="@drawable/editor_pop_window_top_bar_new" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <include layout="@layout/voice_clone_text_input_panel" />
+    <include layout="@layout/voice_clone_rename_panel" />
+    <FrameLayout android:id="@id/tts_keyboard_container" android:layout_width="match_parent" android:layout_height="0.0dp" android:layout_marginTop="@dimen/dp_5" />
+</LinearLayout>

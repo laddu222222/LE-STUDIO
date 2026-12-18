@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="bottom" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white50" android:gravity="center_vertical" android:id="@id/title_tv" android:layout_width="match_parent" android:layout_height="@dimen/dp_18" android:layout_marginLeft="@dimen/dp_6" android:layout_marginTop="@dimen/dp_23" android:layout_marginRight="@dimen/dp_16" android:text="@string/ai_photo_upload_assets_tips" />
+    <include android:id="@id/indicator_layout" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_6" android:layout_marginTop="@dimen/dp_14" android:layout_marginRight="@dimen/dp_16" layout="@layout/layout_image_check_indicator" />
+</LinearLayout>

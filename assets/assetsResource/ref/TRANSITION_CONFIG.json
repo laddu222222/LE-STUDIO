@@ -1,0 +1,303 @@
+{
+  "result": 1,
+  "data": [
+    {
+      "classificationId": 12,
+      "classificationName": "经典",
+      "list": [
+        {
+          "id": 1,
+          "name": "叠黑",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/jingdian-diehei.webp",
+          "selectColor": "#cc996e50",
+          "textBgColor": "#ff996e50",
+          "duration": 0.8
+        },
+        {
+          "id": 2,
+          "name": "闪白",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/jingdian-shanbai.webp",
+          "selectColor": "#cc996e50",
+          "textBgColor": "#ff996e50",
+          "duration": 0.8
+        },
+        {
+          "id": 3,
+          "name": "叠化",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/jingdian-diehua.webp",
+          "selectColor": "#cc996e50",
+          "textBgColor": "#ff996e50",
+          "duration": 0.8
+        },
+        {
+          "id": 4,
+          "name": "模糊",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/jingdian-mohu.webp",
+          "selectColor": "#cc996e50",
+          "textBgColor": "#ff996e50",
+          "duration": 0.8
+        },
+        {
+          "id": 5,
+          "name": "左划变",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/jingdian-zuohuabian.webp",
+          "selectColor": "#cc996e50",
+          "textBgColor": "#ff996e50",
+          "duration": 0.8
+        },
+        {
+          "id": 6,
+          "name": "右划变",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/jingdian-youhuabian.webp",
+          "selectColor": "#cc996e50",
+          "textBgColor": "#ff996e50",
+          "duration": 0.8
+        },
+        {
+          "id": 9,
+          "name": "震荡",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/jingdian-zhendang.webp",
+          "selectColor": "#cc996e50",
+          "textBgColor": "#ff996e50",
+          "duration": 0.8
+        },
+        {
+          "id": 10,
+          "name": "眩晕",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/jingdian-xuanyun.webp",
+          "selectColor": "#cc996e50",
+          "textBgColor": "#ff996e50",
+          "duration": 0.3
+        },
+        {
+          "id": 11,
+          "name": "马赛克",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/jingdian-masaike.webp",
+          "selectColor": "#cc996e50",
+          "textBgColor": "#ff996e50",
+          "duration": 0.8
+        },
+        {
+          "id": 12,
+          "name": "放大",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/jingdian-fangda.webp",
+          "selectColor": "#cc996e50",
+          "textBgColor": "#ff996e50",
+          "duration": 0.8
+        },
+        {
+          "id": 13,
+          "name": "扩散",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/jingdian-kuosan.webp",
+          "selectColor": "#cc996e50",
+          "textBgColor": "#ff996e50",
+          "duration": 0.8
+        },
+        {
+          "id": 14,
+          "name": "边角快切",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/jingdian-bianjiaokuaiqie.webp",
+          "selectColor": "#cc996e50",
+          "textBgColor": "#ff996e50",
+          "duration": 0.8
+        },
+        {
+          "id": 15,
+          "name": "旋转",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/jingdian-xuanzhuan.webp",
+          "selectColor": "#cc996e50",
+          "textBgColor": "#ff996e50",
+          "duration": 0.8
+        }
+      ]
+    },
+    {
+      "classificationId": 12,
+      "classificationName": "专业",
+      "list": [
+        {
+          "id": 25,
+          "name": "关闭1",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/zhuanye-guanbi1.webp",
+          "selectColor": "#cc509499",
+          "textBgColor": "#ff509499",
+          "duration": 0.8
+        },
+        {
+          "id": 26,
+          "name": "关闭2",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/zhuanye-guanbi2.webp",
+          "selectColor": "#cc509499",
+          "textBgColor": "#ff509499",
+          "duration": 0.8
+        },
+        {
+          "id": 29,
+          "name": "翻页1",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/zhuanye-fanye1.webp",
+          "selectColor": "#cc509499",
+          "textBgColor": "#ff509499",
+          "duration": 0.8
+        },
+        {
+          "id": 30,
+          "name": "翻页2",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/zhuanye-fanye2.webp",
+          "selectColor": "#cc509499",
+          "textBgColor": "#ff509499",
+          "duration": 0.8
+        },
+        {
+          "id": 31,
+          "name": "打开1",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/zhuanye-dakai1.webp",
+          "selectColor": "#cc509499",
+          "textBgColor": "#ff509499",
+          "duration": 0.8
+        },
+        {
+          "id": 32,
+          "name": "打开2",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/zhuanye-dakai2.webp",
+          "selectColor": "#cc509499",
+          "textBgColor": "#ff509499",
+          "duration": 0.8
+        },
+        {
+          "id": 33,
+          "name": "左滑",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/zhuanye-zuohua.webp",
+          "selectColor": "#cc509499",
+          "textBgColor": "#ff509499",
+          "duration": 0.8
+        },
+        {
+          "id": 34,
+          "name": "上滑",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/zhuanye-shanghua.webp",
+          "selectColor": "#cc509499",
+          "textBgColor": "#ff509499",
+          "duration": 0.8
+        },
+        {
+          "id": 27,
+          "name": "旋场1",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/zhuanye-xuanchang1.webp",
+          "selectColor": "#cc509499",
+          "textBgColor": "#ff509499",
+          "duration": 0.8
+        },
+        {
+          "id": 28,
+          "name": "旋场2",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/zhuanye-xuanchang2.webp",
+          "selectColor": "#cc509499",
+          "textBgColor": "#ff509499",
+          "duration": 0.8
+        },
+        {
+          "id": 35,
+          "name": "旋场3",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/zhuanye-xuanchang3.webp",
+          "selectColor": "#cc509499",
+          "textBgColor": "#ff509499",
+          "duration": 0.8
+        },
+        {
+          "id": 36,
+          "name": "旋场4",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/zhuanye-xuanchang4.webp",
+          "selectColor": "#cc509499",
+          "textBgColor": "#ff509499",
+          "duration": 0.8
+        },
+        {
+          "id": 37,
+          "name": "旋场5",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/zhuanye-xuanchang5.webp",
+          "selectColor": "#cc509499",
+          "textBgColor": "#ff509499",
+          "duration": 0.8
+        },
+        {
+          "id": 38,
+          "name": "旋场6",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/zhuanye-xuanchang6.webp",
+          "selectColor": "#cc509499",
+          "textBgColor": "#ff509499",
+          "duration": 0.8
+        }
+      ]
+    },
+    {
+      "classificationId": 12,
+      "classificationName": "电波",
+      "list": [
+        {
+          "id": 16,
+          "name": "电波1",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/dianbo1.webp",
+          "selectColor": "#cc668aa5",
+          "textBgColor": "#ff668aa5",
+          "duration": 0.8
+        },
+        {
+          "id": 17,
+          "name": "电波2",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/dianbo2.webp",
+          "selectColor": "#cc668aa5",
+          "textBgColor": "#ff668aa5",
+          "duration": 0.8
+        },
+        {
+          "id": 18,
+          "name": "电波3",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/dianbo3.webp",
+          "selectColor": "#cc668aa5",
+          "textBgColor": "#ff668aa5",
+          "duration": 0.8
+        },
+        {
+          "id": 19,
+          "name": "电波4",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/dianbo4.webp",
+          "selectColor": "#cc668aa5",
+          "textBgColor": "#ff668aa5",
+          "duration": 0.8
+        },
+        {
+          "id": 20,
+          "name": "电波5",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/dianbo5.webp",
+          "selectColor": "#cc668aa5",
+          "textBgColor": "#ff668aa5",
+          "duration": 0.8
+        },
+        {
+          "id": 21,
+          "name": "电波6",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/dianbo6.webp",
+          "selectColor": "#cc668aa5",
+          "textBgColor": "#ff668aa5",
+          "duration": 0.8
+        },
+        {
+          "id": 22,
+          "name": "电波7",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/dianbo7.webp",
+          "selectColor": "#cc668aa5",
+          "textBgColor": "#ff668aa5",
+          "duration": 0.8
+        },
+        {
+          "id": 23,
+          "name": "电波8",
+          "iconUrl": "https:\/\/p4-ky.wsukwai.com\/udata\/pkg\/KMOVIE-CDN\/dianbo8.webp",
+          "selectColor": "#cc668aa5",
+          "textBgColor": "#ff668aa5",
+          "duration": 0.8
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1711 @@
+{
+  "result": 1,
+  "resourceList": [
+    {
+      "categoryId": 26,
+      "categoryName": "热门",
+      "effects": [
+        {
+          "id": 3967,
+          "name": "小小喵",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/1a64b785dcff871cc3f78f1d9ea4a34a89e22eab.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "2c8fbec64aed2124517ba265ba51b8d7e294702c",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/2c8fbec64aed2124517ba265ba51b8d7e294702c.zip"
+          },
+          "rankWeight": 205,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 3975,
+          "name": "三格特效",
+          "businessType": 1,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/4193063e702d72ef2a1923741b4fcc0370dedab6.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "ecb68c96864a4319d8c90e18a459ed2620a21482",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/ecb68c96864a4319d8c90e18a459ed2620a21482.zip"
+          },
+          "rankWeight": 203,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 3981,
+          "name": "上下分格",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/46d09116bb056ffa966b695ef586491486d5054a.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "081e769a6f3055a88317c377996651d27da51a64",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/081e769a6f3055a88317c377996651d27da51a64.zip"
+          },
+          "rankWeight": 202,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 3980,
+          "name": "胶片相机",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/88b74f5c2fe2709718184e55ebfbccef55edeabf.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "054dad9d4bd6c88bae43e0cc628a4776b2531421",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/054dad9d4bd6c88bae43e0cc628a4776b2531421.zip"
+          },
+          "rankWeight": 201,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 3979,
+          "name": "复古三格",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/108b56627b6e0e8a769ef75dabd10fe293e430da.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "63d6c784d85c38cc40988d9249c911999d930e2d",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/63d6c784d85c38cc40988d9249c911999d930e2d.zip"
+          },
+          "rankWeight": 201,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 27,
+          "name": "18岁",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/534565dbffe92b91c20e2c27282a82dfa2547481.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "caa64f49f99155785511972300536f15cdb2bbfb",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/caa64f49f99155785511972300536f15cdb2bbfb.zip"
+          },
+          "rankWeight": 200,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 398,
+          "name": "四格手势",
+          "businessType": 3,
+          "createSource": 2,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/8d7fbf21db7531978d3375d8ebece8e513fada6c.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "d890e4818a5fd63c83e18efebd174adcd69657eb",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/d890e4818a5fd63c83e18efebd174adcd69657eb.zip"
+          },
+          "rankWeight": 198,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 399,
+          "name": "系统相机",
+          "businessType": 3,
+          "createSource": 2,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/363434be0678efa17ae6ef13be5c80e6c24ebcf2.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "298064eaef97bc2829cdf7ac425d437c2e790339",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/298064eaef97bc2829cdf7ac425d437c2e790339.zip"
+          },
+          "rankWeight": 196,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 393,
+          "name": "恋爱对话气泡",
+          "businessType": 3,
+          "createSource": 2,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/20fd866927989c4e1156c6ebb2fca17408a17f2c.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "25aa3a4505d15e6954d95773088f0ae6d0a00a46",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/25aa3a4505d15e6954d95773088f0ae6d0a00a46.zip"
+          },
+          "rankWeight": 196,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 390,
+          "name": "VCR相机",
+          "businessType": 1,
+          "createSource": 2,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/cfe9baec5d22d30ee7513acc73a864247c41db4a.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "0e976097cde189a75105648133bdee273b2d77e6",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/0e976097cde189a75105648133bdee273b2d77e6.zip"
+          },
+          "rankWeight": 196,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 48,
+          "name": "眨眼染发",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/5ce0072397052071687ac57f959b55e9b627df8e.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark",
+            "magic_ycnn_model_hair"
+          ],
+          "resInfo": {
+            "hash": "eca160e9adbefa6ddc2ce4294969818c2f4533d8",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/eca160e9adbefa6ddc2ce4294969818c2f4533d8.zip"
+          },
+          "rankWeight": 195,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 391,
+          "name": "黄色Emoji",
+          "businessType": 3,
+          "createSource": 2,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/1c8d004b5b091555958562e2121fc828acd750da.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "8c9895cc2c1bdef885f36b94efba11072e75f5b9",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/8c9895cc2c1bdef885f36b94efba11072e75f5b9.zip"
+          },
+          "rankWeight": 195,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 31,
+          "name": "小龙女",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/fc296a52083ef7fef2bdb45468c89208409088d2.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "edee85c82ffe27327cd22a908b8d047ea2c80633",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/edee85c82ffe27327cd22a908b8d047ea2c80633.zip"
+          },
+          "rankWeight": 190,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 21,
+          "name": "大头特效",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/3314e5fbad9e0457ad186891e5c28e12e1631c14.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_head_seg",
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "b490932bd7fc9fd995c150e5d282a3b751908d75",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/b490932bd7fc9fd995c150e5d282a3b751908d75.zip"
+          },
+          "rankWeight": 185,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 35,
+          "name": "潮酷眼镜",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/97c4cdb2ae16e8b8ef6797aabdaa121405e8588f.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "8b316b7b441de55da87b0ca6f4ab4caac7d14b3e",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/8b316b7b441de55da87b0ca6f4ab4caac7d14b3e.zip"
+          },
+          "rankWeight": 180,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 23,
+          "name": "擦除变美",
+          "businessType": 1,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/679ed3f610e85bffa40e65985400763c463d2228.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "1fa3fba631f5cb229594d1ff1cb16457d6e78211",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/1fa3fba631f5cb229594d1ff1cb16457d6e78211.zip"
+          },
+          "rankWeight": 175,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 25,
+          "name": "仙羽",
+          "businessType": 1,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/e079149081ce1eb43759dd614da154a5b8957c42.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "202ff7aaae2ff3d6aa50928033c6f512838c1a8b",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/202ff7aaae2ff3d6aa50928033c6f512838c1a8b.zip"
+          },
+          "rankWeight": 170,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 26,
+          "name": "校服变装",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/660c82214053a8fa80e7582819d1389353821848.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_humanpose",
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "a1bde0e6c1f5d7226331e53d61c81f9128f986ab",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/a1bde0e6c1f5d7226331e53d61c81f9128f986ab.zip"
+          },
+          "rankWeight": 165,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 28,
+          "name": "草莓发带",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/975a4f988ac62c16762efc4e00ca0ee709e8a691.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "4c768aed5d3f253a97edc1ce581a916c8ae5457c",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/4c768aed5d3f253a97edc1ce581a916c8ae5457c.zip"
+          },
+          "rankWeight": 160,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 44,
+          "name": "猪猪女孩",
+          "businessType": 3,
+          "createSource": 2,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/6a075189abd01cd4a030a415698e46e9d2c30faf.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark",
+            "magic_ycnn_model_matting"
+          ],
+          "resInfo": {
+            "hash": "0052db59a5e556fc7ee55ffc964c40f9fdad7a72",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/0052db59a5e556fc7ee55ffc964c40f9fdad7a72.zip"
+          },
+          "rankWeight": 155,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 39,
+          "name": "绿叶草",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/86d6303cac62f689ae337ee9b25086154ec486ac.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "e4473645765d097dc8d7fd988f8d215bfae3a48a",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/e4473645765d097dc8d7fd988f8d215bfae3a48a.zip"
+          },
+          "rankWeight": 150,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 43,
+          "name": "小熊猫",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/4ab59bf1fa31712a30a3d315b1cc3abf1346a5b9.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "866734d4d08308323945fa281c1ff8fb61816365",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/866734d4d08308323945fa281c1ff8fb61816365.zip"
+          },
+          "rankWeight": 145,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 46,
+          "name": "爱心眼镜",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/2332c3b67479caf3d76c6c06056f12d2bd48dd73.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "bb90e45a101628b945c5a54c11cf4892818e009f",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/bb90e45a101628b945c5a54c11cf4892818e009f.zip"
+          },
+          "rankWeight": 140,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 29,
+          "name": "单身狗",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/e57eab6a92b51855d27339ac857b7587f1c9ea41.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "ba68e2ce37b2cfee9fe36df5cd5e6942ac96af8d",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/ba68e2ce37b2cfee9fe36df5cd5e6942ac96af8d.zip"
+          },
+          "rankWeight": 135,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 38,
+          "name": "脸颊爱心",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/3476e260b2ff34c42a21f10565b0019f1b35c8fb.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "55d31279a0a8c91cbaba06b7d7fafb36fbc896f1",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/55d31279a0a8c91cbaba06b7d7fafb36fbc896f1.zip"
+          },
+          "rankWeight": 130,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 24,
+          "name": "斗鸡眼",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/78ff80eebe14f9aaed9124e9eb3c27d895856ad4.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "bbbc61f74137a76f92230b3fa80fe69d39713da0",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/bbbc61f74137a76f92230b3fa80fe69d39713da0.zip"
+          },
+          "rankWeight": 125,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 30,
+          "name": "甩鼻涕",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/d0b228d28fe82c5c9abcc4b340eba875386ba121.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "21f402b5b5c47ea5f15cb2f4cf66a96b253098a7",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/21f402b5b5c47ea5f15cb2f4cf66a96b253098a7.zip"
+          },
+          "rankWeight": 120,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 42,
+          "name": "香妃",
+          "businessType": 1,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/f4db0dc0ee20f485fdceb4374ae53eeed04ad48f.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "5b35ec00850e70adbe9eb8ae8f3f4a0c598f2872",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/5b35ec00850e70adbe9eb8ae8f3f4a0c598f2872.zip"
+          },
+          "rankWeight": 115,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 33,
+          "name": "白色心心",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/f11860d7c47b040e90a152216bc9d50ba4b17646.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "05d2019cc459940b04e82e90b904849fe1723130",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/05d2019cc459940b04e82e90b904849fe1723130.zip"
+          },
+          "rankWeight": 110,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 45,
+          "name": "紫独角兽",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/39dd4c691d32ee2f09bff2a175461908ea0bf628.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "c80558dc1b2b10a2e3e7ef5a661f5f34af244524",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/c80558dc1b2b10a2e3e7ef5a661f5f34af244524.zip"
+          },
+          "rankWeight": 105,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 37,
+          "name": "黑桃心喵",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/baed0750eb5f40eae03eee1fc6cb504c621558a9.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark",
+            "magic_ycnn_model_matting"
+          ],
+          "resInfo": {
+            "hash": "cc4d82952501c830d9c111d39e565b474b0c567c",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/cc4d82952501c830d9c111d39e565b474b0c567c.zip"
+          },
+          "rankWeight": 100,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 3968,
+          "name": "2-变老",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/bace6534c706c0582f62c8735a4e6e79e9c660b6.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "aa7db12051e363e04a5a892b9a2b1d328e6ddddf",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/aa7db12051e363e04a5a892b9a2b1d328e6ddddf.zip"
+          },
+          "rankWeight": 100,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 3969,
+          "name": "2-变小孩",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/26de39a3e1b37f82c9d6b98767a039f675869c4e.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "edfb55332fdba326c3bcb6e710cd1f0e64a97c6c",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/edfb55332fdba326c3bcb6e710cd1f0e64a97c6c.zip"
+          },
+          "rankWeight": 100,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 3977,
+          "name": "2-硬汉",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/c926ab19cc0dcdd9ee6968d45d20929d5705760f.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "883da5dca10eb594ea60b80b68e07a2683910b6f",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/883da5dca10eb594ea60b80b68e07a2683910b6f.zip"
+          },
+          "rankWeight": 100,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 3978,
+          "name": "2-最强变身术",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/a4b9a3c3f7600d7c1eeae36882bbc2e9cad27eab.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "2047d3c7c7c8c43fd32bbfd39c684bb014290ee8",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/2047d3c7c7c8c43fd32bbfd39c684bb014290ee8.zip"
+          },
+          "rankWeight": 100,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 3982,
+          "name": "2-型男",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/d77685055e4fc8b11a669acdbfdefab1cc81dec7.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "b94e0d087a2c40949a8a4f0409724eaf327644eb",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/b94e0d087a2c40949a8a4f0409724eaf327644eb.zip"
+          },
+          "rankWeight": 100,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 49,
+          "name": "小猪",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/dea1aee7149e6a9a2ce094016e6589bb1c044230.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "a5aed29ae13a3f6add79ce641ba69c48780f770d",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/a5aed29ae13a3f6add79ce641ba69c48780f770d.zip"
+          },
+          "rankWeight": 95,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 34,
+          "name": "彩线兔",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/e4d2e5089062c6e8fc244d58c62c4a1ff62d4599.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "7c0e1c835c5225dbf12a89b25aae46c159464991",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/7c0e1c835c5225dbf12a89b25aae46c159464991.zip"
+          },
+          "rankWeight": 90,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 41,
+          "name": "哪吒",
+          "businessType": 3,
+          "createSource": 2,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/523b569a6e783b0b3dc8b613084a3a2d2c1ff613.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark",
+            "magic_ycnn_model_matting"
+          ],
+          "resInfo": {
+            "hash": "58816c7dc1718158531bf5268ceafb509ce19638",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/58816c7dc1718158531bf5268ceafb509ce19638.zip"
+          },
+          "rankWeight": 85,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 36,
+          "name": "粉蓝猫",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/569bd68e0d2ffe9f838fa9c2ec8216263aa1a189.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "4ab77172ba2d491b690eda6b5f7935294bda7ebd",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/4ab77172ba2d491b690eda6b5f7935294bda7ebd.zip"
+          },
+          "rankWeight": 80,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        }
+      ],
+      "rankWeight": 120
+    },
+    {
+      "categoryId": 25,
+      "categoryName": "美萌",
+      "effects": [
+        {
+          "id": 3967,
+          "name": "小小喵",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/1a64b785dcff871cc3f78f1d9ea4a34a89e22eab.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "2c8fbec64aed2124517ba265ba51b8d7e294702c",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/2c8fbec64aed2124517ba265ba51b8d7e294702c.zip"
+          },
+          "rankWeight": 100,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 33,
+          "name": "白色心心",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/f11860d7c47b040e90a152216bc9d50ba4b17646.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "05d2019cc459940b04e82e90b904849fe1723130",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/05d2019cc459940b04e82e90b904849fe1723130.zip"
+          },
+          "rankWeight": 98,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 37,
+          "name": "黑桃心喵",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/baed0750eb5f40eae03eee1fc6cb504c621558a9.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark",
+            "magic_ycnn_model_matting"
+          ],
+          "resInfo": {
+            "hash": "cc4d82952501c830d9c111d39e565b474b0c567c",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/cc4d82952501c830d9c111d39e565b474b0c567c.zip"
+          },
+          "rankWeight": 96,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 49,
+          "name": "小猪",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/dea1aee7149e6a9a2ce094016e6589bb1c044230.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "a5aed29ae13a3f6add79ce641ba69c48780f770d",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/a5aed29ae13a3f6add79ce641ba69c48780f770d.zip"
+          },
+          "rankWeight": 94,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 34,
+          "name": "彩线兔",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/e4d2e5089062c6e8fc244d58c62c4a1ff62d4599.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "7c0e1c835c5225dbf12a89b25aae46c159464991",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/7c0e1c835c5225dbf12a89b25aae46c159464991.zip"
+          },
+          "rankWeight": 92,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 36,
+          "name": "粉蓝猫",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/569bd68e0d2ffe9f838fa9c2ec8216263aa1a189.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "4ab77172ba2d491b690eda6b5f7935294bda7ebd",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/4ab77172ba2d491b690eda6b5f7935294bda7ebd.zip"
+          },
+          "rankWeight": 90,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 45,
+          "name": "紫独角兽",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/39dd4c691d32ee2f09bff2a175461908ea0bf628.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "c80558dc1b2b10a2e3e7ef5a661f5f34af244524",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/c80558dc1b2b10a2e3e7ef5a661f5f34af244524.zip"
+          },
+          "rankWeight": 88,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 44,
+          "name": "猪猪女孩",
+          "businessType": 3,
+          "createSource": 2,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/6a075189abd01cd4a030a415698e46e9d2c30faf.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark",
+            "magic_ycnn_model_matting"
+          ],
+          "resInfo": {
+            "hash": "0052db59a5e556fc7ee55ffc964c40f9fdad7a72",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/0052db59a5e556fc7ee55ffc964c40f9fdad7a72.zip"
+          },
+          "rankWeight": 86,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 28,
+          "name": "草莓发带",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/975a4f988ac62c16762efc4e00ca0ee709e8a691.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "4c768aed5d3f253a97edc1ce581a916c8ae5457c",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/4c768aed5d3f253a97edc1ce581a916c8ae5457c.zip"
+          },
+          "rankWeight": 84,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 35,
+          "name": "潮酷眼镜",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/97c4cdb2ae16e8b8ef6797aabdaa121405e8588f.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "8b316b7b441de55da87b0ca6f4ab4caac7d14b3e",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/8b316b7b441de55da87b0ca6f4ab4caac7d14b3e.zip"
+          },
+          "rankWeight": 82,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 31,
+          "name": "小龙女",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/fc296a52083ef7fef2bdb45468c89208409088d2.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "edee85c82ffe27327cd22a908b8d047ea2c80633",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/edee85c82ffe27327cd22a908b8d047ea2c80633.zip"
+          },
+          "rankWeight": 80,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 27,
+          "name": "18岁",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/534565dbffe92b91c20e2c27282a82dfa2547481.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "caa64f49f99155785511972300536f15cdb2bbfb",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/caa64f49f99155785511972300536f15cdb2bbfb.zip"
+          },
+          "rankWeight": 78,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 38,
+          "name": "脸颊爱心",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/3476e260b2ff34c42a21f10565b0019f1b35c8fb.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "55d31279a0a8c91cbaba06b7d7fafb36fbc896f1",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/55d31279a0a8c91cbaba06b7d7fafb36fbc896f1.zip"
+          },
+          "rankWeight": 76,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 46,
+          "name": "爱心眼镜",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/2332c3b67479caf3d76c6c06056f12d2bd48dd73.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "bb90e45a101628b945c5a54c11cf4892818e009f",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/bb90e45a101628b945c5a54c11cf4892818e009f.zip"
+          },
+          "rankWeight": 74,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 43,
+          "name": "小熊猫",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/4ab59bf1fa31712a30a3d315b1cc3abf1346a5b9.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "866734d4d08308323945fa281c1ff8fb61816365",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/866734d4d08308323945fa281c1ff8fb61816365.zip"
+          },
+          "rankWeight": 72,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 39,
+          "name": "绿叶草",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/86d6303cac62f689ae337ee9b25086154ec486ac.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "e4473645765d097dc8d7fd988f8d215bfae3a48a",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/e4473645765d097dc8d7fd988f8d215bfae3a48a.zip"
+          },
+          "rankWeight": 70,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        }
+      ],
+      "rankWeight": 119
+    },
+    {
+      "categoryId": 27,
+      "categoryName": "新奇",
+      "effects": [
+        {
+          "id": 398,
+          "name": "四格手势",
+          "businessType": 3,
+          "createSource": 2,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/8d7fbf21db7531978d3375d8ebece8e513fada6c.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "d890e4818a5fd63c83e18efebd174adcd69657eb",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/d890e4818a5fd63c83e18efebd174adcd69657eb.zip"
+          },
+          "rankWeight": 100,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 3968,
+          "name": "2-变老",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/bace6534c706c0582f62c8735a4e6e79e9c660b6.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "aa7db12051e363e04a5a892b9a2b1d328e6ddddf",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/aa7db12051e363e04a5a892b9a2b1d328e6ddddf.zip"
+          },
+          "rankWeight": 100,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 3969,
+          "name": "2-变小孩",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/26de39a3e1b37f82c9d6b98767a039f675869c4e.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "edfb55332fdba326c3bcb6e710cd1f0e64a97c6c",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/edfb55332fdba326c3bcb6e710cd1f0e64a97c6c.zip"
+          },
+          "rankWeight": 100,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 21,
+          "name": "大头特效",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/3314e5fbad9e0457ad186891e5c28e12e1631c14.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_head_seg",
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "b490932bd7fc9fd995c150e5d282a3b751908d75",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/b490932bd7fc9fd995c150e5d282a3b751908d75.zip"
+          },
+          "rankWeight": 98,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 23,
+          "name": "擦除变美",
+          "businessType": 1,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/679ed3f610e85bffa40e65985400763c463d2228.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "1fa3fba631f5cb229594d1ff1cb16457d6e78211",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/1fa3fba631f5cb229594d1ff1cb16457d6e78211.zip"
+          },
+          "rankWeight": 96,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 30,
+          "name": "甩鼻涕",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/d0b228d28fe82c5c9abcc4b340eba875386ba121.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "21f402b5b5c47ea5f15cb2f4cf66a96b253098a7",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/21f402b5b5c47ea5f15cb2f4cf66a96b253098a7.zip"
+          },
+          "rankWeight": 94,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 24,
+          "name": "斗鸡眼",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/78ff80eebe14f9aaed9124e9eb3c27d895856ad4.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "bbbc61f74137a76f92230b3fa80fe69d39713da0",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/bbbc61f74137a76f92230b3fa80fe69d39713da0.zip"
+          },
+          "rankWeight": 92,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 42,
+          "name": "香妃",
+          "businessType": 1,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/f4db0dc0ee20f485fdceb4374ae53eeed04ad48f.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "5b35ec00850e70adbe9eb8ae8f3f4a0c598f2872",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/5b35ec00850e70adbe9eb8ae8f3f4a0c598f2872.zip"
+          },
+          "rankWeight": 90,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 48,
+          "name": "眨眼染发",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/5ce0072397052071687ac57f959b55e9b627df8e.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark",
+            "magic_ycnn_model_hair"
+          ],
+          "resInfo": {
+            "hash": "eca160e9adbefa6ddc2ce4294969818c2f4533d8",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/eca160e9adbefa6ddc2ce4294969818c2f4533d8.zip"
+          },
+          "rankWeight": 88,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 29,
+          "name": "单身狗",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/e57eab6a92b51855d27339ac857b7587f1c9ea41.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "ba68e2ce37b2cfee9fe36df5cd5e6942ac96af8d",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/ba68e2ce37b2cfee9fe36df5cd5e6942ac96af8d.zip"
+          },
+          "rankWeight": 86,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 43,
+          "name": "小熊猫",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/4ab59bf1fa31712a30a3d315b1cc3abf1346a5b9.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "866734d4d08308323945fa281c1ff8fb61816365",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/866734d4d08308323945fa281c1ff8fb61816365.zip"
+          },
+          "rankWeight": 84,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 26,
+          "name": "校服变装",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/660c82214053a8fa80e7582819d1389353821848.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_humanpose",
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "a1bde0e6c1f5d7226331e53d61c81f9128f986ab",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/a1bde0e6c1f5d7226331e53d61c81f9128f986ab.zip"
+          },
+          "rankWeight": 82,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        }
+      ],
+      "rankWeight": 118
+    },
+    {
+      "categoryId": 28,
+      "categoryName": "搞笑",
+      "effects": [
+        {
+          "id": 23,
+          "name": "擦除变美",
+          "businessType": 1,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/679ed3f610e85bffa40e65985400763c463d2228.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "1fa3fba631f5cb229594d1ff1cb16457d6e78211",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/1fa3fba631f5cb229594d1ff1cb16457d6e78211.zip"
+          },
+          "rankWeight": 98,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 30,
+          "name": "甩鼻涕",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/d0b228d28fe82c5c9abcc4b340eba875386ba121.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "21f402b5b5c47ea5f15cb2f4cf66a96b253098a7",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/21f402b5b5c47ea5f15cb2f4cf66a96b253098a7.zip"
+          },
+          "rankWeight": 96,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 24,
+          "name": "斗鸡眼",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/78ff80eebe14f9aaed9124e9eb3c27d895856ad4.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "bbbc61f74137a76f92230b3fa80fe69d39713da0",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/bbbc61f74137a76f92230b3fa80fe69d39713da0.zip"
+          },
+          "rankWeight": 94,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 29,
+          "name": "单身狗",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/e57eab6a92b51855d27339ac857b7587f1c9ea41.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "ba68e2ce37b2cfee9fe36df5cd5e6942ac96af8d",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/ba68e2ce37b2cfee9fe36df5cd5e6942ac96af8d.zip"
+          },
+          "rankWeight": 92,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 21,
+          "name": "大头特效",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/3314e5fbad9e0457ad186891e5c28e12e1631c14.png",
+          "duration": 12.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_head_seg",
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "b490932bd7fc9fd995c150e5d282a3b751908d75",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/b490932bd7fc9fd995c150e5d282a3b751908d75.zip"
+          },
+          "rankWeight": 90,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        }
+      ],
+      "rankWeight": 117
+    },
+    {
+      "categoryId": 47,
+      "categoryName": "特殊",
+      "effects": [
+        {
+          "id": 399,
+          "name": "系统相机",
+          "businessType": 3,
+          "createSource": 2,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/363434be0678efa17ae6ef13be5c80e6c24ebcf2.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "298064eaef97bc2829cdf7ac425d437c2e790339",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/298064eaef97bc2829cdf7ac425d437c2e790339.zip"
+          },
+          "rankWeight": 100,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 390,
+          "name": "VCR相机",
+          "businessType": 1,
+          "createSource": 2,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/cfe9baec5d22d30ee7513acc73a864247c41db4a.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "0e976097cde189a75105648133bdee273b2d77e6",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/0e976097cde189a75105648133bdee273b2d77e6.zip"
+          },
+          "rankWeight": 100,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 3975,
+          "name": "三格特效",
+          "businessType": 1,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/4193063e702d72ef2a1923741b4fcc0370dedab6.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "ecb68c96864a4319d8c90e18a459ed2620a21482",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/ecb68c96864a4319d8c90e18a459ed2620a21482.zip"
+          },
+          "rankWeight": 100,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 3981,
+          "name": "上下分格",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/46d09116bb056ffa966b695ef586491486d5054a.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "081e769a6f3055a88317c377996651d27da51a64",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/081e769a6f3055a88317c377996651d27da51a64.zip"
+          },
+          "rankWeight": 100,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 3980,
+          "name": "胶片相机",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/88b74f5c2fe2709718184e55ebfbccef55edeabf.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "054dad9d4bd6c88bae43e0cc628a4776b2531421",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/054dad9d4bd6c88bae43e0cc628a4776b2531421.zip"
+          },
+          "rankWeight": 100,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        },
+        {
+          "id": 3979,
+          "name": "复古三格",
+          "businessType": 3,
+          "createSource": 1,
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/108b56627b6e0e8a769ef75dabd10fe293e430da.png",
+          "duration": 1.0,
+          "flags": 0,
+          "depModeles": [
+            "magic_ycnn_model_landmark"
+          ],
+          "resInfo": {
+            "hash": "63d6c784d85c38cc40988d9249c911999d930e2d",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/test/63d6c784d85c38cc40988d9249c911999d930e2d.zip"
+          },
+          "rankWeight": 100,
+          "resourceAppPlatform": 1048575,
+          "resourceAndroidMinVersion": "",
+          "resourceIosMinVersion": ""
+        }
+      ],
+      "rankWeight": 110
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:background="@drawable/dialog_header_bg" android:layout_width="match_parent" android:layout_height="@dimen/dp_44">
+        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white90" android:id="@id/undo_button" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/rollback_text" android:drawablePadding="@dimen/dp_6" android:layout_centerVertical="true" android:drawableStart="@drawable/icon_music_key_point_undo" android:layout_marginStart="@dimen/dp_16" />
+        <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:id="@id/key_point_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/music_key_point" android:drawablePadding="@dimen/dp_6" android:layout_centerInParent="true" android:layout_marginStart="@dimen/dp_16" />
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/guide_dialog_btn" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:src="@drawable/icon_dialog_guide" android:layout_centerVertical="true" android:layout_marginStart="@dimen/dp_2" android:layout_toEndOf="@id/key_point_title" />
+        <ImageView android:id="@id/confirm" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/dialog_header_ok_bg" android:layout_centerVertical="true" android:layout_marginEnd="@dimen/dp_16" android:layout_alignParentEnd="true" />
+    </RelativeLayout>
+    <LinearLayout android:orientation="vertical" android:background="@color/edit_pop_window_top_background_color_new" android:layout_width="match_parent" android:layout_height="@dimen/dp_312">
+        <include android:id="@id/dialog_title_divider" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/editor_pop_window_divider_layout" />
+        <com.kwai.videoeditor.freepoint.KeyPointAxisViewV2 android:id="@id/key_point_axisview" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <androidx.constraintlayout.widget.ConstraintLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_22">
+            <RelativeLayout android:id="@id/key_point_auto_point_layout" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="@dimen/dp_56" android:layout_marginStart="@dimen/dp_56" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+                <FrameLayout android:id="@id/auto_key_point_btn" android:background="@drawable/bg_keypoint_play_btn" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_56" android:layout_alignParentTop="true" android:layout_centerHorizontal="true">
+                    <ImageView android:layout_gravity="center" android:id="@id/white_icon" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" android:src="@drawable/pop_editor_music_keypoint_auto_align" />
+                    <ImageView android:layout_gravity="center" android:id="@id/red_icon" android:visibility="gone" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" android:src="@drawable/pop_editor_music_keypoint_auto_point_enabled" />
+                </FrameLayout>
+                <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:text="@string/editor_video_auto_align_keypoint" android:layout_below="@id/auto_key_point_btn" android:layout_centerHorizontal="true" />
+            </RelativeLayout>
+            <RelativeLayout android:id="@id/key_point_add_point_layout" android:layout_width="wrap_content" android:layout_height="wrap_content" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+                <FrameLayout android:id="@id/add_key_point_btn" android:background="@drawable/bg_profile_tab_red_dot" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_56" android:layout_alignParentTop="true" android:layout_centerHorizontal="true">
+                    <ImageView android:layout_gravity="center" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/pop_editor_key_point_add_point_btn_icon" />
+                </FrameLayout>
+                <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white" android:gravity="center" android:id="@id/add_key_point_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:text="@string/add_key_point" android:layout_below="@id/add_key_point_btn" android:layout_centerHorizontal="true" />
+            </RelativeLayout>
+            <RelativeLayout android:id="@id/key_point_play_layout" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="@dimen/dp_56" android:layout_marginEnd="@dimen/dp_56" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent">
+                <FrameLayout android:id="@id/key_point_play" android:background="@drawable/bg_keypoint_play_btn" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_56" android:layout_alignParentTop="true" android:layout_centerHorizontal="true">
+                    <View android:layout_gravity="center" android:background="@drawable/pop_editor_key_point_play_btn_icon" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" />
+                </FrameLayout>
+                <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white" android:gravity="center" android:id="@id/play_textview" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:text="@string/key_point_play_music" android:layout_below="@id/key_point_play" android:layout_centerHorizontal="true" />
+            </RelativeLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
+        <FrameLayout android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginTop="@dimen/dimen_5dp" android:minHeight="@dimen/dp_32">
+            <androidx.appcompat.widget.LinearLayoutCompat android:gravity="center_vertical" android:layout_gravity="center" android:orientation="horizontal" android:id="@id/auto_point_type_list_loading" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="match_parent">
+                <com.kwai.videoeditor.widget.standard.DownloadProgressView android:id="@id/progress_view" android:layout_width="@dimen/dp_14" android:layout_height="@dimen/dp_14" app:ring_bgColor="@color/white40" />
+                <TextView android:textSize="@dimen/sp_11" android:textColor="@color/white40" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_auto_keypoint_loading" android:layout_marginStart="7.0dp" />
+            </androidx.appcompat.widget.LinearLayoutCompat>
+            <androidx.recyclerview.widget.RecyclerView android:layout_gravity="center" android:id="@id/auto_point_type_list" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="@dimen/dp_22" />
+        </FrameLayout>
+    </LinearLayout>
+</LinearLayout>

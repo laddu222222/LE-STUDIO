@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/root_view" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.kwai.videoeditor.widget.SquareRelativeLayout android:id="@id/square_layout" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <androidx.cardview.widget.CardView android:padding="0.0dp" android:layout_width="match_parent" android:layout_height="match_parent" android:elevation="0.0dp" app:cardBackgroundColor="@color/transparent" app:cardCornerRadius="@dimen/dp_9" app:cardElevation="0.0dp">
+            <View android:background="@drawable/sound_change_item_tv_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="@dimen/dp_4" />
+            <FrameLayout android:id="@id/content_fl" android:layout_width="match_parent" android:layout_height="match_parent">
+                <com.kwai.videoeditor.publish.ui.dependency.EmojiTextView android:textSize="@dimen/sp_11" android:textColor="@color/white90" android:gravity="center" android:id="@id/name" android:paddingLeft="@dimen/dp_1" android:paddingRight="@dimen/dp_1" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="@dimen/dp_4" android:text="@string/name_label" android:maxLines="2" android:layout_centerInParent="true" android:textAlignment="center" android:paddingHorizontal="@dimen/dp_1" />
+                <FrameLayout android:layout_gravity="center" android:id="@id/loading_mask" android:background="@drawable/black_80_corner_8_bg" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="@dimen/dp_4">
+                    <com.airbnb.lottie.LottieAnimationView android:layout_gravity="center" android:id="@id/loading_animation" android:visibility="gone" android:layout_width="@dimen/lottie_loading_width" android:layout_height="@dimen/lottie_loading_height" android:layout_centerInParent="true" app:lottie_autoPlay="true" app:lottie_fileName="lottie/loading/loading.json" app:lottie_loop="true" />
+                </FrameLayout>
+                <FrameLayout android:layout_gravity="center" android:id="@id/select_style" android:background="@drawable/black_80_corner_8_bg" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="@dimen/dp_4">
+                    <LinearLayout android:layout_gravity="center" android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                        <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center_horizontal" android:id="@id/select_style_icon" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginBottom="@dimen/dp_2" />
+                        <TextView android:textSize="@dimen/sp_9" android:textColor="@color/white" android:gravity="center" android:id="@id/select_style_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@dimen/sp_10" />
+                    </LinearLayout>
+                </FrameLayout>
+                <ImageView android:id="@id/conner_label_view" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="@dimen/dp_4" android:src="@drawable/ky_common_vip_label_h13" />
+                <ImageView android:id="@id/vip_label_gold" android:visibility="gone" android:layout_width="@dimen/dp_12" android:layout_height="@dimen/dp_12" android:layout_margin="6.0dp" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" app:srcCompat="@drawable/ky_common_vip_diamond_14" />
+                <View android:layout_gravity="center" android:id="@id/border_view" android:background="@drawable/border_material" android:layout_width="match_parent" android:layout_height="match_parent" android:alpha="0.0" />
+            </FrameLayout>
+            <LinearLayout android:layout_gravity="center" android:orientation="vertical" android:id="@id/add_content_fl" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                <ImageView android:layout_gravity="center" android:id="@id/add_label_iv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ky_editor_compose_add" />
+                <com.kwai.videoeditor.publish.ui.dependency.EmojiTextView android:textSize="@dimen/sp_11" android:textColor="@color/white90" android:gravity="center" android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/add_new" android:includeFontPadding="false" android:textAlignment="center" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+    </com.kwai.videoeditor.widget.SquareRelativeLayout>
+</LinearLayout>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <View android:id="@id/separate_view" android:background="#14ffffff" android:layout_width="@dimen/dp_1" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_1" android:layout_marginBottom="@dimen/dp_1" android:layout_marginVertical="@dimen/dp_1" />
+    <TextView android:textSize="@dimen/sp_13" android:textStyle="bold" android:textColor="@color/white90" android:gravity="center" android:id="@id/score" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0" />
+</LinearLayout>

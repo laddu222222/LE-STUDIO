@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="51.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:layout_gravity="center_vertical" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_weight="1.0">
+        <TextView android:id="@id/camera_recapture" android:text="@string/str_retake_replace" android:drawableTop="@drawable/ky_common_camera_retake" android:layout_centerInParent="true" android:layout_centerVertical="true" style="@style/camera_complete_tv" />
+    </RelativeLayout>
+    <Button android:textSize="@dimen/sp_13" android:textColor="#e6ffffff" android:id="@id/camera_complete_edit" android:background="@drawable/camera_mv_preview_ok" android:layout_width="@dimen/dp_158" android:layout_height="@dimen/dp_44" android:text="@string/apply_keypoint" android:stateListAnimator="@null" />
+    <ImageView android:id="@id/camera_complete_share" android:visibility="gone" android:layout_width="@dimen/dp_65" android:layout_height="@dimen/dp_65" android:src="@drawable/camera_complete_share_btn" android:contentDescription="@null" />
+    <RelativeLayout android:layout_gravity="center_vertical" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_weight="1.0">
+        <TextView android:id="@id/camera_complete_save" android:text="@string/str_save_local" android:drawableTop="@drawable/icon_camera_export_setitng_download_wrapper" android:layout_centerInParent="true" style="@style/camera_complete_tv" />
+    </RelativeLayout>
+</LinearLayout>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@color/krn_ky_setting_color" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:background="@color/krn_ky_setting_color" android:layout_width="match_parent" android:layout_height="@dimen/dp_44">
+        <ImageView android:id="@id/setting_activity_back" android:focusable="true" android:clickable="true" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/universal_icon_back_white" android:layout_centerVertical="true" android:layout_marginStart="@dimen/dp_12" />
+        <TextView android:textSize="@dimen/sp_16" android:textColor="@color/color_white_90" android:id="@id/setting_activity_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_about_kmovie" android:layout_centerInParent="true" />
+    </RelativeLayout>
+    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent">
+        <LinearLayout android:gravity="center" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <ImageView android:id="@id/main_logo_iv" android:layout_width="@dimen/dp_65" android:layout_height="@dimen/dp_65" android:layout_marginTop="@dimen/dp_75" android:src="@drawable/setting_icon" />
+            <ImageView android:id="@id/main_title_image" android:layout_width="@dimen/setting_about_main_title_width" android:layout_height="@dimen/setting_about_main_title_height" android:layout_marginTop="@dimen/dp_16" android:src="@drawable/main_title_image" />
+            <TextView android:textSize="@dimen/sp_12" android:textColor="@color/color_white_50" android:id="@id/app_version" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/setting_about_app_version_margin_top" android:layout_marginBottom="@dimen/dp_75" />
+            <RelativeLayout android:id="@id/check_new_version" android:background="@drawable/setting_item_top_bg" android:layout_width="match_parent" android:layout_height="@dimen/dp_64" android:layout_marginLeft="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:paddingStart="@dimen/dp_16" android:paddingEnd="@dimen/dp_16" android:layout_marginHorizontal="@dimen/dp_16">
+                <TextView android:textColor="@color/color_white_90" android:layout_marginTop="0.0dp" android:text="@string/check_new_version" android:layout_alignParentTop="true" style="@style/SettingText" />
+                <View android:id="@id/check_new_version_tips" android:background="@drawable/drawable_new_version_tip" android:visibility="gone" android:layout_width="@dimen/dp_9" android:layout_height="@dimen/dp_9" android:layout_centerVertical="true" android:layout_marginEnd="@dimen/dp_23" android:layout_alignParentEnd="true" />
+                <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/setting_icon_back_white" android:layout_centerVertical="true" android:layout_alignParentEnd="true" />
+            </RelativeLayout>
+            <RelativeLayout android:id="@id/go_appstore_update_app" android:background="@drawable/setting_item_top_bg" android:layout_width="match_parent" android:layout_height="@dimen/dp_64" android:layout_marginLeft="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:paddingStart="@dimen/dp_16" android:paddingEnd="@dimen/dp_16" android:layout_marginHorizontal="@dimen/dp_16">
+                <TextView android:textColor="@color/color_white_90" android:text="@string/check_new_version" style="@style/SettingText" />
+                <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/setting_icon_back_white" android:layout_centerVertical="true" android:layout_alignParentEnd="true" />
+            </RelativeLayout>
+            <RelativeLayout android:id="@id/new_functions" android:background="@drawable/setting_item_no_corner_bg" android:layout_width="match_parent" android:layout_height="@dimen/dp_64" android:layout_marginLeft="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:paddingStart="@dimen/dp_16" android:paddingEnd="@dimen/dp_16" android:layout_marginHorizontal="@dimen/dp_16">
+                <TextView android:textColor="@color/color_white_90" android:text="@string/version_new_function" style="@style/SettingText" />
+                <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/setting_icon_back_white" android:layout_centerVertical="true" android:layout_alignParentEnd="true" />
+            </RelativeLayout>
+            <RelativeLayout android:id="@id/set_eula" android:background="@drawable/setting_item_no_corner_bg" android:layout_width="match_parent" android:layout_height="@dimen/dp_64" android:layout_marginLeft="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:paddingStart="@dimen/dp_16" android:layout_marginHorizontal="@dimen/dp_16">
+                <TextView android:textColor="@color/color_white_90" android:text="@string/setting_eula" style="@style/SettingText" />
+                <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/setting_icon_back_white" android:layout_centerVertical="true" android:layout_marginEnd="@dimen/dp_16" android:layout_alignParentEnd="true" />
+                <View android:background="#0fffffff" android:layout_width="match_parent" android:layout_height="0.5dp" />
+            </RelativeLayout>
+            <RelativeLayout android:gravity="center_vertical" android:id="@id/service_hotline" android:background="@drawable/setting_item_no_corner_bg" android:layout_width="match_parent" android:layout_height="@dimen/dp_64" android:layout_marginLeft="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:paddingStart="@dimen/dp_16" android:layout_marginHorizontal="@dimen/dp_16">
+                <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@id/service_holine_content" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginEnd="@dimen/dp_16" android:layout_alignParentStart="true">
+                    <TextView android:textSize="@dimen/sp_16" android:textColor="@color/color_white_90" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/service_hotline" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_weight="1.0" />
+                    <TextView android:textSize="@dimen/sp_12" android:textColor="@color/color_white_30" android:id="@id/hotline" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/hotline" android:layout_marginEnd="@dimen/dp_9" />
+                    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/setting_icon_back_white" />
+                </LinearLayout>
+                <View android:background="#0fffffff" android:layout_width="match_parent" android:layout_height="0.5dp" />
+            </RelativeLayout>
+            <RelativeLayout android:id="@id/plc_switch" android:background="@drawable/setting_item_no_corner_bg" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_64" android:layout_marginLeft="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:paddingStart="@dimen/dp_16" android:layout_marginHorizontal="@dimen/dp_16">
+                <TextView android:textColor="@color/color_white_90" android:text="@string/about_plc_switch" style="@style/SettingText" />
+                <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/setting_icon_back_white" android:layout_centerVertical="true" android:layout_marginEnd="@dimen/dp_16" android:layout_alignParentEnd="true" />
+                <View android:background="#0fffffff" android:layout_width="match_parent" android:layout_height="0.5dp" />
+            </RelativeLayout>
+            <RelativeLayout android:id="@id/management_permission_setting" android:background="@drawable/setting_item_bottom_bg" android:layout_width="match_parent" android:layout_height="@dimen/dp_64" android:layout_marginLeft="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:paddingStart="@dimen/dp_16" android:layout_marginHorizontal="@dimen/dp_16">
+                <TextView android:textColor="@color/color_white_90" android:text="@string/management_permission_setting" style="@style/SettingText" />
+                <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/setting_icon_back_white" android:layout_centerVertical="true" android:layout_marginEnd="@dimen/dp_16" android:layout_alignParentEnd="true" />
+                <View android:background="#0fffffff" android:layout_width="match_parent" android:layout_height="0.5dp" />
+            </RelativeLayout>
+            <LinearLayout android:layout_gravity="center_horizontal" android:orientation="vertical" android:id="@id/app_icp_layout" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_21" android:layout_marginBottom="@dimen/dp_21">
+                <LinearLayout android:layout_gravity="center_horizontal" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_11" android:textColor="@color/white50" android:id="@id/placeholder_icp_num" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/ky_icp_num" />
+                    <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center_vertical" android:layout_width="@dimen/dp_13" android:layout_height="@dimen/dp_13" android:src="@drawable/setting_icon_back_white" android:layout_toEndOf="@id/placeholder_icp_num" />
+                </LinearLayout>
+                <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_11" android:textColor="@color/white50" android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_6" android:text="@string/large_model_kuaiyi" android:layout_below="@id/placeholder_icp_num" />
+                <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_11" android:textColor="@color/white50" android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_6" android:text="@string/large_model_ketu" android:layout_below="@id/placeholder_icp_num" />
+                <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_11" android:textColor="@color/white50" android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_6" android:text="@string/large_model_deepseek" android:layout_below="@id/placeholder_icp_num" />
+                <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_11" android:textColor="@color/white50" android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_6" android:text="@string/all_rights_reserved_by_ks" android:layout_below="@id/placeholder_icp_num" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

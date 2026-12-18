@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:orientation="vertical" android:background="@drawable/edit_pop_window_top_bar_new" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:orientation="vertical" android:id="@id/effect_edit_dialog" android:layout_width="match_parent" android:layout_height="@dimen/dp_230">
+        <com.kwai.videoeditor.widget.standard.header.ResetHeader android:id="@id/effect_edit_header" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:layout_alignParentTop="true" />
+        <ScrollView android:scrollbars="none" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_below="@id/effect_edit_header">
+            <LinearLayout android:orientation="vertical" android:id="@id/effect_edit_seekbar_layout" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        </ScrollView>
+        <View android:background="@drawable/selector_bg_export_param_botton" android:layout_width="match_parent" android:layout_height="@dimen/dp_30" android:layout_alignParentBottom="true" />
+        <View android:id="@id/unable_mask" android:focusable="true" android:visibility="gone" android:clickable="true" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_below="@id/effect_edit_header" />
+    </RelativeLayout>
+</RelativeLayout>

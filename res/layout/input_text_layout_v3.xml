@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="horizontal" android:id="@id/subtitle_input_layout" android:paddingLeft="@dimen/dp_16" android:paddingRight="@dimen/dp_16" android:focusable="true" android:focusableInTouchMode="true" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/dp_44" android:paddingHorizontal="@dimen/dp_16"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.kwai.videoeditor.widget.MoreStateEditText android:layout_gravity="center_vertical" android:id="@id/input_edit_text" android:paddingTop="@dimen/dp_10" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_weight="1.0" />
+    <FrameLayout android:layout_gravity="bottom" android:id="@id/subtitle_panel_confirm_rl" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginStart="@dimen/dp_8">
+        <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center" android:id="@id/subtitle_panel_confirm_second" android:visibility="gone" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/ky_editor_subtitle_keyboard" />
+        <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center" android:id="@id/subtitle_panel_confirm" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/pop_editor_ok_bg" />
+    </FrameLayout>
+</LinearLayout>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <include android:id="@id/material_recycler_view_fl" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/material_recycler_view" />
+    <include android:id="@id/view_login_ll" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/customize_vhuman_login_layout" />
+</FrameLayout>

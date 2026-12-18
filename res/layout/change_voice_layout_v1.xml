@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:id="@id/change_voice_v1" android:layout_width="match_parent" android:layout_height="@dimen/dp_156"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="vertical" android:id="@id/content" android:layout_width="match_parent" android:layout_height="match_parent">
+        <androidx.recyclerview.widget.RecyclerView android:id="@id/pop_editor_record_change_recycler" android:paddingLeft="@dimen/dp_16" android:paddingTop="@dimen/dp_4" android:paddingRight="@dimen/dp_16" android:paddingBottom="@dimen/dp_4" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:layout_marginTop="@dimen/dp_18" android:paddingHorizontal="@dimen/dp_16" android:paddingVertical="@dimen/dp_4" />
+        <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@id/intensity_layout" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:layout_marginStart="@dimen/dp_18" android:layout_marginEnd="@dimen/dp_18">
+            <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white90" android:layout_gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/all_intensity" />
+            <com.kwai.videoeditor.widget.standard.seekbar.NoMarkerSeekBar android:id="@id/audio_change_intensity_seekbar" android:background="@null" android:focusable="false" android:layout_width="0.0dp" android:layout_height="@dimen/dp_56" android:layout_weight="1.0" app:padding_end="@dimen/dp_14" app:padding_start="@dimen/dp_20" app:thumbDrawable="@drawable/icon_ball" />
+            <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white90" android:gravity="end" android:layout_gravity="end|center" android:id="@id/text_intensity_value" android:layout_width="wrap_content" android:layout_height="@dimen/dp_15" android:minWidth="@dimen/dp_28" android:maxLines="1" />
+        </LinearLayout>
+    </LinearLayout>
+    <View android:id="@id/unable_mask" android:focusable="true" android:visibility="gone" android:clickable="true" android:layout_width="match_parent" android:layout_height="match_parent" />
+</RelativeLayout>

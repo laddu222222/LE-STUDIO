@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView android:textColor="@color/color_base_black_40" android:gravity="center" android:background="@drawable/icon_color_pick_tips_delete" android:paddingTop="0.0dp" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_48" android:text="@string/confirm_dialog_delete" style="@style/font_style_b1_b"
+  xmlns:android="http://schemas.android.com/apk/res/android" />

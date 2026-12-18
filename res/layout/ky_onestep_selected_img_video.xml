@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="bottom" android:orientation="vertical" android:descendantFocusability="blocksDescendants" android:layout_width="@dimen/dp_66" android:layout_height="@dimen/dp_86"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <androidx.cardview.widget.CardView android:id="@id/scale_layout" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_56" android:layout_marginTop="@dimen/dp_10" app:cardBackgroundColor="@color/transparent" app:cardCornerRadius="@dimen/dp_8" app:cardElevation="@dimen/dp_0">
+            <com.yxcorp.gifshow.album.imageloader.CompatImageView android:id="@id/media_preview" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/ksalbum_preview" app:cornerRadius="@dimen/dp_8" app:overlayColor="@color/ksa_background_white" app:placeholderDrawable="@drawable/ksa_placeholder" />
+            <TextView android:textSize="@dimen/sp_13" android:textColor="#ffffff" android:gravity="center_vertical" android:layout_gravity="center" android:id="@id/media_duration" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:shadowColor="@color/ksa_translucent_40_black" android:shadowDy="1.0" android:shadowRadius="8.0" android:fontFamily="sans-serif-medium" />
+        </androidx.cardview.widget.CardView>
+        <ImageView android:layout_gravity="right|top" android:id="@id/delete_img" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/ky_common_edit_clear" />
+    </FrameLayout>
+    <TextView android:textSize="@dimen/dp_12" android:textColor="#7fffffff" android:gravity="center" android:id="@id/index" android:layout_width="@dimen/dp_56" android:layout_height="wrap_content" />
+</LinearLayout>

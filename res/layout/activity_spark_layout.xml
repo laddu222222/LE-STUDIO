@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/root" android:background="@color/spark_activity_bg" android:paddingTop="@dimen/dp_30" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:paddingStart="@dimen/dp_8" android:paddingEnd="@dimen/dp_8">
+        <ImageView android:id="@id/iv_left_close" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ky_common_navigation_back" android:layout_centerVertical="true" />
+        <TextView android:textSize="@dimen/sp_16" android:textColor="@color/color_white_90" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/spark_my_template" android:layout_centerInParent="true" />
+        <TextView android:textSize="@dimen/sp_13" android:textColor="@color/color_white_90" android:id="@id/service_center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/service_center" android:layout_centerVertical="true" android:layout_marginEnd="@dimen/dp_8" android:layout_alignParentEnd="true" />
+    </RelativeLayout>
+    <View android:background="@color/color_white_10" android:layout_width="match_parent" android:layout_height="@dimen/dp_0_5" />
+    <com.kwai.videoeditor.widget.KwaiVideoTabLayout android:layout_gravity="center_horizontal" android:id="@id/tab_spark_project" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_5" app:tabIndicatorDrawable="@drawable/new_main_tablayout_indicator_bg" app:tabIndicatorHeight="@dimen/dp_2" app:tabIndicatorWidth="@dimen/dp_14" app:tabPadding="@dimen/dp_35" app:tabSelectedTextColor="@color/color_white_90" app:tabSelectedTextSize="@dimen/sp_15" app:tabTextColor="@color/color_white_50" app:tabTextSize="@dimen/sp_15" app:tab_Mode="mode_scrollable" />
+    <com.kwai.videoeditor.widget.customView.viewpager.NoScrollViewPager android:id="@id/spark_view_page" android:focusable="true" android:focusableInTouchMode="true" android:layout_width="match_parent" android:layout_height="0.0dp" android:layout_weight="1.0" />
+</LinearLayout>

@@ -1,0 +1,60 @@
+.class public final Lcom/kwai/videoeditor/mvpPresenter/editorpresenter/apm/PlayerJankAutoLowerHelper$b;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Lcom/kwai/videoeditor/widget/dialog/KYDialogFragmentV2$b;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lcom/kwai/videoeditor/mvpPresenter/editorpresenter/apm/PlayerJankAutoLowerHelper;->i()V
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x19
+    name = null
+.end annotation
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public B(Lcom/kwai/videoeditor/widget/dialog/KYDialogFragmentV2;)V
+    .locals 0
+
+    invoke-static {p0, p1}, Lcom/kwai/videoeditor/widget/dialog/KYDialogFragmentV2$b$a;->c(Lcom/kwai/videoeditor/widget/dialog/KYDialogFragmentV2$b;Lcom/kwai/videoeditor/widget/dialog/KYDialogFragmentV2;)V
+
+    return-void
+.end method
+
+.method public J(Lcom/kwai/videoeditor/widget/dialog/KYDialogFragmentV2;)V
+    .locals 0
+
+    invoke-static {p0, p1}, Lcom/kwai/videoeditor/widget/dialog/KYDialogFragmentV2$b$a;->b(Lcom/kwai/videoeditor/widget/dialog/KYDialogFragmentV2$b;Lcom/kwai/videoeditor/widget/dialog/KYDialogFragmentV2;)V
+
+    return-void
+.end method
+
+.method public Q(Lcom/kwai/videoeditor/widget/dialog/KYDialogFragmentV2;)V
+    .locals 1
+
+    const-string v0, "fragment"
+
+    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    const-string p1, "PlayerJankAutoLower"
+
+    const-string v0, "Dialog cancelled"
+
+    invoke-static {p1, v0}, Lcom/kwai/videoeditor/utils/Logger;->i(Ljava/lang/String;Ljava/lang/String;)V
+
+    return-void
+.end method

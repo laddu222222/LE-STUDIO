@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="8.0dp" android:layout_height="100.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView android:id="@id/dot" android:layout_width="8.0dp" android:layout_height="8.0dp" android:src="@drawable/dot_white" android:scaleType="fitXY" />
+    <ImageView android:layout_gravity="center" android:layout_width="1.0dp" android:layout_height="0.0dp" android:src="@drawable/ic_vertical_dash_line" android:layout_weight="1.0" />
+    <ImageView android:layout_width="8.0dp" android:layout_height="6.0dp" android:src="@drawable/ic_down_triagnle" />
+</LinearLayout>

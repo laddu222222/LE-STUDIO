@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.recyclerview.widget.RecyclerView android:layout_gravity="center_horizontal" android:orientation="horizontal" android:id="@id/body_manual_rv" android:clipToPadding="false" android:layout_width="wrap_content" android:layout_height="@dimen/dp_80" />
+    <LinearLayout android:orientation="horizontal" android:id="@id/body_manual_seekbar_group" android:layout_width="match_parent" android:layout_height="@dimen/dp_56">
+        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white90" android:layout_gravity="center_vertical" android:id="@id/tv_seekbar_left_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/dp_18" />
+        <com.kwai.videoeditor.widget.standard.seekbar.NoMarkerSeekBar android:id="@id/body_seekbar" android:background="@null" android:focusable="false" android:layout_width="0.0dp" android:layout_height="@dimen/dp_56" android:layout_weight="1.0" app:padding_end="@dimen/dp_20" app:padding_start="@dimen/dp_20" app:show_top_text="true" app:thumbDrawable="@drawable/icon_ball" />
+        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white90" android:layout_gravity="center_vertical" android:id="@id/tv_seekbar_right_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="@dimen/dp_18" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:orientation="horizontal" android:paddingLeft="@dimen/dp_16" android:paddingRight="@dimen/dp_16" android:layout_width="match_parent" android:layout_height="@dimen/dp_118"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <FrameLayout android:id="@id/profile_layout" android:layout_width="@dimen/dp_65" android:layout_height="@dimen/dp_65" android:layout_alignParentLeft="true" android:layout_centerVertical="true">
+        <ImageView android:layout_gravity="center" android:background="@drawable/ic_cd_big" android:layout_width="match_parent" android:layout_height="match_parent" />
+        <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center" android:id="@id/cd_cover" android:layout_width="@dimen/dp_44" android:layout_height="@dimen/dp_44" app:roundAsCircle="true" />
+    </FrameLayout>
+    <LinearLayout android:orientation="vertical" android:id="@id/text_layout" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_15" android:layout_marginRight="@dimen/dp_8" android:layout_toLeftOf="@id/collect_music_panel" android:layout_toRightOf="@id/profile_layout" android:layout_centerVertical="true">
+        <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <ImageView android:layout_gravity="center_vertical" android:layout_width="@dimen/dp_18" android:layout_height="@dimen/dp_18" android:src="@drawable/ic_music_big" />
+            <TextView android:textSize="@dimen/sp_16" android:textColor="@color/white90" android:ellipsize="marquee" android:layout_gravity="center_vertical" android:id="@id/music_name" android:paddingBottom="@dimen/dp_0_5" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_4" android:singleLine="true" android:marqueeRepeatLimit="marquee_forever" app:marquee_speed="25" />
+        </LinearLayout>
+        <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_10">
+            <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white50" android:id="@id/music_duration" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            <View android:background="@color/white50" android:layout_width="@dimen/dp_1" android:layout_height="@dimen/sp_12" android:layout_marginLeft="@dimen/dp_6" android:layout_marginRight="@dimen/dp_6" android:layout_marginHorizontal="@dimen/dp_6" />
+            <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white50" android:id="@id/use_count_text" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@id/collect_music_panel" android:background="@drawable/collect_music_btn_bg" android:layout_width="@dimen/dp_73" android:layout_height="@dimen/dp_33" android:layout_alignParentRight="true" android:layout_centerVertical="true">
+        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/black90" android:gravity="center" android:layout_gravity="center" android:id="@id/collect_music_btn" android:layout_width="match_parent" android:layout_height="match_parent" android:text="@string/collect_music_text" />
+    </LinearLayout>
+</RelativeLayout>

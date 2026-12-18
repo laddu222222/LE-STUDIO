@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@drawable/bg_asset_selection_bottom" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_42">
+        <ImageView android:id="@id/unable_film_head" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ic_unable_film_head_unselected" android:layout_alignParentLeft="true" android:layout_centerVertical="true" android:layout_marginStart="@dimen/dp_16" />
+        <TextView android:textSize="@dimen/sp_15" android:textColor="@color/color_white_90" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_battle_report_title" android:layout_centerInParent="true" />
+        <ImageView android:id="@id/select_film_head_done" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ic_select_film_head" android:layout_alignParentRight="true" android:layout_centerVertical="true" android:layout_marginEnd="@dimen/dp_16" />
+    </RelativeLayout>
+    <View android:background="#14ffffff" android:layout_width="match_parent" android:layout_height="@dimen/dp_1" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@id/spark_film_head_asset_list" android:paddingLeft="@dimen/dp_12" android:paddingRight="@dimen/dp_12" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_11" android:paddingHorizontal="@dimen/dp_12" />
+</LinearLayout>

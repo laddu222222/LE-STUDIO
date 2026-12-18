@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.cardview.widget.CardView android:layout_width="match_parent" android:layout_height="@dimen/dp_422" android:layout_alignParentBottom="true" app:cardBackgroundColor="@color/translucence" app:cardCornerRadius="@dimen/dp_12" app:cardElevation="0.0dp">
+        <LinearLayout android:layout_gravity="bottom" android:orientation="vertical" android:background="@drawable/pop_dialog_round_bg_spiner" android:clipChildren="true" android:clipToPadding="true" android:layout_width="match_parent" android:layout_height="match_parent">
+            <RelativeLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_48">
+                <TextView android:textSize="@dimen/dp_16" android:textColor="@color/ky_color_base_white_1_a70" android:id="@id/now_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_16" android:text="@string/now" android:layout_centerVertical="true" />
+                <TextView android:textSize="@dimen/dp_17" android:textColor="@color/white" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/publish_time" android:layout_centerInParent="true" />
+                <View android:background="@color/white06" android:layout_width="match_parent" android:layout_height="1.0dp" android:layout_alignParentBottom="true" />
+            </RelativeLayout>
+            <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/ll_dialog_content" android:paddingTop="@dimen/dp_24" android:paddingBottom="@dimen/dp_24" android:focusable="true" android:clickable="true" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/dp_71" android:paddingStart="@dimen/dp_32" android:paddingEnd="@dimen/dp_32">
+                <com.kwai.videoeditor.publish.spinner.KyCustomSpinner android:id="@id/date_spinner" android:layout_width="match_parent" android:layout_height="@dimen/dp_252" app:customItemBg="#222222" app:customItemHeight="@dimen/dp_50" app:customSpeed="10.0" app:customTextColor="@color/white" app:customTextSize="20.0dp" />
+            </LinearLayout>
+            <View android:background="@color/black06" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_0_5" />
+            <LinearLayout android:paddingLeft="@dimen/dp_32" android:paddingRight="@dimen/dp_32" android:layout_width="match_parent" android:layout_height="@dimen/dp_50" android:paddingHorizontal="@dimen/dp_32">
+                <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white" android:gravity="center" android:id="@id/tv_left_btn" android:background="@drawable/drawable_cancel" android:focusable="true" android:clickable="true" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_marginLeft="@dimen/dp_16" android:text="cancel" android:layout_weight="1.0" />
+                <View android:id="@id/view_btn_divider" android:background="#222222" android:layout_width="@dimen/dp_16" android:layout_height="match_parent" />
+                <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white" android:gravity="center" android:id="@id/tv_right_btn" android:background="@drawable/drawable_done" android:focusable="true" android:clickable="true" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_marginRight="@dimen/dp_16" android:text="done" android:layout_weight="1.0" android:fontFamily="sans-serif-medium" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+    <View android:id="@id/navigation_bar_view" android:layout_width="match_parent" android:layout_height="0.0dp" />
+</LinearLayout>

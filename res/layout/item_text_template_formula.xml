@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.kwai.videoeditor.widget.SquareRelativeLayout android:id="@id/square_layout" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:gravity="center" android:orientation="vertical" android:background="@drawable/radius_8_color_2f2f2f" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="@dimen/dp_4">
+        <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center" android:id="@id/iv_save" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ky_editor_common_save_local" />
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_11" android:textColor="@color/white90" android:gravity="center" android:id="@id/tv_save" android:layout_width="@dimen/dp_56" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_6" android:layout_marginBottom="4.0dp" android:text="@string/save_cover_template" android:includeFontPadding="false" />
+    </LinearLayout>
+</com.kwai.videoeditor.widget.SquareRelativeLayout>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:background="@drawable/sergent_view_bg_img" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:fresco="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="match_parent">
+        <ImageView android:layout_gravity="center_vertical" android:orientation="horizontal" android:id="@id/point_chase_label" android:layout_width="@dimen/dp_14" android:layout_height="@dimen/dp_14" android:src="@drawable/point_chase_label" android:layout_marginStart="@dimen/dp_7" android:layout_marginEnd="@dimen/dp_m_6" />
+        <com.kwai.videoeditor.timeline.container.viewholder.MaxWidthFrameLayout android:layout_gravity="start|center" android:layout_width="match_parent" android:layout_height="match_parent" android:maxWidth="@dimen/dp_24" android:layout_marginStart="@dimen/dp_10">
+            <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/img_icon" android:layout_width="match_parent" android:layout_height="match_parent" fresco:actualImageScaleType="centerInside" />
+        </com.kwai.videoeditor.timeline.container.viewholder.MaxWidthFrameLayout>
+        <TextView android:textSize="@dimen/sp_11" android:textColor="@color/white" android:layout_gravity="center_vertical" android:id="@id/name_tv" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_4" android:singleLine="true" />
+    </LinearLayout>
+    <com.kwai.videoeditor.timeline.widget.label.KeyFrameContainer android:id="@id/keyFrameContainer" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <com.kwai.videoeditor.timeline.widget.Diver android:id="@id/diver" style="@style/style_diver" />
+    <com.kwai.videoeditor.timeline.widget.label.AnimationIndicatorView android:id="@id/animation_view" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <ImageView android:id="@id/conner_label_view" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+</FrameLayout>

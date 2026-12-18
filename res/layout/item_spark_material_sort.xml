@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:clipChildren="false" android:clipToPadding="false" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/dp_7" android:layout_marginEnd="@dimen/dp_7"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <FrameLayout android:background="@drawable/bg_shape_white08_radius06" android:clipChildren="false" android:clipToPadding="false" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_56">
+        <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/img_cover" android:layout_width="match_parent" android:layout_height="match_parent" app:failureImage="@drawable/item_image_error" app:roundedCornerRadius="@dimen/dp_6" />
+        <TextView android:textSize="@dimen/sp_13" android:textStyle="bold" android:textColor="@color/white90" android:gravity="center" android:id="@id/center_tv" android:background="@drawable/bg_shape_black50_radius06" android:layout_width="match_parent" android:layout_height="match_parent" android:lines="1" />
+    </FrameLayout>
+    <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white40" android:gravity="center" android:id="@id/index" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:lines="1" />
+</LinearLayout>

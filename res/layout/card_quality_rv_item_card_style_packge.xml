@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_width="@dimen/dp_57" android:layout_height="@dimen/dp_98"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/icon_log" android:visibility="gone" android:layout_width="@dimen/dp_57" android:layout_height="@dimen/dp_76" />
+    <View android:id="@id/icon_log_border" android:background="@drawable/border_material" android:visibility="gone" android:layout_width="@dimen/dp_57" android:layout_height="@dimen/dp_57" android:alpha="1.0" />
+    <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/img_selector" android:background="@drawable/icon_select_item_gery" android:clickable="true" android:layout_width="@dimen/dp_14" android:layout_height="@dimen/dp_14" android:layout_marginTop="@dimen/dp_2" android:layout_marginRight="@dimen/dp_2" android:layout_alignParentRight="true" />
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_11" android:textColor="@color/ky_cs_common_text_white_3" android:gravity="center" android:id="@id/tv_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_2" android:text="text" android:lines="1" android:layout_alignParentBottom="true" android:layout_centerHorizontal="true" />
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_10" android:textColor="@color/ky_cs_common_text_white_1" android:gravity="center" android:id="@id/tv_change" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/another_one_key" android:drawableTop="@drawable/ky_common_camera_flip" android:layout_centerInParent="true" android:layout_centerVertical="true" />
+</RelativeLayout>

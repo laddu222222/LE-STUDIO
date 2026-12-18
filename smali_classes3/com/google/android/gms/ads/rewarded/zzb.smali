@@ -1,0 +1,57 @@
+.class public final synthetic Lcom/google/android/gms/ads/rewarded/zzb;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Ljava/lang/Runnable;
+
+
+# instance fields
+.field public final synthetic a:Landroid/content/Context;
+
+.field public final synthetic b:Ljava/lang/String;
+
+.field public final synthetic c:Lcom/google/android/gms/ads/admanager/AdManagerAdRequest;
+
+.field public final synthetic d:Lcom/google/android/gms/ads/rewarded/RewardedAdLoadCallback;
+
+
+# virtual methods
+.method public final run()V
+    .locals 5
+
+    iget-object v0, p0, Lcom/google/android/gms/ads/rewarded/zzb;->a:Landroid/content/Context;
+
+    iget-object v1, p0, Lcom/google/android/gms/ads/rewarded/zzb;->b:Ljava/lang/String;
+
+    iget-object v2, p0, Lcom/google/android/gms/ads/rewarded/zzb;->c:Lcom/google/android/gms/ads/admanager/AdManagerAdRequest;
+
+    iget-object v3, p0, Lcom/google/android/gms/ads/rewarded/zzb;->d:Lcom/google/android/gms/ads/rewarded/RewardedAdLoadCallback;
+
+    :try_start_0
+    new-instance v4, Lcom/google/android/gms/internal/ads/zzbxe;
+
+    invoke-direct {v4, v0, v1}, Lcom/google/android/gms/internal/ads/zzbxe;-><init>(Landroid/content/Context;Ljava/lang/String;)V
+
+    invoke-virtual {v2}, Lcom/google/android/gms/ads/AdRequest;->a()Lcom/google/android/gms/ads/internal/client/zzek;
+
+    move-result-object v1
+
+    invoke-virtual {v4, v1, v3}, Lcom/google/android/gms/internal/ads/zzbxe;->e(Lcom/google/android/gms/ads/internal/client/zzek;Lcom/google/android/gms/ads/rewarded/RewardedAdLoadCallback;)V
+    :try_end_0
+    .catch Ljava/lang/IllegalStateException; {:try_start_0 .. :try_end_0} :catch_0
+
+    return-void
+
+    :catch_0
+    move-exception v1
+
+    invoke-static {v0}, Lcom/google/android/gms/internal/ads/zzbun;->c(Landroid/content/Context;)Lcom/google/android/gms/internal/ads/zzbup;
+
+    move-result-object v0
+
+    const-string v2, "RewardedAd.loadAdManager"
+
+    invoke-interface {v0, v1, v2}, Lcom/google/android/gms/internal/ads/zzbup;->b(Ljava/lang/Throwable;Ljava/lang/String;)V
+
+    return-void
+.end method

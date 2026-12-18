@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:orientation="vertical" android:id="@id/root_view" android:layout_width="wrap_content" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:fresco="http://schemas.android.com/apk/res-auto">
+    <com.kwai.videoeditor.widget.SquareRelativeLayout android:id="@id/square_layout" android:layout_width="match_parent" android:layout_height="match_parent">
+        <androidx.cardview.widget.CardView android:padding="0.0dp" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="@dimen/dp_4" android:elevation="0.0dp" fresco:cardBackgroundColor="@color/transparent" fresco:cardCornerRadius="@dimen/dp_6" fresco:cardElevation="0.0dp">
+            <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/img_cover" android:layout_width="match_parent" android:layout_height="match_parent" fresco:failureImage="@drawable/item_image_error" />
+            <FrameLayout android:id="@id/download_mask_view" android:background="@color/black30" android:visibility="invisible" android:layout_width="match_parent" android:layout_height="match_parent">
+                <com.kwai.videoeditor.widget.standard.DownloadProgressView android:layout_gravity="center" android:id="@id/img_download_task" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:elevation="@dimen/dp_10" fresco:ring_width="@dimen/dp_2" />
+            </FrameLayout>
+        </androidx.cardview.widget.CardView>
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/conner_label_view" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="@dimen/dp_4" android:src="@drawable/ky_common_vip_label_h13" />
+        <ImageView android:id="@id/vip_label_gold" android:visibility="gone" android:layout_width="@dimen/dp_14" android:layout_height="@dimen/dp_14" android:layout_margin="6.0dp" fresco:layout_constraintStart_toStartOf="parent" fresco:layout_constraintTop_toTopOf="parent" fresco:srcCompat="@drawable/ky_common_vip_diamond_14" />
+        <View android:layout_gravity="center" android:id="@id/border_view" android:background="@drawable/border_font_icon" android:visibility="invisible" android:layout_width="match_parent" android:layout_height="match_parent" />
+    </com.kwai.videoeditor.widget.SquareRelativeLayout>
+</RelativeLayout>

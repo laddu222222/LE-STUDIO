@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:id="@id/root_view" android:layout_width="@dimen/dp_72" android:layout_height="@dimen/dp_72"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <View android:layout_gravity="center" android:id="@id/border_view" android:background="@drawable/border_material" android:layout_width="@dimen/dp_64" android:layout_height="@dimen/dp_64" android:alpha="0.0" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" />
+    <androidx.cardview.widget.CardView android:id="@id/content_container" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_56" android:elevation="0.0dp" app:cardBackgroundColor="@color/bg_material_pack_item" app:cardCornerRadius="@dimen/dp_6" app:cardElevation="0.0dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/media_preview" android:layout_width="match_parent" android:layout_height="match_parent" app:actualImageScaleType="centerCrop" />
+        <View android:id="@id/v_mask" android:background="@color/ky_color_base_black_3_a50" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+    </androidx.cardview.widget.CardView>
+    <androidx.cardview.widget.CardView android:id="@id/add_one_container" android:visibility="gone" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_56" app:cardBackgroundColor="@color/bg_material_pack_item" app:cardCornerRadius="@dimen/dp_6" app:cardElevation="0.0dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <LinearLayout android:gravity="center" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+            <androidx.appcompat.widget.AppCompatImageView android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/ky_editor_common_create_group" android:tint="@color/white" app:actualImageScaleType="fitCenter" />
+            <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_9" android:textColor="@color/white90" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_4" android:text="@string/add_a_group" />
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+    <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/editor_cover_container" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/iv_edit_cover_icon" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/ky_editor_common_edit" android:tint="@color/white" app:actualImageScaleType="fitCenter" />
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_9" android:textColor="@color/white" android:id="@id/tv_edit_cover_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_4" android:text="@string/flutter_text_word_list_edit_cover" />
+    </LinearLayout>
+    <androidx.constraintlayout.widget.ConstraintLayout android:id="@id/delete_container" android:layout_width="@dimen/dp_22" android:layout_height="@dimen/dp_22" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <ImageView android:id="@id/delete_img" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/icon_album_delete_no_transparent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

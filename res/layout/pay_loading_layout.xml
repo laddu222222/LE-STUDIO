@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center" android:layout_gravity="center" android:orientation="vertical" android:id="@id/pay_loading_container" android:background="@drawable/pay_loading_background" android:visibility="gone" android:clickable="true" android:layout_width="120.0dp" android:layout_height="wrap_content" android:minHeight="120.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.yxcorp.gateway.pay.loading.PathLoadingView android:id="@id/pay_progress" android:layout_width="40.0dp" android:layout_height="40.0dp" app:pay_loading_style="white" />
+    <TextView android:textSize="14.0sp" android:textColor="#ffffff" android:gravity="center" android:id="@id/pay_label" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="15.0dp" android:singleLine="true" />
+</LinearLayout>

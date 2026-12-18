@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:id="@id/vhuman_record_root_layout" android:background="@color/bottom_guide_dialog_background_color" android:layout_width="match_parent" android:layout_height="@dimen/dp_390"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.kwai.videoeditor.widget.standard.header.BackHeader android:id="@id/record_audio_header" android:layout_width="match_parent" android:layout_height="@dimen/dp_45" />
+    <TextView android:textSize="@dimen/sp_11" android:textColor="@color/color_white_90" android:gravity="center" android:layout_gravity="center" android:id="@id/time_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_20" android:layout_marginBottom="@dimen/dp_28" android:text="00:00:00" />
+    <RelativeLayout android:id="@id/waveview_scrollview_frame_layout" android:background="#2d2730" android:layout_width="match_parent" android:layout_height="@dimen/dp_76" android:layout_marginBottom="@dimen/dp_32">
+        <View android:id="@id/waveview_bottom_mask" android:background="@color/music_wave_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_4" android:layout_marginBottom="@dimen/dp_4" />
+        <com.kwai.videoeditor.widget.customView.waveview.RecordWaveView android:id="@id/audio_wave_view" android:clipChildren="false" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="match_parent" />
+        <View android:layout_gravity="center" android:id="@id/center_split_line" android:background="@color/white" android:layout_width="2.0dp" android:layout_height="match_parent" android:layout_centerInParent="true" />
+    </RelativeLayout>
+    <com.kwai.videoeditor.widget.customView.customeditorview.CustomRecordView android:id="@id/pop_editor_music_record_view" android:clickable="true" android:layout_width="@dimen/dp_84" android:layout_height="@dimen/dp_84" />
+    <TextView android:textSize="@dimen/sp_11" android:textColor="@color/color_white_50" android:gravity="center" android:layout_gravity="center" android:id="@id/record_tip_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_34" android:text="@string/vhuman_max_audio_tips" />
+</LinearLayout>

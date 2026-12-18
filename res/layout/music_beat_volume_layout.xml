@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:orientation="vertical" android:id="@id/music_volume_root_fl" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:orientation="vertical" android:id="@id/music_volume_ll" android:layout_width="match_parent" android:layout_height="match_parent">
+        <include android:id="@id/volume_seek_bar_container" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:layout_marginTop="@dimen/dp_15" layout="@layout/volume_bar_layout" />
+        <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@id/video_origin_bar" android:clipChildren="false" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:layout_marginStart="@dimen/dp_18" android:layout_marginEnd="@dimen/dp_18">
+            <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white90" android:gravity="left" android:layout_gravity="left|center" android:id="@id/video_origin" android:layout_width="0.0dp" android:layout_height="wrap_content" android:minWidth="@dimen/dp_24" android:text="@string/video_orgsound_text" android:layout_weight="1.0" />
+            <com.kwai.videoeditor.widget.standard.KySwitch android:gravity="right" android:layout_gravity="right|center" android:id="@id/video_de_noise_switch" android:layout_width="@dimen/dp_42" android:layout_height="@dimen/dp_24" android:layout_marginEnd="@dimen/dp_20" />
+        </LinearLayout>
+    </LinearLayout>
+    <include layout="@layout/music_beat_login_layout" />
+</FrameLayout>

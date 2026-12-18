@@ -1,0 +1,208 @@
+.class public final Lcom/kwai/videoeditor/models/expect/AE2ValueType$Companion;
+.super Ljava/lang/Object;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lcom/kwai/videoeditor/models/expect/AE2ValueType;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x19
+    name = "Companion"
+.end annotation
+
+.annotation build Lkotlin/jvm/internal/SourceDebugExtension;
+    value = {
+        "SMAP\nAE2PropertyExp.kt\nKotlin\n*S Kotlin\n*F\n+ 1 AE2PropertyExp.kt\ncom/kwai/videoeditor/models/expect/AE2ValueType$Companion\n+ 2 _Collections.kt\nkotlin/collections/CollectionsKt___CollectionsKt\n*L\n1#1,35:1\n295#2,2:36\n295#2,2:38\n*S KotlinDebug\n*F\n+ 1 AE2PropertyExp.kt\ncom/kwai/videoeditor/models/expect/AE2ValueType$Companion\n*L\n30#1:36,2\n31#1:38,2\n*E\n"
+    }
+.end annotation
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+.method public synthetic constructor <init>(Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+    .locals 0
+
+    invoke-direct {p0}, Lcom/kwai/videoeditor/models/expect/AE2ValueType$Companion;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final fromName(Ljava/lang/String;)Lcom/kwai/videoeditor/models/expect/AE2ValueType;
+    .locals 3
+    .param p1    # Ljava/lang/String;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    const-string v0, "name"
+
+    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    invoke-virtual {p0}, Lcom/kwai/videoeditor/models/expect/AE2ValueType$Companion;->getValues()Ljava/util/List;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Ljava/lang/Iterable;->iterator()Ljava/util/Iterator;
+
+    move-result-object v0
+
+    :cond_0
+    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_1
+
+    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v1
+
+    move-object v2, v1
+
+    check-cast v2, Lcom/kwai/videoeditor/models/expect/AE2ValueType;
+
+    invoke-virtual {v2}, Lcom/kwai/videoeditor/models/expect/AE2ValueType;->getName()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v2, p1}, Lkotlin/jvm/internal/Intrinsics;->areEqual(Ljava/lang/Object;Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_0
+
+    goto :goto_0
+
+    :cond_1
+    const/4 v1, 0x0
+
+    :goto_0
+    check-cast v1, Lcom/kwai/videoeditor/models/expect/AE2ValueType;
+
+    if-eqz v1, :cond_2
+
+    return-object v1
+
+    :cond_2
+    new-instance v0, Ljava/lang/IllegalArgumentException;
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "No AE2ValueType with name: "
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p1
+
+    invoke-direct {v0, p1}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
+
+    throw v0
+.end method
+
+.method public final fromValue(I)Lcom/kwai/videoeditor/models/expect/AE2ValueType;
+    .locals 3
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    invoke-virtual {p0}, Lcom/kwai/videoeditor/models/expect/AE2ValueType$Companion;->getValues()Ljava/util/List;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Ljava/lang/Iterable;->iterator()Ljava/util/Iterator;
+
+    move-result-object v0
+
+    :cond_0
+    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_2
+
+    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v1
+
+    move-object v2, v1
+
+    check-cast v2, Lcom/kwai/videoeditor/models/expect/AE2ValueType;
+
+    invoke-virtual {v2}, Lcom/kwai/videoeditor/models/expect/AE2ValueType;->getValue()I
+
+    move-result v2
+
+    if-ne v2, p1, :cond_1
+
+    const/4 v2, 0x1
+
+    goto :goto_0
+
+    :cond_1
+    const/4 v2, 0x0
+
+    :goto_0
+    if-eqz v2, :cond_0
+
+    goto :goto_1
+
+    :cond_2
+    const/4 v1, 0x0
+
+    :goto_1
+    check-cast v1, Lcom/kwai/videoeditor/models/expect/AE2ValueType;
+
+    if-nez v1, :cond_3
+
+    new-instance v1, Lcom/kwai/videoeditor/models/expect/AE2ValueType$UNRECOGNIZED;
+
+    invoke-direct {v1, p1}, Lcom/kwai/videoeditor/models/expect/AE2ValueType$UNRECOGNIZED;-><init>(I)V
+
+    :cond_3
+    return-object v1
+.end method
+
+.method public final getValues()Ljava/util/List;
+    .locals 1
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()",
+            "Ljava/util/List<",
+            "Lcom/kwai/videoeditor/models/expect/AE2ValueType;",
+            ">;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    invoke-static {}, Lcom/kwai/videoeditor/models/expect/AE2ValueType;->access$getValues$delegate$cp()Lndc;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Lndc;->getValue()Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Ljava/util/List;
+
+    return-object v0
+.end method

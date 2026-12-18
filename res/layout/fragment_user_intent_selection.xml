@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:background="#000000" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <View android:layout_gravity="top" android:background="@drawable/bg_user_intent_top_gradient" android:layout_width="match_parent" android:layout_height="@dimen/dp_201" />
+    <FrameLayout android:layout_gravity="end|top" android:id="@id/btn_skip" android:background="@drawable/bg_user_intent_skip" android:focusable="true" android:clickable="true" android:layout_width="@dimen/dimen_76dp" android:layout_height="@dimen/dimen_32dp" android:layout_marginTop="@dimen/dp_12" android:layout_marginEnd="@dimen/dp_24">
+        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/ky_cs_common_text_white_1" android:layout_gravity="center" android:id="@id/tv_skip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" />
+    </FrameLayout>
+    <LinearLayout android:orientation="vertical" android:id="@id/view_container" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="@dimen/dp_24" android:paddingEnd="@dimen/dp_24">
+        <TextView android:textSize="@dimen/sp_16" android:textStyle="bold" android:textColor="@color/ky_cs_common_text_white_1" android:id="@id/tv_choose_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_185" android:text="@string/choose_a_way_to_start" android:includeFontPadding="false" />
+        <include android:id="@id/btn_creator" android:layout_width="match_parent" android:layout_height="@dimen/dp_86" android:layout_marginTop="@dimen/dp_48" layout="@layout/item_user_intent_card" />
+        <include android:id="@id/btn_inspiration" android:layout_width="match_parent" android:layout_height="@dimen/dp_86" android:layout_marginTop="@dimen/dp_28" layout="@layout/item_user_intent_card" />
+        <LinearLayout android:orientation="vertical" android:id="@id/view_content_selection" android:visibility="gone" android:layout_width="match_parent" android:layout_height="0.0dp" android:layout_marginTop="@dimen/dp_24" android:layout_weight="1.0">
+            <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@id/tv_content_title_container" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                <TextView android:textSize="@dimen/sp_15" android:textColor="#80ffffff" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/what_do_you_want" android:includeFontPadding="false" />
+                <TextView android:textSize="@dimen/sp_15" android:textColor="#ff3b30" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="*" android:includeFontPadding="false" android:layout_marginStart="@dimen/dp_4" />
+            </LinearLayout>
+            <androidx.recyclerview.widget.RecyclerView android:id="@id/rv_content_tags" android:visibility="gone" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="0.0dp" android:layout_marginTop="@dimen/dp_16" android:layout_weight="1.0" />
+            <Button android:enabled="false" android:textSize="@dimen/sp_15" android:textColor="@color/btn_user_intent_enter_text_color" android:layout_gravity="center_horizontal" android:id="@id/btn_enter" android:background="@drawable/bg_user_intent_start_btn_selector" android:visibility="gone" android:layout_width="@dimen/dp_264" android:layout_height="@dimen/dp_52" android:layout_marginBottom="@dimen/dp_58" android:text="@string/start_creating" android:textAllCaps="false" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/root_view" android:layout_width="@dimen/dp_64" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:fresco="http://schemas.android.com/apk/res-auto">
+    <com.kwai.videoeditor.widget.SquareRelativeLayout android:id="@id/square_layout" android:layout_width="match_parent" android:layout_height="match_parent">
+        <androidx.cardview.widget.CardView android:id="@id/card_view" android:padding="0.0dp" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="@dimen/dp_4" android:elevation="0.0dp" fresco:cardBackgroundColor="@color/transparent" fresco:cardCornerRadius="@dimen/dp_8" fresco:cardElevation="0.0dp">
+            <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/img_cover" android:layout_width="match_parent" android:layout_height="match_parent" fresco:failureImage="@drawable/item_image_error" />
+            <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="end" android:id="@id/img_mark_icon" android:visibility="gone" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:layout_marginTop="@dimen/dp_6" android:layout_marginEnd="@dimen/dp_6" />
+            <ImageView android:id="@id/vip_label_gold" android:visibility="gone" android:layout_width="@dimen/dp_14" android:layout_height="@dimen/dp_14" android:layout_margin="@dimen/dp_6" fresco:srcCompat="@drawable/ky_common_vip_diamond_14" />
+            <TextView android:textSize="@dimen/sp_13" android:textStyle="bold" android:textColor="@color/white90" android:ellipsize="end" android:gravity="center" android:id="@id/center_tv" android:background="@color/black50" android:layout_width="match_parent" android:layout_height="match_parent" android:maxLines="2" android:paddingStart="@dimen/dp_6" android:paddingEnd="@dimen/dp_6" />
+            <TextView android:textSize="@dimen/sp_9" android:textStyle="bold" android:textColor="@color/white" android:gravity="center" android:id="@id/tag" android:background="@drawable/horizontal_square_tag_bg_foundataion" android:paddingTop="@dimen/dp_2" android:paddingBottom="@dimen/dp_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="@dimen/dp_4" android:lines="1" android:paddingStart="@dimen/dp_6" android:paddingEnd="@dimen/dp_6" />
+            <FrameLayout android:id="@id/download_mask_view" android:background="@color/black50" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent">
+                <com.kwai.videoeditor.widget.standard.DownloadProgressView android:layout_gravity="center" android:id="@id/img_download_task" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:elevation="@dimen/dp_10" fresco:ring_width="@dimen/dp_2" />
+            </FrameLayout>
+            <FrameLayout android:layout_gravity="center" android:id="@id/select_style" android:background="@color/black50" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent">
+                <LinearLayout android:layout_gravity="center" android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                    <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center_horizontal" android:id="@id/select_style_icon" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginBottom="@dimen/dp_6" />
+                    <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white" android:id="@id/select_style_title" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                </LinearLayout>
+            </FrameLayout>
+        </androidx.cardview.widget.CardView>
+        <ImageView android:id="@id/conner_label_view" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="@dimen/dp_4" android:src="@drawable/ky_common_vip_label_h13" />
+        <View android:layout_gravity="center" android:id="@id/border_view" android:background="@drawable/border_material" android:layout_width="match_parent" android:layout_height="match_parent" android:alpha="0.0" />
+        <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/image_center" android:visibility="gone" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" android:layout_centerInParent="true" fresco:failureImage="@drawable/item_image_error" />
+        <ImageView android:id="@id/image_close" android:background="@drawable/icon_close" android:visibility="gone" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_alignParentRight="true" />
+    </com.kwai.videoeditor.widget.SquareRelativeLayout>
+    <com.kwai.videoeditor.widget.standard.EdgeTransparentView android:id="@id/marquee_edge" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_4" android:layout_marginTop="@dimen/dp_4" android:layout_marginRight="@dimen/dp_4" android:layout_marginHorizontal="@dimen/dp_4" fresco:edge_position="right" fresco:edge_width="0.0dp">
+        <com.kwai.videoeditor.widget.standard.textview.AutoMarqueeTextView android:textSize="@dimen/sp_10" android:textColor="@color/white40" android:gravity="center" android:id="@id/marquee_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:lines="1" />
+    </com.kwai.videoeditor.widget.standard.EdgeTransparentView>
+    <LinearLayout android:gravity="center_vertical" android:layout_gravity="center_horizontal" android:orientation="horizontal" android:id="@id/no_marquee_text_container" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_4" android:layout_marginTop="@dimen/dp_4" android:layout_marginRight="@dimen/dp_4" android:layout_marginHorizontal="@dimen/dp_4">
+        <ImageView android:layout_gravity="center_vertical" android:id="@id/left_icon" android:visibility="gone" android:layout_width="@dimen/dp_10" android:layout_height="@dimen/dp_10" android:layout_marginTop="@dimen/dp_1" android:src="@drawable/ky_common_edit_ansub" android:layout_marginEnd="@dimen/dp_4" />
+        <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white40" android:id="@id/no_marquee_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1" />
+    </LinearLayout>
+</LinearLayout>

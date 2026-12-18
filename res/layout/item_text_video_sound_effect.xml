@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <TextView android:textSize="@dimen/sp_14" android:textColor="@color/white" android:gravity="center" android:id="@id/text_video_sound_effect_name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_9" android:includeFontPadding="false" android:layout_marginStart="@dimen/dp_15" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" />
+    <ImageView android:id="@id/text_video_sound_effect_image" android:layout_width="@dimen/dp_18" android:layout_height="@dimen/dp_18" android:src="@drawable/sound_effect_selected" android:layout_marginEnd="@dimen/dp_33" app:layout_constraintBottom_toBottomOf="@id/text_video_sound_effect_name" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="@id/text_video_sound_effect_name" />
+    <View android:background="#ff333333" android:layout_width="match_parent" android:layout_height="@dimen/dp_0_5" android:layout_marginLeft="@dimen/dp_15" android:layout_marginTop="@dimen/dp_9" android:layout_marginRight="@dimen/dp_15" android:layout_marginHorizontal="@dimen/dp_15" app:layout_constraintTop_toBottomOf="@id/text_video_sound_effect_name" />
+</androidx.constraintlayout.widget.ConstraintLayout>

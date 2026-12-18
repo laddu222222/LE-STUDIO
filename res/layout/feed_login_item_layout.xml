@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="@dimen/dp_320"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white40" android:gravity="center" android:layout_gravity="center_horizontal" android:layout_width="@dimen/dp_185" android:layout_height="wrap_content" android:text="@string/str_login_to_view_templates" app:textColor_light="@color/black50" app:textColor_night="@color/white40" />
+    <TextView android:textSize="@dimen/sp_15" android:textStyle="bold" android:textColor="@color/white90" android:gravity="center" android:id="@id/login_btn" android:background="@drawable/like_guide_close_bg" android:layout_width="@dimen/dp_158" android:layout_height="@dimen/dp_44" android:layout_marginTop="@dimen/dp_16" android:text="@string/str_login_now" />
+</LinearLayout>

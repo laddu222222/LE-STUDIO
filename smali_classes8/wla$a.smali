@@ -1,0 +1,39 @@
+.class public Lwla$a;
+.super Ljava/lang/Object;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lwla;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x9
+    name = "a"
+.end annotation
+
+
+# static fields
+.field public static a:Lwla;
+
+
+# direct methods
+.method public static constructor <clinit>()V
+    .locals 1
+
+    new-instance v0, Lwla;
+
+    invoke-direct {v0}, Lwla;-><init>()V
+
+    sput-object v0, Lwla$a;->a:Lwla;
+
+    return-void
+.end method
+
+.method public static synthetic a()Lwla;
+    .locals 1
+
+    sget-object v0, Lwla$a;->a:Lwla;
+
+    return-object v0
+.end method

@@ -1,0 +1,47 @@
+.class public abstract Laegon/chrome/base/task/BackgroundOnlyAsyncTask;
+.super Laegon/chrome/base/task/AsyncTask;
+
+
+# annotations
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "<Result:",
+        "Ljava/lang/Object;",
+        ">",
+        "Laegon/chrome/base/task/AsyncTask<",
+        "TResult;>;"
+    }
+.end annotation
+
+
+# static fields
+.field public static final synthetic $assertionsDisabled:Z
+
+
+# direct methods
+.method public static constructor <clinit>()V
+    .locals 0
+
+    return-void
+.end method
+
+.method public constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Laegon/chrome/base/task/AsyncTask;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final onPostExecute(Ljava/lang/Object;)V
+    .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(TResult;)V"
+        }
+    .end annotation
+
+    return-void
+.end method

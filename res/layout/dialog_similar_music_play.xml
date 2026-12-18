@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.kwai.videoeditor.widget.RadiusCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:topLeftRadius="@dimen/dp_12" android:topRightRadius="@dimen/dp_12"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/music_background" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <ImageView android:background="@color/black70" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <LinearLayout android:orientation="vertical" android:paddingBottom="@dimen/dp_28" android:layout_width="match_parent" android:layout_height="match_parent">
+        <ImageView android:layout_gravity="right" android:id="@id/dialog_music_close" android:padding="@dimen/dp_16" android:layout_width="@dimen/dp_52" android:layout_height="@dimen/dp_52" android:src="@drawable/ky_editor_popup_close" />
+        <FrameLayout android:layout_gravity="center_horizontal" android:id="@id/cd_cover_panel" android:layout_width="@dimen/dp_148" android:layout_height="@dimen/dp_148">
+            <ImageView android:layout_gravity="center" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/ic_vinyl_record_bg" />
+            <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center" android:id="@id/cd_cover" android:layout_width="@dimen/dp_90" android:layout_height="@dimen/dp_90" app:actualImageScaleType="centerCrop" app:roundAsCircle="true" />
+            <com.kwai.videoeditor.widget.RadiusCardView android:layout_gravity="center" android:id="@id/bad_network_hint_container" android:visibility="gone" android:layout_width="@dimen/dp_92" android:layout_height="@dimen/dp_92" android:topLeftRadius="@dimen/dp_46" android:topRightRadius="@dimen/dp_46" android:bottomLeftRadius="@dimen/dp_46" android:bottomRightRadius="@dimen/dp_46">
+                <View android:layout_gravity="center" android:background="@color/black50" android:layout_width="@dimen/dp_92" android:layout_height="@dimen/dp_92" />
+                <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center" android:id="@id/bad_network_hint" android:layout_width="@dimen/dp_32" android:layout_height="@dimen/dp_32" />
+            </com.kwai.videoeditor.widget.RadiusCardView>
+        </FrameLayout>
+        <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:ellipsize="marquee" android:layout_gravity="center_horizontal" android:id="@id/music_name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_20" android:layout_marginTop="@dimen/dp_26" android:layout_marginRight="@dimen/dp_20" android:marqueeRepeatLimit="marquee_forever" android:layout_marginHorizontal="@dimen/dp_20" android:lineHeight="@dimen/dp_23" />
+        <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="@dimen/dp_24" android:layout_marginLeft="@dimen/dp_20" android:layout_marginTop="@dimen/dp_24" android:layout_marginRight="@dimen/dp_20" android:layout_marginHorizontal="@dimen/dp_20">
+            <ImageView android:layout_gravity="center_vertical" android:id="@id/audio_play_controller" android:layout_width="@dimen/dimen_24dp" android:layout_height="@dimen/dimen_24dp" />
+            <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white" android:layout_gravity="center_vertical" android:id="@id/cur_play_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_12" android:text="00:00" android:lineHeight="@dimen/dp_12" />
+            <SeekBar android:layout_gravity="center_vertical" android:id="@id/audio_play_seek_bar" android:paddingLeft="@dimen/dp_12" android:paddingRight="@dimen/dp_12" android:layout_width="0.0dp" android:layout_height="wrap_content" android:maxHeight="@dimen/dp_2" android:progressDrawable="@drawable/drawable_main_preview_seekbar" android:minHeight="@dimen/dp_2" android:thumb="@drawable/player_preview_thumb" android:layout_weight="1.0" />
+            <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white" android:layout_gravity="center_vertical" android:id="@id/total_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="00:00" android:lineHeight="@dimen/dp_12" />
+        </LinearLayout>
+        <LinearLayout android:gravity="center_vertical" android:paddingLeft="21.5dp" android:paddingRight="21.5dp" android:layout_width="match_parent" android:layout_height="@dimen/dp_76" android:layout_marginTop="@dimen/dp_16" android:layout_marginBottom="@dimen/dp_16" android:layout_marginVertical="@dimen/dp_16" android:paddingHorizontal="21.5dp">
+            <LinearLayout android:gravity="center" android:layout_gravity="center" android:id="@id/collect_music_panel" android:background="@drawable/dialog_music_collect_bg" android:layout_width="0.0dp" android:layout_height="@dimen/dp_44" android:layout_weight="1.0">
+                <ImageView android:id="@id/collect_music_icon" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/ky_editor_toolbar_shoucang16_weixuanzhong" />
+                <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:gravity="center" android:id="@id/collect_music_btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_6" android:text="@string/community_collect" android:lineHeight="@dimen/dp_17" />
+            </LinearLayout>
+            <LinearLayout android:gravity="center" android:layout_gravity="center" android:id="@id/edit_music_btn" android:background="@drawable/dialog_music_edit_bg" android:layout_width="0.0dp" android:layout_height="@dimen/dp_44" android:layout_marginLeft="@dimen/dp_16" android:layout_weight="1.0">
+                <ImageView android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/ky_editor_toolbar_edit" />
+                <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="6.0dp" android:text="@string/start_editor" android:lineHeight="@dimen/dp_17" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</com.kwai.videoeditor.widget.RadiusCardView>

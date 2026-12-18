@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.appcompat.widget.LinearLayoutCompat android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+        <com.google.android.material.tabs.TabLayout android:id="@id/makeup_tab" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" app:tabContentStart="@dimen/dp_4" app:tabIndicator="@drawable/indicator" app:tabIndicatorColor="@color/main_theme_color" app:tabIndicatorFullWidth="false" app:tabMaxWidth="@dimen/dp_300" app:tabMinWidth="@dimen/dp_10" app:tabMode="scrollable" app:tabPaddingEnd="@dimen/dp_14" app:tabPaddingStart="@dimen/dp_14" app:tabPaddingTop="0.0dp" app:tabRippleColor="@android:color/transparent" app:tabSelectedTextColor="@color/color_white_90" app:tabTextAppearance="@style/MusicChannelTabTextAppearance" app:tabTextColor="@color/color_white_40" />
+        <com.kwai.videoeditor.widget.customView.viewpager.NoScrollViewPager android:id="@id/makeup_adapter" android:paddingTop="@dimen/dp_4" android:layout_width="match_parent" android:layout_height="@dimen/dimen_88dp" />
+        <include android:id="@id/makeup_seekbar_layout" android:visibility="invisible" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" layout="@layout/beauty_seekbar_layout" />
+    </androidx.appcompat.widget.LinearLayoutCompat>
+    <FrameLayout android:id="@id/no_net_layout" android:background="@color/edit_pop_window_top_background_color_new" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent">
+        <include android:layout_gravity="center" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/common_page_list_no_net_layout" />
+    </FrameLayout>
+    <com.airbnb.lottie.LottieAnimationView android:layout_gravity="center" android:id="@id/loading_icon_view" android:visibility="gone" android:layout_width="@dimen/lottie_loading_width" android:layout_height="@dimen/lottie_loading_height" app:lottie_autoPlay="true" app:lottie_fileName="lottie/loading/loading.json" app:lottie_loop="true" />
+</FrameLayout>

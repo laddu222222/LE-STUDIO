@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/ll_bottom_dialog_container" android:background="@drawable/bottom_dialog_bg_light_20" android:paddingBottom="@dimen/dp_16" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/ll_header_container" android:paddingTop="@dimen/dp_18" android:paddingBottom="@dimen/dp_18" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingVertical="@dimen/dp_18">
+        <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/iv_thumbnail" android:background="@drawable/bg_black_90_r_6" android:visibility="gone" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_56" android:layout_marginBottom="@dimen/dp_12" />
+        <TextView android:textSize="@dimen/sp_13" android:textColor="@color/ky_cs_common_text_black_3" android:ellipsize="end" android:id="@id/tv_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_20" android:layout_marginRight="@dimen/dp_20" android:text="@string/set_title" android:maxLines="2" android:layout_marginHorizontal="@dimen/dp_20" />
+    </LinearLayout>
+    <View android:id="@id/divider_desc" android:background="@color/ky_color_base_black_3_a6" android:layout_width="match_parent" android:layout_height="@dimen/dp_0_5" />
+    <LinearLayout android:orientation="vertical" android:id="@id/ll_btn_container" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <View android:id="@id/view_bottom_line" android:background="@color/black04" android:layout_width="match_parent" android:layout_height="@dimen/dp_8" />
+    <LinearLayout android:orientation="vertical" android:id="@id/negative_btn_container" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <View android:id="@id/navigation_bar_view" android:layout_width="match_parent" android:layout_height="0.0dp" />
+</LinearLayout>

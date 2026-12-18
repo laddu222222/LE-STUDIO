@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/generate_page_container" android:background="@drawable/edit_pop_window_top_bar_light" android:paddingTop="@dimen/dp_4" android:paddingBottom="@dimen/dp_16" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <FrameLayout android:id="@id/header_generate" android:layout_width="match_parent" android:layout_height="@dimen/dp_44">
+        <LinearLayout android:orientation="horizontal" android:id="@id/ll_btn_edit_ratio" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginStart="@dimen/dp_20">
+            <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center_vertical" android:id="@id/iv_ratio_icon" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/ky_editor_toolbar_scale_9_16_3" />
+            <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_12" android:textColor="@color/black90" android:gravity="center" android:layout_gravity="center" android:id="@id/tv_ratio_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/editor_scle_type_916" android:layout_marginStart="@dimen/dp_4" />
+            <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center_vertical" android:layout_width="@dimen/dp_12" android:layout_height="@dimen/dp_12" android:src="@drawable/ky_common_ai_play_expandedarrow_light" android:layout_marginStart="@dimen/dp_8" />
+        </LinearLayout>
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_15" android:textColor="@color/black90" android:gravity="center" android:layout_gravity="center" android:id="@id/title_view_generate" android:visibility="visible" android:layout_width="wrap_content" android:layout_height="match_parent" android:text="@string/choose_material_type" android:layout_marginStart="@dimen/dp_20" android:textFontWeight="400" />
+        <ImageView android:layout_gravity="end|center" android:id="@id/iv_close" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/ky_common_ai_play_popupclose_light" android:layout_marginEnd="@dimen/dp_16" />
+        <View android:layout_gravity="bottom" android:background="@color/black06" android:layout_width="match_parent" android:layout_height="0.5dp" />
+    </FrameLayout>
+    <FrameLayout android:id="@id/generate_type_container" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <androidx.recyclerview.widget.RecyclerView android:id="@id/rv_generate_type" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_16" android:minHeight="@dimen/dp_200" />
+    </FrameLayout>
+</LinearLayout>

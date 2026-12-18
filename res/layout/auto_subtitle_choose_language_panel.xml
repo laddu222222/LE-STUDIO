@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/root_layout" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.kwai.videoeditor.widget.standard.header.CloseHeader android:id="@id/header" android:layout_width="match_parent" android:layout_height="@dimen/dp_45" app:icon="@drawable/ky_editor_popup_fold" />
+    <LinearLayout android:orientation="vertical" android:background="@color/edit_pop_window_top_background_color_new" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <LinearLayout android:gravity="center_vertical" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_24" android:layout_marginStart="@dimen/dp_16" android:layout_marginEnd="@dimen/dp_16">
+            <LinearLayout android:layout_gravity="center_vertical" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white90" android:gravity="start" android:layout_gravity="center_vertical" android:id="@id/tv_title_bilingual" android:background="@color/transparent" android:visibility="visible" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/subtitle_output_bilingual_text" android:layout_marginEnd="@dimen/dp_4" />
+                <ImageView android:layout_gravity="center_vertical" android:id="@id/title_bilingual_tips_image" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginLeft="@dimen/dp_4" android:layout_marginRight="@dimen/dp_4" android:src="@drawable/ky_common_navigation_help" android:layout_toEndOf="@id/tv_title_bilingual" android:layout_marginHorizontal="@dimen/dp_4" />
+                <ImageView android:layout_gravity="center_vertical" android:id="@id/title_bilingual_image" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginLeft="@dimen/dp_4" android:layout_marginRight="@dimen/dp_4" android:src="@drawable/ky_common_vip_lable_round_h14" android:layout_toEndOf="@id/title_bilingual_tips_image" android:layout_marginHorizontal="@dimen/dp_4" />
+            </LinearLayout>
+            <androidx.recyclerview.widget.RecyclerView android:gravity="center_horizontal" android:id="@id/bilingual_rv" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" />
+        </LinearLayout>
+        <LinearLayout android:orientation="horizontal" android:id="@id/export_traditional_chinese_layout" android:layout_width="match_parent" android:layout_height="@dimen/dp_24" android:layout_marginTop="@dimen/dp_24" android:layout_marginBottom="@dimen/dp_24" android:layout_marginStart="@dimen/dp_16" android:layout_marginEnd="@dimen/dp_16">
+            <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white90" android:gravity="start" android:layout_gravity="center_vertical" android:id="@id/export_traditional_chinese_title" android:background="@color/transparent" android:visibility="visible" android:layout_width="0.0dp" android:layout_height="wrap_content" android:text="@string/subtitle_output_traditional_chinese" android:layout_weight="1.0" />
+            <com.kwai.videoeditor.widget.standard.KySwitch android:layout_gravity="center_vertical" android:id="@id/export_traditional_chinese_switch" android:layout_width="@dimen/dp_42" android:layout_height="@dimen/dp_24" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

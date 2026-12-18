@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:orientation="vertical" android:id="@id/recycler_vew_parent" android:background="@drawable/drawable_ai_bg" android:padding="1.0dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <RelativeLayout android:background="@drawable/drawable_ai_bg_white" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <androidx.recyclerview.widget.RecyclerView android:id="@id/recycler_view" android:layout_width="match_parent" android:layout_height="wrap_content" android:overScrollMode="never" />
+        </RelativeLayout>
+    </RelativeLayout>
+    <androidx.appcompat.widget.AppCompatImageView android:id="@id/icon_up" android:visibility="gone" android:layout_width="10.0dp" android:layout_height="6.0dp" android:layout_marginBottom="0.0dp" android:src="@drawable/ky_editor_publish_smartwriting_arrow_up" android:layout_marginStart="30.0dp" />
+    <androidx.appcompat.widget.AppCompatImageView android:id="@id/icon_below" android:visibility="gone" android:layout_width="10.0dp" android:layout_height="6.0dp" android:layout_marginTop="-1.0dp" android:src="@drawable/ky_editor_publish_smartwriting_arrow" android:layout_below="@id/recycler_vew_parent" android:layout_marginStart="20.0dp" />
+    <View android:id="@id/margin_bottom_ai_pop" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_16" android:layout_below="@id/recycler_vew_parent" />
+</RelativeLayout>

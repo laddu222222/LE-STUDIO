@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="CoursePublishActivityTheme" parent="@style/Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsTranslucent">false</item>
+        <item name="android:windowAnimationStyle">@style/NoAnimation</item>
+        <item name="android:statusBarColor">@color/windowBackground_color</item>
+        <item name="android:navigationBarColor">@color/windowBackground_color</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+    <style name="DarkNotAllowed" parent="@style/Theme.AppCompat.NoActionBar">
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+    <style name="Kwai.Theme" parent="@style/Theme.AppCompat.Light.NoActionBar">
+        <item name="android:buttonStyle">@android:style/Widget.Holo.Light.Button</item>
+        <item name="android:buttonStyleSmall">@android:style/Widget.Holo.Light.Button.Small</item>
+        <item name="android:buttonStyleInset">@android:style/Widget.Holo.Light.Button.Inset</item>
+        <item name="android:buttonStyleToggle">@android:style/Widget.Holo.Light.Button.Toggle</item>
+        <item name="android:windowBackground">@color/ksa_background_light</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:activityOpenEnterAnimation">@anim/ksa_slide_in_from_right</item>
+        <item name="android:activityOpenExitAnimation">@anim/fade_out</item>
+        <item name="android:activityCloseEnterAnimation">@anim/fade_in</item>
+        <item name="android:activityCloseExitAnimation">@anim/ksa_slide_out_to_right</item>
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="actionbarDoScrollToTop">true</item>
+        <item name="actionbarHeight">@dimen/ksa_title_bar_height</item>
+        <item name="actionbarLeftButtonDoBackPressed">true</item>
+        <item name="actionbarTitleTextSize">@dimen/ksa_text_size1</item>
+        <item name="colorPrimaryDark">@android:color/black</item>
+        <item name="dividerColor">@color/ksa_list_divider_default_color</item>
+    </style>
+    <style name="Theme.Transparent.FullScreen" parent="@style/Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsTranslucent">false</item>
+        <item name="android:windowAnimationStyle">@style/NoAnimation</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+    <style name="Theme.TrueTransparent.FullScreen" parent="@style/Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowAnimationStyle">@style/NoAnimation</item>
+        <item name="android:windowFullscreen">false</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+    <style name="TransparentActivity" parent="@style/Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Translucent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+</resources>

@@ -1,0 +1,120 @@
+.class public final Lcom/kwai/videoeditor/courseeditor/CoursePopWindowManager$d;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Lcom/kwai/videoeditor/widget/floatwindow/KyFloatView$c;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lcom/kwai/videoeditor/courseeditor/CoursePopWindowManager;->G(Landroid/app/Activity;)Lcom/kwai/videoeditor/widget/floatwindow/KyFloatView$c;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x19
+    name = null
+.end annotation
+
+
+# instance fields
+.field public final synthetic a:Z
+
+
+# direct methods
+.method public constructor <init>(Z)V
+    .locals 0
+
+    iput-boolean p1, p0, Lcom/kwai/videoeditor/courseeditor/CoursePopWindowManager$d;->a:Z
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public a()I
+    .locals 3
+
+    sget-object v0, Lcom/kwai/videoeditor/modularization/AppEnv;->INSTANCE:Lcom/kwai/videoeditor/modularization/AppEnv;
+
+    invoke-virtual {v0}, Lcom/kwai/videoeditor/modularization/AppEnv;->getApplicationContext()Landroid/content/Context;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v1
+
+    const v2, 0x7f070055
+
+    invoke-virtual {v1, v2}, Landroid/content/res/Resources;->getDimensionPixelOffset(I)I
+
+    move-result v1
+
+    iget-boolean v2, p0, Lcom/kwai/videoeditor/courseeditor/CoursePopWindowManager$d;->a:Z
+
+    if-eqz v2, :cond_0
+
+    sget-object v2, Lcom/kwai/videoeditor/utils/AppEnvUtils;->a:Lcom/kwai/videoeditor/utils/AppEnvUtils;
+
+    invoke-virtual {v2}, Lcom/kwai/videoeditor/utils/AppEnvUtils;->c()Z
+
+    move-result v2
+
+    if-nez v2, :cond_0
+
+    const/4 v0, 0x0
+
+    goto :goto_0
+
+    :cond_0
+    invoke-virtual {v0}, Lcom/kwai/videoeditor/modularization/AppEnv;->getApplicationContext()Landroid/content/Context;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/kwai/videoeditor/utils/AndroidUtil;->getStatusBarHeight(Landroid/content/Context;)I
+
+    move-result v0
+
+    :goto_0
+    add-int/2addr v1, v0
+
+    return v1
+.end method
+
+.method public b()I
+    .locals 3
+
+    sget-object v0, Lcom/kwai/videoeditor/modularization/AppEnv;->INSTANCE:Lcom/kwai/videoeditor/modularization/AppEnv;
+
+    invoke-virtual {v0}, Lcom/kwai/videoeditor/modularization/AppEnv;->getApplicationContext()Landroid/content/Context;
+
+    move-result-object v1
+
+    invoke-static {v1}, Lcom/kwai/videoeditor/utils/AndroidUtil;->getScreenHeight(Landroid/content/Context;)I
+
+    move-result v1
+
+    iget-boolean v2, p0, Lcom/kwai/videoeditor/courseeditor/CoursePopWindowManager$d;->a:Z
+
+    if-eqz v2, :cond_0
+
+    const/4 v0, 0x0
+
+    goto :goto_0
+
+    :cond_0
+    invoke-virtual {v0}, Lcom/kwai/videoeditor/modularization/AppEnv;->getApplicationContext()Landroid/content/Context;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/kwai/videoeditor/utils/AndroidUtil;->getStatusBarHeight(Landroid/content/Context;)I
+
+    move-result v0
+
+    :goto_0
+    add-int/2addr v1, v0
+
+    return v1
+.end method

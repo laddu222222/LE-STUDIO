@@ -1,0 +1,54 @@
+{
+  "result": 1,
+  "data": [{
+    "id": 8328,
+    "name": "白红",
+    "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/1.17f101fe58822c31.png",
+    "resInfo": {
+      "hash": "b06cca7fc4128e4913f565f729cf7056abc86f40",
+      "ext": ".zip",
+      "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/info.json.b6d09d29e954d151.aa3d0259f8f8d746.zip"
+    },
+    "type": 0
+  }, {
+    "id": 8330,
+    "name": "黑白",
+    "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/2.d36d47b2e23665d0.png",
+    "resInfo": {
+      "hash": "668075cf5c3e380cfe0c915afb2bcd5c028ea60c",
+      "ext": ".zip",
+      "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/info.json.da7b529b419a65db.f52f779248611c44.zip"
+    },
+    "type": 0
+  }, {
+    "id": 8327,
+    "name": "白黑",
+    "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/3.5e4f7039da74d12c.png",
+    "resInfo": {
+      "hash": "50021f589d1b140b39e88652a07026effb1c7bf9",
+      "ext": ".zip",
+      "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/info.json.4a78b5176255729b.b2fee9f4c090bc88.zip"
+    },
+    "type": 0
+  }, {
+    "id": 8329,
+    "name": "粉红",
+    "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/4.71779f6034014b55.png",
+    "resInfo": {
+      "hash": "fd67c896da3b8aa0c695fd6a54028c3e9686348e",
+      "ext": ".zip",
+      "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/info.json.75a04bd143654f25.ab0fc7aa90c7f4c6.zip"
+    },
+    "type": 0
+  }, {
+    "id": 8331,
+    "name": "黄黑",
+    "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/5.dbe0df28359c0d7e.png",
+    "resInfo": {
+      "hash": "03d60cab0749d25c73af6b21fab6e08249f9f841",
+      "ext": ".zip",
+      "url": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/adminCenter/info.json.c0e908b28b866d0f.f56bacf91829845a.zip"
+    },
+    "type": 0
+  }]
+}

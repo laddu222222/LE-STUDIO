@@ -1,0 +1,10 @@
+.class public final Landroidx/compose/runtime/internal/JvmDefaultWithCompatibility_jvmKt;
+.super Ljava/lang/Object;
+
+
+# direct methods
+.method public static synthetic JvmDefaultWithCompatibility$annotations()V
+    .locals 0
+
+    return-void
+.end method

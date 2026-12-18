@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:orientation="vertical" android:background="@drawable/edit_pop_window_top_bar_new" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <com.kwai.videoeditor.widget.standard.header.TabResetCloseHeader android:id="@id/image_quality_improve_header" android:layout_width="match_parent" android:layout_height="@dimen/edit_pop_window_top_bar_height" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" style="@style/white_tab_style" />
+        <FrameLayout android:id="@id/smart_optimize_list" android:background="@drawable/editor_pop_window_top_bar_new" android:layout_width="match_parent" android:layout_height="wrap_content" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/image_quality_improve_header">
+            <include android:layout_gravity="top" android:id="@id/intelligent_improve_layout" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/pop_editor_sub_intelligent_repair_layout" />
+            <include android:layout_gravity="top" android:id="@id/quality_optimize_layout" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_273" layout="@layout/pop_editor_sub_quality_optimize_layout" />
+        </FrameLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</FrameLayout>

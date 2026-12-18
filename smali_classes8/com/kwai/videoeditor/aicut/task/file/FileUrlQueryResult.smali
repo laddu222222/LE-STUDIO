@@ -1,0 +1,56 @@
+.class public final Lcom/kwai/videoeditor/aicut/task/file/FileUrlQueryResult;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Ljava/io/Serializable;
+
+
+# instance fields
+.field public final data:Lcom/kwai/videoeditor/aicut/task/file/FileUrlData;
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+.field public final result:I
+
+
+# direct methods
+.method public constructor <init>(ILcom/kwai/videoeditor/aicut/task/file/FileUrlData;)V
+    .locals 1
+    .param p2    # Lcom/kwai/videoeditor/aicut/task/file/FileUrlData;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+
+    const-string v0, "data"
+
+    invoke-static {p2, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput p1, p0, Lcom/kwai/videoeditor/aicut/task/file/FileUrlQueryResult;->result:I
+
+    iput-object p2, p0, Lcom/kwai/videoeditor/aicut/task/file/FileUrlQueryResult;->data:Lcom/kwai/videoeditor/aicut/task/file/FileUrlData;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final getData()Lcom/kwai/videoeditor/aicut/task/file/FileUrlData;
+    .locals 1
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    iget-object v0, p0, Lcom/kwai/videoeditor/aicut/task/file/FileUrlQueryResult;->data:Lcom/kwai/videoeditor/aicut/task/file/FileUrlData;
+
+    return-object v0
+.end method
+
+.method public final getResult()I
+    .locals 1
+
+    iget v0, p0, Lcom/kwai/videoeditor/aicut/task/file/FileUrlQueryResult;->result:I
+
+    return v0
+.end method

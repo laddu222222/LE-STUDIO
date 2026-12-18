@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@drawable/bg_asset_selection_bottom" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.recyclerview.widget.RecyclerView android:id="@id/asset_list" android:layout_width="wrap_content" android:layout_height="@dimen/dp_138" android:layout_marginTop="@dimen/dp_49" android:layout_marginEnd="@dimen/dp_12" />
+    <LinearLayout android:gravity="center" android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_19">
+        <TextView android:textSize="@dimen/sp_13" android:textColor="#ff666666" android:gravity="center" android:id="@id/spark_lock_info_tips_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/spark_lock_video_info_tips_new" android:maxLines="2" android:lineHeight="@dimen/dp_22" />
+    </LinearLayout>
+</LinearLayout>

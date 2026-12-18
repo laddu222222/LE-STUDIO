@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:layout_width="@dimen/dp_52" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="vertical" android:id="@id/expand_view" android:background="@drawable/bg_screen_record_float_window" android:visibility="gone" android:layout_width="@dimen/dp_52" android:layout_height="wrap_content" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <LinearLayout android:layout_gravity="center_horizontal" android:orientation="vertical" android:id="@id/record_start_end_parent" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <ImageView android:layout_gravity="center_horizontal" android:id="@id/record_start" android:visibility="visible" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginTop="@dimen/dp_12" android:src="@drawable/screen_record_recording" />
+            <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white70" android:id="@id/record_duration" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_2" android:textAlignment="center" />
+            <View android:id="@id/record_margin_fitter" android:visibility="gone" android:layout_width="match_parent" android:layout_height="0.0dp" android:layout_marginBottom="@dimen/dp_10" />
+        </LinearLayout>
+        <LinearLayout android:layout_gravity="center_horizontal" android:orientation="vertical" android:id="@id/back_to_kwai_parent" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <ImageView android:layout_gravity="center_horizontal" android:id="@id/back_to_kwai" android:layout_width="@dimen/dp_22" android:layout_height="@dimen/dp_22" android:layout_marginTop="@dimen/dp_11" android:src="@drawable/screen_record_kwai_logo" />
+            <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white70" android:id="@id/back_to_kwai_or_edit" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_2" android:text="@string/back_kuaiying" android:textAlignment="center" />
+        </LinearLayout>
+        <LinearLayout android:layout_gravity="center_horizontal" android:orientation="vertical" android:id="@id/close_float_window_parent" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <ImageView android:layout_gravity="center_horizontal" android:id="@id/close_float_window" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginTop="@dimen/dp_12" android:src="@drawable/screen_record_close_float_window" />
+            <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white70" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_2" android:layout_marginBottom="@dimen/dp_12" android:text="@string/screen_record_close" android:textAlignment="center" />
+        </LinearLayout>
+    </LinearLayout>
+    <FrameLayout android:id="@id/fold_view" android:background="@drawable/screen_record_foldview_outer" android:visibility="visible" android:layout_width="@dimen/dp_28" android:layout_height="@dimen/dp_28" android:layout_marginStart="@dimen/dp_12" android:layout_marginEnd="@dimen/dp_12" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <ImageView android:layout_gravity="center" android:id="@id/fold_view_inner" android:layout_width="@dimen/dp_10" android:layout_height="@dimen/dp_10" android:src="@drawable/screen_record_foldview_inner" />
+    </FrameLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

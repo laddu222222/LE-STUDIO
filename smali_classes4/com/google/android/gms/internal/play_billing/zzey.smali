@@ -1,0 +1,22 @@
+.class public interface abstract Lcom/google/android/gms/internal/play_billing/zzey;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Ljava/lang/Comparable;
+
+
+# virtual methods
+.method public abstract L()Z
+.end method
+
+.method public abstract zza()I
+.end method
+
+.method public abstract zzb()Lcom/google/android/gms/internal/play_billing/zzhs;
+.end method
+
+.method public abstract zzc()Lcom/google/android/gms/internal/play_billing/zzht;
+.end method
+
+.method public abstract zze()Z
+.end method

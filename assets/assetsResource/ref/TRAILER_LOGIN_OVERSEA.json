@@ -1,0 +1,15 @@
+{
+  "result": 1,
+  "resourceList": [
+    {
+      "id": "1",
+      "name": "Default",
+      "resInfo": {
+        "ext": ".zip",
+        "url": "",
+        "hash": "019323d8c030521bbdc35c85d84e8358160fac0c"
+      },
+      "iconUrl": "file:///android_asset/assetsResource/icon/icon_trailer_default_login_oversea.jpg"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:background="@drawable/editor_tts_dialog_bg" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="vertical" android:id="@id/root" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <com.kwai.videoeditor.widget.standard.header.ResetHeader android:id="@id/reset_header" android:layout_width="match_parent" android:layout_height="@dimen/dimen_44dp" />
+        <com.kwai.videoeditor.aiRelight.AILightSeekBarGroupView android:id="@id/seekbar_group" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <View android:id="@id/view_touch_mask" android:layout_width="match_parent" android:layout_height="@dimen/dp_168" android:layout_marginTop="44.0dp" />
+</FrameLayout>

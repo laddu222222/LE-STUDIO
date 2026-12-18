@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.kwai.videoeditor.widget.RoundAngleFrameLayout android:id="@id/dialog_container_v8" android:layout_width="match_parent" android:layout_height="wrap_content" app:topLeftRadius="20.0dp" app:topRightRadius="20.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.github.mmin18.widget.RealtimeBlurView android:layout_width="match_parent" android:layout_height="match_parent" app:realtimeBlurRadius="54.0dp" app:realtimeDownsampleFactor="4.0" app:realtimeOverlayColor="#660e131a" />
+    <View android:background="@drawable/bg_filter_v8_dialog" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_52">
+            <TextView android:textSize="@dimen/sp_16" android:textStyle="bold" android:textColor="@color/white90" android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/category_filter" />
+            <ImageView android:layout_gravity="right|center" android:id="@id/dialog_close_v8" android:padding="@dimen/dp_8" android:layout_width="@dimen/dp_36" android:layout_height="@dimen/dp_36" android:src="@drawable/ky_editor_popup_close" android:layout_marginEnd="@dimen/dp_8" />
+        </FrameLayout>
+        <androidx.core.widget.NestedScrollView android:id="@id/scroll_container_v8" android:layout_width="match_parent" android:layout_height="0.0dp" android:fillViewport="true" android:layout_weight="1.0" android:overScrollMode="never">
+            <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+                <FrameLayout android:id="@id/my_category_container" android:layout_width="match_parent" android:layout_height="wrap_content" />
+                <FrameLayout android:id="@id/filter_content_container" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+        <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="@dimen/normal_margin" android:paddingTop="@dimen/dp_16" android:paddingRight="@dimen/normal_margin" android:paddingBottom="@dimen/dp_16" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="@dimen/normal_margin" android:paddingVertical="@dimen/dp_16">
+            <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:gravity="center" android:id="@id/btn_reset_v8" android:background="@drawable/radius_26_white_08" android:layout_width="0.0dp" android:layout_height="@dimen/dp_44" android:text="@string/beauty_reset" android:layout_weight="1.0" android:layout_marginEnd="@dimen/dp_8" />
+            <TextView android:textSize="@dimen/sp_15" android:textColor="@color/black90" android:gravity="center" android:id="@id/btn_confirm_v8" android:background="@drawable/radius_26_white_90" android:layout_width="0.0dp" android:layout_height="@dimen/dp_44" android:text="@string/all_sure" android:layout_weight="3.0" />
+        </LinearLayout>
+    </LinearLayout>
+</com.kwai.videoeditor.widget.RoundAngleFrameLayout>

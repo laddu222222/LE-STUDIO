@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:paddingTop="@dimen/dp_10" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="@dimen/dp_16" android:paddingEnd="@dimen/dp_16"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <EditText android:theme="@style/MainThemeEditText" android:textSize="@dimen/sp_18" android:textColor="@color/white" android:gravity="center_vertical" android:id="@id/edit_text_project_id" android:background="@null" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="输入模板id" />
+</LinearLayout>

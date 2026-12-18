@@ -1,0 +1,171 @@
+{
+  "result": 1,
+  "resourceList": [
+    {
+      "id": "54",
+      "categoryName": "快酷炫",
+      "list": [
+        {
+          "id": "4033",
+          "type": "type_web",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/ic_cover1_14.png",
+          "coverZip": {
+            "hash": "447a11267ebd865d963db2456367d6c344130a49",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/447a11267ebd865d963db2456367d6c344130a49.zip"
+          }
+        },
+        {
+          "id": "4029",
+          "type": "type_web",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/ic_cover1_19.png",
+          "coverZip": {
+            "hash": "0067079171d0d4dc4d987c0d1416372a7e93a087",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/0067079171d0d4dc4d987c0d1416372a7e93a087.zip"
+          }
+        },
+        {
+          "id": "4028",
+          "type": "type_web",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/ic_cover1_18.png",
+          "coverZip": {
+            "hash": "2ee095fa5cc6ccb24c4723fa3b396873cfedcc87",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/2ee095fa5cc6ccb24c4723fa3b396873cfedcc87.zip"
+          }
+        },
+        {
+          "id": "4027",
+          "type": "type_web",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/ic_cover1_17.png",
+          "coverZip": {
+            "hash": "925ce16698373f0fbae8c9700f1c6bcc5e7436ef",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/925ce16698373f0fbae8c9700f1c6bcc5e7436ef.zip"
+          }
+        },
+        {
+          "id": "4026",
+          "type": "type_web",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/ic_cover1_16.png",
+          "coverZip": {
+            "hash": "4f4b9139dbc2577ebf2594562142662471ad0e80",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/4f4b9139dbc2577ebf2594562142662471ad0e80.zip"
+          }
+        },
+        {
+          "id": "4025",
+          "type": "type_web",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/ic_cover1_15.png",
+          "coverZip": {
+            "hash": "db01a055869044c848ecf2aba82d7153ff69ddd2",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/db01a055869044c848ecf2aba82d7153ff69ddd2.zip"
+          }
+        },
+        {
+          "id": "4024",
+          "type": "type_web",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/ic_cover1_13_.png",
+          "coverZip": {
+            "hash": "c052c1d92e65d998e429d5663e8b5ed62b9778a4",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/c052c1d92e65d998e429d5663e8b5ed62b9778a4.zip"
+          }
+        },
+        {
+          "id": "4022",
+          "type": "type_web",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/ic_cover1_12.png",
+          "coverZip": {
+            "hash": "953d5270c57f327c38e9edacc066f195c2f5d293",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/953d5270c57f327c38e9edacc066f195c2f5d293.zip"
+          }
+        },
+        {
+          "id": "4021",
+          "type": "type_web",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/ic_cover1_11.png",
+          "coverZip": {
+            "hash": "fdb5fc8e7947957447e92b778ac45f2c28665d7d",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/fdb5fc8e7947957447e92b778ac45f2c28665d7d.zip"
+          }
+        },
+        {
+          "id": "4020",
+          "type": "type_web",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/ic_cover1_10.png",
+          "coverZip": {
+            "hash": "b409e8f39acfaebf9c8970d7709bc7c5581ba3e8",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/b409e8f39acfaebf9c8970d7709bc7c5581ba3e8.zip"
+          }
+        },
+        {
+          "id": "4019",
+          "type": "type_web",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/ic_cover1_9.png",
+          "coverZip": {
+            "hash": "70e572854389ea2bfe507cea02a7fcdbf5d36425",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/70e572854389ea2bfe507cea02a7fcdbf5d36425.zip"
+          }
+        },
+        {
+          "id": "4018",
+          "type": "type_web",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/ic_cover1_8.png",
+          "coverZip": {
+            "hash": "564ccd8e5b7a67bf9f49b511c0cdee26280b7ff0",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/564ccd8e5b7a67bf9f49b511c0cdee26280b7ff0.zip"
+          }
+        },
+        {
+          "id": "4017",
+          "type": "type_web",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/ic_cover1_7.png",
+          "coverZip": {
+            "hash": "7aa7272628abc7838afd77ea4664885285977cda",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/7aa7272628abc7838afd77ea4664885285977cda.zip"
+          }
+        },
+        {
+          "id": "4016",
+          "type": "type_web",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/ic_cover1_6.png",
+          "coverZip": {
+            "hash": "8f74b1f4189fe1bc8f2169b7c5c3d34162b969e1",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/8f74b1f4189fe1bc8f2169b7c5c3d34162b969e1.zip"
+          }
+        },
+        {
+          "id": "4015",
+          "type": "type_web",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/ic_cover1_5.png",
+          "coverZip": {
+            "hash": "b148480303d46a37c7ef7d9070ea2cd0b3400504",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/b148480303d46a37c7ef7d9070ea2cd0b3400504.zip"
+          }
+        },
+        {
+          "id": "4014",
+          "type": "type_web",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/ic_cover1_4.png",
+          "coverZip": {
+            "hash": "99178dce076e5201ca54d99610003afa84365044",
+            "ext": ".zip",
+            "url": "https://p4-ky.wsukwai.com/udata/pkg/kwystatic/99178dce076e5201ca54d99610003afa84365044.zip"
+          }
+        }
+      ]
+    }
+  ]
+}

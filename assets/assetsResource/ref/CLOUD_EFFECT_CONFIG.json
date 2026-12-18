@@ -1,0 +1,71 @@
+{
+  "result": 1,
+  "data": [
+    {
+      "categoryId": 1,
+      "categoryName": "热门",
+      "effects": [
+        {
+          "bizId": 3,
+          "resourceName": "希区柯克",
+          "id": 3,
+          "name": "希区柯克",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/2f4b1699de1088615ed171d8d1b2b1c5042021f2.webp",
+          "effectType": "d3photo",
+          "mediaType": "mp4",
+          "mattingType": 1
+        },
+        {
+          "bizId": 1,
+          "resourceName": "油画",
+          "id": 1,
+          "name": "油画",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/c523af4171b47cc31d2d1a2ca2958e3e5e8b73a0.webp",
+          "effectType": "oilanim",
+          "mediaType": "mp4",
+          "mattingType": 0
+        },
+        {
+          "bizId": 2,
+          "resourceName": "活照片",
+          "id": 2,
+          "name": "活照片",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/12c6abea3bae8944e9a6c35af34e8fa2f8d283a7.webp",
+          "effectType": "HDPIC_LIVEPHOTO",
+          "mediaType": "mp4",
+          "mattingType": 1
+        },
+        {
+          "bizId": 4,
+          "resourceName": "游戏脸",
+          "id": 4,
+          "name": "游戏脸",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/a647ba5d7a165817b7727f02a0870cde65d06f30.png",
+          "effectType": "MIXED_STYLE",
+          "mediaType": "png",
+          "mattingType": 1
+        },
+        {
+          "bizId": 5,
+          "resourceName": "复古",
+          "id": 5,
+          "name": "复古",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/6958dfe68e9542d17338f44ea8bfdd0b5662b559.png",
+          "effectType": "WA_STYLE",
+          "mediaType": "png",
+          "mattingType": 1
+        },
+        {
+          "bizId": 6,
+          "resourceName": "韩漫",
+          "id": 6,
+          "name": "韩漫",
+          "iconUrl": "https://p4-ky.wsukwai.com/udata/pkg/admin-center/58f82b3052c4f05f9ff9f674854854be612bf018.png",
+          "effectType": "HM_WHOLE_IMG_3CHANNELS",
+          "mediaType": "png",
+          "mattingType": 1
+        }
+      ]
+    }
+  ]
+}

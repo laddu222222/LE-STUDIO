@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView android:orientation="vertical" android:background="@color/edit_pop_window_top_background_color_new" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="vertical" android:paddingBottom="@dimen/dp_68" android:layout_width="match_parent" android:layout_height="match_parent">
+        <androidx.recyclerview.widget.RecyclerView android:id="@id/background_style_list" android:paddingLeft="@dimen/dp_13" android:paddingRight="@dimen/dp_13" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:paddingHorizontal="@dimen/dp_13" />
+        <include android:id="@id/layout_color_list_picker" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:layout_marginTop="@dimen/dp_12" app:autoSetColor="false" layout="@layout/layout_color_list_picker" />
+        <include android:id="@id/background_alpha_seekbar_layout" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/seekbar_layout" />
+        <include android:id="@id/background_radius_seekbar_layout" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/seekbar_layout" />
+        <include android:id="@id/background_height_seekbar_layout" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/seekbar_layout" />
+        <include android:id="@id/background_width_seekbar_layout" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/seekbar_layout" />
+        <include android:id="@id/background_offset_y_seekbar_layout" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/seekbar_layout" />
+        <include android:id="@id/background_offset_x_seekbar_layout" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/seekbar_layout" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

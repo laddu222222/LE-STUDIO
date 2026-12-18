@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:background="@drawable/edit_pop_window_top_bar" android:clickable="true" android:layout_width="match_parent" android:layout_height="@dimen/edit_pop_window_top_bar_height"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="@dimen/sp_12" android:gravity="center_vertical" android:layout_gravity="center_vertical" android:id="@id/revert" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/reset_record" android:drawableLeft="@drawable/editor_dialog_topbar_reset_disable" android:paddingStart="@dimen/dp_13" android:paddingEnd="@dimen/dp_20" />
+    <TextView android:textSize="@dimen/sp_15" android:textColor="#e6e6e6" android:layout_gravity="center" android:id="@id/title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/record_dialog_title_tip" />
+    <ImageView android:layout_gravity="right|center" android:id="@id/confirm" android:paddingTop="@dimen/dp_8" android:paddingBottom="@dimen/dp_8" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/pop_editor_ok_bg" android:paddingStart="@dimen/dp_30" android:paddingEnd="@dimen/dp_15" />
+    <View android:layout_gravity="bottom" android:background="@color/white06" android:layout_width="match_parent" android:layout_height="@dimen/dp_0_5" />
+</FrameLayout>

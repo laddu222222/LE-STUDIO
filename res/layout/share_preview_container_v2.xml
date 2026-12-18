@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:id="@id/preview_root" android:background="@drawable/export_publish_bg_top" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:id="@id/preview_root_parent" android:paddingTop="@dimen/dimen_12dp" android:paddingBottom="@dimen/dp_7" android:layout_width="match_parent" android:layout_height="@dimen/dimen_152dp" android:paddingEnd="@dimen/normal_margin_default_19" android:layout_marginStart="@dimen/normal_margin_default_19">
+        <FrameLayout android:id="@id/fl_cover_parent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentRight="true" android:elevation="2.0dp">
+            <include android:id="@id/export_preview_in_editor_layout_parent" android:layout_width="@dimen/dp_82" android:layout_height="@dimen/dp_120" android:layout_marginLeft="@dimen/dimen_12dp" layout="@layout/export_preview_in_editor_layout" />
+            <View android:layout_gravity="right|bottom" android:id="@id/cover_dot" android:background="@drawable/dot_red" android:visibility="gone" android:layout_width="6.0dp" android:layout_height="6.0dp" android:layout_marginTop="@dimen/dimen_3dp" android:layout_marginRight="@dimen/dimen_5dp" android:layout_marginBottom="@dimen/dimen_17dp" android:layout_alignParentRight="true" />
+        </FrameLayout>
+        <include android:id="@id/editor_stub" android:layout_width="match_parent" android:layout_height="86.0dp" android:layout_toLeftOf="@id/fl_cover_parent" android:layout_toRightOf="@id/fl_cover_parent" android:layout_alignParentStart="true" layout="@layout/share_edit_input_layout" />
+        <RelativeLayout android:id="@id/kwai_edit_input_container" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_toLeftOf="@id/fl_cover_parent" android:layout_above="@id/topic_container" />
+        <include android:id="@id/topic_container" android:layout_width="match_parent" android:layout_height="@dimen/dimen_31dp" android:layout_alignParentBottom="true" layout="@layout/share_at_topic_layout_v2" />
+    </RelativeLayout>
+</RelativeLayout>

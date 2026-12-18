@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:background="@color/krn_ky_setting_color" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <FrameLayout android:orientation="horizontal" android:id="@id/fl_header" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" app:layout_constraintTop_toTopOf="parent">
+        <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="left|center" android:id="@id/btn_back" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" android:layout_marginLeft="@dimen/dp_12" app:srcCompat="@drawable/ky_common_navigation_back" />
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_15" android:textStyle="bold" android:textColor="@color/white" android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/recycle_bin" />
+    </FrameLayout>
+    <androidx.recyclerview.widget.RecyclerView android:id="@id/draft_list" android:layout_width="match_parent" android:layout_height="0.0dp" android:layout_marginLeft="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:layout_marginHorizontal="@dimen/dp_16" app:layout_constraintBottom_toTopOf="@id/ll_multi_operation" app:layout_constraintTop_toBottomOf="@id/fl_header" />
+    <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/ll_empty" android:visibility="gone" android:layout_width="match_parent" android:layout_height="0.0dp" app:layout_constraintBottom_toTopOf="@id/ll_multi_operation" app:layout_constraintTop_toBottomOf="@id/fl_header">
+        <androidx.appcompat.widget.AppCompatImageView android:layout_width="@dimen/dp_80" android:layout_height="@dimen/dp_80" app:srcCompat="@drawable/ky_common_emptygraph_nocontent" />
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_12" android:textColor="@color/ky_cs_common_text_white_4" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:text="@string/recycle_bin_tips_v2" android:lineHeight="@dimen/sp_20" />
+    </LinearLayout>
+    <FrameLayout android:id="@id/ll_multi_operation" android:layout_width="match_parent" android:layout_height="wrap_content" app:layout_constraintBottom_toBottomOf="parent">
+        <com.kwai.videoeditor.support.freespace.strategy.manualclean.widget.DeleteDraftBottomView android:id="@id/delete_draft_bottom_view" android:layout_width="match_parent" android:layout_height="@dimen/dp_52" />
+        <View android:background="@color/edit_pop_window_top_bar_divide_line" android:layout_width="match_parent" android:layout_height="@dimen/dp_0_5" />
+    </FrameLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

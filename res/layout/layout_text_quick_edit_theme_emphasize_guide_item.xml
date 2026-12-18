@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <android.widget.TextView android:textSize="@dimen/sp_12" android:textColor="@color/ky_cs_common_text_white_3" android:gravity="left|center" android:id="@id/swipe_to_select_text" android:background="#141414" android:paddingLeft="@dimen/dp_16" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:text="@string/swipe_to_select" />
+    <include android:id="@id/layout_text_quick_edit_theme_emphasize_item" layout="@layout/layout_text_quick_edit_theme_emphasize_item" />
+</LinearLayout>

@@ -1,0 +1,614 @@
+{
+    "colorScenes": {
+        "ky_cs_common_background_a70": {
+            "dark": "",
+            "normal": "#000000B3"
+        },
+        "ky_cs_common_background_ai_1": {
+            "dark": "",
+            "normal": "#FFF8D6"
+        },
+        "ky_cs_common_background_ai_2": {
+            "dark": "",
+            "normal": "#FFFDF6"
+        },
+        "ky_cs_common_background_ai_3": {
+            "dark": "",
+            "normal": "#9CC2EF"
+        },
+        "ky_cs_common_background_black_1": {
+            "dark": "",
+            "normal": "#141414"
+        },
+        "ky_cs_common_background_black_2": {
+            "dark": "",
+            "normal": "#222222"
+        },
+        "ky_cs_common_background_black_2_a40": {
+            "dark": "",
+            "normal": "#22222266"
+        },
+        "ky_cs_common_background_black_2_a50": {
+            "dark": "",
+            "normal": "#22222280"
+        },
+        "ky_cs_common_background_black_2_a65": {
+            "dark": "",
+            "normal": "#222222A6"
+        },
+        "ky_cs_common_background_black_2_a95": {
+            "dark": "",
+            "normal": "#222222F2"
+        },
+        "ky_cs_common_background_black_3": {
+            "dark": "",
+            "normal": "#1C1C1C"
+        },
+        "ky_cs_common_background_black_a20": {
+            "dark": "",
+            "normal": "#00000033"
+        },
+        "ky_cs_common_background_black_a4": {
+            "dark": "",
+            "normal": "#0000000A"
+        },
+        "ky_cs_common_background_black_a50": {
+            "dark": "",
+            "normal": "#00000080"
+        },
+        "ky_cs_common_background_black_a6": {
+            "dark": "",
+            "normal": "#0000000F"
+        },
+        "ky_cs_common_background_black_a8": {
+            "dark": "",
+            "normal": "#00000014"
+        },
+        "ky_cs_common_background_black_a80": {
+            "dark": "",
+            "normal": "#000000CC"
+        },
+        "ky_cs_common_background_blue": {
+            "dark": "",
+            "normal": "#6172EE"
+        },
+        "ky_cs_common_background_cardselect": {
+            "dark": "",
+            "normal": "#FFFFFF4D"
+        },
+        "ky_cs_common_background_cardunselect": {
+            "dark": "",
+            "normal": "#2A2A2A"
+        },
+        "ky_cs_common_background_cardunselect_2": {
+            "dark": "",
+            "normal": "#333333"
+        },
+        "ky_cs_common_background_conversion_button": {
+            "dark": "",
+            "normal": "#FF5000"
+        },
+        "ky_cs_common_background_cyan": {
+            "dark": "",
+            "normal": "#54C1F7"
+        },
+        "ky_cs_common_background_gray_1": {
+            "dark": "",
+            "normal": "#444444"
+        },
+        "ky_cs_common_background_gray_2": {
+            "dark": "",
+            "normal": "#59595966"
+        },
+        "ky_cs_common_background_green": {
+            "dark": "",
+            "normal": "#2BD691"
+        },
+        "ky_cs_common_background_inspiration2_1": {
+            "dark": "",
+            "normal": "#6CFACB"
+        },
+        "ky_cs_common_background_inspiration2_2": {
+            "dark": "",
+            "normal": "#6FCFF8"
+        },
+        "ky_cs_common_background_inspiration_1": {
+            "dark": "",
+            "normal": "#D7FFF2"
+        },
+        "ky_cs_common_background_inspiration_2": {
+            "dark": "",
+            "normal": "#D0F1FF"
+        },
+        "ky_cs_common_background_integratedlabel": {
+            "dark": "",
+            "normal": "#E6F5FF"
+        },
+        "ky_cs_common_background_main": {
+            "dark": "",
+            "normal": "#F7365D"
+        },
+        "ky_cs_common_background_main_1": {
+            "dark": "",
+            "normal": "#F52C6F"
+        },
+        "ky_cs_common_background_main_2": {
+            "dark": "",
+            "normal": "#FF5151"
+        },
+        "ky_cs_common_background_main_a30": {
+            "dark": "",
+            "normal": "#F7365D4D"
+        },
+        "ky_cs_common_background_main_a8": {
+            "dark": "",
+            "normal": "#F7365D14"
+        },
+        "ky_cs_common_background_optioncard": {
+            "dark": "",
+            "normal": "#1A1A1A"
+        },
+        "ky_cs_common_background_orange": {
+            "dark": "",
+            "normal": "#FF8617"
+        },
+        "ky_cs_common_background_purple": {
+            "dark": "",
+            "normal": "#B556E7"
+        },
+        "ky_cs_common_background_splash_screen_1": {
+            "dark": "",
+            "normal": "#050505"
+        },
+        "ky_cs_common_background_splash_screen_2": {
+            "dark": "",
+            "normal": "#080810"
+        },
+        "ky_cs_common_background_strokecard": {
+            "dark": "",
+            "normal": "#5C768B"
+        },
+        "ky_cs_common_background_track_adjust": {
+            "dark": "",
+            "normal": "#D7A84B"
+        },
+        "ky_cs_common_background_track_aitext": {
+            "dark": "",
+            "normal": "#47BA99"
+        },
+        "ky_cs_common_background_track_dub": {
+            "dark": "",
+            "normal": "#8669BF"
+        },
+        "ky_cs_common_background_track_effect": {
+            "dark": "",
+            "normal": "#479AC3"
+        },
+        "ky_cs_common_background_track_effects": {
+            "dark": "",
+            "normal": "#6868BD"
+        },
+        "ky_cs_common_background_track_filter": {
+            "dark": "",
+            "normal": "#D57555"
+        },
+        "ky_cs_common_background_track_music": {
+            "dark": "",
+            "normal": "#A26FBC"
+        },
+        "ky_cs_common_background_track_overlay": {
+            "dark": "",
+            "normal": "#D96C87"
+        },
+        "ky_cs_common_background_track_recorder": {
+            "dark": "",
+            "normal": "#BA6CAD"
+        },
+        "ky_cs_common_background_track_regularsubtitles": {
+            "dark": "",
+            "normal": "#A6C073"
+        },
+        "ky_cs_common_background_track_regulartext": {
+            "dark": "",
+            "normal": "#A9BF6B"
+        },
+        "ky_cs_common_background_track_smartpackage": {
+            "dark": "",
+            "normal": "#5487C3"
+        },
+        "ky_cs_common_background_track_speechtotitle": {
+            "dark": "",
+            "normal": "#6DB28F"
+        },
+        "ky_cs_common_background_track_speechtotitle2": {
+            "dark": "",
+            "normal": "#60BD8B"
+        },
+        "ky_cs_common_background_track_stickers": {
+            "dark": "",
+            "normal": "#4AB8B8"
+        },
+        "ky_cs_common_background_vip": {
+            "dark": "",
+            "normal": "#130F0F"
+        },
+        "ky_cs_common_background_vip_1": {
+            "dark": "",
+            "normal": "#DEB999"
+        },
+        "ky_cs_common_background_vip_2": {
+            "dark": "",
+            "normal": "#FFE5CD"
+        },
+        "ky_cs_common_background_white_1": {
+            "dark": "",
+            "normal": "#F8F8F8"
+        },
+        "ky_cs_common_background_white_2": {
+            "dark": "",
+            "normal": "#FFFFFF"
+        },
+        "ky_cs_common_background_white_a20": {
+            "dark": "",
+            "normal": "#FFFFFF33"
+        },
+        "ky_cs_common_background_white_a4": {
+            "dark": "",
+            "normal": "#FFFFFF0A"
+        },
+        "ky_cs_common_background_white_a6": {
+            "dark": "",
+            "normal": "#FFFFFF0F"
+        },
+        "ky_cs_common_background_white_a8": {
+            "dark": "",
+            "normal": "#FFFFFF14"
+        },
+        "ky_cs_common_background_yellow": {
+            "dark": "",
+            "normal": "#F4B719"
+        },
+        "ky_cs_common_stroke_black_a4": {
+            "dark": "",
+            "normal": "#0000000A"
+        },
+        "ky_cs_common_stroke_cyan_a50": {
+            "dark": "",
+            "normal": "#37AEF080"
+        },
+        "ky_cs_common_stroke_gold_a30": {
+            "dark": "",
+            "normal": "#FFDBB94D"
+        },
+        "ky_cs_common_stroke_gold_a70": {
+            "dark": "",
+            "normal": "#FFDBB9B3"
+        },
+        "ky_cs_common_stroke_main": {
+            "dark": "",
+            "normal": "#F7365D"
+        },
+        "ky_cs_common_stroke_white_a6": {
+            "dark": "",
+            "normal": "#FFFFFF0F"
+        },
+        "ky_cs_common_stroke_white_a8": {
+            "dark": "",
+            "normal": "#FFFFFF14"
+        },
+        "ky_cs_common_text_3_2": {
+            "dark": "",
+            "normal": "#FFFFFF66"
+        },
+        "ky_cs_common_text_black": {
+            "dark": "",
+            "normal": "#000000"
+        },
+        "ky_cs_common_text_black_1": {
+            "dark": "",
+            "normal": "#000000E6"
+        },
+        "ky_cs_common_text_black_2": {
+            "dark": "",
+            "normal": "#000000B3"
+        },
+        "ky_cs_common_text_black_3": {
+            "dark": "",
+            "normal": "#00000080"
+        },
+        "ky_cs_common_text_black_4": {
+            "dark": "",
+            "normal": "#0000004D"
+        },
+        "ky_cs_common_text_brown": {
+            "dark": "",
+            "normal": "#3F2B28"
+        },
+        "ky_cs_common_text_cyan": {
+            "dark": "",
+            "normal": "#37AEF0"
+        },
+        "ky_cs_common_text_cyan2": {
+            "dark": "",
+            "normal": "#0089A7"
+        },
+        "ky_cs_common_text_cyan3": {
+            "dark": "",
+            "normal": "#0066AF"
+        },
+        "ky_cs_common_text_gold": {
+            "dark": "",
+            "normal": "#FFDBB9"
+        },
+        "ky_cs_common_text_gold_2": {
+            "dark": "",
+            "normal": "#FFDBB980"
+        },
+        "ky_cs_common_text_integratedlabel": {
+            "dark": "",
+            "normal": "#0066AF"
+        },
+        "ky_cs_common_text_link_1": {
+            "dark": "",
+            "normal": "#809ACC"
+        },
+        "ky_cs_common_text_link_2": {
+            "dark": "",
+            "normal": "#4766A3"
+        },
+        "ky_cs_common_text_main": {
+            "dark": "",
+            "normal": "#F7365D"
+        },
+        "ky_cs_common_text_white": {
+            "dark": "",
+            "normal": "#FFFFFF"
+        },
+        "ky_cs_common_text_white_1": {
+            "dark": "",
+            "normal": "#FFFFFFE6"
+        },
+        "ky_cs_common_text_white_2": {
+            "dark": "",
+            "normal": "#FFFFFFB3"
+        },
+        "ky_cs_common_text_white_3": {
+            "dark": "",
+            "normal": "#FFFFFF80"
+        },
+        "ky_cs_common_text_white_4": {
+            "dark": "",
+            "normal": "#FFFFFF4D"
+        },
+        "ky_cs_common_tint_black_a30": {
+            "dark": "",
+            "normal": "#0000004D"
+        },
+        "ky_cs_common_tint_black_a50": {
+            "dark": "",
+            "normal": "#00000080"
+        },
+        "ky_cs_common_tint_black_a90": {
+            "dark": "",
+            "normal": "#000000E6"
+        },
+        "ky_cs_common_tint_cyan": {
+            "dark": "",
+            "normal": "#37AEF0"
+        },
+        "ky_cs_common_tint_gold": {
+            "dark": "",
+            "normal": "#FFDBB9"
+        },
+        "ky_cs_common_tint_main": {
+            "dark": "",
+            "normal": "#F7365D"
+        },
+        "ky_cs_common_tint_white_a30": {
+            "dark": "",
+            "normal": "#FFFFFF4D"
+        },
+        "ky_cs_common_tint_white_a50": {
+            "dark": "",
+            "normal": "#FFFFFF80"
+        },
+        "ky_cs_common_tint_white_a90": {
+            "dark": "",
+            "normal": "#FFFFFFE6"
+        },
+        "ky_cs_common_tint_yellow": {
+            "dark": "",
+            "normal": "#FADA3F"
+        },
+        "ky_cs_editor_background_aileftwhite": {
+            "dark": "",
+            "normal": "#FFF8D1"
+        },
+        "ky_cs_editor_background_aimediumwhite": {
+            "dark": "",
+            "normal": "#F9F6E3"
+        },
+        "ky_cs_editor_background_airightwhite": {
+            "dark": "",
+            "normal": "#B0CFF1"
+        },
+        "ky_cs_editor_background_editorpopuptab_checked": {
+            "dark": "",
+            "normal": "#707070"
+        },
+        "ky_cs_editor_tint_aifilter": {
+            "dark": "",
+            "normal": "#0017514D"
+        },
+        "ky_cs_theme_background_pink1": {
+            "dark": "",
+            "normal": "#FF4892"
+        },
+        "ky_cs_theme_text_edit_oneclicktofilm": {
+            "dark": "",
+            "normal": "#FFFFFFE6"
+        },
+        "ky_cs_theme_text_edit_startedit": {
+            "dark": "",
+            "normal": "#FFFFFFE6"
+        },
+        "ky_cs_theme_text_tabbar_selected": {
+            "dark": "",
+            "normal": "#FFFFFFE6"
+        },
+        "ky_cs_theme_text_tabbar_selected_black": {
+            "dark": "",
+            "normal": "#000000E6"
+        },
+        "ky_cs_theme_text_tabbar_unselected": {
+            "dark": "",
+            "normal": "#FFFFFF66"
+        },
+        "ky_cs_theme_text_tabbar_unselected_black": {
+            "dark": "",
+            "normal": "#00000080"
+        }
+    },
+    "commonBase": {
+        "ky_color_base_black_1": "#141414",
+        "ky_color_base_black_15": "#444444",
+        "ky_color_base_black_16": "#707070",
+        "ky_color_base_black_17": "#2A2A2A",
+        "ky_color_base_black_19": "#333333",
+        "ky_color_base_black_1_a90": "#141414E6",
+        "ky_color_base_black_2": "#222222",
+        "ky_color_base_black_20": "#050505",
+        "ky_color_base_black_21_a40": "#59595966",
+        "ky_color_base_black_2_a40": "#22222266",
+        "ky_color_base_black_2_a50": "#22222280",
+        "ky_color_base_black_2_a65": "#222222A6",
+        "ky_color_base_black_2_a95": "#222222F2",
+        "ky_color_base_black_3": "#000000",
+        "ky_color_base_black_3_a20": "#00000033",
+        "ky_color_base_black_3_a30": "#0000004D",
+        "ky_color_base_black_3_a4": "#0000000A",
+        "ky_color_base_black_3_a50": "#00000080",
+        "ky_color_base_black_3_a6": "#0000000F",
+        "ky_color_base_black_3_a70": "#000000B3",
+        "ky_color_base_black_3_a8": "#00000014",
+        "ky_color_base_black_3_a80": "#000000CC",
+        "ky_color_base_black_3_a90": "#000000E6",
+        "ky_color_base_black_7": "#1C1C1C",
+        "ky_color_base_blue_1": "#809ACC",
+        "ky_color_base_blue_10": "#0066AF",
+        "ky_color_base_blue_11": "#3E76F6",
+        "ky_color_base_blue_2": "#6172EE",
+        "ky_color_base_blue_3": "#4766A3",
+        "ky_color_base_blue_4": "#5487C3",
+        "ky_color_base_blue_5": "#9CC2EF",
+        "ky_color_base_blue_6": "#080810",
+        "ky_color_base_blue_7": "#0017514D",
+        "ky_color_base_blue_8": "#6868BD",
+        "ky_color_base_blue_9_a16": "#37AEF029",
+        "ky_color_base_cyan_1": "#54C1F7",
+        "ky_color_base_cyan_10": "#6FCFF8",
+        "ky_color_base_cyan_11": "#E6F5FF",
+        "ky_color_base_cyan_1_for_test": "#00FFFF",
+        "ky_color_base_cyan_2": "#37AEF0",
+        "ky_color_base_cyan_2_a50": "#37AEF080",
+        "ky_color_base_cyan_4": "#5C768B",
+        "ky_color_base_cyan_5": "#4AB8B8",
+        "ky_color_base_cyan_6": "#479AC3",
+        "ky_color_base_cyan_7": "#0089A7",
+        "ky_color_base_cyan_8": "#D0F1FF",
+        "ky_color_base_cyan_9": "#6CFACB",
+        "ky_color_base_gold_1": "#FFDBB9",
+        "ky_color_base_gold_1_a30": "#FFDBB94D",
+        "ky_color_base_gold_1_a50": "#FFDBB980",
+        "ky_color_base_gold_1_a70": "#FFDBB9B3",
+        "ky_color_base_gold_2": "#3F2B28",
+        "ky_color_base_gold_5": "#130F0F",
+        "ky_color_base_gold_7": "#DEB999",
+        "ky_color_base_gold_8": "#FFE5CD",
+        "ky_color_base_gold_9": "#D7A84B",
+        "ky_color_base_green_1": "#2BD691",
+        "ky_color_base_green_2": "#47BA99",
+        "ky_color_base_green_3": "#6DB28F",
+        "ky_color_base_green_4": "#D7FFF2",
+        "ky_color_base_green_5": "#60BD8B",
+        "ky_color_base_magenta_1": "#BA6CAD",
+        "ky_color_base_orange_1": "#FF8617",
+        "ky_color_base_orange_2": "#FF5000",
+        "ky_color_base_orange_3_a90": "#FFDBB9E6",
+        "ky_color_base_purple_1": "#B556E7",
+        "ky_color_base_purple_2": "#A26FBC",
+        "ky_color_base_red_1": "#F7365D",
+        "ky_color_base_red_1_a30": "#F7365D4D",
+        "ky_color_base_red_1_a50": "#F7365D80",
+        "ky_color_base_red_1_a6": "#F7365D0F",
+        "ky_color_base_red_1_a8": "#F7365D14",
+        "ky_color_base_red_3": "#F52C6F",
+        "ky_color_base_red_4": "#FF5151",
+        "ky_color_base_red_5": "#D57555",
+        "ky_color_base_red_6": "#D96C87",
+        "ky_color_base_red_8": "#FF4892",
+        "ky_color_base_verdancy_1": "#A6C073",
+        "ky_color_base_violet_1": "#8669BF",
+        "ky_color_base_white_1": "#FFFFFF",
+        "ky_color_base_white_1_a20": "#FFFFFF33",
+        "ky_color_base_white_1_a30": "#FFFFFF4D",
+        "ky_color_base_white_1_a4": "#FFFFFF0A",
+        "ky_color_base_white_1_a40": "#FFFFFF66",
+        "ky_color_base_white_1_a50": "#FFFFFF80",
+        "ky_color_base_white_1_a6": "#FFFFFF0F",
+        "ky_color_base_white_1_a70": "#FFFFFFB3",
+        "ky_color_base_white_1_a8": "#FFFFFF14",
+        "ky_color_base_white_1_a90": "#FFFFFFE6",
+        "ky_color_base_white_8": "#F8F8F8",
+        "ky_color_base_yellow_1": "#F4B719",
+        "ky_color_base_yellow_2": "#FADA3F",
+        "ky_color_base_yellow_3": "#FFF8D6",
+        "ky_color_base_yellow_4": "#FFFDF6"
+    },
+    "ftBase": {
+        "ky_color_base_black_3_a40": "#00000066",
+        "ky_color_base_black_editor_1": "#1A1A1A",
+        "ky_color_base_black_editor_2": "#292929",
+        "ky_color_base_black_editor_3": "#898989",
+        "ky_color_base_blue_editor_1": "#6668B3",
+        "ky_color_base_blue_editor_2": "#AFCDEF",
+        "ky_color_base_blue_editor_3": "#B0CFF1",
+        "ky_color_base_blue_editor_4": "#334570",
+        "ky_color_base_blue_editor_5": "#517EB2",
+        "ky_color_base_cyan_editor_1": "#5B97BE",
+        "ky_color_base_cyan_editor_2": "#68B5B6",
+        "ky_color_base_cyan_editor_3": "#1B3D59",
+        "ky_color_base_cyan_editor_4": "#528599",
+        "ky_color_base_cyan_editor_5": "#70BBDB",
+        "ky_color_base_cyan_editor_6": "#AADBD5",
+        "ky_color_base_cyan_editor_7": "#9EDECA",
+        "ky_color_base_gold_editor_1": "#CFA85B",
+        "ky_color_base_gold_editor_2": "#A36C2E",
+        "ky_color_base_green_editor_1": "#8AB17B",
+        "ky_color_base_green_editor_2": "#3F543D",
+        "ky_color_base_green_editor_3": "#2C4A37",
+        "ky_color_base_green_editor_4": "#6D9C69",
+        "ky_color_base_green_editor_5": "#90CF86",
+        "ky_color_base_magenta_editor_1": "#CC4561",
+        "ky_color_base_orange_editor_1": "#C8795C",
+        "ky_color_base_orange_editor_2": "#6C4C32",
+        "ky_color_base_orange_editor_3": "#B28469",
+        "ky_color_base_orange_editor_4": "#EBC49D",
+        "ky_color_base_orange_editor_5": "#FCBA95",
+        "ky_color_base_purple_editor_1": "#9972B6",
+        "ky_color_base_purple_editor_2": "#845CB8",
+        "ky_color_base_red_editor_1": "#B85176",
+        "ky_color_base_red_editor_2": "#BF7773",
+        "ky_color_base_red_editor_3": "#E59A9E",
+        "ky_color_base_verdancy_editor_1": "#E4F28A",
+        "ky_color_base_verdancy_editor_2": "#A9BF6B",
+        "ky_color_base_violet_editor_1": "#3F3C6A",
+        "ky_color_base_white_1_a80": "#FFFFFFCC",
+        "ky_color_base_yellow_editor_1": "#FDF6CF",
+        "ky_color_base_yellow_editor_2": "#F6F4E2",
+        "ky_color_base_yellow_editor_3": "#F0F1E5",
+        "ky_color_base_yellow_editor_4": "#FFF8D1",
+        "ky_color_base_yellow_editor_5": "#F9F6E3",
+        "ky_color_base_yellow_editor_6": "#554F3B"
+    }
+}

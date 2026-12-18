@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@color/black" android:layout_width="match_parent" android:layout_height="match_parent" android:keepScreenOn="true"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_44">
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/exit" android:padding="@dimen/dp_10" android:layout_width="@dimen/dp_44" android:layout_height="@dimen/dp_44" android:layout_marginLeft="@dimen/dp_6" android:src="@drawable/ky_common_navigation_back" />
+        <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="right" android:id="@id/selected_button" android:padding="@dimen/dp_10" android:layout_width="@dimen/dp_44" android:layout_height="@dimen/dp_44" android:layout_marginRight="@dimen/dp_14" android:src="@drawable/icon_select_item" />
+    </FrameLayout>
+    <com.kwai.videoeditor.previewview.EditorPreviewView android:id="@id/preview" android:layout_width="match_parent" android:layout_height="0.0dp" android:layout_weight="1.0" />
+    <LinearLayout android:gravity="center" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="@dimen/dp_12" android:layout_marginLeft="@dimen/dp_20" android:layout_marginRight="@dimen/dp_20" android:layout_marginBottom="@dimen/dp_64" android:layout_marginHorizontal="@dimen/dp_20">
+        <ImageView android:id="@id/play_button" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" android:src="@drawable/btn_spark_play" />
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_10" android:textStyle="bold" android:textColor="@color/white" android:id="@id/cur_play_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_12" android:text="@string/str_time_00_00" />
+        <SeekBar android:id="@id/preview_seek_bar" android:background="@null" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_12" android:layout_marginRight="@dimen/dp_12" android:maxHeight="@dimen/dp_2" android:progressDrawable="@drawable/drawable_main_preview_seekbar" android:minHeight="@dimen/dp_2" android:thumb="@drawable/drawable_asset_replace_preview_thumb" android:layout_weight="1.0" android:layout_marginHorizontal="@dimen/dp_12" />
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_10" android:textStyle="bold" android:textColor="@color/white" android:id="@id/duration_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_time_00_00" />
+    </LinearLayout>
+</LinearLayout>

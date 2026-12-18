@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.yxcorp.gateway.pay.webview.yoda.PayYodaWebView android:id="@id/pay_web_view" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <com.yxcorp.gateway.pay.loading.PayLoadingView android:id="@id/normal_pay_loading" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <com.kwai.library.widget.refresh.KwaiLoadingView android:layout_gravity="center" android:id="@id/simple_loading" android:visibility="gone" android:layout_width="40.0dp" android:layout_height="40.0dp" style="@style/style_loading_gradient" />
+</FrameLayout>

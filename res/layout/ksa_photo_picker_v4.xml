@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:background="@color/ksa_background_black" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <View android:id="@id/statusbar_holder" android:background="@color/ksa_background_black" android:visibility="gone" android:layout_width="match_parent" android:layout_height="1.0dp" android:layout_alignParentTop="true" />
+    <RelativeLayout android:id="@id/photo_container" android:background="@drawable/ksa_background_no_cornor" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_below="@id/statusbar_holder" style="@style/Theme.Navigator.White">
+        <FrameLayout android:id="@id/photo_picker_title_bar" android:clipChildren="false" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="@dimen/ksa_title_bar_height">
+            <ImageButton android:id="@id/left_btn" android:background="@null" android:clickable="true" android:layout_width="@dimen/ksa_title_bar_height" android:layout_height="@dimen/ksa_title_bar_height" android:layout_marginLeft="@dimen/ksa_dimen_1dp" android:src="@drawable/ksa_nav_btn_close_black" android:scaleType="centerInside" android:tint="@color/ksa_color_text" android:layout_alignParentTop="true" android:contentDescription="@string/ksalbum_go_back" />
+            <com.kwai.library.widget.viewpager.tabstrip.PagerSlidingTabStrip android:textSize="@dimen/ksa_text_size_15" android:layout_gravity="center_horizontal" android:id="@id/tabs" android:background="@color/ksa_color_toolbar_background" android:clipChildren="false" android:clipToPadding="false" android:layout_width="wrap_content" android:layout_height="50.0dp" app:pstsAverageWidth="false" app:pstsIndicatorColor="@color/ksa_color_main_tab_indicator" app:pstsShouldExpand="true" style="@style/ksa_tab_strip_normal.black" />
+            <ImageView android:id="@id/album_indicator" android:visibility="gone" android:clickable="false" android:layout_width="wrap_content" android:layout_height="@dimen/ksa_title_bar_height" android:layout_marginLeft="@dimen/ksa_margin_narrow" android:src="@drawable/ksa_list_arrow_btn" />
+            <LinearLayout android:layout_gravity="right|center" android:orientation="horizontal" android:id="@id/right_btn" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="@dimen/ksa_photo_tab_height" android:layout_marginEnd="@dimen/dp_16">
+                <ImageView android:layout_gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="@dimen/dp_2" android:src="@drawable/ky_common_album_shooting" />
+                <TextView android:textSize="@dimen/dp_12" android:textColor="@color/ksa_next_step_text_color" android:gravity="center" android:layout_gravity="center_vertical" android:id="@id/camera_tv" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="@dimen/dp_32" android:text="@string/shotting_camera" android:maxLines="1" android:textAllCaps="false" />
+            </LinearLayout>
+        </FrameLayout>
+        <com.kwai.videoeditor.widget.ViewPagerFixed android:id="@id/view_pager" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_below="@id/photo_picker_title_bar" />
+        <View android:id="@id/album_list_divider" android:background="@color/ksa_color_folder_list_divider" android:visibility="invisible" android:layout_width="match_parent" android:layout_height="1.0dp" android:layout_below="@id/photo_picker_title_bar" />
+        <include layout="@layout/ksa_album_select_container" />
+        <FrameLayout android:id="@id/album_list_container" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_below="@id/album_list_divider" />
+    </RelativeLayout>
+    <FrameLayout android:id="@id/preview_click_container" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <FrameLayout android:id="@id/bottom_container" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_alignParentBottom="true" />
+    <FrameLayout android:id="@id/preview" android:layout_width="match_parent" android:layout_height="match_parent">
+        <FrameLayout android:id="@id/preview_frame_cover" android:layout_width="match_parent" android:layout_height="match_parent" />
+        <FrameLayout android:id="@id/preview_frame" android:layout_width="match_parent" android:layout_height="match_parent" />
+    </FrameLayout>
+</RelativeLayout>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/positive_button" android:layout_width="@dimen/dp_174" android:layout_height="wrap_content">
+        <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/positive_image" android:background="@drawable/bg_black_90_r_6" android:layout_width="@dimen/dp_144" android:layout_height="@dimen/dp_192" android:src="@drawable/ky_common_logo_return_kwaicut" app:roundedCornerRadius="@dimen/dp_8" />
+        <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white" android:gravity="center" android:id="@id/positive_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_15" android:text="@string/text_thumbnail_default_text" />
+    </LinearLayout>
+    <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/negative_button" android:layout_width="@dimen/dp_174" android:layout_height="wrap_content">
+        <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/negative_image" android:background="@drawable/bg_black_90_r_6" android:layout_width="@dimen/dp_144" android:layout_height="@dimen/dp_192" android:src="@drawable/ky_common_logo_return_kwaicut" app:roundedCornerRadius="@dimen/dp_8" />
+        <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white" android:gravity="center" android:id="@id/negative_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_15" android:text="@string/text_thumbnail_default_text" />
+    </LinearLayout>
+</LinearLayout>

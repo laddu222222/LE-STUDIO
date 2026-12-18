@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <com.kwai.videoeditor.widget.tablayout.KyTabLayout android:id="@id/beauty_tab" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" />
+        <View android:layout_width="match_parent" android:layout_height="@dimen/dimen_15dp" />
+    </FrameLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_84">
+        <androidx.recyclerview.widget.RecyclerView android:layout_gravity="center_horizontal" android:orientation="horizontal" android:id="@id/beauty_rv" android:clipChildren="false" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="@dimen/dp_16" android:paddingEnd="@dimen/dp_16" />
+        <androidx.recyclerview.widget.RecyclerView android:layout_gravity="center_horizontal" android:orientation="horizontal" android:id="@id/beauty_formula" android:visibility="gone" android:clipChildren="false" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="@dimen/dp_16" android:paddingEnd="@dimen/dp_16" />
+    </FrameLayout>
+    <FrameLayout android:id="@id/beautify_seekbar_layout_parent" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <include android:id="@id/beautify_seekbar_layout" android:visibility="invisible" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:layout_marginTop="@dimen/dp_0" android:layout_marginBottom="@dimen/dp_36" layout="@layout/beauty_seekbar_layout" />
+    </FrameLayout>
+</androidx.appcompat.widget.LinearLayoutCompat>

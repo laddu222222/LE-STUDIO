@@ -1,0 +1,197 @@
+.class public final Lcom/kwai/videoeditor/mvpPresenter/editorpresenter/bgtask/BgTranscodeTaskDataSource$getTaskEventFlow$1$a;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Lao1;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lcom/kwai/videoeditor/mvpPresenter/editorpresenter/bgtask/BgTranscodeTaskDataSource$getTaskEventFlow$1;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x19
+    name = null
+.end annotation
+
+
+# instance fields
+.field public final synthetic a:Lkotlinx/coroutines/channels/h;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Lkotlinx/coroutines/channels/h<",
+            "Lcom/kwai/videoeditor/component/async/edit/model/a;",
+            ">;"
+        }
+    .end annotation
+.end field
+
+
+# direct methods
+.method public constructor <init>(Lkotlinx/coroutines/channels/h;)V
+    .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Lkotlinx/coroutines/channels/h<",
+            "-",
+            "Lcom/kwai/videoeditor/component/async/edit/model/a;",
+            ">;)V"
+        }
+    .end annotation
+
+    iput-object p1, p0, Lcom/kwai/videoeditor/mvpPresenter/editorpresenter/bgtask/BgTranscodeTaskDataSource$getTaskEventFlow$1$a;->a:Lkotlinx/coroutines/channels/h;
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public a(Lcp8;Ljava/lang/Integer;Ljava/lang/String;)V
+    .locals 1
+
+    const-string p2, "task"
+
+    invoke-static {p1, p2}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    iget-object p2, p0, Lcom/kwai/videoeditor/mvpPresenter/editorpresenter/bgtask/BgTranscodeTaskDataSource$getTaskEventFlow$1$a;->a:Lkotlinx/coroutines/channels/h;
+
+    new-instance p3, Lcom/kwai/videoeditor/component/async/edit/model/a$d;
+
+    invoke-interface {p1}, Lcp8;->getKey()Ljava/lang/String;
+
+    move-result-object p1
+
+    sget-object v0, Lcom/kwai/videoeditor/component/async/edit/model/AsyncTaskType;->BACKGROUND_TRANSCODE:Lcom/kwai/videoeditor/component/async/edit/model/AsyncTaskType;
+
+    invoke-direct {p3, p1, v0}, Lcom/kwai/videoeditor/component/async/edit/model/a$d;-><init>(Ljava/lang/String;Lcom/kwai/videoeditor/component/async/edit/model/AsyncTaskType;)V
+
+    invoke-interface {p2, p3}, Lkotlinx/coroutines/channels/i;->trySend-JP2dKIU(Ljava/lang/Object;)Ljava/lang/Object;
+
+    return-void
+.end method
+
+.method public b(Lcp8;)V
+    .locals 5
+
+    const-string v0, "task"
+
+    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    iget-object v0, p0, Lcom/kwai/videoeditor/mvpPresenter/editorpresenter/bgtask/BgTranscodeTaskDataSource$getTaskEventFlow$1$a;->a:Lkotlinx/coroutines/channels/h;
+
+    new-instance v1, Lcom/kwai/videoeditor/component/async/edit/model/a$c;
+
+    invoke-interface {p1}, Lcp8;->getKey()Ljava/lang/String;
+
+    move-result-object p1
+
+    sget-object v2, Lcom/kwai/videoeditor/component/async/edit/model/AsyncTaskType;->BACKGROUND_TRANSCODE:Lcom/kwai/videoeditor/component/async/edit/model/AsyncTaskType;
+
+    const-wide/16 v3, 0x0
+
+    invoke-direct {v1, p1, v2, v3, v4}, Lcom/kwai/videoeditor/component/async/edit/model/a$c;-><init>(Ljava/lang/String;Lcom/kwai/videoeditor/component/async/edit/model/AsyncTaskType;D)V
+
+    invoke-interface {v0, v1}, Lkotlinx/coroutines/channels/i;->trySend-JP2dKIU(Ljava/lang/Object;)Ljava/lang/Object;
+
+    return-void
+.end method
+
+.method public c(Lcp8;D)V
+    .locals 5
+
+    const-string v0, "task"
+
+    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    iget-object v0, p0, Lcom/kwai/videoeditor/mvpPresenter/editorpresenter/bgtask/BgTranscodeTaskDataSource$getTaskEventFlow$1$a;->a:Lkotlinx/coroutines/channels/h;
+
+    new-instance v1, Lcom/kwai/videoeditor/component/async/edit/model/a$c;
+
+    invoke-interface {p1}, Lcp8;->getKey()Ljava/lang/String;
+
+    move-result-object p1
+
+    sget-object v2, Lcom/kwai/videoeditor/component/async/edit/model/AsyncTaskType;->BACKGROUND_TRANSCODE:Lcom/kwai/videoeditor/component/async/edit/model/AsyncTaskType;
+
+    const/16 v3, 0x64
+
+    int-to-double v3, v3
+
+    mul-double/2addr p2, v3
+
+    invoke-direct {v1, p1, v2, p2, p3}, Lcom/kwai/videoeditor/component/async/edit/model/a$c;-><init>(Ljava/lang/String;Lcom/kwai/videoeditor/component/async/edit/model/AsyncTaskType;D)V
+
+    invoke-interface {v0, v1}, Lkotlinx/coroutines/channels/i;->trySend-JP2dKIU(Ljava/lang/Object;)Ljava/lang/Object;
+
+    return-void
+.end method
+
+.method public d(Lcp8;Lcom/kwai/library/common/a;)V
+    .locals 2
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Lcp8;",
+            "Lcom/kwai/library/common/a<",
+            "Ljava/util/List<",
+            "Lcom/kwai/library/common/a<",
+            "Ljava/lang/String;",
+            "Lcom/kwai/component/transcode/KNTranscodeManager$TranscodeStep;",
+            ">;>;",
+            "Lcom/kwai/component/bgtask/BgTaskState;",
+            ">;)V"
+        }
+    .end annotation
+
+    const-string v0, "task"
+
+    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    const-string v0, "result"
+
+    invoke-static {p2, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    iget-object p2, p0, Lcom/kwai/videoeditor/mvpPresenter/editorpresenter/bgtask/BgTranscodeTaskDataSource$getTaskEventFlow$1$a;->a:Lkotlinx/coroutines/channels/h;
+
+    new-instance v0, Lcom/kwai/videoeditor/component/async/edit/model/a$d;
+
+    invoke-interface {p1}, Lcp8;->getKey()Ljava/lang/String;
+
+    move-result-object p1
+
+    sget-object v1, Lcom/kwai/videoeditor/component/async/edit/model/AsyncTaskType;->BACKGROUND_TRANSCODE:Lcom/kwai/videoeditor/component/async/edit/model/AsyncTaskType;
+
+    invoke-direct {v0, p1, v1}, Lcom/kwai/videoeditor/component/async/edit/model/a$d;-><init>(Ljava/lang/String;Lcom/kwai/videoeditor/component/async/edit/model/AsyncTaskType;)V
+
+    invoke-interface {p2, v0}, Lkotlinx/coroutines/channels/i;->trySend-JP2dKIU(Ljava/lang/Object;)Ljava/lang/Object;
+
+    return-void
+.end method
+
+.method public e(Lcp8;)V
+    .locals 3
+
+    const-string v0, "task"
+
+    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    iget-object v0, p0, Lcom/kwai/videoeditor/mvpPresenter/editorpresenter/bgtask/BgTranscodeTaskDataSource$getTaskEventFlow$1$a;->a:Lkotlinx/coroutines/channels/h;
+
+    new-instance v1, Lcom/kwai/videoeditor/component/async/edit/model/a$a;
+
+    invoke-interface {p1}, Lcp8;->getKey()Ljava/lang/String;
+
+    move-result-object p1
+
+    sget-object v2, Lcom/kwai/videoeditor/component/async/edit/model/AsyncTaskType;->BACKGROUND_TRANSCODE:Lcom/kwai/videoeditor/component/async/edit/model/AsyncTaskType;
+
+    invoke-direct {v1, p1, v2}, Lcom/kwai/videoeditor/component/async/edit/model/a$a;-><init>(Ljava/lang/String;Lcom/kwai/videoeditor/component/async/edit/model/AsyncTaskType;)V
+
+    invoke-interface {v0, v1}, Lkotlinx/coroutines/channels/i;->trySend-JP2dKIU(Ljava/lang/Object;)Ljava/lang/Object;
+
+    return-void
+.end method

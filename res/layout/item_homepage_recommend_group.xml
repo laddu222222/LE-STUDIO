@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/recommend_group_root" android:paddingTop="@dimen/dp_12" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.kwai.videoeditor.widget.configchange.ConfigChangeAppCompatTextView android:textSize="@dimen/sp_15" android:textColor="@color/homepage_section_title" android:id="@id/tv_recommend_group_title" android:paddingLeft="@dimen/dp_14" android:paddingTop="@dimen/dp_14" android:paddingBottom="@dimen/dp_14" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:fontFamily="sans-serif-medium" android:paddingVertical="@dimen/dp_14" app:config_paddingStart="@dimen/recommend_title_padding_start" />
+    <include android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/layout_recommend_banner_view" />
+</LinearLayout>

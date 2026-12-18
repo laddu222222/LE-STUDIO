@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:id="@id/dialog_vhuman_custom_sync_root" android:background="#cc000000" android:clickable="true" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <FrameLayout android:layout_gravity="bottom" android:background="@drawable/editor_pop_window_top_bar_new" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+            <LinearLayout android:orientation="vertical" android:id="@id/content_container" android:paddingBottom="@dimen/dp_96" android:layout_width="match_parent" android:layout_height="wrap_content">
+                <com.kwai.videoeditor.widget.standard.header.TabResetHeader android:id="@id/header" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" />
+                <FrameLayout android:id="@id/fl_page_container" android:layout_width="match_parent" android:layout_height="wrap_content">
+                    <include android:id="@id/text_generate_container" android:visibility="visible" layout="@layout/layout_ai_lip_sync_text_generate" />
+                    <include android:id="@id/audio_generate_container" android:visibility="invisible" layout="@layout/layout_ai_lip_sync_audio_generate" />
+                </FrameLayout>
+            </LinearLayout>
+            <View android:id="@id/keyboard_view" android:layout_width="match_parent" android:layout_height="0.0dp" android:layout_marginTop="@dimen/dp_370" />
+        </FrameLayout>
+        <androidx.constraintlayout.widget.ConstraintLayout android:layout_gravity="bottom" android:id="@id/generate_container" android:clipChildren="false" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <View android:id="@id/generate_gradient" android:background="@drawable/bg_generate_gradient" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_48" app:layout_constraintTop_toTopOf="parent" />
+            <View android:background="@color/edit_pop_window_top_background_color_new" android:layout_width="0.0dp" android:layout_height="0.0dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintLeft_toLeftOf="parent" app:layout_constraintRight_toRightOf="parent" app:layout_constraintTop_toBottomOf="@id/generate_gradient" />
+            <View android:background="@color/edit_pop_window_top_background_color_new" android:layout_width="0.0dp" android:layout_height="0.0dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintLeft_toLeftOf="parent" app:layout_constraintRight_toRightOf="parent" app:layout_constraintTop_toBottomOf="@id/generate_gradient" />
+            <include android:id="@id/bottom_checkbox_item" android:layout_width="match_parent" android:layout_height="@dimen/dp_48" app:layout_constraintLeft_toLeftOf="parent" app:layout_constraintRight_toRightOf="parent" layout="@layout/custom_double_checkbox_layout" />
+            <com.kwai.videoeditor.widget.DrawableButton android:textSize="@dimen/sp_15" android:textStyle="bold" android:textColor="@color/white" android:layout_gravity="center" android:id="@id/vhuman_start_btn" android:background="@drawable/bg_auto_subtitle_start_btn" android:layout_width="224.0dp" android:layout_height="@dimen/dp_44" android:text="@string/generate_vhuman" android:layout_below="@id/bottom_checkbox_item" android:stateListAnimator="@null" android:textFontWeight="600" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintLeft_toLeftOf="parent" app:layout_constraintRight_toRightOf="parent" app:layout_constraintTop_toBottomOf="@id/bottom_checkbox_item" />
+            <TextView android:textSize="10.0sp" android:textColor="@color/ky_cs_common_text_main" android:ellipsize="end" android:gravity="center" android:id="@id/free_remain_tip_tv" android:background="@drawable/bg_bubble_white" android:paddingLeft="8.0dp" android:paddingRight="8.0dp" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="20.0dp" android:layout_marginTop="-5.0dp" android:layout_marginRight="-8.0dp" android:minWidth="@dimen/dp_98" android:elevation="0.0dp" app:layout_constraintRight_toRightOf="@id/vhuman_start_btn" app:layout_constraintTop_toTopOf="@id/vhuman_start_btn" />
+            <com.kwai.videoeditor.pay.widget.PayButtonView android:id="@id/pay_button_view" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintLeft_toLeftOf="parent" app:layout_constraintRight_toRightOf="parent" app:layout_constraintTop_toBottomOf="@id/bottom_checkbox_item" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </FrameLayout>
+</FrameLayout>

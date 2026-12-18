@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:id="@id/root_view" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.cardview.widget.CardView android:id="@id/content_container" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_56" android:layout_marginTop="@dimen/dp_9" android:elevation="0.0dp" app:cardCornerRadius="@dimen/dp_6" app:cardElevation="0.0dp" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center" android:id="@id/media_preview" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/material_creator_bottom_list_add" app:actualImageScaleType="fitCenter" />
+    </androidx.cardview.widget.CardView>
+    <FrameLayout android:id="@id/delete_container" android:layout_width="@dimen/dp_22" android:layout_height="@dimen/dp_22" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center" android:id="@id/delete_img" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/icon_album_delete_no_transparent" />
+    </FrameLayout>
+    <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@id/edit_container" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_12" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/content_container">
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/dp_12" android:textColor="@color/color_material_pack_item_name" android:ellipsize="end" android:id="@id/tv_material_name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_empty" android:maxLines="1" android:maxEms="3" android:includeFontPadding="false" />
+        <androidx.appcompat.widget.AppCompatImageView android:layout_width="@dimen/dp_13" android:layout_height="@dimen/dp_13" android:layout_marginLeft="@dimen/dp_2" android:src="@drawable/ky_editor_toolbar_edit_small" />
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/root_view" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.kwai.videoeditor.widget.standard.header.ConfirmHeader android:id="@id/header" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" />
+    <LinearLayout android:orientation="vertical" android:background="@color/edit_pop_window_top_background_color_new" android:layout_width="match_parent" android:layout_height="@dimen/dp_186">
+        <FrameLayout android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <androidx.recyclerview.widget.RecyclerView android:layout_gravity="center_vertical" android:id="@id/simple_text_style_rv" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginEnd="43.0dp" />
+            <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="end|center" android:id="@id/expand_more_btn" android:background="@drawable/bg_edit_btn_4" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_48" android:src="@drawable/ky_editor_toolbar_singlearrow" android:rotation="180.0" android:layout_marginEnd="@dimen/dp_15" />
+        </FrameLayout>
+        <include android:id="@id/text_size_layout" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:layout_marginTop="@dimen/dp_8" layout="@layout/seekbar_layout" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:id="@id/fl_music_list" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:layout_marginBottom="@dimen/dp_12"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <TextView android:textSize="@dimen/sp_13" android:textStyle="bold" android:textColor="@color/white90" android:layout_gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/music_list" />
+    <LinearLayout android:gravity="center" android:layout_gravity="end|center" android:orientation="horizontal" android:id="@id/tv_batch" android:layout_width="wrap_content" android:layout_height="wrap_content">
+        <ImageView android:gravity="center" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:src="@drawable/ky_editor_track_editorialcover" />
+        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white90" android:gravity="center" android:id="@id/batch_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/main_batch" android:layout_marginStart="@dimen/dp_4" />
+    </LinearLayout>
+</FrameLayout>

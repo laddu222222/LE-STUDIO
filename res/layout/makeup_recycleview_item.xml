@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.recyclerview.widget.RecyclerView android:id="@id/rv_makeup" android:paddingLeft="@dimen/dp_16" android:paddingRight="@dimen/dp_16" android:scrollbars="none" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <include android:id="@id/view_empty" android:visibility="gone" layout="@layout/material_pick_empty" />
+    <include layout="@layout/material_picker_login_gray" />
+</FrameLayout>

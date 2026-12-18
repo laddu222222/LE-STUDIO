@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:id="@id/tv_title" android:layout_height="wrap_content" android:drawablePadding="4.0dp" android:layout_centerVertical="true" android:layout_marginStart="4.0dp" style="@style/tv_segment_default_style" />
+    <com.kwai.videoeditor.timeline.widget.Diver android:id="@id/diver" style="@style/style_diver" />
+    <com.kwai.videoeditor.timeline.widget.label.KeyFrameContainer android:id="@id/keyFrameContainer" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <ImageView android:id="@id/conner_label_view" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+</RelativeLayout>

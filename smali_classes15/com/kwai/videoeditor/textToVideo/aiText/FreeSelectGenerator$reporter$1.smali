@@ -1,0 +1,67 @@
+.class public final Lcom/kwai/videoeditor/textToVideo/aiText/FreeSelectGenerator$reporter$1;
+.super Lkotlin/jvm/internal/Lambda;
+
+# interfaces
+.implements Lkotlin/jvm/functions/Function0;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lcom/kwai/videoeditor/textToVideo/aiText/FreeSelectGenerator;-><init>(Landroidx/lifecycle/LifecycleOwner;ILjava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x19
+    name = null
+.end annotation
+
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Lkotlin/jvm/internal/Lambda;",
+        "Lkotlin/jvm/functions/Function0<",
+        "Ljava/lang/String;",
+        ">;"
+    }
+.end annotation
+
+
+# instance fields
+.field public final synthetic this$0:Lcom/kwai/videoeditor/textToVideo/aiText/FreeSelectGenerator;
+
+
+# direct methods
+.method public constructor <init>(Lcom/kwai/videoeditor/textToVideo/aiText/FreeSelectGenerator;)V
+    .locals 0
+
+    iput-object p1, p0, Lcom/kwai/videoeditor/textToVideo/aiText/FreeSelectGenerator$reporter$1;->this$0:Lcom/kwai/videoeditor/textToVideo/aiText/FreeSelectGenerator;
+
+    const/4 p1, 0x0
+
+    invoke-direct {p0, p1}, Lkotlin/jvm/internal/Lambda;-><init>(I)V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public bridge synthetic invoke()Ljava/lang/Object;
+    .locals 1
+
+    invoke-virtual {p0}, Lcom/kwai/videoeditor/textToVideo/aiText/FreeSelectGenerator$reporter$1;->invoke()Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public final invoke()Ljava/lang/String;
+    .locals 1
+
+    iget-object v0, p0, Lcom/kwai/videoeditor/textToVideo/aiText/FreeSelectGenerator$reporter$1;->this$0:Lcom/kwai/videoeditor/textToVideo/aiText/FreeSelectGenerator;
+
+    invoke-virtual {v0}, Lcom/kwai/videoeditor/textToVideo/aiText/FreeSelectGenerator;->q()Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method

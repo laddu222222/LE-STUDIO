@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.ncom/tools">
+    <FrameLayout android:layout_gravity="bottom" android:background="@drawable/editor_pop_window_top_bar_new" android:layout_width="match_parent" android:layout_height="@dimen/dp_330">
+        <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+            <com.kwai.videoeditor.widget.standard.header.TabClearHeader android:id="@id/header" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" />
+            <FrameLayout android:id="@id/my_package_container" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent">
+                <androidx.recyclerview.widget.RecyclerView android:id="@id/my_package_list" android:layout_width="match_parent" android:layout_height="match_parent" />
+                <com.airbnb.lottie.LottieAnimationView android:layout_gravity="center" android:id="@id/my_page_loading_view" android:visibility="gone" android:layout_width="@dimen/lottie_loading_width" android:layout_height="@dimen/lottie_loading_height" app:lottie_autoPlay="true" app:lottie_fileName="lottie/loading/loading.json" app:lottie_loop="true" tools:visibility="visible" />
+            </FrameLayout>
+            <FrameLayout android:id="@id/auto_package_container" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent">
+                <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+                    <com.kwai.videoeditor.widget.standard.EdgeTransparentView android:layout_width="match_parent" android:layout_height="@dimen/dp_44" app:edge_position="left|right">
+                        <com.kwai.videoeditor.widget.standard.KYPageSlidingTabStrip android:id="@id/category_tab_layout" android:layout_width="match_parent" android:layout_height="match_parent" style="@style/red_tab_style" />
+                    </com.kwai.videoeditor.widget.standard.EdgeTransparentView>
+                    <androidx.viewpager2.widget.ViewPager2 android:id="@id/material_view_pager" android:layout_width="match_parent" android:layout_height="match_parent" />
+                </LinearLayout>
+                <com.airbnb.lottie.LottieAnimationView android:layout_gravity="center" android:id="@id/auto_page_loading_view" android:visibility="gone" android:layout_width="@dimen/lottie_loading_width" android:layout_height="@dimen/lottie_loading_height" app:lottie_autoPlay="true" app:lottie_fileName="lottie/loading/loading.json" app:lottie_loop="true" tools:visibility="visible" />
+                <FrameLayout android:id="@id/no_net_layout" android:background="@color/edit_pop_window_top_background_color_new" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent">
+                    <include android:layout_gravity="center" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/common_page_list_no_net_layout" />
+                </FrameLayout>
+            </FrameLayout>
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>

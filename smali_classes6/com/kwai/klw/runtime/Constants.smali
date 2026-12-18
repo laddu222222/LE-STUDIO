@@ -1,0 +1,204 @@
+.class public Lcom/kwai/klw/runtime/Constants;
+.super Ljava/lang/Object;
+
+
+# annotations
+.annotation build Landroidx/annotation/Keep;
+.end annotation
+
+
+# static fields
+.field public static final ABI:Ljava/lang/String; = "Abi"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final ALGORITHM:Ljava/lang/String; = "Algorithm"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final ALGORITHM_BSDIFF_V1:Ljava/lang/String; = "BSDIFF-V1"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final APK_PACKAGE_NAME:Ljava/lang/String; = "Apk-PackageName"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final APK_SO_ENTRY_NAME:Ljava/lang/String; = "ApkSoEntryName"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final APK_SO_MD5:Ljava/lang/String; = "ApkSoMd5"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final APK_SO_SIZE:Ljava/lang/String; = "ApkSoSize"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final APK_VERSION_CODE:Ljava/lang/String; = "Apk-Version-Code"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final APPLY_TIME:Ljava/lang/String; = "Apply-Time"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final APPLY_TIME_REALTIME:Ljava/lang/String; = "Realtime"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final APPLY_TIME_REBOOT:Ljava/lang/String; = "Reboot"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final DEFAULT_FEATURE_VERSION:Ljava/lang/String; = "1"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final DETAIL_TYPE:Ljava/lang/String; = "Detail-Type"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final DEX_MD5:Ljava/lang/String; = "Dex-MD5"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final EFFECT_PROCESSES:Ljava/lang/String; = "Effect-Processes"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final EXTRA_INFO:Ljava/lang/String; = "Extra-Info"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final FAST_BUILD:Ljava/lang/String; = "FastBuild"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final FEATURE_NAME:Ljava/lang/String; = "featureName"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final FEATURE_VERSION:Ljava/lang/String; = "featureVersion"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final KCH_BZ:Ljava/lang/String; = "Kch-Bz"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final KCH_CLASSES_INLINE:Ljava/lang/String; = "Kch-Classes-Inline"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final KCH_CLASSES_INLINE_METHOD:Ljava/lang/String; = "Kch-Classes-InlineMethod"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final KCH_DESC:Ljava/lang/String; = "Kch-Desc"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final KCH_ENTRY_MD5:Ljava/lang/String; = "KchEntryMd5"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final KCH_ENTRY_NAME:Ljava/lang/String; = "KchEntryName"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final KCH_ENTRY_SIZE:Ljava/lang/String; = "KchEntrySize"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final KCH_ID:Ljava/lang/String; = "Kch-Id"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final KCH_INFO_CFG_NAME:Ljava/lang/String; = "Kch-Info-Config"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final KLW_BZ_MD5:Ljava/lang/String; = "Klw-Bz-MD5"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final KLW_CONFIG_MD5:Ljava/lang/String; = "Klw-Cfg-MD5"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final KLW_CONFIG_TYPE:Ljava/lang/String; = "Klw-Cfg-Type"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final KRST_ID:Ljava/lang/String; = "Krst-Id"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final META_INF_INFO_JSON:Ljava/lang/String; = "META-INF/info.json"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final NEW_MD_5:Ljava/lang/String; = "NewMd5"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final NEW_NAME:Ljava/lang/String; = "NewName"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final NEW_SIZE:Ljava/lang/String; = "NewSize"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+.field public static final SO_INFO:Ljava/lang/String; = "SO-INFO"
+    .annotation build Landroidx/annotation/Keep;
+    .end annotation
+.end field
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method

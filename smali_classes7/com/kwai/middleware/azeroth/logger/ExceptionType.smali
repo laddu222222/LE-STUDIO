@@ -1,0 +1,53 @@
+.class public interface abstract annotation Lcom/kwai/middleware/azeroth/logger/ExceptionType;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Ljava/lang/annotation/Annotation;
+
+
+# annotations
+.annotation build Landroidx/annotation/Keep;
+.end annotation
+
+.annotation runtime Ljava/lang/annotation/Documented;
+.end annotation
+
+.annotation runtime Ljava/lang/annotation/Retention;
+    value = .enum Ljava/lang/annotation/RetentionPolicy;->CLASS:Ljava/lang/annotation/RetentionPolicy;
+.end annotation
+
+
+# static fields
+.field public static final ABNORMAL_EXIT:I = 0x8
+
+.field public static final ANR:I = 0x3
+
+.field public static final CRASH:I = 0x1
+
+.field public static final DEAD_LOOP:I = 0xe
+
+.field public static final EXCEPTION:I = 0x2
+
+.field public static final FD_STACKS:I = 0xb
+
+.field public static final FLUTTER_EXCEPTION:I = 0x6
+
+.field public static final LONG_BLOCK:I = 0xd
+
+.field public static final MEMORY_MONITOR:I = 0xa
+
+.field public static final METRICS_DIAGNOSTIC_PAYLOAD:I = 0x10
+
+.field public static final NATIVE_CRASH:I = 0x4
+
+.field public static final NATIVE_LEAK:I = 0x9
+
+.field public static final OOM:I = 0x5
+
+.field public static final OOM_STACKS:I = 0x7
+
+.field public static final SYSTEM_EXIT_STAT:I = 0xf
+
+.field public static final THREAD_STACKS:I = 0xc
+
+.field public static final UNKNOWN_TYPE:I

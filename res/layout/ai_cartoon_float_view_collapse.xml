@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:id="@id/root_view" android:background="@drawable/bg_ai_cartoon_folat_view_collapse_black" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginLeft="@dimen/dp_3" android:layout_marginTop="@dimen/dp_9" android:layout_marginRight="@dimen/dp_3" android:layout_marginHorizontal="@dimen/dp_3"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center" android:id="@id/title_icon" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/ai_task_view_collape_text_dark" />
+</FrameLayout>

@@ -1,0 +1,163 @@
+.class public final enum Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;
+.super Ljava/lang/Enum;
+
+
+# annotations
+.annotation system Ldalvik/annotation/MemberClasses;
+    value = {
+        Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode$a;
+    }
+.end annotation
+
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Ljava/lang/Enum<",
+        "Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;",
+        ">;"
+    }
+.end annotation
+
+
+# static fields
+.field public static final synthetic $ENTRIES:Lyj6;
+
+.field public static final synthetic $VALUES:[Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;
+
+.field public static final Companion:Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode$a;
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+.field public static final enum Edit:Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;
+
+.field public static final enum Template:Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;
+
+
+# direct methods
+.method public static final synthetic $values()[Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;
+    .locals 3
+
+    const/4 v0, 0x2
+
+    new-array v0, v0, [Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;
+
+    sget-object v1, Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;->Edit:Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;
+
+    const/4 v2, 0x0
+
+    aput-object v1, v0, v2
+
+    sget-object v1, Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;->Template:Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;
+
+    const/4 v2, 0x1
+
+    aput-object v1, v0, v2
+
+    return-object v0
+.end method
+
+.method public static constructor <clinit>()V
+    .locals 3
+
+    new-instance v0, Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;
+
+    const-string v1, "Edit"
+
+    const/4 v2, 0x0
+
+    invoke-direct {v0, v1, v2}, Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;-><init>(Ljava/lang/String;I)V
+
+    sput-object v0, Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;->Edit:Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;
+
+    new-instance v0, Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;
+
+    const-string v1, "Template"
+
+    const/4 v2, 0x1
+
+    invoke-direct {v0, v1, v2}, Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;-><init>(Ljava/lang/String;I)V
+
+    sput-object v0, Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;->Template:Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;
+
+    invoke-static {}, Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;->$values()[Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;
+
+    move-result-object v0
+
+    sput-object v0, Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;->$VALUES:[Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;
+
+    invoke-static {v0}, Lzj6;->a([Ljava/lang/Enum;)Lyj6;
+
+    move-result-object v0
+
+    sput-object v0, Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;->$ENTRIES:Lyj6;
+
+    new-instance v0, Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode$a;
+
+    const/4 v1, 0x0
+
+    invoke-direct {v0, v1}, Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode$a;-><init>(Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+
+    sput-object v0, Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;->Companion:Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode$a;
+
+    return-void
+.end method
+
+.method public constructor <init>(Ljava/lang/String;I)V
+    .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
+
+    invoke-direct {p0, p1, p2}, Ljava/lang/Enum;-><init>(Ljava/lang/String;I)V
+
+    return-void
+.end method
+
+.method public static getEntries()Lyj6;
+    .locals 1
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()",
+            "Lyj6<",
+            "Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;",
+            ">;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    sget-object v0, Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;->$ENTRIES:Lyj6;
+
+    return-object v0
+.end method
+
+.method public static valueOf(Ljava/lang/String;)Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;
+    .locals 1
+
+    const-class v0, Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;
+
+    invoke-static {v0, p0}, Ljava/lang/Enum;->valueOf(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;
+
+    move-result-object p0
+
+    check-cast p0, Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;
+
+    return-object p0
+.end method
+
+.method public static values()[Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;
+    .locals 1
+
+    sget-object v0, Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;->$VALUES:[Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;
+
+    invoke-virtual {v0}, Ljava/lang/Object;->clone()Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, [Lcom/kwai/videoeditor/pictureeditor/editor/fragment/PictureEditMode;
+
+    return-object v0
+.end method

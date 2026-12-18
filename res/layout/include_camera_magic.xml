@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:orientation="vertical" android:id="@id/camera_magic_content" android:clickable="true" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <View android:id="@id/camera_magic_layout_outside" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_above="@id/third_part_ll" />
+    <LinearLayout android:orientation="horizontal" android:id="@id/third_part_ll" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_12" android:layout_above="@id/tab_title" android:layout_alignParentRight="true">
+        <ImageView android:layout_gravity="center_vertical" android:id="@id/third_part_image" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="@dimen/dp_5" android:src="@drawable/ky_common_camera_kwai" />
+        <TextView android:textSize="@dimen/text_size_12" android:textColor="@color/white" android:layout_gravity="center_vertical" android:id="@id/third_part_name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="@dimen/dp_12" android:shadowColor="#66000000" android:shadowDx="0.0" android:shadowDy="0.0" android:shadowRadius="3.0" />
+    </LinearLayout>
+    <LinearLayout android:orientation="vertical" android:id="@id/tab_title" android:background="@color/camera_filter_bg" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_above="@id/view_pager">
+        <RelativeLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="@dimen/dp_40">
+            <FrameLayout android:id="@id/fl_magic_clear_container" android:clickable="true" android:layout_width="@dimen/dp_41" android:layout_height="match_parent">
+                <ImageButton android:layout_gravity="center" android:id="@id/iv_magic_clear" android:background="@drawable/beauty_no_icon" android:layout_width="@dimen/dp_40" android:layout_height="@dimen/dp_40" />
+                <View android:layout_gravity="right" android:background="#14ffffff" android:layout_width="1.0px" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_10" android:layout_marginBottom="@dimen/dp_10" />
+            </FrameLayout>
+            <androidx.recyclerview.widget.RecyclerView android:id="@id/magic_category" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_toLeftOf="@id/close_magic_emoji" android:layout_toRightOf="@id/fl_magic_clear_container" />
+            <ImageView android:layout_gravity="center_vertical" android:id="@id/close_magic_emoji" android:background="@null" android:layout_width="@dimen/dp_40" android:layout_height="@dimen/dp_40" android:src="@drawable/icon_magic_close" android:layout_alignParentRight="true" />
+        </RelativeLayout>
+        <View android:id="@id/divider_line" android:background="@color/camera_filter_beauty_divide_color" android:layout_width="match_parent" android:layout_height="@dimen/dp_1" />
+    </LinearLayout>
+    <com.kwai.videoeditor.widget.ViewPagerFixed android:id="@id/view_pager" android:background="@color/camera_filter_bg" android:layout_width="match_parent" android:layout_height="@dimen/dp_234" android:layout_alignParentBottom="true" />
+</RelativeLayout>

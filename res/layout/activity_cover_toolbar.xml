@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:paddingBottom="@dimen/dp_43" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:layout_gravity="center" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_alignParentBottom="true" android:layout_centerHorizontal="true">
+        <FrameLayout android:id="@id/ai_cover_item" android:layout_width="0.0dp" android:layout_height="@dimen/dp_64" android:layout_weight="1.0">
+            <LinearLayout android:layout_gravity="center" android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center_horizontal" android:background="@drawable/ky_editor_cover_intelligentcover" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" />
+                <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white" android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10.0dp" android:text="@string/ai_cover" android:lines="1" />
+            </LinearLayout>
+            <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center|top" android:id="@id/ai_cover_new_dot" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_2" android:src="@drawable/ky_common_operationtag_new_round_h12" android:layout_marginStart="@dimen/dp_12" />
+        </FrameLayout>
+        <FrameLayout android:id="@id/cover_template_group_layout" android:layout_width="0.0dp" android:layout_height="@dimen/dp_64" android:layout_weight="1.0">
+            <LinearLayout android:layout_gravity="center" android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center_horizontal" android:background="@drawable/ky_editor_cover_template" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" />
+                <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_10" android:textColor="@color/white" android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10.0dp" android:text="@string/cover_template" android:lines="1" />
+            </LinearLayout>
+            <View android:layout_gravity="right" android:id="@id/cover_dot" android:background="@drawable/dot_red" android:visibility="gone" android:layout_width="6.0dp" android:layout_height="6.0dp" android:layout_marginTop="@dimen/dimen_3dp" android:layout_marginRight="@dimen/dimen_8dp" />
+        </FrameLayout>
+        <FrameLayout android:id="@id/text_group_layout" android:layout_width="0.0dp" android:layout_height="@dimen/dp_64" android:layout_weight="1.0">
+            <LinearLayout android:layout_gravity="center" android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center_horizontal" android:background="@drawable/ky_editor_cover_subtitles" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" />
+                <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_10" android:textColor="@color/white" android:layout_gravity="center_horizontal" android:id="@id/tv_font" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10.0dp" android:text="@string/all_text" />
+            </LinearLayout>
+        </FrameLayout>
+        <FrameLayout android:id="@id/sticker_group_layout" android:layout_width="0.0dp" android:layout_height="@dimen/dp_64" android:layout_weight="1.0">
+            <LinearLayout android:layout_gravity="center" android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center_horizontal" android:background="@drawable/ky_editor_cover_stickers" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" />
+                <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_10" android:textColor="@color/white" android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10.0dp" android:text="@string/all_sticker" />
+            </LinearLayout>
+        </FrameLayout>
+        <FrameLayout android:id="@id/custom_sticker_group_layout" android:layout_width="0.0dp" android:layout_height="@dimen/dp_64" android:layout_weight="1.0">
+            <LinearLayout android:layout_gravity="center" android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center_horizontal" android:background="@drawable/ky_editor_cover_importsticker" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" />
+                <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_10" android:textColor="@color/white" android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10.0dp" android:text="@string/add_image" android:lines="1" />
+            </LinearLayout>
+        </FrameLayout>
+        <FrameLayout android:id="@id/fl_layer_adjust" android:visibility="gone" android:layout_width="0.0dp" android:layout_height="@dimen/dp_64" android:layout_weight="1.0">
+            <LinearLayout android:layout_gravity="center" android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center_horizontal" android:background="@drawable/ky_editor_toolbar_level" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" />
+                <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_10" android:textColor="@color/white" android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10.0dp" android:text="@string/editor_z_order" />
+            </LinearLayout>
+        </FrameLayout>
+    </LinearLayout>
+</RelativeLayout>

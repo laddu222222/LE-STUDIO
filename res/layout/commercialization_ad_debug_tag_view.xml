@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.AppCompatTextView android:textStyle="bold" android:textColor="@color/white" android:id="@id/ad_source_tag" android:background="@color/main_theme_color_50" android:padding="@dimen/dp_8" android:layout_width="wrap_content" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" />

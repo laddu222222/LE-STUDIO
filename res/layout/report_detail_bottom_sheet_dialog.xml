@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:background="@drawable/share_bottom_sheet_dialog" android:layout_width="match_parent" android:layout_height="@dimen/dp_522"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white50" android:gravity="center" android:layout_width="wrap_content" android:layout_height="@dimen/dp_49" android:text="@string/report_title" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@id/report_reason_recycler_view" android:paddingLeft="@dimen/dp_3" android:paddingRight="@dimen/dp_3" android:layout_width="match_parent" android:layout_height="@dimen/dp_406" />
+    <View android:background="@color/black30" android:layout_width="match_parent" android:layout_height="@dimen/dp_9" />
+    <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:gravity="center" android:id="@id/report_detail_cancel" android:layout_width="match_parent" android:layout_height="@dimen/dp_58" android:text="@string/all_cancel" />
+</LinearLayout>

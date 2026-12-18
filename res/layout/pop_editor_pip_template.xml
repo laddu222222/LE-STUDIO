@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:id="@id/dialog_root_view" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.constraintlayout.widget.ConstraintLayout android:background="@drawable/edit_pop_window_speed_top_bar" android:layout_width="match_parent" android:layout_height="@dimen/dp_230">
+        <com.kwai.videoeditor.widget.standard.header.ConfirmFaqHeader android:id="@id/top_header" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" app:layout_constraintTop_toTopOf="parent" />
+        <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@id/ll_category" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" app:layout_constraintTop_toBottomOf="@id/top_header">
+            <androidx.appcompat.widget.AppCompatImageView android:id="@id/iv_reset_btn" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/ky_editor_popup_none" android:scaleType="fitXY" android:contentDescription="@null" android:layout_marginStart="@dimen/dp_16" />
+            <com.kwai.videoeditor.widget.standard.EdgeTransparentView android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginStart="@dimen/dp_6" app:edge_position="left|right">
+                <com.kwai.videoeditor.widget.standard.KYPageSlidingTabStrip android:id="@id/category_tab_layout" android:layout_width="match_parent" android:layout_height="match_parent" style="@style/red_tab_style" />
+            </com.kwai.videoeditor.widget.standard.EdgeTransparentView>
+        </LinearLayout>
+        <androidx.viewpager2.widget.ViewPager2 android:id="@id/content_adapter" android:layout_width="match_parent" android:layout_height="0.0dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintTop_toBottomOf="@id/ll_category" />
+        <LinearLayout android:orientation="horizontal" android:id="@id/pip_edits" android:layout_width="match_parent" android:layout_height="@dimen/dp_40" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintLeft_toLeftOf="parent">
+            <FrameLayout android:id="@id/switch_position" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0">
+                <TextView android:textSize="12.0dp" android:textColor="@color/white90" android:gravity="center" android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="match_parent" android:text="@string/swap_position" android:drawableLeft="@drawable/ky_editor_toolbar_order" android:drawablePadding="4.0dp" />
+            </FrameLayout>
+            <View android:layout_gravity="center" android:id="@id/divider1" android:background="@color/white08" android:layout_width="@dimen/dp_1" android:layout_height="@dimen/dp_20" android:layout_marginLeft="@dimen/dp_8" android:layout_marginRight="@dimen/dp_8" android:layout_marginHorizontal="@dimen/dp_8" />
+            <FrameLayout android:id="@id/edit_crop" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0">
+                <TextView android:textSize="12.0dp" android:textColor="@color/white90" android:gravity="center" android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="match_parent" android:text="@string/edit_select_zone" android:drawableLeft="@drawable/ky_editor_toolbar_crop" android:drawablePadding="4.0dp" />
+            </FrameLayout>
+            <View android:layout_gravity="center" android:id="@id/divider2" android:background="@color/white08" android:layout_width="@dimen/dp_1" android:layout_height="@dimen/dp_20" android:layout_marginLeft="@dimen/dp_8" android:layout_marginRight="@dimen/dp_8" android:layout_marginHorizontal="@dimen/dp_8" />
+            <FrameLayout android:id="@id/edit_matting" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0">
+                <TextView android:textSize="12.0dp" android:textColor="@color/white90" android:gravity="center" android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="match_parent" android:text="@string/edit_stroke" android:drawableLeft="@drawable/ky_editor_toolbar_smartcutout" android:drawablePadding="4.0dp" />
+            </FrameLayout>
+        </LinearLayout>
+        <com.airbnb.lottie.LottieAnimationView android:id="@id/loading_icon_view" android:visibility="gone" android:layout_width="@dimen/lottie_loading_width" android:layout_height="@dimen/lottie_loading_height" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintLeft_toLeftOf="parent" app:layout_constraintRight_toRightOf="parent" app:layout_constraintTop_toTopOf="@id/ll_category" app:lottie_autoPlay="true" app:lottie_fileName="lottie/loading/loading.json" app:lottie_loop="true" />
+        <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/no_net_layout" android:background="@color/edit_pop_window_top_background_color_new" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintLeft_toLeftOf="parent" app:layout_constraintRight_toRightOf="parent" app:layout_constraintTop_toTopOf="@id/ll_category">
+            <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white40" android:id="@id/tv_no_net" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/music_search_no_network" />
+            <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white" android:gravity="center" android:layout_gravity="center" android:id="@id/btn_no_net_retry" android:background="@drawable/radius_26_white_08" android:layout_width="@dimen/dp_80" android:layout_height="@dimen/dp_44" android:layout_marginTop="@dimen/dp_24" android:text="@string/click_refresh" />
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</FrameLayout>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.kwai.videoeditor.widget.standard.EdgeTransparentView android:layout_width="match_parent" android:layout_height="@dimen/dp_40" app:edge_position="right" app:edge_width="@dimen/dp_20">
+        <com.kwai.videoeditor.widget.standard.KYPageSlidingTabStrip android:id="@id/one_step_template_tab_layout" android:layout_width="match_parent" android:layout_height="@dimen/dp_36" android:layout_marginTop="@dimen/dp_4" android:layout_marginStart="@dimen/dp_6" app:pstsIndicatorColor="@color/main_theme_color" style="@style/white_tab_style" />
+    </com.kwai.videoeditor.widget.standard.EdgeTransparentView>
+    <androidx.viewpager2.widget.ViewPager2 android:id="@id/one_step_template_view_pager" android:layout_width="match_parent" android:layout_height="@dimen/dp_150" android:layout_marginTop="@dimen/dp_4" />
+</LinearLayout>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.kwai.videoeditor.widget.standard.header.CloseHeader android:id="@id/header" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" app:icon="@drawable/ky_common_navigation_close" />
+    <LinearLayout android:orientation="vertical" android:background="@color/edit_pop_window_top_background_color_new" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <androidx.recyclerview.widget.RecyclerView android:gravity="center_horizontal" android:id="@id/spark_type_rv" android:paddingTop="@dimen/dp_16" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="@dimen/dp_16" android:paddingEnd="@dimen/dp_16" />
+        <Button android:textSize="@dimen/sp_15" android:textColor="@color/auto_subtitle_start_btn_text_color" android:layout_gravity="center_horizontal" android:id="@id/confirm" android:background="@drawable/bg_auto_subtitle_start_btn_selector" android:layout_width="224.0dp" android:layout_height="@dimen/dp_44" android:layout_marginTop="@dimen/dp_26" android:layout_marginBottom="@dimen/dp_10" android:text="@string/main_delete_confirm" />
+    </LinearLayout>
+</LinearLayout>

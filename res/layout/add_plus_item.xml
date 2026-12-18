@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/root_view" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.kwai.videoeditor.widget.SquareRelativeLayout android:id="@id/square_layout" android:layout_width="match_parent" android:layout_height="match_parent">
+        <androidx.cardview.widget.CardView android:id="@id/card_view" android:padding="0.0dp" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="@dimen/dp_3" android:elevation="0.0dp" app:cardBackgroundColor="@color/transparent" app:cardCornerRadius="@dimen/dp_9" app:cardElevation="0.0dp">
+            <View android:background="@drawable/sound_change_item_tv_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="@dimen/dp_4" />
+            <FrameLayout android:id="@id/content_fl" android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:layout_gravity="center" android:id="@id/add_label_iv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ky_editor_compose_add" android:minWidth="@dimen/dimen_28dp" android:minHeight="@dimen/dimen_28dp" />
+                <ImageView android:id="@id/conner_label_view" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="@dimen/dp_4" android:src="@drawable/ky_common_vip_label_h13" />
+                <ImageView android:id="@id/new_label" android:visibility="gone" android:layout_width="@dimen/dp_14" android:layout_height="@dimen/dp_14" android:layout_marginLeft="4.0dp" android:layout_marginTop="2.0dp" android:layout_marginRight="4.0dp" android:layout_marginBottom="2.0dp" android:layout_marginHorizontal="4.0dp" android:layout_marginVertical="2.0dp" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" app:srcCompat="@drawable/ky_common_operationtag_new_1" />
+                <ImageView android:id="@id/vip_label_gold" android:visibility="gone" android:layout_width="@dimen/dp_14" android:layout_height="@dimen/dp_14" android:layout_margin="6.0dp" app:srcCompat="@drawable/ky_common_vip_diamond_14" />
+            </FrameLayout>
+        </androidx.cardview.widget.CardView>
+    </com.kwai.videoeditor.widget.SquareRelativeLayout>
+    <com.kwai.videoeditor.publish.ui.dependency.EmojiTextView android:textSize="@dimen/sp_11" android:textColor="@color/white90" android:gravity="center" android:layout_gravity="center_horizontal" android:id="@id/name_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/vhuman_customize_title" android:includeFontPadding="false" android:layout_below="@id/card_view" android:textAlignment="center" />
+</LinearLayout>

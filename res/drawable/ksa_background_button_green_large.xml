@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false">
+        <shape>
+            <solid android:color="@color/ksa_p_color_green_pressed" />
+            <corners android:radius="@dimen/ksa_button_radius_large" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape>
+            <solid android:color="@color/ksa_p_color_green_pressed" />
+            <corners android:radius="@dimen/ksa_button_radius_large" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/ksa_background_button_green_large_normal" />
+</selector>

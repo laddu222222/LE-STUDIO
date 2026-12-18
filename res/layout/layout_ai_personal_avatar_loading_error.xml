@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:focusable="true" android:clickable="true" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_88"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:fresco="http://schemas.android.com/apk/res-auto">
+    <androidx.cardview.widget.CardView android:layout_width="@dimen/dp_228" android:layout_height="@dimen/dp_228" android:layout_marginTop="@dimen/dp_16" fresco:cardBackgroundColor="@color/background_F8F8F8" fresco:cardCornerRadius="@dimen/dp_12" fresco:cardElevation="0.0dp">
+        <TextView android:textSize="@dimen/sp_14" android:textColor="@color/black30" android:gravity="center" android:id="@id/tv_error_mgs" android:background="@color/black06" android:layout_width="match_parent" android:layout_height="match_parent" />
+    </androidx.cardview.widget.CardView>
+    <LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:background="@color/background_F8F8F8" android:layout_width="match_parent" android:layout_height="match_parent">
+        <LinearLayout android:gravity="center" android:orientation="horizontal" android:background="@color/background_F8F8F8" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_16">
+            <ImageView android:layout_width="22.0dp" android:layout_height="22.0dp" android:layout_marginRight="@dimen/dp_4" android:src="@drawable/ky_common_edit_fail" android:scaleType="fitXY" />
+            <TextView android:textSize="@dimen/sp_17" android:textStyle="bold" android:textColor="@color/black70" android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/create_ai_personal_avatar_failed" />
+        </LinearLayout>
+        <TextView android:textSize="@dimen/sp_15" android:textStyle="bold" android:textColor="@color/black90" android:gravity="center" android:layout_gravity="center" android:id="@id/tv_retry" android:background="@drawable/radius_26_black_08" android:layout_width="@dimen/dp_264" android:layout_height="@dimen/dimen_52dp" android:layout_marginTop="@dimen/dp_40" android:text="@string/all_retry" />
+    </LinearLayout>
+</LinearLayout>

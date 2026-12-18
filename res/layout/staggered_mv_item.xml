@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView android:id="@id/feeds_item" android:padding="@dimen/dp_0_5" android:layout_width="match_parent" android:layout_height="wrap_content" app:cardCornerRadius="@dimen/dp_8"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="vertical" android:background="#141414" android:layout_width="match_parent" android:layout_height="match_parent">
+        <FrameLayout android:id="@id/mv_cover_panel" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/mv_cover" android:layout_width="match_parent" android:layout_height="match_parent" app:placeholderImage="@drawable/feeds_item_placeholder_bg" />
+            <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/scan_light_anim_iv" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+            <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/mv_badge_tag" android:layout_width="match_parent" android:layout_height="@dimen/dp_20" android:layout_marginTop="@dimen/dp_8" android:scaleType="fitStart" android:layout_marginStart="@dimen/dp_8" />
+            <LinearLayout android:gravity="center_vertical" android:layout_gravity="bottom" android:orientation="horizontal" android:id="@id/mv_use_layout" android:background="@drawable/use_count_bg" android:paddingLeft="@dimen/dp_8" android:paddingRight="@dimen/dp_8" android:layout_width="wrap_content" android:layout_height="@dimen/dp_20" android:layout_marginBottom="@dimen/dp_8" android:layout_marginStart="@dimen/dp_8" android:paddingHorizontal="@dimen/dp_8">
+                <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white90" android:gravity="center_vertical" android:id="@id/mv_use_count2" android:layout_width="wrap_content" android:layout_height="@dimen/dp_20" android:textAlignment="center" />
+                <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/vertical_divider" android:layout_marginStart="@dimen/dp_4" android:layout_marginEnd="@dimen/dp_4" />
+                <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white90" android:gravity="center_vertical" android:id="@id/mv_segment_count" android:layout_width="wrap_content" android:layout_height="@dimen/dp_20" android:textAlignment="center" />
+                <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white90" android:gravity="center_vertical" android:id="@id/feature_text_only" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="@dimen/dp_20" android:text="@string/feature_text_only" android:textAlignment="center" />
+            </LinearLayout>
+            <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white90" android:gravity="center_vertical" android:layout_gravity="right" android:id="@id/mv_feeds_item_tags" android:background="@drawable/feeds_item_tag_bg" android:paddingLeft="@dimen/dp_8" android:paddingRight="@dimen/dp_8" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="@dimen/dp_20" android:layout_marginTop="@dimen/dp_8" android:layout_marginRight="@dimen/dp_8" android:includeFontPadding="false" android:paddingHorizontal="@dimen/dp_8" />
+            <ImageView android:layout_gravity="right" android:id="@id/rank" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/collection_rank_1" />
+        </FrameLayout>
+        <LinearLayout android:orientation="vertical" android:background="@drawable/feeds_item_detail_bg" android:paddingLeft="@dimen/dp_11" android:paddingTop="@dimen/dp_11" android:paddingBottom="@dimen/dp_11" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <androidx.appcompat.widget.AppCompatTextView android:id="@id/common_tag_text" android:visibility="gone" android:layout_marginBottom="@dimen/dp_8" style="@style/style_mv_feed_user_favorite_text" />
+            <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@id/mv_kwai_hot_layout" android:background="@drawable/staggered_kwai_hot_bg" android:paddingLeft="@dimen/dp_8" android:paddingRight="@dimen/dp_8" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="@dimen/dp_19" android:layout_marginBottom="@dimen/dp_8" android:paddingHorizontal="@dimen/dp_8">
+                <ImageView android:id="@id/hot_rank_tv" android:layout_width="@dimen/dp_42" android:layout_height="@dimen/dp_10" android:src="@drawable/kwai_hot_template" android:layout_centerVertical="true" />
+                <ImageView android:layout_width="@dimen/dp_2" android:layout_height="@dimen/dp_2" android:layout_margin="@dimen/dp_3" android:src="@drawable/ic_kwai_hot_dot" />
+                <TextView android:textSize="@dimen/dp_10" android:textColor="@color/redF7365D" android:id="@id/mv_kwai_hot_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                <ImageView android:layout_gravity="center_vertical" android:layout_width="@dimen/dp_10" android:layout_height="@dimen/dp_10" android:layout_marginLeft="@dimen/dp_3" android:src="@drawable/ic_right_jump" />
+            </LinearLayout>
+            <TextView android:textSize="@dimen/sp_14" android:textColor="@color/white90" android:ellipsize="end" android:id="@id/mv_name" android:paddingRight="@dimen/dp_5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" />
+            <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8">
+                <LinearLayout android:layout_gravity="center_vertical" android:id="@id/mv_author_panel" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_weight="1.0">
+                    <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/mv_author_avatar" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" app:layout_constraintBottom_toBottomOf="@id/mv_author_nickname" app:layout_constraintLeft_toLeftOf="parent" app:layout_constraintTop_toTopOf="@id/mv_author_nickname" app:placeholderImage="@drawable/feeds_item_author_image_placeholder" app:roundAsCircle="true" />
+                    <TextView android:textSize="@dimen/sp_11" android:textColor="#ff8c8c8c" android:ellipsize="end" android:id="@id/mv_author_nickname" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_5" android:maxLines="1" app:layout_constraintLeft_toRightOf="@id/mv_author_avatar" app:layout_constraintTop_toTopOf="parent" />
+                </LinearLayout>
+                <ImageView android:layout_gravity="center_vertical" android:layout_width="@dimen/dp_18" android:layout_height="@dimen/dp_18" android:src="@drawable/ic_mv_staggered_like" />
+                <TextView android:textSize="@dimen/sp_11" android:textColor="@color/white50" android:id="@id/mv_like_count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="-1.0px" android:layout_marginRight="@dimen/dp_11" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <FrameLayout android:background="@drawable/feeds_item_stroke" android:layout_width="match_parent" android:layout_height="match_parent" />
+</androidx.cardview.widget.CardView>

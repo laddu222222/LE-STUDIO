@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:clickable="true" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.kwai.videoeditor.widget.standard.header.ConfirmHeader android:id="@id/header" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" />
+    <LinearLayout android:orientation="vertical" android:background="@color/edit_pop_window_top_background_color_new" android:layout_width="match_parent" android:layout_height="@dimen/dp_230">
+        <include android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:layout_marginTop="@dimen/dp_12" layout="@layout/volume_bar_layout" />
+        <com.kwai.videoeditor.widget.customView.waveview.AudioRangeWaveView android:id="@id/music_editor_audio_wave_view" android:layout_width="match_parent" android:layout_height="@dimen/dp_106" android:layout_marginTop="-16.0dp" />
+        <android.widget.TextView android:textSize="@dimen/sp_12" android:textColor="#66ffffff" android:layout_gravity="center" android:id="@id/tv_music_clip_tips" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_12" android:layout_marginBottom="@dimen/dp_13" android:text="@string/str_drag_to_adjust_music" />
+    </LinearLayout>
+</LinearLayout>

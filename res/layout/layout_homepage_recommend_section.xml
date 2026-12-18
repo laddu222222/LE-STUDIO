@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/recommend_section_root" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.recyclerview.widget.RecyclerView android:id="@id/rv_recommend_groups" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="match_parent" android:overScrollMode="always" android:nestedScrollingEnabled="true" />
+    <androidx.core.widget.NestedScrollView android:id="@id/recommend_error_view" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent">
+        <LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:paddingTop="@dimen/dp_40" android:paddingBottom="@dimen/dp_80" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white40" android:id="@id/tv_recommend_error_msg" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/net_error_tip" android:includeFontPadding="false" />
+            <TextView android:textSize="@dimen/sp_13" android:textColor="#ffffff" android:gravity="center" android:id="@id/btn_recommend_retry" android:background="@drawable/main_error_page_button_bg" android:paddingLeft="@dimen/dp_26" android:paddingRight="@dimen/dp_26" android:layout_width="wrap_content" android:layout_height="@dimen/dp_44" android:layout_marginTop="@dimen/dp_24" android:text="@string/click_refresh" android:includeFontPadding="false" android:paddingHorizontal="@dimen/dp_26" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

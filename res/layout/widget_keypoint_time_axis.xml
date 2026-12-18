@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.kwai.videoeditor.widget.customView.customeditorview.OperationScaleView android:layout_gravity="center_vertical" android:id="@id/key_point_timeline_scale_operate_view" android:layout_width="match_parent" android:layout_height="@dimen/dp_32">
+        <View android:layout_gravity="center" android:id="@id/axis_bg_view" android:background="#2d2730" android:layout_width="match_parent" android:layout_height="match_parent" />
+        <com.kwai.videoeditor.widget.customView.axis.refactor.MyHorizontalScrollView android:id="@id/key_point_scroll_view" android:scrollbars="none" android:layout_width="match_parent" android:layout_height="match_parent">
+            <RelativeLayout android:id="@id/wave_container" android:layout_width="match_parent" android:layout_height="match_parent">
+                <FrameLayout android:layout_gravity="center_vertical" android:id="@id/key_point_marker_view_container" android:layout_width="match_parent" android:layout_height="match_parent" />
+                <FrameLayout android:id="@id/point_container" android:layout_width="match_parent" android:layout_height="@dimen/dp_12" android:layout_marginTop="@dimen/dp_20" />
+            </RelativeLayout>
+        </com.kwai.videoeditor.widget.customView.axis.refactor.MyHorizontalScrollView>
+    </com.kwai.videoeditor.widget.customView.customeditorview.OperationScaleView>
+    <View android:id="@id/cursor" android:background="@drawable/bg_music_key_point_cursor" android:layout_width="@dimen/dp_2" android:layout_height="64.0dp" />
+</merge>

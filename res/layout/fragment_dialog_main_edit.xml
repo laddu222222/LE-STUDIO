@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" style="@style/BottomDialog"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:orientation="vertical" android:id="@id/default_share_layout" android:tag="default_share_layout" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="@dimen/dp_8">
+        <include android:layout_width="match_parent" android:layout_height="@dimen/dp_160" layout="@layout/layout_main_default_share" />
+        <View android:background="@color/transparent" android:layout_width="match_parent" android:layout_height="@dimen/dp_10" />
+        <TextView android:textColor="@color/white90" android:id="@id/dialog_default_cancel" android:background="@drawable/bg_round_corner_12" android:layout_width="match_parent" android:layout_height="@dimen/dp_50" android:text="@string/music_cancel" style="@style/main_fragment_dialog_item" />
+    </LinearLayout>
+    <LinearLayout android:layout_gravity="bottom" android:orientation="vertical" android:id="@id/share_sheet_layout" android:background="@drawable/bottom_dialog_bg_dark_20" android:paddingBottom="@dimen/dp_16" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_13" android:textColor="@color/white40" android:ellipsize="middle" android:id="@id/draft_title_name" android:background="@color/transparent" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:layout_marginLeft="@dimen/dp_53_5" android:layout_marginRight="@dimen/dp_53_5" android:text="@string/str_editing_draft" android:singleLine="true" android:layout_marginHorizontal="@dimen/dp_53_5" style="@style/main_fragment_dialog_item" />
+            <View android:background="@color/color_white_06" android:layout_width="match_parent" android:layout_height="0.5dp" />
+            <LinearLayout android:orientation="vertical" android:id="@id/dialog_main_share_rl" android:tag="dialog_main_share_rl" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content">
+                <include android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_18" layout="@layout/layout_share" />
+                <View android:background="@color/color_white_06" android:layout_width="match_parent" android:layout_height="0.5dp" />
+            </LinearLayout>
+            <FrameLayout android:id="@id/share_draft_container" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_56">
+                <TextView android:textSize="@dimen/sp_15" android:gravity="center" android:background="@color/transparent" android:layout_width="match_parent" android:layout_height="match_parent" android:text="@string/share_draft" style="@style/main_fragment_dialog_item" />
+                <View android:layout_gravity="bottom" android:background="@color/color_white_06" android:layout_width="match_parent" android:layout_height="0.5dp" />
+            </FrameLayout>
+            <FrameLayout android:id="@id/upload_to_cloud_title" android:layout_width="match_parent" android:layout_height="match_parent">
+                <TextView android:textSize="@dimen/sp_15" android:id="@id/upload_to_cloud_title_text" android:background="@color/transparent" android:layout_width="wrap_content" android:layout_height="@dimen/dp_56" android:text="@string/str_upload_to_cloud" android:drawablePadding="@dimen/dp_4" android:drawableStart="@drawable/ky_common_mainpage_cloud_white" style="@style/main_fragment_dialog_item" />
+            </FrameLayout>
+            <View android:id="@id/upload_to_cloud_title_line" android:background="@color/color_white_06" android:layout_width="match_parent" android:layout_height="0.5dp" />
+            <LinearLayout android:orientation="vertical" android:id="@id/dialog_main_copy_view" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                <TextView android:textSize="@dimen/sp_15" android:background="@color/transparent" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:text="@string/editor_copy" style="@style/main_fragment_dialog_item" />
+                <View android:background="@color/color_white_06" android:layout_width="match_parent" android:layout_height="0.5dp" />
+            </LinearLayout>
+            <LinearLayout android:orientation="vertical" android:id="@id/dialog_main_rename_view" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                <TextView android:textSize="@dimen/sp_15" android:background="@color/transparent" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:text="@string/main_create_rename_dialog_title" style="@style/main_fragment_dialog_item" />
+                <View android:background="@color/color_white_06" android:layout_width="match_parent" android:layout_height="0.5dp" />
+            </LinearLayout>
+            <LinearLayout android:orientation="vertical" android:id="@id/dialog_main_edit_view" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                <TextView android:textSize="@dimen/sp_15" android:id="@id/dialog_main_edit_view_text" android:background="@color/transparent" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:text="@string/go_edit" style="@style/main_fragment_dialog_item" />
+                <View android:background="@color/color_white_06" android:layout_width="match_parent" android:layout_height="0.5dp" />
+            </LinearLayout>
+            <LinearLayout android:orientation="vertical" android:id="@id/dialog_main_copy_test_view" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                <TextView android:textSize="@dimen/sp_15" android:background="@color/transparent" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:text="复制n个草稿（默认20个）" style="@style/main_fragment_dialog_item" />
+                <View android:background="@color/color_white_06" android:layout_width="match_parent" android:layout_height="0.5dp" />
+            </LinearLayout>
+            <LinearLayout android:orientation="vertical" android:id="@id/dialog_main_preview_view" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                <TextView android:textSize="@dimen/sp_15" android:background="@color/transparent" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:text="@string/preview" style="@style/main_fragment_dialog_item" />
+                <View android:background="@color/color_white_06" android:layout_width="match_parent" android:layout_height="0.5dp" />
+            </LinearLayout>
+            <TextView android:textSize="@dimen/sp_15" android:id="@id/dialog_main_delete_view" android:background="@color/transparent" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:text="@string/ksalbum_remove" style="@style/main_fragment_dialog_item" />
+            <View android:id="@id/user_material_upload_layout" android:background="@color/color_white_06" android:visibility="gone" android:layout_width="match_parent" android:layout_height="0.5dp" />
+            <TextView android:textSize="@dimen/sp_15" android:id="@id/dialog_main_material_upload_view" android:background="@color/transparent" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:text="@string/upload_material" style="@style/main_fragment_dialog_item" />
+            <TextView android:textSize="@dimen/sp_15" android:id="@id/test_talk_video" android:background="@color/transparent" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:text="@string/go_to_voiceover_edit" style="@style/main_fragment_dialog_item" />
+        </LinearLayout>
+        <View android:background="#ff1c1c1c" android:layout_width="match_parent" android:layout_height="@dimen/dp_8" />
+        <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:id="@id/dialog_main_cancel" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:text="@string/music_cancel" style="@style/main_fragment_dialog_item" />
+    </LinearLayout>
+</FrameLayout>

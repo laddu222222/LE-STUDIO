@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:background="?wbcfFaceVerifyBgColor" android:fitsSystemWindows="true" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginLeft="16.0dp" android:layout_marginRight="16.0dp">
+        <RelativeLayout android:id="@id/wbcf_protocal_title_bar" android:background="?wbcfTitleBarBg" android:layout_width="match_parent" android:layout_height="48.0dp">
+            <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@id/wbcf_protocol_left_button" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_alignParentLeft="true">
+                <ImageView android:id="@id/wbcf_protocol_back" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10.0dp" android:layout_marginBottom="10.0dp" android:src="@mipmap/wbcf_back" android:contentDescription="退出" />
+            </LinearLayout>
+        </RelativeLayout>
+        <RelativeLayout android:id="@id/wbcf_protocol_title_b" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_below="@id/wbcf_protocal_title_bar">
+            <ImageView android:id="@id/wbcf_protocol_title_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@mipmap/wbcf_protocal_b" android:layout_centerHorizontal="true" />
+            <LinearLayout android:orientation="vertical" android:id="@id/wbcf_protocol_title_text_ll" android:background="?wbcfProtocolBTitleBg" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="8.0dp" android:layout_marginRight="8.0dp" android:layout_below="@id/wbcf_protocol_title_img">
+                <TextView android:textSize="@dimen/wbcf_size1" android:textStyle="bold" android:textColor="?wbcfProtocolBTitleTextColor" android:id="@id/wbcf_protocol_title_text" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="16.0dp" android:layout_marginTop="16.0dp" android:layout_marginRight="16.0dp" android:lineSpacingExtra="18.0dp" />
+                <LinearLayout android:orientation="horizontal" android:id="@id/wbcf_protocol_title_text1_ll" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="16.0dp" android:layout_marginTop="12.0dp" android:layout_marginRight="16.0dp">
+                    <View android:layout_gravity="center" android:background="@drawable/wbcf_round" android:layout_width="4.0dp" android:layout_height="4.0dp" />
+                    <TextView android:textSize="@dimen/wbcf_protocol_text_b_size" android:textColor="?wbcfProtocolBTipDetailsColor" android:id="@id/wbcf_protocol_title_text1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="8.0dp" />
+                </LinearLayout>
+                <LinearLayout android:orientation="horizontal" android:id="@id/wbcf_protocol_title_text2_ll" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="16.0dp" android:layout_marginTop="8.0dp" android:layout_marginRight="16.0dp">
+                    <View android:layout_gravity="center" android:background="@drawable/wbcf_round" android:layout_width="4.0dp" android:layout_height="4.0dp" />
+                    <TextView android:textSize="@dimen/wbcf_protocol_text_b_size" android:textColor="?wbcfProtocolBTipDetailsColor" android:id="@id/wbcf_protocol_title_text2" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="8.0dp" />
+                </LinearLayout>
+                <LinearLayout android:orientation="horizontal" android:id="@id/wbcf_protocol_title_text3_ll" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="16.0dp" android:layout_marginTop="8.0dp" android:layout_marginRight="16.0dp" android:layout_marginBottom="16.0dp">
+                    <View android:layout_gravity="center" android:background="@drawable/wbcf_round" android:layout_width="4.0dp" android:layout_height="4.0dp" />
+                    <TextView android:textSize="@dimen/wbcf_protocol_text_b_size" android:textColor="?wbcfProtocolBTipDetailsColor" android:id="@id/wbcf_protocol_title_text3" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="8.0dp" />
+                </LinearLayout>
+            </LinearLayout>
+        </RelativeLayout>
+        <RelativeLayout android:id="@id/wbcf_protocol_popup_rl" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="4.0dp" android:layout_above="@id/wbcf_protocol_detail_ll_b">
+            <TextView android:textSize="12.0sp" android:textColor="#ffffff" android:gravity="center" android:id="@id/wbcf_protocol_pop_tv" android:background="@drawable/wbcf_round_corner_protocol_pop_bg" android:paddingLeft="16.0dp" android:paddingTop="8.0dp" android:paddingRight="16.0dp" android:paddingBottom="8.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="请勾选授权协议" />
+            <ImageView android:id="@id/wbcf_protocol_pop_iv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="8.0dp" android:src="@mipmap/wbcf_protocol_triangel" android:layout_below="@id/wbcf_protocol_pop_tv" />
+        </RelativeLayout>
+        <RelativeLayout android:id="@id/wbcf_protocol_detail_ll_b" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12.0dp" android:layout_above="@id/wbcf_protocal_btn">
+            <CheckBox android:id="@id/wbcf_protocol_cb_b" android:paddingRight="4.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:button="@null" android:drawableLeft="@drawable/wbcf_checkbox_style_b" android:drawableStart="@drawable/wbcf_checkbox_style_b" />
+            <TextView android:textSize="13.0sp" android:textColor="?wbcfProtocolTextColor" android:id="@id/wbcf_protocol_confirm_b" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_toRightOf="@id/wbcf_protocol_cb_b" android:layout_alignTop="@id/wbcf_protocol_cb_b" android:lineSpacingExtra="3.0dp" />
+        </RelativeLayout>
+        <TextView android:textSize="16.0sp" android:textColor="?wbcfProtocolBtnTextColor" android:gravity="center" android:id="@id/wbcf_protocal_btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="48.0dp" android:layout_alignParentBottom="true" android:layout_centerHorizontal="true" />
+    </RelativeLayout>
+    <ProgressBar android:id="@id/wbcf_auth_loading" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true" />
+</RelativeLayout>

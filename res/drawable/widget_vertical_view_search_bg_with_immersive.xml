@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/widget_actionbar_edit_bg_color_immersive" />
+    <corners android:radius="@dimen/global_radius_full_round_300dp" />
+</shape>

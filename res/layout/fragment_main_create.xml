@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="vertical" android:id="@id/main_create_layout" android:layout_width="match_parent" android:layout_height="match_parent">
+        <ViewStub android:id="@id/top_header_stub" android:layout="@layout/main_create_head_new_vision" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <Space android:layout_width="match_parent" android:layout_height="@dimen/dp_8" />
+        <ViewStub android:id="@id/function_menu_view_stub" android:layout="@layout/main_create_function_menu_view" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <com.kwai.videoeditor.homepage.presenter.FlingFixCoordinatorLayout android:id="@id/fling_fix_CoordinatorLayout" android:layout_width="match_parent" android:layout_height="match_parent">
+            <com.google.android.material.appbar.AppBarLayout android:id="@id/fragment_main_create_appbar" android:background="@null" android:layout_width="match_parent" android:layout_height="wrap_content" app:elevation="0.0dp" app:layout_behavior="com.kwai.videoeditor.homepage.presenter.AppBarLayoutCheckRvBehavior">
+                <com.google.android.material.appbar.CollapsingToolbarLayout android:id="@id/banner_toolbar" android:visibility="visible" android:layout_width="match_parent" android:layout_height="wrap_content" android:animateLayoutChanges="true" app:layout_scrollFlags="scroll|exitUntilCollapsed" app:titleEnabled="false">
+                    <LinearLayout android:orientation="vertical" android:id="@id/ll_banner_view" android:layout_width="match_parent" android:layout_height="wrap_content">
+                        <ViewStub android:id="@id/banner_view_title_stub" android:layout="@layout/main_create_banner_title_view" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" />
+                        <Space android:layout_width="match_parent" android:layout_height="@dimen/dp_8" />
+                        <ViewStub android:id="@id/banner_view_stub" android:layout="@layout/kwai_banner_layout" android:layout_width="match_parent" android:layout_height="wrap_content" />
+                    </LinearLayout>
+                </com.google.android.material.appbar.CollapsingToolbarLayout>
+                <Space android:layout_width="match_parent" android:layout_height="@dimen/dp_14" />
+                <ViewStub android:id="@id/tab_item_stub" android:layout="@layout/main_create_tab_item_view" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            </com.google.android.material.appbar.AppBarLayout>
+            <androidx.viewpager.widget.ViewPager android:id="@id/tab_item_viewpager_layout" android:visibility="visible" android:layout_width="match_parent" android:layout_height="match_parent" app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+        </com.kwai.videoeditor.homepage.presenter.FlingFixCoordinatorLayout>
+    </LinearLayout>
+    <ViewStub android:id="@id/draft_recovery_debug_info_stub" android:layout="@layout/draft_recovery_debug_info" android:layout_width="match_parent" android:layout_height="match_parent" />
+</FrameLayout>

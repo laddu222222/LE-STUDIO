@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge android:layout_width="match_parent" android:layout_height="@dimen/dp_348"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:orientation="vertical" android:background="@drawable/bg_color_pick_white" android:paddingLeft="@dimen/dp_24" android:paddingTop="@dimen/dp_24" android:paddingRight="@dimen/dp_24" android:focusable="true" android:clickable="true" android:clipChildren="false" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_20">
+        <com.color.picker.colorpanel.ColorPanelView android:id="@id/view_color_p_view" android:clipChildren="false" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="@dimen/dp_148" android:layout_marginBottom="@dimen/dp_23_5" />
+        <com.color.picker.colorline.ColorLineBar android:id="@id/view_color_line_bar" android:background="@color/color_base_white_1" android:layout_width="match_parent" android:layout_height="@dimen/dp_19" android:layout_marginBottom="@dimen/dp_22_5" />
+        <com.color.picker.favbar.ColorFavBar android:id="@id/view_color_fav_bar" android:layout_width="match_parent" android:layout_height="@dimen/dp_24" android:layout_marginBottom="@dimen/dp_22" />
+        <FrameLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:layout_marginBottom="@dimen/dp_34">
+            <ImageView android:layout_gravity="center_vertical" android:id="@id/view_done" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_m_8" android:src="@drawable/common_big_size_nav_unfold_black" />
+            <TextView android:textColor="@color/color_base_black_40" android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/subtitle_color_color_wheel" style="@style/font_style_t3_b" />
+        </FrameLayout>
+    </LinearLayout>
+</merge>

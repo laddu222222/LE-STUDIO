@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@drawable/edit_pop_window_top_bar_new" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="@dimen/edit_pop_window_top_bar_height">
+        <LinearLayout android:orientation="horizontal" android:id="@id/speed_reset_container" android:layout_width="wrap_content" android:layout_height="@dimen/dp_40" android:layout_marginStart="@dimen/dp_16">
+            <ImageView android:layout_gravity="center_vertical" android:id="@id/speed_reset" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:src="@drawable/bg_variable_speed_reset_icon_selector" />
+            <TextView android:textSize="@dimen/sp_12" android:textColor="@color/variable_speed_text_selector" android:layout_gravity="center_vertical" android:id="@id/speed_reset_text_view" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/speed_reset" android:layout_marginStart="@dimen/dp_4" />
+        </LinearLayout>
+        <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/tts_speed" />
+        <ImageView android:layout_gravity="end|center" android:id="@id/confirm" android:paddingTop="8.0dp" android:paddingBottom="8.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/pop_editor_ok_bg" android:paddingStart="30.0dp" android:paddingEnd="@dimen/dp_15" />
+    </FrameLayout>
+    <View android:background="@color/edit_pop_window_divide_line_color" android:layout_width="match_parent" android:layout_height="@dimen/editor_pop_window_divide_line_height" />
+    <FrameLayout android:id="@id/speed_adjust_container" android:clipChildren="false" android:layout_width="match_parent" android:layout_height="@dimen/dp_178">
+        <com.kwai.videoeditor.widget.customView.speed.SpeedSeekBar android:id="@id/high_variable_speed_seek_bar" android:focusable="true" android:clickable="true" android:layout_width="match_parent" android:layout_height="@dimen/dp_90" android:layout_marginTop="@dimen/dp_10" app:base_line_height="@dimen/dp_50" app:highlight_marker_height="@dimen/dp_11" app:normal_marker_height="@dimen/dp_6" />
+    </FrameLayout>
+</LinearLayout>

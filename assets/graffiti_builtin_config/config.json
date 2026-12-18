@@ -1,0 +1,158 @@
+{
+  "builtin_list": [
+    {
+      "materialId": "2",
+      "name": "实线",
+      "displayResName": "solid",
+      "brushType": "BrushTypeNormal",
+      "defaultSize": 30,
+      "defaultColor": "#FFFFFF",
+      "pureColorLine": true,
+      "brushPath": "brush/normal",
+      "coverUrl": "cover/img_doodle_solid.webp",
+      "previewCoverUrl": "preview/graffiti_shixian.webp"
+    },
+    {
+      "materialId": "5",
+      "name": "蜡笔",
+      "displayResName": "wax_pen",
+      "brushType": "BrushTypeRandomRotate",
+      "defaultSize": 30,
+      "defaultColor": "#FF683A",
+      "brushPath": "brush/crayon",
+      "coverUrl": "cover/img_doodle_crayon.webp",
+      "previewCoverUrl": "preview/graffiti_labi.webp"
+    },
+    {
+      "materialId": "4",
+      "name": "水彩",
+      "displayResName": "watercolor",
+      "brushType": "BrushTypeWaterColor",
+      "defaultSize": 30,
+      "defaultColor": "#6D7FFF",
+      "brushPath": "brush/shuicai",
+      "coverUrl": "cover/img_doodle_water_color.webp",
+      "previewCoverUrl": "preview/graffiti_shuicaibi.webp"
+    },
+    {
+      "materialId": "3",
+      "name": "黑边涂鸦",
+      "displayResName": "black_stroke",
+      "brushType": "BrushTypeStroke",
+      "defaultSize": 30,
+      "defaultColor": "#FFFFFF",
+      "brushPath": "brush/normal",
+      "coverUrl": "cover/img_doodle_stroke.webp",
+      "previewCoverUrl": "preview/graffiti_heibiantuya.webp"
+    },
+    {
+      "materialId": "1",
+      "name": "荧光线",
+      "displayResName": "fluorescence",
+      "brushType": "BrushTypeGlow",
+      "defaultSize": 30,
+      "defaultColor": "#FF79B5",
+      "pureColorLine": true,
+      "brushPath": "brush/fluorescence",
+      "coverUrl": "cover/img_doodle_fluorescence.webp",
+      "previewCoverUrl": "preview/graffiti_yingguangbi.webp",
+      "isNew": true
+    },
+    {
+      "materialId": "7",
+      "name": "满天星",
+      "displayResName": "babysbreath",
+      "defaultSize": 30,
+      "brushPath": "brush/star",
+      "defaultColor": "#ffffff",
+      "coverUrl": "cover/img_doodle_star.webp",
+      "previewCoverUrl": "preview/graffiti_mosha.webp",
+      "isNew": true
+    },
+    {
+      "materialId": "9",
+      "name": "石膏笔",
+      "displayResName": "oil_paint",
+      "brushType": "BrushTypeOilPaint",
+      "defaultSize": 30,
+      "defaultColor": "#FF79B5",
+      "brushPath": "brush/oil_paint",
+      "coverUrl": "cover/img_doodle_oil_paint.webp",
+      "previewCoverUrl": "preview/graffiti_oil_paint.webp",
+      "isVip": true
+    },
+    {
+      "materialId": "10",
+      "name": "3D笔刷",
+      "displayResName": "brush_3d",
+      "brushType": "BrushTypeNormal",
+      "defaultSize": 30,
+      "defaultColor": "#7768FF",
+      "brushPath": "brush/three_d",
+      "coverUrl": "cover/img_doodle_3d_brush.webp",
+      "previewCoverUrl": "preview/graffiti_3d_brush.webp",
+      "isVip": true
+    },
+    {
+      "materialId": "0",
+      "name": "虚线",
+      "displayResName": "dash",
+      "brushType": "BrushTypeNormal",
+      "defaultSize": 30,
+      "defaultColor": "#FFFFFF",
+      "brushPath": "brush/normal",
+      "coverUrl": "cover/img_doodle_dotted.webp",
+      "previewCoverUrl": "preview/graffiti_xuxian.webp"
+    },
+    {
+      "materialId": "8",
+      "name": "3D实线",
+      "displayResName": "solid_3d",
+      "brushType": "BrushTypeNormal",
+      "defaultSize": 30,
+      "defaultColor": "#FFFFFF",
+      "brushPath": "brush/normal",
+      "coverUrl": "cover/img_doodle_solid_3d.webp",
+      "previewCoverUrl": "preview/graffiti_shixian_3d.webp"
+    },
+    {
+      "materialId": "12",
+      "name": "箭头笔",
+      "displayResName": "arrow_pen",
+      "brushType": "BrushTypeHeadTail",
+      "defaultSize": 30,
+      "defaultColor": "#FFFFFF",
+      "pureColorLine": true,
+      "brushPath": "brush/arrow_pen",
+      "coverUrl": "cover/img_doodle_arrow_pen.webp",
+      "previewCoverUrl": "preview/graffiti_arrow_pen.webp",
+      "isVip": false,
+      "isNew": true
+    },
+    {
+      "materialId": "11",
+      "name": "彩虹笔",
+      "displayResName": "rainbow_pen",
+      "brushType": "BrushTypeRainbow",
+      "defaultSize": 30,
+      "defaultColor": "#FEFDD7",
+      "pureColorLine": true,
+      "brushPath": "brush/rainbow_pen",
+      "coverUrl": "cover/img_doodle_rainbow.webp",
+      "previewCoverUrl": "preview/graffiti_rainbow.webp",
+      "isVip": true,
+      "isNew": true
+    },
+    {
+      "materialId": "6",
+      "name": "自定义文字",
+      "displayResName": "custom_text",
+      "brushType": "BrushTypeWithDirection",
+      "defaultSize": 30,
+      "defaultColor": "#FFE5F3",
+      "brushPath": "brush/normal",
+      "coverUrl": "cover/img_doodle_edit_text.webp",
+      "previewCoverUrl": "preview/graffiti_edit_text.webp"
+    }
+  ]
+}

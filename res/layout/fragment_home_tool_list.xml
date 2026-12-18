@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:id="@id/fragment_home_tool_list" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.kwai.videoeditor.widget.blurview.KyBlurView android:layout_width="match_parent" android:layout_height="match_parent" app:kyBlurRadius="52.0dp" app:kyContentView="@id/main_tab_container" app:kyFallbackColor="#ff0e1217" app:kyFallbackDrawable="@drawable/bg_home_tool_list_blur_fallback" />
+    <View android:id="@id/home_tool_list_top_fade" android:background="@drawable/bg_home_tool_list_top_fade" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <com.kwai.videoeditor.widget.configchange.LinearLayout android:orientation="vertical" android:paddingLeft="@dimen/normal_margin_more_page" android:paddingRight="@dimen/normal_margin_more_page" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingHorizontal="@dimen/normal_margin_more_page" app:config_paddingHorizontal="@dimen/normal_margin_more_page">
+        <FrameLayout android:id="@id/toolbar_home_tool_list" android:layout_width="match_parent" android:layout_height="@dimen/dp_52">
+            <TextView android:textSize="@dimen/sp_12" android:textColor="#ffffffe5" android:gravity="center" android:layout_gravity="end|center" android:id="@id/btn_close_tool_list" android:background="@drawable/bg_round_rect_close_btn" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_32" android:text="@string/all_close" android:includeFontPadding="false" android:fontFamily="sans-serif-medium" />
+        </FrameLayout>
+        <androidx.recyclerview.widget.RecyclerView android:id="@id/rv_tool_list" android:paddingBottom="@dimen/dp_32" android:clipChildren="false" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="0.0dp" android:layout_weight="1.0" />
+    </com.kwai.videoeditor.widget.configchange.LinearLayout>
+</FrameLayout>

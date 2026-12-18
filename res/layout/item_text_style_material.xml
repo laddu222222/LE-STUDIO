@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_width="@dimen/dp_82" android:layout_height="@dimen/dp_42"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.cardview.widget.CardView android:padding="0.0dp" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="@dimen/dp_4_5" android:elevation="0.0dp" app:cardBackgroundColor="#343434" app:cardCornerRadius="@dimen/dp_6" app:cardElevation="0.0dp">
+        <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center" android:id="@id/image_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ky_common_navigation_none" />
+    </androidx.cardview.widget.CardView>
+    <View android:id="@id/border_view" android:background="@drawable/border_icon_1p5" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+</FrameLayout>

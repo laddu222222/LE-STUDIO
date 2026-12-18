@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="new_main_header_height">233.0dp</dimen>
+    <dimen name="new_main_header_height_no_content">417.0dp</dimen>
+    <dimen name="new_main_start_camera_margin_top">28.0dp</dimen>
+    <dimen name="new_main_start_create_btn_margin_top">15.0dp</dimen>
+    <dimen name="new_main_start_create_btn_margin_top_no_content">93.0dp</dimen>
+</resources>

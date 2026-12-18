@@ -1,0 +1,23 @@
+.class public final Laegon/chrome/base/R$raw;
+.super Lgen/_base/_base_java__rjava_resources/srcjar/R$raw;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Laegon/chrome/base/R;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x19
+    name = "raw"
+.end annotation
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Lgen/_base/_base_java__rjava_resources/srcjar/R$raw;-><init>()V
+
+    return-void
+.end method

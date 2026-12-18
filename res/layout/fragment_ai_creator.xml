@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.kwai.videoeditor.tabbar.NestedSRelativeLayoutHost android:gravity="center" android:id="@id/content_view" android:layout_width="wrap_content" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.coordinatorlayout.widget.CoordinatorLayout android:layout_width="match_parent" android:layout_height="match_parent">
+        <com.google.android.material.appbar.AppBarLayout android:id="@id/appbar" android:background="@color/edit_menu_background" android:layout_width="match_parent" android:layout_height="wrap_content" app:elevation="0.0dp" app:layout_behavior="com.kwai.videoeditor.support.albumnew.aiCreator.SnappingAppBarLayoutBehavior">
+            <com.google.android.material.appbar.CollapsingToolbarLayout android:id="@id/view_group_ai_p2p_t2p" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/dp_66" android:animateLayoutChanges="true" app:layout_scrollFlags="scroll|exitUntilCollapsed" app:titleEnabled="false">
+                <FrameLayout android:layout_gravity="center_horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+                    <include android:layout_gravity="center|bottom" android:id="@id/one_row_container" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_12" android:layout_marginRight="@dimen/dp_12" android:layout_marginBottom="@dimen/dp_10" android:alpha="0.0" android:layout_marginHorizontal="@dimen/dp_12" layout="@layout/ai_asset_fold_item" />
+                    <LinearLayout android:layout_gravity="center_horizontal" android:orientation="vertical" android:id="@id/vertical_view_parent" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:layout_marginHorizontal="@dimen/dp_16">
+                        <include android:id="@id/ttp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_10" layout="@layout/ai_asset_ttp_item" />
+                        <include android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_10" layout="@layout/ai_asset_ptp_item" />
+                    </LinearLayout>
+                </FrameLayout>
+            </com.google.android.material.appbar.CollapsingToolbarLayout>
+            <com.google.android.material.tabs.TabLayout android:id="@id/tab_layout" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="@dimen/dp_4" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" app:tabIndicator="@drawable/tab_layout_indicator" app:tabMaxWidth="@dimen/dp_300" app:tabMinWidth="@dimen/dp_10" app:tabMode="fixed" app:tabPaddingEnd="@dimen/dp_6" app:tabPaddingStart="@dimen/dp_6" app:tabPaddingTop="0.0dp" app:tabRippleColor="@android:color/transparent" app:tabTextAppearance="@style/TabberTextAppearance" />
+        </com.google.android.material.appbar.AppBarLayout>
+        <com.kwai.videoeditor.tabbar.NestedScrollableHost android:id="@id/viewpager2_parent" android:layout_width="match_parent" android:layout_height="match_parent" app:layout_behavior="@string/appbar_scrolling_view_behavior">
+            <androidx.viewpager2.widget.ViewPager2 android:id="@id/viewpager2" android:layout_width="match_parent" android:layout_height="match_parent" />
+        </com.kwai.videoeditor.tabbar.NestedScrollableHost>
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+</com.kwai.videoeditor.tabbar.NestedSRelativeLayoutHost>

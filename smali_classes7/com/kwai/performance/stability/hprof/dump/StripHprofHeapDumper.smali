@@ -1,0 +1,99 @@
+.class public Lcom/kwai/performance/stability/hprof/dump/StripHprofHeapDumper;
+.super Loe8;
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 1
+
+    invoke-direct {p0}, Loe8;-><init>()V
+
+    iget-boolean v0, p0, Loe8;->a:Z
+
+    if-eqz v0, :cond_0
+
+    invoke-virtual {p0}, Lcom/kwai/performance/stability/hprof/dump/StripHprofHeapDumper;->initStripDump()V
+
+    :cond_0
+    return-void
+.end method
+
+
+# virtual methods
+.method public a(Ljava/lang/String;)Z
+    .locals 4
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, "dump "
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v1, "StripHprofHeapDumper"
+
+    invoke-static {v1, v0}, Lwie;->d(Ljava/lang/String;Ljava/lang/String;)I
+
+    iget-boolean v0, p0, Loe8;->a:Z
+
+    const/4 v2, 0x0
+
+    if-nez v0, :cond_0
+
+    const-string p1, "dump failed caused by so not loaded!"
+
+    invoke-static {v1, p1}, Lwie;->b(Ljava/lang/String;Ljava/lang/String;)I
+
+    return v2
+
+    :cond_0
+    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v3, 0x15
+
+    if-ge v0, v3, :cond_1
+
+    const-string p1, "dump failed caused by version net permitted!"
+
+    invoke-static {v1, p1}, Lwie;->b(Ljava/lang/String;Ljava/lang/String;)I
+
+    return v2
+
+    :cond_1
+    :try_start_0
+    invoke-virtual {p0, p1}, Lcom/kwai/performance/stability/hprof/dump/StripHprofHeapDumper;->hprofName(Ljava/lang/String;)V
+
+    invoke-static {p1}, Landroid/os/Debug;->dumpHprofData(Ljava/lang/String;)V
+
+    invoke-virtual {p0}, Lcom/kwai/performance/stability/hprof/dump/StripHprofHeapDumper;->isStripSuccess()Z
+
+    move-result v2
+    :try_end_0
+    .catch Ljava/io/IOException; {:try_start_0 .. :try_end_0} :catch_0
+
+    goto :goto_0
+
+    :catch_0
+    move-exception p1
+
+    invoke-virtual {p1}, Ljava/io/IOException;->printStackTrace()V
+
+    :goto_0
+    return v2
+.end method
+
+.method public native hprofName(Ljava/lang/String;)V
+.end method
+
+.method public native initStripDump()V
+.end method
+
+.method public native isStripSuccess()Z
+.end method

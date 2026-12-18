@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat android:orientation="horizontal" android:id="@id/root_view" android:layout_width="wrap_content" android:layout_height="@dimen/top_label_height"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="@dimen/corner_label_text_size" android:textColor="@color/white" android:ellipsize="end" android:gravity="center_vertical" android:id="@id/label_view" android:layout_width="wrap_content" android:layout_height="@dimen/top_label_height" android:includeFontPadding="false" android:drawablePadding="@dimen/dp_2" />
+</androidx.appcompat.widget.LinearLayoutCompat>

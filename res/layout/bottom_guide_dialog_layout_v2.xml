@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_horizontal" android:layout_gravity="center" android:orientation="vertical" android:id="@id/bottom_guide_dialog_layout_id" android:paddingTop="@dimen/dp_24" android:paddingBottom="@dimen/dp_16" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/iv_icon" android:layout_width="@dimen/dp_64" android:layout_height="@dimen/dp_64" android:layout_marginTop="@dimen/dp_8" android:layout_marginBottom="@dimen/dp_8" android:layout_marginVertical="@dimen/dp_8" />
+    <TextView android:textSize="@dimen/sp_15" android:textStyle="bold" android:textColor="@color/ky_cs_common_text_white_1" android:ellipsize="end" android:gravity="center" android:id="@id/tv_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_67_5" android:layout_marginTop="@dimen/dp_8" android:layout_marginRight="@dimen/dp_67_5" android:maxLines="2" android:lineSpacingExtra="@dimen/sp_2" android:layout_marginHorizontal="@dimen/dp_67_5" />
+    <TextView android:textSize="@dimen/sp_13" android:textColor="@color/ky_cs_common_text_white_3" android:ellipsize="end" android:gravity="center" android:id="@id/tv_sub_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_53_5" android:layout_marginTop="@dimen/dp_8" android:layout_marginRight="@dimen/dp_53_5" android:maxLines="3" android:lineSpacingExtra="@dimen/sp_2" android:layout_marginHorizontal="@dimen/dp_53_5" />
+    <FrameLayout android:id="@id/btn_container" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <include android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_24" layout="@layout/dialog_double_button_layout" />
+        <include layout="@layout/dialog_single_button_layout_v2" />
+    </FrameLayout>
+</LinearLayout>

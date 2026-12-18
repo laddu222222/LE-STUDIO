@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:layout_gravity="bottom" android:orientation="vertical" android:background="@drawable/bottom_dialog_bg_dark_20" android:paddingBottom="@dimen/dp_16" android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/BottomDialog"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.appcompat.widget.LinearLayoutCompat android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:id="@id/dialog_title" android:background="@color/transparent" android:layout_width="match_parent" android:layout_height="@dimen/dp_48" android:text="@string/delete_tip_desc" style="@style/main_fragment_dialog_title" />
+        <View android:background="@color/color_white_10" android:layout_width="match_parent" android:layout_height="1.0px" />
+        <TextView android:textColor="@color/main_dialog_cancel_color" android:id="@id/tv_dialog_item_1" android:background="@color/transparent" android:layout_width="wrap_content" android:layout_height="@dimen/dp_56" android:text="@string/delete_after_upload" android:drawablePadding="@dimen/dp_4" android:drawableStart="@drawable/ky_common_mainpage_cloud_white" style="@style/main_fragment_dialog_item" />
+        <View android:id="@id/tv_dialog_item_2_diver" android:background="@color/color_white_10" android:layout_width="match_parent" android:layout_height="1.0px" />
+        <TextView android:textColor="@color/main_dialog_confirm_color" android:id="@id/tv_dialog_item_2" android:background="@color/transparent" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:text="@string/delete_directly" style="@style/main_fragment_dialog_item" />
+    </androidx.appcompat.widget.LinearLayoutCompat>
+    <View android:background="#ff1c1c1c" android:layout_width="match_parent" android:layout_height="@dimen/dp_8" />
+    <TextView android:textColor="@color/main_dialog_cancel_color" android:id="@id/dialog_delete_cancel" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:text="@string/music_cancel" style="@style/main_fragment_dialog_item" />
+</LinearLayout>

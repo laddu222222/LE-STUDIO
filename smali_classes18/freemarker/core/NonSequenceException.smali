@@ -1,0 +1,115 @@
+.class public Lfreemarker/core/NonSequenceException;
+.super Lfreemarker/core/UnexpectedTypeException;
+
+
+# static fields
+.field public static final EXPECTED_TYPES:[Ljava/lang/Class;
+
+
+# direct methods
+.method public static constructor <clinit>()V
+    .locals 3
+
+    const/4 v0, 0x1
+
+    new-array v0, v0, [Ljava/lang/Class;
+
+    const/4 v1, 0x0
+
+    const-class v2, Lfreemarker/template/z;
+
+    aput-object v2, v0, v1
+
+    sput-object v0, Lfreemarker/core/NonSequenceException;->EXPECTED_TYPES:[Ljava/lang/Class;
+
+    return-void
+.end method
+
+.method public constructor <init>(Lfreemarker/core/Environment;)V
+    .locals 1
+
+    const-string v0, "Expecting sequence value here"
+
+    invoke-direct {p0, p1, v0}, Lfreemarker/core/UnexpectedTypeException;-><init>(Lfreemarker/core/Environment;Ljava/lang/String;)V
+
+    return-void
+.end method
+
+.method public constructor <init>(Lfreemarker/core/Environment;Lbuq;)V
+    .locals 0
+
+    invoke-direct {p0, p1, p2}, Lfreemarker/core/UnexpectedTypeException;-><init>(Lfreemarker/core/Environment;Lbuq;)V
+
+    return-void
+.end method
+
+.method public constructor <init>(Lfreemarker/core/j4;Lb2n;Lfreemarker/core/Environment;)V
+    .locals 1
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Lfreemarker/core/InvalidReferenceException;
+        }
+    .end annotation
+
+    sget-object v0, Lrg3;->a:[Ljava/lang/Object;
+
+    invoke-direct {p0, p1, p2, v0, p3}, Lfreemarker/core/NonSequenceException;-><init>(Lfreemarker/core/j4;Lb2n;[Ljava/lang/Object;Lfreemarker/core/Environment;)V
+
+    return-void
+.end method
+
+.method public constructor <init>(Lfreemarker/core/j4;Lb2n;Ljava/lang/String;Lfreemarker/core/Environment;)V
+    .locals 2
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Lfreemarker/core/InvalidReferenceException;
+        }
+    .end annotation
+
+    const/4 v0, 0x1
+
+    new-array v0, v0, [Ljava/lang/Object;
+
+    const/4 v1, 0x0
+
+    aput-object p3, v0, v1
+
+    invoke-direct {p0, p1, p2, v0, p4}, Lfreemarker/core/NonSequenceException;-><init>(Lfreemarker/core/j4;Lb2n;[Ljava/lang/Object;Lfreemarker/core/Environment;)V
+
+    return-void
+.end method
+
+.method public constructor <init>(Lfreemarker/core/j4;Lb2n;[Ljava/lang/Object;Lfreemarker/core/Environment;)V
+    .locals 7
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Lfreemarker/core/InvalidReferenceException;
+        }
+    .end annotation
+
+    sget-object v4, Lfreemarker/core/NonSequenceException;->EXPECTED_TYPES:[Ljava/lang/Class;
+
+    const-string v3, "sequence"
+
+    move-object v0, p0
+
+    move-object v1, p1
+
+    move-object v2, p2
+
+    move-object v5, p3
+
+    move-object v6, p4
+
+    invoke-direct/range {v0 .. v6}, Lfreemarker/core/UnexpectedTypeException;-><init>(Lfreemarker/core/j4;Lb2n;Ljava/lang/String;[Ljava/lang/Class;[Ljava/lang/Object;Lfreemarker/core/Environment;)V
+
+    return-void
+.end method
+
+.method public constructor <init>(Ljava/lang/String;Lfreemarker/core/Environment;)V
+    .locals 0
+
+    invoke-direct {p0, p2, p1}, Lfreemarker/core/UnexpectedTypeException;-><init>(Lfreemarker/core/Environment;Ljava/lang/String;)V
+
+    return-void
+.end method

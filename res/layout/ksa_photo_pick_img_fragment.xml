@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:background="@color/ksa_color_background" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.recyclerview.widget.RecyclerView android:id="@id/album_view_list" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:id="@id/no_file_layout" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent">
+        <ImageView android:layout_gravity="center_horizontal" android:id="@id/no_file_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="188.0dp" android:src="@drawable/ky_common_emptygraph_nophoto" />
+        <TextView android:textSize="@dimen/ksa_text_size_14_dp" android:textColor="@color/ksa_empty_desc" android:id="@id/no_file_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/ksa_dimen_12dp" android:text="@string/ksalbum_no_image_found" />
+    </LinearLayout>
+</RelativeLayout>

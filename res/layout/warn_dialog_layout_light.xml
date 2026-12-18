@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:background="@drawable/pop_dialog_round_bg_light" android:clipChildren="true" android:clipToPadding="true" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_48" android:layout_marginRight="@dimen/dp_48" android:layout_marginHorizontal="@dimen/dp_48"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView android:layout_width="@dimen/dp_60" android:layout_height="@dimen/dp_60" android:layout_marginTop="@dimen/dp_24" android:src="@drawable/ky_common_popupimage_alert" />
+    <TextView android:textSize="@dimen/sp_15" android:textStyle="bold" android:textColor="@color/black90" android:gravity="center" android:id="@id/tv_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_18" android:text="@string/text_size_exceed_title" android:lineHeight="@dimen/sp_23" />
+    <TextView android:textSize="@dimen/sp_13" android:textColor="@color/black40" android:gravity="center" android:id="@id/tv_sub_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:lineHeight="@dimen/sp_20" />
+    <View android:background="@color/black06" android:layout_width="match_parent" android:layout_height="@dimen/dp_1" android:layout_marginTop="@dimen/dp_24" />
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="@dimen/dp_48">
+        <TextView android:textSize="@dimen/sp_15" android:textColor="@color/black50" android:gravity="center" android:id="@id/tv_left_btn" android:focusable="true" android:clickable="true" android:layout_width="0.0dp" android:layout_height="match_parent" android:text="@string/back_to_modify" android:layout_weight="1.0" />
+        <View android:background="@color/black06" android:layout_width="1.0dp" android:layout_height="match_parent" />
+        <TextView android:textSize="@dimen/sp_15" android:textColor="@color/black90" android:gravity="center" android:id="@id/tv_right_btn" android:focusable="true" android:clickable="true" android:layout_width="0.0dp" android:layout_height="match_parent" android:text="@string/continue_generate" android:layout_weight="1.0" />
+    </LinearLayout>
+</LinearLayout>

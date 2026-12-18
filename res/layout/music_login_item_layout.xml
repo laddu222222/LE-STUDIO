@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/login_item_layout" android:background="@color/edit_menu_background" android:layout_width="match_parent" android:layout_height="198.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:gravity="center" android:id="@id/login_btn" android:background="@drawable/drawable_nextstep_bg_selector" android:layout_width="match_parent" android:layout_height="52.0dp" android:layout_marginTop="@dimen/dp_10" android:layout_marginStart="@dimen/dp_56" android:layout_marginEnd="@dimen/dp_56">
+        <ImageView android:id="@id/icon_kuaishou" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/icon_kuaishou_log_in" />
+        <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:gravity="center" android:id="@id/login_btn_textview" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/login_by_kwai" android:layout_marginStart="@dimen/dp_4" android:layout_toEndOf="@id/icon_kuaishou" />
+    </RelativeLayout>
+    <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_16" android:layout_marginTop="@dimen/dp_24" android:layout_marginRight="@dimen/dp_16">
+        <ImageView android:layout_gravity="center_vertical" android:id="@id/checkbox" android:background="@android:color/transparent" android:layout_width="20.0dp" android:layout_height="20.0dp" android:src="@drawable/icon_select_item_gery" />
+        <TextView android:textSize="@dimen/dp_13" android:textColor="#80ffffff" android:layout_gravity="center_vertical" android:id="@id/checkbox_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:layout_marginStart="@dimen/dp_4" />
+    </LinearLayout>
+</LinearLayout>

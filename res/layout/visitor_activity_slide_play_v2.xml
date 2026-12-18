@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:background="@color/black" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.kwai.videoeditor.vega.visitor.view.VSlidePlayViewV2 android:id="@id/slide_play_view" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <include android:id="@id/slide_play_error_view" android:visibility="gone" layout="@layout/slide_play_item_error" />
+    <LinearLayout android:orientation="horizontal" android:id="@id/title_ll" android:background="@drawable/slide_play_top_bg" android:layout_width="match_parent" android:layout_height="@dimen/dp_120">
+        <ImageView android:id="@id/btn_close" android:padding="@dimen/dp_5" android:layout_width="@dimen/dp_34" android:layout_height="@dimen/dp_34" android:layout_marginLeft="@dimen/dp_11" android:layout_marginRight="@dimen/dp_11" android:src="@drawable/ky_common_navigation_back" />
+    </LinearLayout>
+</FrameLayout>

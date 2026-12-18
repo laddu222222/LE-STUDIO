@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:id="@id/root_view" android:clipChildren="false" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <TextView android:textSize="@dimen/dp_12" android:textStyle="bold" android:textColor="@color/white40" android:gravity="center" android:id="@id/tab_text" android:tag="tabName" android:focusable="true" android:visibility="visible" android:layout_width="wrap_content" android:layout_height="wrap_content" android:singleLine="true" android:layout_centerInParent="true" />
+    <FrameLayout android:clipChildren="false" android:clipToPadding="false" android:layout_width="0.0dp" android:layout_height="0.0dp" android:layout_alignTop="@id/tab_text" android:layout_alignEnd="@id/tab_text">
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/tab_vip_tag" android:visibility="gone" android:clipChildren="false" android:clipToPadding="false" android:layout_width="@dimen/dp_22" android:layout_height="@dimen/dp_12" android:layout_marginLeft="-7.0dp" android:layout_marginTop="-10.0dp" app:srcCompat="@drawable/ky_common_vip_lable_half_fillet_h14" />
+    </FrameLayout>
+</RelativeLayout>

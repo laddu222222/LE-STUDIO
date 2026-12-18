@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.appcompat.widget.AppCompatImageView android:id="@id/err_iv" android:layout_width="@dimen/dp_96" android:layout_height="@dimen/dp_96" android:src="@drawable/ky_editor_publish_network_wu" />
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_18" android:textColor="@color/ky_color_base_black_2" android:gravity="center" android:id="@id/err_tips_tv" android:layout_width="wrap_content" android:layout_height="@dimen/dp_65" android:text="@string/tip_network_error_retry" />
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_13" android:textColor="@color/ky_color_base_black_2" android:gravity="center" android:layout_gravity="center" android:id="@id/no_net_retry_btn" android:background="@drawable/bg_export_part_visibility_retry" android:layout_width="@dimen/dp_112" android:layout_height="@dimen/dp_40" android:text="@string/str_click_to_retry" />
+</LinearLayout>

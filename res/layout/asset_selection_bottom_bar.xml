@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@drawable/bg_asset_selection_bottom" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_52">
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/dp_12" android:textColor="@color/white90" android:gravity="center_vertical" android:id="@id/spark_game_highlight_button" android:layout_width="wrap_content" android:layout_height="@dimen/dp_24" android:layout_marginRight="@dimen/dp_6" android:text="@string/str_edit_highlights" android:layout_toLeftOf="@id/spark_game_highlight_intro_button" android:layout_centerVertical="true" />
+        <ImageView android:id="@id/spark_game_highlight_intro_button" android:layout_width="@dimen/dp_16" android:layout_height="match_parent" android:layout_marginRight="@dimen/dp_16" android:src="@drawable/record_introduce" android:layout_alignParentRight="true" android:layout_centerVertical="true" />
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/dp_12" android:textColor="@color/white90" android:id="@id/pip_settings" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="@dimen/dp_16" android:layout_marginRight="@dimen/dp_6" android:text="@string/pip_settings" android:layout_toLeftOf="@id/group_mode_button" android:layout_centerVertical="true" />
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/dp_12" android:textColor="@color/white90" android:gravity="center" android:id="@id/group_mode_button" android:layout_width="wrap_content" android:layout_height="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:text="@string/str_merge_segments" android:layout_alignParentRight="true" android:layout_centerVertical="true" />
+    </RelativeLayout>
+    <HorizontalScrollView android:orientation="horizontal" android:scrollbars="none" android:layout_width="match_parent" android:layout_height="@dimen/dp_138" android:fillViewport="true">
+        <RelativeLayout android:descendantFocusability="blocksDescendants" android:layout_width="wrap_content" android:layout_height="match_parent">
+            <androidx.constraintlayout.widget.ConstraintLayout android:id="@id/spark_film_head_entry_view" android:visibility="gone" android:layout_width="@dimen/dp_68" android:layout_height="@dimen/dp_138" android:layout_marginStart="@dimen/dp_12">
+                <FrameLayout android:id="@id/spark_edit_film_head_btn" android:layout_width="@dimen/dp_66" android:layout_height="@dimen/dp_66" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+                    <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/film_head_cover" android:layout_width="match_parent" android:layout_height="match_parent" android:foreground="@drawable/bg_spark_film_head_entry_foreground" app:placeholderImage="@drawable/bg_spark_film_head_entry" app:roundedCornerRadius="@dimen/dp_6" />
+                    <ImageView android:layout_gravity="center" android:id="@id/film_head_cover_top_view" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ic_film_head_add" />
+                </FrameLayout>
+                <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_16" android:text="@string/str_battle_report_title" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/spark_edit_film_head_btn" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+            <androidx.recyclerview.widget.RecyclerView android:id="@id/asset_list" android:layout_width="wrap_content" android:layout_height="@dimen/dp_138" android:layout_toRightOf="@id/spark_film_head_entry_view" android:layout_marginEnd="@dimen/dp_12" />
+        </RelativeLayout>
+    </HorizontalScrollView>
+    <LinearLayout android:gravity="center" android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="@dimen/dp_19" android:layout_marginTop="@dimen/dp_19">
+        <TextView android:textSize="@dimen/sp_13" android:textColor="#ff666666" android:gravity="center" android:id="@id/spark_lock_info_tips_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/spark_lock_video_info_tips" />
+        <ImageView android:id="@id/asset_lock_info" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/icon_question_mark" />
+    </LinearLayout>
+    <LinearLayout android:gravity="center" android:layout_gravity="center_horizontal" android:id="@id/lock_off_all_container" android:background="@drawable/bg_lock_off_disable" android:layout_width="@dimen/dp_158" android:layout_height="@dimen/dp_44" android:layout_marginTop="@dimen/dp_25" android:layout_marginBottom="@dimen/dp_32">
+        <ImageView android:id="@id/lock_off_all_iv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/icon_lock_down_all" />
+        <TextView android:textSize="@dimen/sp_15" android:textColor="@color/text_lock_off_all" android:gravity="center" android:id="@id/lock_off_all_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/spark_lock_all" android:layout_marginStart="@dimen/dp_4" android:layout_marginEnd="@dimen/dp_4" />
+    </LinearLayout>
+</LinearLayout>

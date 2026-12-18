@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:id="@id/editor_subtitle_aigc_panel" android:focusable="true" android:clickable="true" android:clipChildren="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/dp_356" android:layout_alignParentBottom="true"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:id="@id/activity_editor_subtitle_ai_panel" android:background="@drawable/editor_text_panel_top_bg" android:focusable="true" android:clickable="true" android:layout_width="match_parent" android:layout_height="@dimen/dp_440">
+        <com.kwai.videoeditor.widget.standard.header.AigcTextTabHeader android:id="@id/aigc_tab_header" android:layout_width="match_parent" android:layout_height="@dimen/edit_pop_window_top_bar_height" style="@style/white_tab_style" />
+        <include android:id="@id/subtitle_seperate_line" android:layout_width="match_parent" android:layout_height="@dimen/editor_pop_window_divide_line_height" android:layout_below="@id/aigc_tab_header" layout="@layout/editor_pop_window_divider_layout" />
+        <LinearLayout android:orientation="vertical" android:id="@id/text_library_layout" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_below="@id/subtitle_seperate_line">
+            <include android:id="@id/subtitle_input_layout" layout="@layout/input_text_layout" />
+            <include android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/editor_subtitle_text_library_container" />
+        </LinearLayout>
+        <FrameLayout android:id="@id/text_aigc_layout" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_below="@id/subtitle_seperate_line">
+            <include android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/editor_subtitle_aigc_layout" />
+        </FrameLayout>
+    </RelativeLayout>
+    <include android:visibility="gone" android:layout_width="match_parent" android:layout_height="535.0dp" layout="@layout/editor_subtitle_aigc_result_layout" />
+    <include android:id="@id/activity_editor_subtitle_full_panel" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/editor_subtitle_aigc_result_rewrite_layout" />
+    <include android:id="@id/activity_editor_subtitle_tts_panel" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/editor_subtitle_aigc_tts_layout" />
+</RelativeLayout>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.kwai.videoeditor.vega.videoplayer.KwaiVideoPlayerView android:gravity="center" android:id="@id/player_view" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <FrameLayout android:gravity="center" android:id="@id/player_container" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center" android:id="@id/mv_cover_fullscreen" android:layout_width="match_parent" android:layout_height="match_parent" app:actualImageScaleType="fitCenter" />
+    <com.kwai.videoeditor.vega.slideplay.LikeLottiePanel android:id="@id/like_lottie" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <com.kwai.videoeditor.vega.slideplay.SlidePlayItemGesture android:id="@id/slide_play_item_container" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <ImageView android:layout_gravity="center" android:id="@id/btn_video_play" android:visibility="gone" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_36" android:src="@drawable/ic_fullscreen_play" />
+    <include android:id="@id/slide_play_error_view" android:visibility="gone" layout="@layout/slide_play_item_error" />
+</com.kwai.videoeditor.vega.videoplayer.KwaiVideoPlayerView>

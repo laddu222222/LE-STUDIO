@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:id="@id/kanas_debug_layout_page_info" android:background="#e79c9c9c" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="80.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="10.0sp" android:textColor="@android:color/white" android:id="@id/kanas_debug_tv_page_info" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxWidth="300.0dp" android:lineSpacingExtra="4.0dp" />
+    <TextView android:textSize="10.0sp" android:textColor="@android:color/white" android:gravity="center" android:id="@id/kanas_debug_tv_copy_page_info" android:paddingLeft="10.0dp" android:paddingRight="10.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="复制" android:layout_toRightOf="@id/kanas_debug_tv_page_info" />
+</RelativeLayout>

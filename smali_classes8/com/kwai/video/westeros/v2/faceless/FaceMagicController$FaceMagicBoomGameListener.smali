@@ -1,0 +1,21 @@
+.class public interface abstract Lcom/kwai/video/westeros/v2/faceless/FaceMagicController$FaceMagicBoomGameListener;
+.super Ljava/lang/Object;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lcom/kwai/video/westeros/v2/faceless/FaceMagicController;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x609
+    name = "FaceMagicBoomGameListener"
+.end annotation
+
+
+# virtual methods
+.method public abstract onReceivedBoomGameInfo(Ljava/lang/String;)V
+.end method
+
+.method public abstract onReceivedBoomGameInfoWithBitmap(Ljava/lang/String;Landroid/graphics/Bitmap;)V
+.end method

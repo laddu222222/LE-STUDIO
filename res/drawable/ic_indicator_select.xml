@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <layer-list>
+            <item android:height="2.0dp" android:width="14.0dp" android:bottom="4.0dp">
+                <shape android:shape="rectangle">
+                    <corners android:radius="2.0dp" />
+                    <solid android:color="#e9e9e9" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item>
+        <layer-list>
+            <item android:height="2.0dp" android:width="14.0dp" android:bottom="4.0dp">
+                <shape android:shape="rectangle">
+                    <corners android:radius="2.0dp" />
+                    <solid android:color="@color/transparent" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</selector>

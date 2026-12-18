@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:id="@id/root_view" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="@dimen/dp_8"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:fresco="http://schemas.android.com/apk/res-auto">
+    <com.kwai.moved.impls.widget.KsAlbumScaleLayout android:background="@drawable/bg_black_2_50_r6" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_76" android:layout_margin="@dimen/dp_4" fresco:scaleRoundCorner="@dimen/dp_6">
+        <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/img_cover" android:layout_width="match_parent" android:layout_height="match_parent" fresco:failureImage="@drawable/item_image_error" />
+        <ImageView android:id="@id/img_icon" android:visibility="gone" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" android:layout_marginTop="@dimen/dp_16" android:layout_marginStart="@dimen/dp_16" />
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_10" android:textColor="@color/ky_cs_common_text_white" android:gravity="center" android:layout_gravity="center|bottom" android:id="@id/style_name" android:background="@color/ky_cs_common_background_white_a8" android:layout_width="match_parent" android:layout_height="@dimen/dp_20" android:lineHeight="@dimen/sp_12" />
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/image_vip_label" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" fresco:srcCompat="@drawable/ky_common_vip_label_h13" />
+        <ImageView android:id="@id/vip_label_gold" android:visibility="gone" android:layout_width="@dimen/dp_14" android:layout_height="@dimen/dp_14" android:layout_margin="@dimen/vip_diamond_label_margin" fresco:layout_constraintStart_toStartOf="parent" fresco:layout_constraintTop_toTopOf="parent" fresco:srcCompat="@drawable/ky_common_vip_diamond_14" />
+    </com.kwai.moved.impls.widget.KsAlbumScaleLayout>
+    <View android:layout_gravity="center" android:id="@id/border_view" android:background="@drawable/border_material" android:layout_width="@dimen/dp_64" android:layout_height="@dimen/dp_84" />
+</FrameLayout>

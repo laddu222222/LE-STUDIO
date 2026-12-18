@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_gravity="center" android:padding="@dimen/dimen_3dp" android:layout_width="@dimen/dp_74" android:layout_height="@dimen/dp_74" android:layout_margin="@dimen/dp_7"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.yxcorp.gifshow.widget.cdn.KwaiLottieAnimationView android:id="@id/img_cover_lottie" android:layout_width="@dimen/dp_74" android:layout_height="@dimen/dp_74" app:lottie_autoPlay="true" app:lottie_loop="true" app:token="@string/ky_editor_lottie_ai_sticker" />
+    <androidx.appcompat.widget.AppCompatImageView android:layout_width="wrap_content" android:layout_height="wrap_content" app:srcCompat="@drawable/ky_common_vip_limit_h13" />
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_10" android:textColor="@color/white" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_14" android:text="@string/all_ai_create" android:layout_alignParentBottom="true" android:layout_centerHorizontal="true" app:lineHeight="@dimen/sp_12" />
+</RelativeLayout>

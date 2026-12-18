@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_width="wrap_content" android:layout_height="match_parent"
+  xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_13" android:textColor="@color/video_filter_list_label_btn_text_new" android:gravity="center" android:id="@id/label_text" android:tag="tabName" android:layout_width="wrap_content" android:layout_height="wrap_content" android:singleLine="true" android:includeFontPadding="false" android:layout_centerInParent="true" android:fontFamily="sans-serif" android:paddingEnd="4.0dp" />
+    <View android:id="@id/red_dot" android:background="@drawable/red_dot" android:layout_width="6.0dp" android:layout_height="6.0dp" android:layout_toRightOf="@id/label_text" android:layout_alignTop="@id/label_text" />
+    <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/label_image" android:visibility="gone" android:layout_width="@dimen/dp_60" android:layout_height="@dimen/dp_24" android:layout_centerInParent="true" app:actualImageScaleType="fitCenter" />
+</RelativeLayout>

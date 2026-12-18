@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <ViewSwitcher android:id="@id/translate_icon_switcher" android:layout_width="@dimen/dp_14" android:layout_height="@dimen/dp_14" android:inAnimation="@anim/scale_in_fast" android:outAnimation="@anim/scale_out_fast">
+        <ImageView android:id="@id/translated_icon_view" android:layout_width="@dimen/dp_14" android:layout_height="@dimen/dp_14" android:src="@drawable/translated_text_icon" />
+        <ProgressBar android:id="@id/translate_loading_icon_view" android:layout_width="@dimen/dp_14" android:layout_height="@dimen/dp_14" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/icon_dialog_loading_animate" android:indeterminateBehavior="repeat" />
+    </ViewSwitcher>
+    <com.kwai.videoeditor.widget.WatchFocusEditText android:theme="@style/MainThemeEditText" android:textSize="@dimen/sp_13" android:textColor="@color/batch_edit_text_color" android:textColorHint="@color/white20" android:id="@id/translated_edit_text_view" android:background="@null" android:paddingBottom="@dimen/dp_7" android:focusable="true" android:focusableInTouchMode="true" android:layout_width="match_parent" android:layout_height="match_parent" android:includeFontPadding="false" android:lineSpacingExtra="@dimen/sp_1" />
+</merge>

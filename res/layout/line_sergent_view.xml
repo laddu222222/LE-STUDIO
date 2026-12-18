@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:clipChildren="false" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <FrameLayout android:layout_gravity="bottom" android:id="@id/tag_btn" android:visibility="gone" android:clipChildren="false" android:layout_width="wrap_content" android:layout_height="wrap_content">
+        <com.kwai.videoeditor.widget.customView.axis.refactor.ThumbnailTagView android:id="@id/tag_btn_parent_item" android:background="@drawable/tag_bg_effect" android:layout_width="@dimen/axis_view_line_tag_width" android:layout_height="@dimen/axis_view_line_tag_height" android:layout_marginBottom="4.0dp" />
+    </FrameLayout>
+    <View android:layout_gravity="bottom" android:id="@id/bg_view" android:layout_width="match_parent" android:layout_height="1.0dp" android:layout_marginBottom="2.0dp" />
+</FrameLayout>

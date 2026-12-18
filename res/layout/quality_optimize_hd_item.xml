@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.kwai.videoeditor.widget.SquareRelativeLayout android:background="@drawable/bg_hd_item" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginLeft="@dimen/dp_6" android:layout_marginRight="@dimen/dp_6" android:layout_marginHorizontal="@dimen/dp_6"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <FrameLayout android:id="@id/fl_container" android:background="@drawable/bg_hd_content" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="@dimen/dp_4">
+        <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/ll_tv_container" android:layout_width="match_parent" android:layout_height="match_parent">
+            <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_12" android:textColor="@drawable/text_color_hd_item" android:id="@id/tv_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/high_definition" android:fontFamily="PingFangSC" />
+            <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_12" android:textColor="@drawable/text_color_hd_item" android:id="@id/tv_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_4" android:text="720P" android:fontFamily="DINAlternate" />
+        </LinearLayout>
+        <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center" android:id="@id/image_icon" android:visibility="gone" android:layout_width="@dimen/dp_28" android:layout_height="@dimen/dp_28" app:srcCompat="@drawable/stabilization_clear" />
+    </FrameLayout>
+</com.kwai.videoeditor.widget.SquareRelativeLayout>

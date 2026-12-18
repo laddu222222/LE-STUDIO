@@ -1,0 +1,35 @@
+{
+  "result": 1,
+  "pullId": "2563",
+  "data": [{
+    "id": 1145348,
+    "name": "AI文案",
+    "iconUrl": null,
+    "type": "6"
+  }, {
+    "id": 2561,
+    "name": "模板",
+    "iconUrl": null,
+    "type": "1"
+  }, {
+    "id": 2563,
+    "name": "花字",
+    "iconUrl": null,
+    "type": "3"
+  }, {
+    "id": 1751107,
+    "name": "字体",
+    "iconUrl": null,
+    "type": "7"
+  }, {
+    "id": 2562,
+    "name": "样式",
+    "iconUrl": null,
+    "type": "2"
+  }, {
+    "id": 2564,
+    "name": "动画",
+    "iconUrl": null,
+    "type": "4"
+  }]
+}

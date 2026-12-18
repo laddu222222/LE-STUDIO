@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <rotate android:fromDegrees="180.0" android:toDegrees="90.0" android:pivotX="50.0%" android:pivotY="50.0%">
+            <bitmap android:src="@drawable/ky_common_edit_fold" android:tint="#909090" />
+        </rotate>
+    </item>
+    <item>
+        <bitmap android:src="@drawable/ky_common_edit_fold" android:tint="#909090" />
+    </item>
+</selector>

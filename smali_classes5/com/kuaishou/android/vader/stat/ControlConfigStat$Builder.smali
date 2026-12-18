@@ -1,0 +1,37 @@
+.class public abstract Lcom/kuaishou/android/vader/stat/ControlConfigStat$Builder;
+.super Ljava/lang/Object;
+
+
+# annotations
+.annotation build Lcom/google/auto/value/AutoValue$Builder;
+.end annotation
+
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lcom/kuaishou/android/vader/stat/ControlConfigStat;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x409
+    name = "Builder"
+.end annotation
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public abstract build()Lcom/kuaishou/android/vader/stat/ControlConfigStat;
+.end method
+
+.method public abstract config(Ljava/lang/String;)Lcom/kuaishou/android/vader/stat/ControlConfigStat$Builder;
+.end method
+
+.method public abstract droppedLogCount(I)Lcom/kuaishou/android/vader/stat/ControlConfigStat$Builder;
+.end method

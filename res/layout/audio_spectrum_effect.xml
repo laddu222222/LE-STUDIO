@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_gravity="bottom" android:id="@id/subtitle_animation_layout" android:background="@drawable/dialog_header_bg" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="vertical" android:id="@id/content" android:clipChildren="false" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="match_parent">
+        <com.kwai.videoeditor.widget.standard.KYPageSlidingTabStrip android:id="@id/tab_layout" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_36" android:layout_marginTop="@dimen/dp_4" android:layout_marginBottom="@dimen/dp_0" android:layout_marginStart="@dimen/dp_6" style="@style/red_tab_style" />
+        <androidx.viewpager2.widget.ViewPager2 android:id="@id/animation_view_pager" android:layout_width="match_parent" android:layout_height="@dimen/editor_pop_window_below_player" android:layout_marginTop="44.0dp" />
+    </LinearLayout>
+    <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="44.0dp">
+        <TextView android:textSize="15.0dp" android:textColor="@color/white90" android:id="@id/title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/audio_effect" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintLeft_toLeftOf="parent" app:layout_constraintRight_toRightOf="parent" app:layout_constraintTop_toTopOf="parent" />
+        <ImageView android:id="@id/guide" android:layout_width="18.0dp" android:layout_height="18.0dp" android:layout_marginLeft="@dimen/dp_16" android:src="@drawable/mask_clear2" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintLeft_toLeftOf="parent" app:layout_constraintTop_toTopOf="parent" />
+        <ImageView android:id="@id/close" android:layout_width="20.0dp" android:layout_height="20.0dp" android:layout_marginRight="@dimen/dp_16" android:src="@drawable/pop_editor_ok_bg" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintRight_toRightOf="parent" app:layout_constraintTop_toTopOf="parent" />
+        <View android:background="@color/white06" android:layout_width="match_parent" android:layout_height="0.5dp" app:layout_constraintBottom_toBottomOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+    <FrameLayout android:id="@id/no_net_layout" android:background="@color/edit_pop_window_top_background_color_new" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="44.0dp">
+        <include android:layout_gravity="center" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/common_page_list_no_net_layout" />
+    </FrameLayout>
+    <View android:id="@id/keyboard_container" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_322" />
+</FrameLayout>

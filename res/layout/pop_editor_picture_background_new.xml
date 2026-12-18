@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@drawable/edit_pop_window_top_bar_new" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.kwai.videoeditor.widget.KwaiNestedScrollRelativeLayoutParent android:id="@id/nested_layout" android:focusable="true" android:clickable="true" android:layout_width="match_parent" android:layout_height="@dimen/dp_322" app:expandHeight="@dimen/editor_search_expand_height">
+        <androidx.constraintlayout.widget.ConstraintLayout android:id="@id/main_panel_layout" android:layout_width="match_parent" android:layout_height="match_parent">
+            <com.kwai.videoeditor.widget.standard.header.TabHeader android:id="@id/background_header" android:layout_width="match_parent" android:layout_height="@dimen/edit_pop_window_top_bar_height" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" />
+            <LinearLayout android:orientation="vertical" android:id="@id/background_content" android:layout_width="match_parent" android:layout_height="0.0dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/background_header">
+                <include android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/pop_editor_background_content" />
+            </LinearLayout>
+            <View android:id="@id/unable_mask" android:focusable="true" android:visibility="gone" android:clickable="true" android:layout_width="match_parent" android:layout_height="0.0dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/background_header" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+        <include android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/common_material_search_panel" />
+    </com.kwai.videoeditor.widget.KwaiNestedScrollRelativeLayoutParent>
+</LinearLayout>

@@ -1,0 +1,41 @@
+.class public final synthetic Lxtc;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Lio/reactivex/functions/Consumer;
+
+
+# instance fields
+.field public final synthetic a:Lcom/yxcorp/experiment/logger/LogEventHelper;
+
+.field public final synthetic b:Ljava/util/Calendar;
+
+
+# direct methods
+.method public synthetic constructor <init>(Lcom/yxcorp/experiment/logger/LogEventHelper;Ljava/util/Calendar;)V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lxtc;->a:Lcom/yxcorp/experiment/logger/LogEventHelper;
+
+    iput-object p2, p0, Lxtc;->b:Ljava/util/Calendar;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final accept(Ljava/lang/Object;)V
+    .locals 2
+
+    iget-object v0, p0, Lxtc;->a:Lcom/yxcorp/experiment/logger/LogEventHelper;
+
+    iget-object v1, p0, Lxtc;->b:Ljava/util/Calendar;
+
+    check-cast p1, Ljava/lang/Long;
+
+    invoke-static {v0, v1, p1}, Lcom/yxcorp/experiment/logger/LogEventHelper;->e(Lcom/yxcorp/experiment/logger/LogEventHelper;Ljava/util/Calendar;Ljava/lang/Long;)V
+
+    return-void
+.end method

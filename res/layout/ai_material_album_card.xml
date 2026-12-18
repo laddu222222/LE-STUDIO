@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="horizontal" android:layout_width="@dimen/dp_68" android:layout_height="@dimen/dp_80"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/img_recy_item" android:layout_width="60.0dp" android:layout_height="80.0dp" />
+    <Space android:layout_width="@dimen/dp_8" android:layout_height="@dimen/dp_80" />
+</LinearLayout>

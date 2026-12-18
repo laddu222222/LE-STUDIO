@@ -1,0 +1,35 @@
+.class public final synthetic Lxeq;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Ljava/util/concurrent/Callable;
+
+
+# instance fields
+.field public final synthetic a:Lcom/kwai/videoeditor/share/web/WebPageShare;
+
+
+# direct methods
+.method public synthetic constructor <init>(Lcom/kwai/videoeditor/share/web/WebPageShare;)V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lxeq;->a:Lcom/kwai/videoeditor/share/web/WebPageShare;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final call()Ljava/lang/Object;
+    .locals 1
+
+    iget-object v0, p0, Lxeq;->a:Lcom/kwai/videoeditor/share/web/WebPageShare;
+
+    invoke-static {v0}, Lcom/kwai/videoeditor/share/web/WebPageShare;->h(Lcom/kwai/videoeditor/share/web/WebPageShare;)Lkotlin/Unit;
+
+    move-result-object v0
+
+    return-object v0
+.end method

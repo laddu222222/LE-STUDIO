@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@android:color/transparent" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:background="@drawable/ksa_ksdesign_popup_bg" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/ksa_popup_default_margin" android:layout_marginRight="@dimen/ksa_popup_default_margin">
+        <TextView android:textSize="@dimen/ksa_text_size_14" android:textColor="@color/ksa_text_black_light" android:gravity="center" android:id="@id/alert_dialog_title_tv" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/ksa_popup_list_title_margin_left_right" android:layout_marginRight="@dimen/ksa_popup_list_title_margin_left_right" android:minHeight="@dimen/ksa_popup_list_item_default_height" android:lineSpacingExtra="3.0dp" />
+        <View android:id="@id/alert_dialog_title_divider" android:background="@color/ksa_list_divider_default_color" android:layout_width="match_parent" android:layout_height="@dimen/ksa_popup_default_divider_size" />
+        <ListView android:id="@id/alert_dialog_list" android:layout_width="match_parent" android:layout_height="wrap_content" android:listSelector="@drawable/ksa_ksdesign_popup_list_selector_item_background" android:divider="@color/ksa_list_divider_default_color" android:dividerHeight="@dimen/ksa_popup_default_divider_size" />
+    </LinearLayout>
+    <TextView android:textSize="@dimen/ksa_text_size1" android:textColor="@color/ksa_text_color1_normal" android:gravity="center" android:id="@id/alert_dialog_cancle_tv" android:background="@drawable/ksa_ksdialog_popup_one_item_bg" android:layout_width="match_parent" android:layout_height="@dimen/ksa_popup_cancel_btn_height" android:layout_marginLeft="@dimen/ksa_popup_default_margin" android:layout_marginTop="@dimen/ksa_popup_default_margin" android:layout_marginRight="@dimen/ksa_popup_default_margin" android:text="@string/ksalbum_cancel" />
+    <android.widget.Space android:layout_width="match_parent" android:layout_height="10.0dp" />
+</LinearLayout>

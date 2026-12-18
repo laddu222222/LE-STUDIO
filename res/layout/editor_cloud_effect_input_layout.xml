@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="horizontal" android:background="@drawable/editor_pop_window_top_bar_new" android:focusable="true" android:focusableInTouchMode="true" android:layout_width="match_parent" android:layout_height="@dimen/dp_58"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <ImageView android:layout_gravity="center_vertical" android:id="@id/cancel_btn" android:visibility="visible" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" android:src="@drawable/ky_editor_common_return" android:layout_marginStart="@dimen/dp_12" />
+    <com.kwai.videoeditor.widget.SearchInputView android:layout_gravity="center_vertical" android:id="@id/search_edit_text" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_weight="1.0" android:layout_marginStart="@dimen/dp_12" app:sivCornerRadius="@dimen/dp_8" app:sivSearchIconVisible="false" />
+    <TextView android:textSize="@dimen/sp_12" android:textColor="@color/color_white_90" android:gravity="center" android:layout_gravity="center_vertical" android:id="@id/search_redraw_btn" android:background="@drawable/redraw_btn_bg" android:visibility="visible" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_28" android:layout_marginLeft="@dimen/dp_12" android:layout_marginRight="@dimen/dp_12" android:text="@string/aigc_search_redraw_tv" android:layout_marginHorizontal="@dimen/dp_12" />
+</LinearLayout>

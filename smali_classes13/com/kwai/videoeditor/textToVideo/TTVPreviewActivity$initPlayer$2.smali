@@ -1,0 +1,71 @@
+.class public final Lcom/kwai/videoeditor/textToVideo/TTVPreviewActivity$initPlayer$2;
+.super Lkotlin/jvm/internal/Lambda;
+
+# interfaces
+.implements Lkotlin/jvm/functions/Function0;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lcom/kwai/videoeditor/textToVideo/TTVPreviewActivity;->n1(Lcom/kwai/videoeditor/proto/kn/TTVDraft;Lg24;)Ljava/lang/Object;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x19
+    name = null
+.end annotation
+
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Lkotlin/jvm/internal/Lambda;",
+        "Lkotlin/jvm/functions/Function0<",
+        "Lcom/kwai/videoeditor/models/project/n9;",
+        ">;"
+    }
+.end annotation
+
+
+# instance fields
+.field public final synthetic this$0:Lcom/kwai/videoeditor/textToVideo/TTVPreviewActivity;
+
+
+# direct methods
+.method public constructor <init>(Lcom/kwai/videoeditor/textToVideo/TTVPreviewActivity;)V
+    .locals 0
+
+    iput-object p1, p0, Lcom/kwai/videoeditor/textToVideo/TTVPreviewActivity$initPlayer$2;->this$0:Lcom/kwai/videoeditor/textToVideo/TTVPreviewActivity;
+
+    const/4 p1, 0x0
+
+    invoke-direct {p0, p1}, Lkotlin/jvm/internal/Lambda;-><init>(I)V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final invoke()Lcom/kwai/videoeditor/models/project/n9;
+    .locals 1
+
+    iget-object v0, p0, Lcom/kwai/videoeditor/textToVideo/TTVPreviewActivity$initPlayer$2;->this$0:Lcom/kwai/videoeditor/textToVideo/TTVPreviewActivity;
+
+    invoke-virtual {v0}, Lcom/kwai/videoeditor/textToVideo/TTVPreviewActivity;->d1()Lcom/kwai/videoeditor/models/EditorDataCache;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Lcom/kwai/videoeditor/models/EditorDataCache;->getVideoProject()Lcom/kwai/videoeditor/models/project/n9;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public bridge synthetic invoke()Ljava/lang/Object;
+    .locals 1
+
+    invoke-virtual {p0}, Lcom/kwai/videoeditor/textToVideo/TTVPreviewActivity$initPlayer$2;->invoke()Lcom/kwai/videoeditor/models/project/n9;
+
+    move-result-object v0
+
+    return-object v0
+.end method

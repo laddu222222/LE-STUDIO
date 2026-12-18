@@ -1,0 +1,31 @@
+.class public interface abstract Landroid/support/v4/media/session/b;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Landroid/os/IInterface;
+
+
+# annotations
+.annotation system Ldalvik/annotation/MemberClasses;
+    value = {
+        Landroid/support/v4/media/session/b$a;
+    }
+.end annotation
+
+
+# virtual methods
+.method public abstract T5(Landroid/view/KeyEvent;)Z
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Landroid/os/RemoteException;
+        }
+    .end annotation
+.end method
+
+.method public abstract i3(Landroid/support/v4/media/session/a;)V
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Landroid/os/RemoteException;
+        }
+    .end annotation
+.end method

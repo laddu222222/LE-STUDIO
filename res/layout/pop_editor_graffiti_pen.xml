@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:layout_gravity="bottom" android:orientation="vertical" android:id="@id/material_layout" android:background="@drawable/editor_pop_window_top_bar_new" android:visibility="visible" android:layout_width="match_parent" android:layout_height="@dimen/editor_pop_window_height_type_e">
+        <RelativeLayout android:id="@id/rl_graffiti_tab" android:layout_width="match_parent" android:layout_height="@dimen/dp_44">
+            <ImageView android:id="@id/graffiti_pen_confirm" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/pop_editor_ok_bg" android:layout_centerVertical="true" android:layout_marginStart="@dimen/dp_16" android:layout_marginEnd="@dimen/dp_16" android:layout_alignParentEnd="true" />
+            <com.kwai.videoeditor.widget.standard.EdgeTransparentView android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:layout_toStartOf="@id/graffiti_pen_confirm" app:edge_position="left|right" app:edge_width="@dimen/dp_10">
+                <com.kwai.videoeditor.widget.standard.KYPageSlidingTabStrip android:id="@id/tab_layout" android:layout_width="match_parent" android:layout_height="match_parent" style="@style/white_tab_style" />
+            </com.kwai.videoeditor.widget.standard.EdgeTransparentView>
+        </RelativeLayout>
+        <include android:id="@id/graffiti_divider" layout="@layout/editor_pop_window_divider_layout" />
+        <RelativeLayout android:id="@id/graffiti_content" android:layout_width="match_parent" android:layout_height="0.0dp" android:layout_weight="1.0">
+            <ImageView android:id="@id/loading_icon_view" android:visibility="gone" android:layout_width="@dimen/dp_38" android:layout_height="@dimen/dp_38" android:src="@drawable/editor_loading_icon" android:layout_centerInParent="true" />
+            <androidx.viewpager2.widget.ViewPager2 android:id="@id/view_pager" android:layout_width="match_parent" android:layout_height="match_parent" />
+        </RelativeLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_gravity="bottom" android:orientation="vertical" android:id="@id/graffiti_adjust_panel" android:background="@color/edit_pop_window_top_background_color_new" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <RelativeLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_32" android:layout_marginTop="@dimen/dp_4">
+            <LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_alignParentLeft="true">
+                <TextView android:textSize="@dimen/sp_13" android:textColor="@color/editor_graffiti_item_selector" android:gravity="center" android:id="@id/tv_graffiti_adjust_size" android:paddingLeft="@dimen/dp_18" android:paddingRight="@dimen/dp_10" android:layout_width="wrap_content" android:layout_height="match_parent" android:text="@string/size" android:layout_centerVertical="true" />
+                <TextView android:textSize="@dimen/sp_13" android:textColor="@color/editor_graffiti_item_selector" android:gravity="center" android:id="@id/tv_graffiti_adjust_opaque" android:paddingLeft="@dimen/dp_10" android:paddingRight="@dimen/dp_10" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/bg_opaque_rate" android:layout_centerVertical="true" />
+            </LinearLayout>
+            <LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_alignParentRight="true">
+                <ImageView android:id="@id/iv_graffiti_pen" android:paddingLeft="@dimen/dp_12" android:paddingTop="@dimen/dp_8" android:paddingRight="@dimen/dp_12" android:paddingBottom="@dimen/dp_8" android:layout_width="wrap_content" android:layout_height="match_parent" android:src="@drawable/ky_editor_popup_paintingbrush" android:paddingHorizontal="@dimen/dp_12" android:paddingVertical="@dimen/dp_8" />
+                <ImageView android:id="@id/iv_graffiti_eraser" android:paddingLeft="@dimen/dp_12" android:paddingTop="@dimen/dp_8" android:paddingRight="@dimen/dp_12" android:paddingBottom="@dimen/dp_8" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginRight="@dimen/dp_4" android:src="@drawable/ky_editor_popup_rubber" android:paddingHorizontal="@dimen/dp_12" android:paddingVertical="@dimen/dp_8" />
+                <View android:layout_gravity="center_vertical" android:id="@id/divider" android:background="@color/white12" android:layout_width="@dimen/dp_1" android:layout_height="@dimen/dp_8" android:layout_marginLeft="@dimen/dp_12" android:layout_marginRight="@dimen/dp_12" android:layout_marginHorizontal="@dimen/dp_12" />
+                <ImageView android:id="@id/iv_graffiti_undo" android:paddingLeft="@dimen/dp_12" android:paddingTop="@dimen/dp_8" android:paddingRight="@dimen/dp_12" android:paddingBottom="@dimen/dp_8" android:layout_width="wrap_content" android:layout_height="match_parent" android:src="@drawable/ky_editor_popup_undo" android:paddingHorizontal="@dimen/dp_12" android:paddingVertical="@dimen/dp_8" />
+                <ImageView android:id="@id/iv_graffiti_redo" android:paddingLeft="@dimen/dp_12" android:paddingTop="@dimen/dp_8" android:paddingRight="@dimen/dp_12" android:paddingBottom="@dimen/dp_8" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginRight="@dimen/dp_4" android:src="@drawable/ky_editor_popup_redo" android:paddingHorizontal="@dimen/dp_12" android:paddingVertical="@dimen/dp_8" />
+            </LinearLayout>
+        </RelativeLayout>
+        <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:layout_marginLeft="@dimen/dp_20" android:layout_marginRight="@dimen/dp_20" android:layout_marginHorizontal="@dimen/dp_20">
+            <com.kwai.videoeditor.widget.standard.seekbar.NoMarkerSeekBar android:id="@id/seek_bar" android:background="@null" android:focusable="false" android:layout_width="0.0dp" android:layout_height="@dimen/dp_56" android:layout_weight="1.0" app:padding_end="@dimen/dp_16" app:padding_start="@dimen/dp_20" app:thumbDrawable="@drawable/icon_ball" />
+            <TextView android:textSize="@dimen/dp_12" android:textColor="@color/white90" android:gravity="end" android:layout_gravity="center_vertical" android:id="@id/seekbar_value" android:layout_width="@dimen/dp_28" android:layout_height="wrap_content" android:minWidth="@dimen/dp_20" android:maxLines="1" android:layout_marginEnd="@dimen/dp_16" />
+        </LinearLayout>
+        <LinearLayout android:orientation="horizontal" android:id="@id/color_picker_parent" android:layout_width="match_parent" android:layout_height="@dimen/dp_38" android:layout_marginBottom="@dimen/dp_8">
+            <FrameLayout android:id="@id/color_sampler_parent" android:background="@drawable/chroma_matting_color_select_item_border_bg" android:layout_width="@dimen/dp_32" android:layout_height="@dimen/dp_32" android:layout_marginTop="@dimen/dp_3" android:layout_marginStart="@dimen/dp_16" android:layout_marginEnd="@dimen/dp_9">
+                <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center" android:id="@id/color_sampler_iv" android:layout_width="@dimen/dp_32" android:layout_height="@dimen/dp_32" android:src="@drawable/ky_editor_subtitle_colorpicker" />
+            </FrameLayout>
+            <androidx.appcompat.widget.AppCompatImageView android:id="@id/palette_iv" android:layout_width="@dimen/dp_32" android:layout_height="@dimen/dp_32" android:layout_marginTop="@dimen/dp_3" android:src="@drawable/ky_editor_toolbar_palette" android:layout_marginEnd="@dimen/dp_12" />
+            <com.kwai.videoeditor.widget.standard.colorpicker.ColorPicker android:id="@id/content_color_picker" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="@dimen/dp_40" android:layout_marginTop="@dimen/dp_3" android:overScrollMode="never" android:paddingEnd="@dimen/dp_21" app:autoSetColor="false" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

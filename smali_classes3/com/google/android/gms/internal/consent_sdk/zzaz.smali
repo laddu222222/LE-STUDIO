@@ -1,0 +1,230 @@
+.class public final Lcom/google/android/gms/internal/consent_sdk/zzaz;
+.super Ljava/lang/Object;
+.source "com.google.android.ump:user-messaging-platform@@3.2.0"
+
+# interfaces
+.implements Landroid/app/Application$ActivityLifecycleCallbacks;
+
+
+# instance fields
+.field public final a:Landroid/app/Activity;
+
+.field public final synthetic b:Lcom/google/android/gms/internal/consent_sdk/zzbc;
+
+
+# direct methods
+.method public constructor <init>(Lcom/google/android/gms/internal/consent_sdk/zzbc;Landroid/app/Activity;)V
+    .locals 0
+
+    iput-object p1, p0, Lcom/google/android/gms/internal/consent_sdk/zzaz;->b:Lcom/google/android/gms/internal/consent_sdk/zzbc;
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p2, p0, Lcom/google/android/gms/internal/consent_sdk/zzaz;->a:Landroid/app/Activity;
+
+    return-void
+.end method
+
+.method public static bridge synthetic a(Lcom/google/android/gms/internal/consent_sdk/zzaz;)V
+    .locals 0
+
+    invoke-virtual {p0}, Lcom/google/android/gms/internal/consent_sdk/zzaz;->b()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final b()V
+    .locals 1
+
+    .line 1
+    iget-object v0, p0, Lcom/google/android/gms/internal/consent_sdk/zzaz;->b:Lcom/google/android/gms/internal/consent_sdk/zzbc;
+
+    invoke-static {v0}, Lcom/google/android/gms/internal/consent_sdk/zzbc;->a(Lcom/google/android/gms/internal/consent_sdk/zzbc;)Landroid/app/Application;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p0}, Landroid/app/Application;->unregisterActivityLifecycleCallbacks(Landroid/app/Application$ActivityLifecycleCallbacks;)V
+
+    return-void
+.end method
+
+.method public final onActivityCreated(Landroid/app/Activity;Landroid/os/Bundle;)V
+    .locals 2
+    .param p2    # Landroid/os/Bundle;
+        .annotation build Landroidx/annotation/Nullable;
+        .end annotation
+    .end param
+
+    .line 1
+    iget-object p2, p0, Lcom/google/android/gms/internal/consent_sdk/zzaz;->b:Lcom/google/android/gms/internal/consent_sdk/zzbc;
+
+    invoke-static {p2}, Lcom/google/android/gms/internal/consent_sdk/zzbc;->b(Lcom/google/android/gms/internal/consent_sdk/zzbc;)Landroid/app/Dialog;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_2
+
+    iget-boolean v0, p2, Lcom/google/android/gms/internal/consent_sdk/zzbc;->l:Z
+
+    if-eqz v0, :cond_2
+
+    invoke-static {p2}, Lcom/google/android/gms/internal/consent_sdk/zzbc;->b(Lcom/google/android/gms/internal/consent_sdk/zzbc;)Landroid/app/Dialog;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p1}, Landroid/app/Dialog;->setOwnerActivity(Landroid/app/Activity;)V
+
+    invoke-static {p2}, Lcom/google/android/gms/internal/consent_sdk/zzbc;->d(Lcom/google/android/gms/internal/consent_sdk/zzbc;)Lcom/google/android/gms/internal/consent_sdk/zzbx;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_0
+
+    invoke-static {p2}, Lcom/google/android/gms/internal/consent_sdk/zzbc;->d(Lcom/google/android/gms/internal/consent_sdk/zzbc;)Lcom/google/android/gms/internal/consent_sdk/zzbx;
+
+    move-result-object v0
+
+    .line 2
+    invoke-virtual {v0, p1}, Lcom/google/android/gms/internal/consent_sdk/zzbx;->a(Landroid/app/Activity;)V
+
+    :cond_0
+    invoke-static {p2}, Lcom/google/android/gms/internal/consent_sdk/zzbc;->e(Lcom/google/android/gms/internal/consent_sdk/zzbc;)Ljava/util/concurrent/atomic/AtomicReference;
+
+    move-result-object v0
+
+    const/4 v1, 0x0
+
+    .line 3
+    invoke-virtual {v0, v1}, Ljava/util/concurrent/atomic/AtomicReference;->getAndSet(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Lcom/google/android/gms/internal/consent_sdk/zzaz;
+
+    if-eqz v0, :cond_1
+
+    .line 4
+    invoke-virtual {v0}, Lcom/google/android/gms/internal/consent_sdk/zzaz;->b()V
+
+    new-instance v0, Lcom/google/android/gms/internal/consent_sdk/zzaz;
+
+    invoke-direct {v0, p2, p1}, Lcom/google/android/gms/internal/consent_sdk/zzaz;-><init>(Lcom/google/android/gms/internal/consent_sdk/zzbc;Landroid/app/Activity;)V
+
+    invoke-static {p2}, Lcom/google/android/gms/internal/consent_sdk/zzbc;->a(Lcom/google/android/gms/internal/consent_sdk/zzbc;)Landroid/app/Application;
+
+    move-result-object p1
+
+    .line 5
+    invoke-virtual {p1, v0}, Landroid/app/Application;->registerActivityLifecycleCallbacks(Landroid/app/Application$ActivityLifecycleCallbacks;)V
+
+    invoke-static {p2}, Lcom/google/android/gms/internal/consent_sdk/zzbc;->e(Lcom/google/android/gms/internal/consent_sdk/zzbc;)Ljava/util/concurrent/atomic/AtomicReference;
+
+    move-result-object p1
+
+    .line 6
+    invoke-virtual {p1, v0}, Ljava/util/concurrent/atomic/AtomicReference;->set(Ljava/lang/Object;)V
+
+    :cond_1
+    invoke-static {p2}, Lcom/google/android/gms/internal/consent_sdk/zzbc;->b(Lcom/google/android/gms/internal/consent_sdk/zzbc;)Landroid/app/Dialog;
+
+    move-result-object p1
+
+    if-eqz p1, :cond_2
+
+    invoke-static {p2}, Lcom/google/android/gms/internal/consent_sdk/zzbc;->b(Lcom/google/android/gms/internal/consent_sdk/zzbc;)Landroid/app/Dialog;
+
+    move-result-object p1
+
+    .line 7
+    invoke-virtual {p1}, Landroid/app/Dialog;->show()V
+
+    :cond_2
+    return-void
+.end method
+
+.method public final onActivityDestroyed(Landroid/app/Activity;)V
+    .locals 3
+
+    .line 1
+    iget-object v0, p0, Lcom/google/android/gms/internal/consent_sdk/zzaz;->a:Landroid/app/Activity;
+
+    if-eq p1, v0, :cond_0
+
+    return-void
+
+    :cond_0
+    invoke-virtual {p1}, Landroid/app/Activity;->isChangingConfigurations()Z
+
+    move-result p1
+
+    if-eqz p1, :cond_1
+
+    iget-object p1, p0, Lcom/google/android/gms/internal/consent_sdk/zzaz;->b:Lcom/google/android/gms/internal/consent_sdk/zzbc;
+
+    iget-boolean v0, p1, Lcom/google/android/gms/internal/consent_sdk/zzbc;->l:Z
+
+    if-eqz v0, :cond_1
+
+    invoke-static {p1}, Lcom/google/android/gms/internal/consent_sdk/zzbc;->b(Lcom/google/android/gms/internal/consent_sdk/zzbc;)Landroid/app/Dialog;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_1
+
+    invoke-static {p1}, Lcom/google/android/gms/internal/consent_sdk/zzbc;->b(Lcom/google/android/gms/internal/consent_sdk/zzbc;)Landroid/app/Dialog;
+
+    move-result-object p1
+
+    .line 2
+    invoke-virtual {p1}, Landroid/app/Dialog;->dismiss()V
+
+    return-void
+
+    :cond_1
+    iget-object p1, p0, Lcom/google/android/gms/internal/consent_sdk/zzaz;->b:Lcom/google/android/gms/internal/consent_sdk/zzbc;
+
+    new-instance v0, Lcom/google/android/gms/internal/consent_sdk/zzg;
+
+    const/4 v1, 0x3
+
+    const-string v2, "Activity is destroyed."
+
+    .line 3
+    invoke-direct {v0, v1, v2}, Lcom/google/android/gms/internal/consent_sdk/zzg;-><init>(ILjava/lang/String;)V
+
+    invoke-virtual {p1, v0}, Lcom/google/android/gms/internal/consent_sdk/zzbc;->h(Lcom/google/android/gms/internal/consent_sdk/zzg;)V
+
+    return-void
+.end method
+
+.method public final onActivityPaused(Landroid/app/Activity;)V
+    .locals 0
+
+    return-void
+.end method
+
+.method public final onActivityResumed(Landroid/app/Activity;)V
+    .locals 0
+
+    return-void
+.end method
+
+.method public final onActivitySaveInstanceState(Landroid/app/Activity;Landroid/os/Bundle;)V
+    .locals 0
+
+    return-void
+.end method
+
+.method public final onActivityStarted(Landroid/app/Activity;)V
+    .locals 0
+
+    return-void
+.end method
+
+.method public final onActivityStopped(Landroid/app/Activity;)V
+    .locals 0
+
+    return-void
+.end method

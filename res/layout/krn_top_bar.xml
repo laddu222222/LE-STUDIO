@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:orientation="vertical" android:id="@id/title_layout" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.kuaishou.krn.title.KrnTopBar android:id="@id/title_bar" android:layout_width="match_parent" android:layout_height="@dimen/kdsTitleBarHeight" />
+    <View android:id="@id/border_bottom_line" android:background="@color/top_bar_bottom_line_color" android:layout_width="match_parent" android:layout_height="@dimen/kdsBorderLineHeight" android:layout_alignBottom="@id/title_bar" />
+</RelativeLayout>

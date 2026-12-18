@@ -1,0 +1,5 @@
+.class public interface abstract Le3h;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Lcom/google/protobuf/MessageLiteOrBuilder;

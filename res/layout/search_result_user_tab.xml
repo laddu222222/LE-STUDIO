@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.core.widget.NestedScrollView android:id="@id/loading_and_error_page" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:overScrollMode="never">
+        <include layout="@layout/mv_loading_and_error_layout" />
+    </androidx.core.widget.NestedScrollView>
+    <me.dkzwm.widget.srl.SmoothRefreshLayout android:id="@id/smooth_refresh_layout" android:layout_width="match_parent" android:layout_height="match_parent">
+        <androidx.recyclerview.widget.RecyclerView android:id="@id/user_list" android:layout_width="match_parent" android:layout_height="match_parent" android:overScrollMode="never" android:layout_marginStart="@dimen/dp_4" android:layout_marginEnd="@dimen/dp_4" />
+    </me.dkzwm.widget.srl.SmoothRefreshLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

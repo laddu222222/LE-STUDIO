@@ -1,0 +1,199 @@
+.class public Lfreemarker/core/ListableRightUnboundedRangeModel$a;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Lfreemarker/template/t;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lfreemarker/core/ListableRightUnboundedRangeModel;->iterator()Lfreemarker/template/t;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x1
+    name = null
+.end annotation
+
+
+# instance fields
+.field public a:Z
+
+.field public b:I
+
+.field public c:I
+
+.field public d:J
+
+.field public e:Ljava/math/BigInteger;
+
+.field public final synthetic f:Lfreemarker/core/ListableRightUnboundedRangeModel;
+
+
+# direct methods
+.method public constructor <init>(Lfreemarker/core/ListableRightUnboundedRangeModel;)V
+    .locals 1
+
+    iput-object p1, p0, Lfreemarker/core/ListableRightUnboundedRangeModel$a;->f:Lfreemarker/core/ListableRightUnboundedRangeModel;
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    const/4 v0, 0x1
+
+    iput v0, p0, Lfreemarker/core/ListableRightUnboundedRangeModel$a;->b:I
+
+    invoke-virtual {p1}, Lfreemarker/core/RangeModel;->getBegining()I
+
+    move-result p1
+
+    iput p1, p0, Lfreemarker/core/ListableRightUnboundedRangeModel$a;->c:I
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public hasNext()Z
+    .locals 1
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Lfreemarker/template/TemplateModelException;
+        }
+    .end annotation
+
+    const/4 v0, 0x1
+
+    return v0
+.end method
+
+.method public next()Lb2n;
+    .locals 9
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Lfreemarker/template/TemplateModelException;
+        }
+    .end annotation
+
+    iget-boolean v0, p0, Lfreemarker/core/ListableRightUnboundedRangeModel$a;->a:Z
+
+    const/4 v1, 0x2
+
+    const/4 v2, 0x1
+
+    if-eqz v0, :cond_4
+
+    iget v0, p0, Lfreemarker/core/ListableRightUnboundedRangeModel$a;->b:I
+
+    const-wide/16 v3, 0x1
+
+    if-eq v0, v2, :cond_2
+
+    if-eq v0, v1, :cond_0
+
+    iget-object v0, p0, Lfreemarker/core/ListableRightUnboundedRangeModel$a;->e:Ljava/math/BigInteger;
+
+    sget-object v3, Ljava/math/BigInteger;->ONE:Ljava/math/BigInteger;
+
+    invoke-virtual {v0, v3}, Ljava/math/BigInteger;->add(Ljava/math/BigInteger;)Ljava/math/BigInteger;
+
+    move-result-object v0
+
+    iput-object v0, p0, Lfreemarker/core/ListableRightUnboundedRangeModel$a;->e:Ljava/math/BigInteger;
+
+    goto :goto_0
+
+    :cond_0
+    iget-wide v5, p0, Lfreemarker/core/ListableRightUnboundedRangeModel$a;->d:J
+
+    const-wide v7, 0x7fffffffffffffffL
+
+    cmp-long v0, v5, v7
+
+    if-gez v0, :cond_1
+
+    add-long/2addr v5, v3
+
+    iput-wide v5, p0, Lfreemarker/core/ListableRightUnboundedRangeModel$a;->d:J
+
+    goto :goto_0
+
+    :cond_1
+    const/4 v0, 0x3
+
+    iput v0, p0, Lfreemarker/core/ListableRightUnboundedRangeModel$a;->b:I
+
+    invoke-static {v5, v6}, Ljava/math/BigInteger;->valueOf(J)Ljava/math/BigInteger;
+
+    move-result-object v0
+
+    iput-object v0, p0, Lfreemarker/core/ListableRightUnboundedRangeModel$a;->e:Ljava/math/BigInteger;
+
+    sget-object v3, Ljava/math/BigInteger;->ONE:Ljava/math/BigInteger;
+
+    invoke-virtual {v0, v3}, Ljava/math/BigInteger;->add(Ljava/math/BigInteger;)Ljava/math/BigInteger;
+
+    move-result-object v0
+
+    iput-object v0, p0, Lfreemarker/core/ListableRightUnboundedRangeModel$a;->e:Ljava/math/BigInteger;
+
+    goto :goto_0
+
+    :cond_2
+    iget v0, p0, Lfreemarker/core/ListableRightUnboundedRangeModel$a;->c:I
+
+    const v5, 0x7fffffff
+
+    if-ge v0, v5, :cond_3
+
+    add-int/2addr v0, v2
+
+    iput v0, p0, Lfreemarker/core/ListableRightUnboundedRangeModel$a;->c:I
+
+    goto :goto_0
+
+    :cond_3
+    iput v1, p0, Lfreemarker/core/ListableRightUnboundedRangeModel$a;->b:I
+
+    int-to-long v5, v0
+
+    add-long/2addr v5, v3
+
+    iput-wide v5, p0, Lfreemarker/core/ListableRightUnboundedRangeModel$a;->d:J
+
+    :cond_4
+    :goto_0
+    iput-boolean v2, p0, Lfreemarker/core/ListableRightUnboundedRangeModel$a;->a:Z
+
+    iget v0, p0, Lfreemarker/core/ListableRightUnboundedRangeModel$a;->b:I
+
+    if-ne v0, v2, :cond_5
+
+    new-instance v0, Lfreemarker/template/SimpleNumber;
+
+    iget v1, p0, Lfreemarker/core/ListableRightUnboundedRangeModel$a;->c:I
+
+    invoke-direct {v0, v1}, Lfreemarker/template/SimpleNumber;-><init>(I)V
+
+    goto :goto_1
+
+    :cond_5
+    if-ne v0, v1, :cond_6
+
+    new-instance v0, Lfreemarker/template/SimpleNumber;
+
+    iget-wide v1, p0, Lfreemarker/core/ListableRightUnboundedRangeModel$a;->d:J
+
+    invoke-direct {v0, v1, v2}, Lfreemarker/template/SimpleNumber;-><init>(J)V
+
+    goto :goto_1
+
+    :cond_6
+    new-instance v0, Lfreemarker/template/SimpleNumber;
+
+    iget-object v1, p0, Lfreemarker/core/ListableRightUnboundedRangeModel$a;->e:Ljava/math/BigInteger;
+
+    invoke-direct {v0, v1}, Lfreemarker/template/SimpleNumber;-><init>(Ljava/lang/Number;)V
+
+    :goto_1
+    return-object v0
+.end method

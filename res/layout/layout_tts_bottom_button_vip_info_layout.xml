@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@id/top_vip_kbean_info_layout" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="@dimen/dp_16"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView android:id="@id/vip_kbean_icon_iv" android:layout_width="@dimen/dp_12" android:layout_height="@dimen/dp_12" android:src="@drawable/ky_common_vip_diamond_gold_12" />
+    <android.widget.TextView android:textSize="@dimen/sp_11" android:textColor="@color/ky_cs_common_text_white_2" android:id="@id/vip_kbean_info_title_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_4" android:text="@string/free_tts_use_tip" />
+    <ImageView android:id="@id/vip_kbean_info_guide_iv" android:visibility="gone" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:layout_marginLeft="@dimen/dp_4" android:src="@drawable/ky_common_edit_help_h16_2" />
+    <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@id/vip_kbean_info_sub_title_ll" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_12">
+        <View android:background="@color/white20" android:layout_width="1.0px" android:layout_height="@dimen/dp_10" />
+        <android.widget.TextView android:textSize="@dimen/sp_11" android:textColor="@color/ky_cs_common_text_white_2" android:id="@id/vip_kbean_info_sub_title_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_12" android:text="@string/vip_tts_remain_points" />
+    </LinearLayout>
+    <ImageView android:layout_gravity="center_vertical" android:layout_width="@dimen/dp_12" android:layout_height="@dimen/dp_12" android:layout_marginLeft="@dimen/dp_4" android:src="@drawable/ky_common_ai_play_credit_arrow" />
+</LinearLayout>

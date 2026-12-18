@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@drawable/bg_asset_selection_bottom" android:layout_width="match_parent" android:layout_height="278.0dp" android:minHeight="278.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.kwai.videoeditor.widget.standard.header.ConfirmHeader android:id="@id/header" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" />
+    <FrameLayout android:background="#1f1f1f" android:clipChildren="false" android:layout_width="match_parent" android:layout_height="@dimen/dp_68" android:layout_marginTop="@dimen/dp_18">
+        <com.kwai.videoeditor.timeline.SimpleMainTrackAxisView android:layout_gravity="center" android:id="@id/timeline" android:clipChildren="false" android:layout_width="match_parent" android:layout_height="@dimen/dimen_66dp" />
+        <View android:background="@drawable/spark_game_highlight_timeline_bg" android:layout_width="96.0dp" android:layout_height="match_parent" />
+        <ImageView android:layout_gravity="center_vertical" android:id="@id/icon_play" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/btn_spark_play" android:layout_marginStart="@dimen/dp_24" />
+    </FrameLayout>
+    <FrameLayout android:layout_gravity="center_horizontal" android:id="@id/change_highlight_point_bg" android:background="@drawable/bg_alpha_08_radius_22" android:layout_width="@dimen/dp_158" android:layout_height="@dimen/dp_44" android:layout_marginTop="@dimen/dp_12">
+        <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white90" android:gravity="center" android:layout_gravity="center" android:id="@id/change_highlight_point" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_change_highlight_point" android:drawablePadding="@dimen/dimen_6dp" android:drawableStart="@drawable/icon_change_highlight_point" />
+    </FrameLayout>
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_36">
+        <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white40" android:gravity="center" android:layout_width="wrap_content" android:layout_height="match_parent" android:text="@string/title_spark_game_highlight_guide_forth" android:layout_marginStart="@dimen/dp_20" />
+        <androidx.recyclerview.widget.RecyclerView android:id="@id/tag_list" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginStart="@dimen/dp_5" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,81 @@
+.class public final Lw2a$a;
+.super Lw2a;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lw2a;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x19
+    name = "a"
+.end annotation
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 18
+
+    new-instance v15, Lz2a;
+
+    const/4 v1, 0x0
+
+    const/4 v2, 0x0
+
+    const/4 v3, 0x0
+
+    const/4 v4, 0x0
+
+    const/4 v5, 0x0
+
+    const/4 v6, 0x0
+
+    const/4 v7, 0x0
+
+    const/4 v8, 0x0
+
+    const/4 v9, 0x0
+
+    const/4 v10, 0x0
+
+    const/4 v11, 0x0
+
+    const/4 v12, 0x0
+
+    const/4 v13, 0x0
+
+    const/16 v14, 0x1fff
+
+    const/16 v16, 0x0
+
+    move-object v0, v15
+
+    move-object/from16 v17, v15
+
+    move-object/from16 v15, v16
+
+    invoke-direct/range {v0 .. v15}, Lz2a;-><init>(ZZZZZZLjava/lang/String;ZZLjava/lang/String;ZZLn3a;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+
+    invoke-static {}, Lofk;->a()Lnfk;
+
+    move-result-object v0
+
+    const/4 v1, 0x0
+
+    move-object/from16 v2, p0
+
+    move-object/from16 v3, v17
+
+    invoke-direct {v2, v3, v0, v1}, Lw2a;-><init>(Lz2a;Lnfk;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+
+    return-void
+.end method
+
+.method public synthetic constructor <init>(Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+    .locals 0
+
+    invoke-direct {p0}, Lw2a$a;-><init>()V
+
+    return-void
+.end method

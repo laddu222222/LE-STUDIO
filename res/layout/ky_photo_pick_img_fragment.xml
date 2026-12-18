@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:background="@color/ksa_color_toolbar_background" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.kwai.videoeditor.commercialization.AdBannerView android:id="@id/business_banner_container" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_16" android:layout_marginTop="@dimen/dp_4" android:layout_marginRight="@dimen/dp_16" android:layout_marginBottom="@dimen/dp_4" android:layout_marginHorizontal="@dimen/dp_16" />
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layout_below="@id/business_banner_container">
+        <FrameLayout android:id="@id/func_banner_container" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <androidx.recyclerview.widget.RecyclerView android:id="@id/album_view_list" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+    </RelativeLayout>
+    <LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:id="@id/no_file_layout" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent">
+        <ImageView android:layout_gravity="center_horizontal" android:id="@id/no_file_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="180.0dp" />
+        <TextView android:textSize="@dimen/ksa_text_size_17" android:textColor="@color/ksa_text_black_light" android:id="@id/no_file_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/ksa_margin_default" android:text="@string/ksalbum_no_image_found" android:alpha="0.4" />
+    </LinearLayout>
+</RelativeLayout>

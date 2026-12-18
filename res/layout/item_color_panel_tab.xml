@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.color.picker.ColorPaletteTabView android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:textColor="@color/tab_color_panel_color_selector" android:ellipsize="end" android:gravity="center" android:layout_gravity="center" android:id="@android:id/text1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintLeft_toLeftOf="parent" app:layout_constraintRight_toRightOf="parent" app:layout_constraintTop_toTopOf="parent" style="@style/font_style_b2_b" />
+        <View android:id="@id/space" android:layout_width="wrap_content" android:layout_height="@dimen/dp_12" android:layout_marginRight="@dimen/dp_5" app:layout_constraintRight_toRightOf="@android:id/text1" app:layout_constraintTop_toTopOf="@android:id/text1" />
+        <ImageView android:id="@id/iv_vip_label" android:visibility="invisible" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_12" android:src="@drawable/common_label_vip_text" app:layout_constraintBottom_toTopOf="@android:id/text1" app:layout_constraintLeft_toLeftOf="@id/space" app:layout_constraintTop_toTopOf="@android:id/text1" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</com.color.picker.ColorPaletteTabView>

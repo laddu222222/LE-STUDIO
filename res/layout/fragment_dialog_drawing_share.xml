@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="vertical" android:id="@id/share_sheet_layout" android:paddingTop="@dimen/dp_24" android:paddingBottom="@dimen/dp_16" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/invite_friend_create_line_draft" />
+            <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white40" android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:text="@string/share_your_line_draft_to_friend_to_continue_create" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_431">
+                <FrameLayout android:layout_gravity="center_horizontal" android:id="@id/loading_view" android:layout_width="@dimen/dp_215" android:layout_height="@dimen/dp_383" android:layout_marginTop="@dimen/dp_24" android:layout_marginBottom="@dimen/dp_24">
+                    <androidx.cardview.widget.CardView android:layout_gravity="center_horizontal" android:id="@id/blur_view_layout" android:visibility="visible" android:layout_width="match_parent" android:layout_height="match_parent" app:cardBackgroundColor="@color/transparent" app:cardCornerRadius="8.0dp" app:cardElevation="0.0dp">
+                        <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center" android:id="@id/process_preview_view" android:layout_width="match_parent" android:layout_height="match_parent" />
+                        <FrameLayout android:layout_gravity="center|bottom" android:id="@id/blur_view_layout_inner" android:layout_width="match_parent" android:layout_height="match_parent">
+                            <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center|bottom" android:id="@id/blur_view" android:layout_width="match_parent" android:layout_height="match_parent" />
+                        </FrameLayout>
+                        <LinearLayout android:layout_gravity="bottom" android:orientation="vertical" android:id="@id/share_data_layout" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content">
+                            <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/iv_drawing_draft" android:background="@drawable/bg_white_round_corner_6" android:layout_width="@dimen/dp_50" android:layout_height="@dimen/dp_67" android:layout_marginLeft="@dimen/dp_8" android:layout_marginBottom="@dimen/dp_8" app:roundedCornerRadius="@dimen/dp_6" />
+                            <FrameLayout android:background="#99222222" android:layout_width="match_parent" android:layout_height="@dimen/dp_56">
+                                <TextView android:textSize="@dimen/sp_9" android:textColor="@color/white90" android:layout_gravity="left|center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_12" android:text="@string/ai_sketch_share_post_tips" android:lineHeight="@dimen/sp_12" />
+                                <ImageView android:layout_gravity="right|center" android:id="@id/iv_qr_code" android:layout_width="@dimen/dp_40" android:layout_height="@dimen/dp_40" android:layout_marginRight="@dimen/dp_10" />
+                            </FrameLayout>
+                        </LinearLayout>
+                    </androidx.cardview.widget.CardView>
+                    <LinearLayout android:layout_gravity="center|bottom" android:orientation="vertical" android:id="@id/progress_layout" android:visibility="invisible" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_24">
+                        <TextView android:textSize="@dimen/sp_14" android:textColor="@color/white90" android:layout_gravity="center_horizontal" android:id="@id/progress_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/generating" />
+                    </LinearLayout>
+                    <LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:id="@id/loading_failed_layout" android:background="@drawable/bg_black_round_corner_8" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent">
+                        <ImageView android:layout_width="@dimen/dp_80" android:layout_height="@dimen/dp_80" android:layout_marginTop="@dimen/dp_100" android:src="@drawable/ic_load_content_fail" />
+                        <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white40" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_12" android:text="@string/content_loading_failed_retry_please" />
+                        <Button android:textSize="@dimen/sp_13" android:textColor="@color/white90" android:id="@id/btn_drawing_share_retry" android:background="@drawable/bg_drawing_share_retry_btn" android:layout_width="@dimen/dp_80" android:layout_height="@dimen/dp_44" android:layout_marginTop="@dimen/dp_24" android:text="@string/all_retry" />
+                    </LinearLayout>
+                </FrameLayout>
+                <LinearLayout android:layout_gravity="center|bottom" android:orientation="horizontal" android:id="@id/share_layout" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_20">
+                    <LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:id="@id/share_kwai_view" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_weight="1.0">
+                        <ImageView android:layout_width="@dimen/dp_36" android:layout_height="@dimen/dp_36" android:src="@drawable/ic_share_kwai" />
+                        <TextView android:textSize="@dimen/sp_11" android:textColor="@color/white40" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:text="@string/kwai_friend" />
+                    </LinearLayout>
+                    <LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:id="@id/share_wechat_view" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_weight="1.0">
+                        <ImageView android:layout_width="@dimen/dp_36" android:layout_height="@dimen/dp_36" android:src="@drawable/ic_share_wechat" />
+                        <TextView android:textSize="@dimen/sp_11" android:textColor="@color/white40" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:text="@string/wechat_friend" />
+                    </LinearLayout>
+                    <LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:id="@id/save_album_view" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_weight="1.0">
+                        <ImageView android:layout_width="@dimen/dp_36" android:layout_height="@dimen/dp_36" android:src="@drawable/icon_file_download" />
+                        <TextView android:textSize="@dimen/sp_11" android:textColor="@color/white40" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:text="@string/save_to_album" />
+                    </LinearLayout>
+                    <LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:id="@id/share_link_view" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_weight="1.0">
+                        <ImageView android:layout_width="@dimen/dp_36" android:layout_height="@dimen/dp_36" android:src="@drawable/ic_share_copy_link" />
+                        <TextView android:textSize="@dimen/sp_11" android:textColor="@color/white40" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:text="@string/str_copy_link" />
+                    </LinearLayout>
+                </LinearLayout>
+            </FrameLayout>
+        </LinearLayout>
+        <View android:background="#ff1c1c1c" android:layout_width="match_parent" android:layout_height="@dimen/dp_8" />
+        <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:gravity="center" android:id="@id/dialog_main_cancel" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:text="@string/music_cancel" />
+    </LinearLayout>
+</FrameLayout>

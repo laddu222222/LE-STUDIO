@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:id="@id/ll_layout" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.kwai.videoeditor.widget.DualTextSwitch android:id="@id/switch_button" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checked="false" android:thumb="@drawable/switch_capsule_thumb" android:layout_centerInParent="true" android:switchTextAppearance="@style/capsule_switch_style" android:track="@drawable/switch_capsule_track_selector" app:offText="@string/all_close" app:offTextColor="@color/editor_chick_hair_off_text_color" app:onText="@string/all_open" app:onTextColor="@color/editor_chick_hair_on_text_color" />
+</RelativeLayout>

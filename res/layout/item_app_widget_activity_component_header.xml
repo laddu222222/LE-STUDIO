@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:background="@drawable/shape_app_widget_item_top_white08_radius12" android:layout_width="match_parent" android:layout_height="@dimen/dp_38" android:paddingStart="@dimen/dp_20" android:paddingEnd="@dimen/dp_20"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_12" android:textColor="@color/white30" android:layout_gravity="bottom" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/added_to_home" />
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_12" android:textColor="@color/white30" android:layout_gravity="end|bottom" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/long_press_to_sort" />
+</FrameLayout>

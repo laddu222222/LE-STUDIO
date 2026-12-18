@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.recyclerview.widget.RecyclerView android:id="@id/rv_options" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_18">
+        <include android:id="@id/hd_container" android:visibility="gone" layout="@layout/pop_editor_sub_quality_optimize_hd" />
+        <include android:id="@id/super_resolution_container" android:visibility="gone" layout="@layout/pop_editor_sub_quality_optimize_super_resolution" />
+        <include android:id="@id/restoration_container" android:visibility="gone" layout="@layout/pop_editor_sub_quality_optimize_restoration" />
+    </FrameLayout>
+</LinearLayout>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_horizontal" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="@dimen/dp_36" android:minWidth="@dimen/dp_44"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <FrameLayout android:id="@id/fl_content" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_12">
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_13" android:textColor="@color/white" android:id="@id/menu_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_8" android:includeFontPadding="false" />
+        <View android:layout_gravity="center|bottom" android:id="@id/indicator" android:background="@drawable/menu_item_line" android:layout_width="@dimen/dp_18" android:layout_height="@dimen/dp_3" android:layout_alignLeft="@id/menu_text" android:layout_alignRight="@id/menu_text" />
+    </FrameLayout>
+    <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_2" android:layout_marginTop="@dimen/dp_12">
+        <View android:id="@id/notice_dot" android:background="@drawable/red_dot" android:visibility="gone" android:layout_width="@dimen/dp_6" android:layout_height="@dimen/dp_6" android:layout_toRightOf="@id/fl_content" android:layout_alignParentTop="true" />
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/notice_view" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/menu_new_tips" />
+    </FrameLayout>
+</LinearLayout>

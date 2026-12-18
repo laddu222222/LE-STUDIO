@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <raw name="in_ca" />
+    <raw name="kwai_channel_sound_a" />
+    <raw name="kwai_channel_sound_b" />
+    <raw name="kwai_channel_sound_c" />
+    <raw name="out_ca" />
+    <raw name="root_ca" />
+</resources>

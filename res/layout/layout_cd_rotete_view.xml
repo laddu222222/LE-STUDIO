@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_width="@dimen/dp_42" android:layout_height="@dimen/dp_42"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <ImageView android:layout_gravity="end|center" android:id="@id/cd_view" android:background="@drawable/cd" android:layout_width="@dimen/dp_42" android:layout_height="@dimen/dp_42" />
+    <FrameLayout android:layout_gravity="end|center" android:id="@id/background_view" android:layout_width="@dimen/dp_37" android:layout_height="@dimen/dp_32">
+        <TextView android:textSize="@dimen/sp_11" android:textColor="#ffffff" android:ellipsize="start" android:gravity="end|center" android:layout_gravity="end|center" android:id="@id/text" android:background="@drawable/cd_capsule_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:text="@string/same_bgm" android:singleLine="true" android:alpha="0.0" android:paddingEnd="@dimen/dp_10" />
+        <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center_vertical" android:id="@id/cd_cover" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" android:layout_marginStart="@dimen/dp_4" app:actualImageScaleType="centerCrop" app:roundAsCircle="true" />
+    </FrameLayout>
+</FrameLayout>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_gravity="bottom" android:id="@id/audio_change_root_layout" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:layout_gravity="bottom" android:orientation="vertical" android:id="@id/audio_change_content_layout" android:background="@color/edit_pop_window_top_background_color_new" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <com.kwai.videoeditor.widget.standard.header.ApplyAllHeader android:id="@id/record_confirm_header" android:layout_width="match_parent" android:layout_height="@dimen/dp_45" />
+        <com.kwai.videoeditor.widget.standard.header.BackHeader android:id="@id/record_back_header" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_45" />
+        <com.kwai.videoeditor.widget.standard.header.CloseHeader android:id="@id/record_fold_header" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" app:icon="@drawable/ky_editor_popup_fold" />
+        <FrameLayout android:layout_gravity="bottom" android:clipChildren="false" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <include android:id="@id/change_voice_v1" layout="@layout/change_voice_layout_v1" />
+            <include android:id="@id/change_voice_v2" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_322" layout="@layout/change_voice_layout_v2" />
+            <include android:background="@color/transparent" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/mv_loading_and_error_layout" />
+        </FrameLayout>
+    </LinearLayout>
+    <View android:id="@id/adjust_voice_panel_mask" android:background="@color/black_80" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" />
+</RelativeLayout>

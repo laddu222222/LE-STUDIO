@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.kwai.videoeditor.vega.search.view.SearchEntryView android:id="@id/main_search_entry_view" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:gravity="center_vertical" android:background="@drawable/search_entry_bg" android:focusable="true" android:focusableInTouchMode="true" android:layout_width="match_parent" android:layout_height="@dimen/dp_36" android:paddingStart="@dimen/dp_10" android:paddingEnd="@dimen/dp_10">
+        <TextView android:textSize="@dimen/text_size_14" android:textColor="@color/white30" android:ellipsize="end" android:gravity="center" android:layout_gravity="center_vertical" android:id="@id/search_text" android:layout_width="wrap_content" android:layout_height="20.0dp" android:text="@string/search_template" android:maxLines="1" android:maxEms="14" android:drawablePadding="4.0dp" android:drawableStart="@drawable/ic_search" />
+    </RelativeLayout>
+</com.kwai.videoeditor.vega.search.view.SearchEntryView>

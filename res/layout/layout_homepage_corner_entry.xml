@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@id/corner_entry_container" android:background="@drawable/bg_homepage_corner_entry" android:paddingTop="@dimen/dp_7" android:paddingBottom="@dimen/dp_7" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="@dimen/dp_8" android:paddingEnd="@dimen/dp_8" android:clipToOutline="true"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/corner_entry_icon" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:contentDescription="@null" />
+    <TextView android:textSize="@dimen/sp_12" android:textStyle="bold" android:textColor="@color/white" android:ellipsize="end" android:id="@id/corner_entry_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:includeFontPadding="false" android:layout_marginStart="@dimen/dp_4" />
+    <ImageView android:id="@id/corner_entry_arrow" android:layout_width="@dimen/dp_12" android:layout_height="@dimen/dp_12" android:src="@drawable/ky_common_vip_arrow" android:scaleType="fitCenter" android:tint="@color/white" android:contentDescription="@null" android:layout_marginStart="@dimen/dp_2" />
+</LinearLayout>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_width="@dimen/dp_64" android:layout_height="@dimen/dp_80"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:layout_gravity="center" android:id="@id/action_object_icon_layout" android:background="@drawable/videoeffect_action_object_icon_bg" android:layout_width="@dimen/dp_64" android:layout_height="@dimen/dp_64">
+        <androidx.cardview.widget.CardView android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_56" android:layout_centerInParent="true" app:cardCornerRadius="@dimen/dp_6">
+            <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/action_object_icon" android:background="@drawable/videoeffect_action_object_image_bg" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_56" android:scaleType="centerCrop" android:layout_centerInParent="true" app:actualImageScaleType="centerCrop" />
+        </androidx.cardview.widget.CardView>
+    </RelativeLayout>
+    <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white40" android:id="@id/action_object_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_4" android:layout_below="@id/action_object_icon_layout" android:layout_centerHorizontal="true" />
+</RelativeLayout>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape android:shape="rectangle"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <corners android:topLeftRadius="@dimen/timeline_segment_radius" android:bottomLeftRadius="@dimen/timeline_segment_radius" />
+    <stroke android:width="@dimen/timeline_decor_line_height" android:color="@color/decor_line_color" />
+</shape>

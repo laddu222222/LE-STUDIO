@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:id="@id/rl_input_root" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ScrollView android:gravity="center" android:id="@id/rl_input_text" android:clickable="true" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginBottom="@dimen/dp_m_38" android:fillViewport="true" android:layout_above="@id/rl_input">
+        <TextView android:textSize="@dimen/dp_26" android:textColor="@color/white" android:gravity="center" android:id="@id/tv_input_text" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAlignment="center" android:layout_marginStart="@dimen/dp_60" android:layout_marginEnd="@dimen/dp_60" />
+    </ScrollView>
+    <RelativeLayout android:id="@id/rl_input" android:background="#141414" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/dp_60" android:layout_alignParentBottom="true" android:elevation="@dimen/dp_1">
+        <EditText android:theme="@style/MainThemeEditText" android:textSize="@dimen/sp_13" android:textColor="@color/white" android:id="@id/input_edit_text" android:background="@drawable/preview_text_input_bg" android:paddingTop="@dimen/dp_2" android:paddingBottom="@dimen/dp_2" android:layout_width="match_parent" android:layout_height="@dimen/dp_36" android:layout_marginTop="@dimen/dp_12" android:layout_marginBottom="@dimen/dp_12" android:minLines="1" android:maxLength="200" android:layout_toLeftOf="@id/iv_finish_input_btn" android:textCursorDrawable="@drawable/preview_text_input_cursor" android:paddingStart="@dimen/dp_11" android:layout_marginStart="@dimen/dp_17" android:layout_marginEnd="@dimen/dp_25" />
+        <ImageView android:id="@id/iv_finish_input_btn" android:layout_width="@dimen/dp_25" android:layout_height="@dimen/dp_25" android:src="@drawable/text_input_ok" android:layout_centerVertical="true" android:layout_marginEnd="@dimen/dp_15" android:layout_alignParentEnd="true" />
+    </RelativeLayout>
+</RelativeLayout>

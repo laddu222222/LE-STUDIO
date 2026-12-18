@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:id="@id/item_comment_operation_tv" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" style="@style/CommentOperationText" />
+    <View android:id="@id/item_comment_operation_divider" android:background="@color/black06" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_0_5" />
+</LinearLayout>

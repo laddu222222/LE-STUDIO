@@ -1,0 +1,13 @@
+.class public interface abstract Lcom/bytedance/sdk/openadsdk/pA/KZx/Og;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Lcom/bytedance/sdk/openadsdk/api/PAGAdWrapperListener;
+
+
+# virtual methods
+.method public abstract Og()V
+.end method
+
+.method public abstract pA()V
+.end method

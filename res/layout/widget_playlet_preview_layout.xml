@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <FrameLayout android:id="@id/fl_preview_container" android:layout_width="match_parent" android:layout_height="0.0dp" android:layout_weight="1.0">
+        <com.kwai.videoeditor.previewview.EditorPreviewView android:id="@id/texture_view" android:layout_width="match_parent" android:layout_height="match_parent" />
+        <com.kwai.videoeditor.widget.customView.customeditorview.EditorPreviewLayout android:id="@id/preview_operation_view_container" android:layout_width="match_parent" android:layout_height="match_parent" />
+    </FrameLayout>
+    <RelativeLayout android:gravity="center_vertical" android:id="@id/player_controller" android:paddingLeft="@dimen/dp_16" android:paddingRight="@dimen/dp_16" android:layout_width="match_parent" android:layout_height="@dimen/dp_42" android:paddingHorizontal="@dimen/dp_16">
+        <ImageView android:id="@id/icon_play" android:padding="@dimen/dp_11" android:layout_width="@dimen/dp_42" android:layout_height="match_parent" android:src="@drawable/ky_editor_playbar_play" android:scaleType="centerCrop" android:layout_centerInParent="true" />
+        <TextView android:textSize="@dimen/sp_10" android:textColor="#ffffffff" android:gravity="end|center" android:id="@id/cur_play_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="@dimen/dp_30" android:text="@string/str_time_00_00" android:layout_centerVertical="true" />
+        <TextView android:textSize="@dimen/sp_10" android:textColor="#ffffffff" android:gravity="center_vertical" android:id="@id/play_time_gap" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=" / " android:layout_toRightOf="@id/cur_play_time" android:layout_centerVertical="true" />
+        <TextView android:textSize="@dimen/sp_10" android:textColor="#ffffffff" android:gravity="start|center" android:id="@id/duration_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="@dimen/dp_30" android:text="@string/str_time_00_00" android:layout_toRightOf="@id/play_time_gap" android:layout_centerVertical="true" />
+    </RelativeLayout>
+</LinearLayout>

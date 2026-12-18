@@ -1,0 +1,90 @@
+.class public final Lcom/google/android/exoplayer2/offline/DownloadService$c;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Ljava/lang/Runnable;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lcom/google/android/exoplayer2/offline/DownloadService;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x11
+    name = "c"
+.end annotation
+
+
+# instance fields
+.field public final a:I
+
+.field public final b:J
+
+.field public final c:Landroid/os/Handler;
+
+.field public d:Z
+
+.field public final synthetic e:Lcom/google/android/exoplayer2/offline/DownloadService;
+
+
+# direct methods
+.method public constructor <init>(Lcom/google/android/exoplayer2/offline/DownloadService;IJ)V
+    .locals 0
+
+    iput-object p1, p0, Lcom/google/android/exoplayer2/offline/DownloadService$c;->e:Lcom/google/android/exoplayer2/offline/DownloadService;
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput p2, p0, Lcom/google/android/exoplayer2/offline/DownloadService$c;->a:I
+
+    iput-wide p3, p0, Lcom/google/android/exoplayer2/offline/DownloadService$c;->b:J
+
+    new-instance p1, Landroid/os/Handler;
+
+    invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
+
+    move-result-object p2
+
+    invoke-direct {p1, p2}, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
+
+    iput-object p1, p0, Lcom/google/android/exoplayer2/offline/DownloadService$c;->c:Landroid/os/Handler;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public a()V
+    .locals 1
+
+    const/4 v0, 0x0
+
+    iput-boolean v0, p0, Lcom/google/android/exoplayer2/offline/DownloadService$c;->d:Z
+
+    iget-object v0, p0, Lcom/google/android/exoplayer2/offline/DownloadService$c;->c:Landroid/os/Handler;
+
+    invoke-virtual {v0, p0}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
+
+    return-void
+.end method
+
+.method public b()V
+    .locals 1
+
+    iget-object v0, p0, Lcom/google/android/exoplayer2/offline/DownloadService$c;->e:Lcom/google/android/exoplayer2/offline/DownloadService;
+
+    invoke-static {v0}, Lcom/google/android/exoplayer2/offline/DownloadService;->a(Lcom/google/android/exoplayer2/offline/DownloadService;)Lcom/google/android/exoplayer2/offline/a;
+
+    const/4 v0, 0x0
+
+    throw v0
+.end method
+
+.method public run()V
+    .locals 0
+
+    invoke-virtual {p0}, Lcom/google/android/exoplayer2/offline/DownloadService$c;->b()V
+
+    return-void
+.end method

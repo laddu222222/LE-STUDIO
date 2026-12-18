@@ -1,0 +1,5 @@
+.class public interface abstract Ld61;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Ljava/util/concurrent/Executor;

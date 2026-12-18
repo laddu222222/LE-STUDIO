@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape android:shape="rectangle"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <stroke android:width="@dimen/dp_0_5" android:color="@color/edit_pop_window_top_bar_divide_line" />
+    <corners android:radius="@dimen/dp_4" />
+    <solid android:color="@color/pop_edit_picture_tab_color" />
+</shape>

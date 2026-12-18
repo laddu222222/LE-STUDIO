@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="horizontal" android:id="@id/seekbar_viewgroup" android:layout_width="match_parent" android:layout_height="@dimen/gemini_seek_bar_height"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white90" android:layout_gravity="center_vertical" android:id="@id/seekbar_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/animation_duration" android:layout_marginStart="@dimen/dp_18" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_56">
+        <com.kwai.videoeditor.widget.standard.seekbar.GeminiSeekBarV2 android:id="@id/track_animation_seekbar" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:layout_marginLeft="@dimen/dp_40" android:layout_marginRight="@dimen/dp_40" />
+        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white90" android:layout_gravity="center_vertical" android:id="@id/value_text_left" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/dp_20" />
+        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white90" android:layout_gravity="end|center" android:id="@id/value_text_right" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="@dimen/dp_18" />
+    </FrameLayout>
+</LinearLayout>

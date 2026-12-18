@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textColor="@color/color_white_66" android:gravity="center" android:layout_gravity="center" android:id="@id/text_video_common_word" android:paddingLeft="@dimen/dp_16" android:paddingTop="@dimen/dp_6" android:paddingRight="@dimen/dp_16" android:paddingBottom="@dimen/dp_6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:paddingHorizontal="@dimen/dp_16" android:paddingVertical="@dimen/dp_6" />
+</LinearLayout>

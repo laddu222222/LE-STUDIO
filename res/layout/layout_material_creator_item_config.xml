@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView android:id="@id/root_view" android:layout_width="match_parent" android:layout_height="match_parent" android:animateLayoutChanges="false" app:cardBackgroundColor="@color/action_sheet_fragment_bg" app:cardCornerRadius="@dimen/dp_16" app:cardElevation="0.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+        <FrameLayout android:id="@id/frame_top_card" android:layout_width="match_parent" android:layout_height="@dimen/dp_156" android:layout_marginLeft="@dimen/dp_16" android:layout_marginTop="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:layout_marginBottom="@dimen/dp_8" android:layout_marginHorizontal="@dimen/dp_16">
+            <androidx.cardview.widget.CardView android:layout_gravity="center" android:id="@id/card_cover_video_layout" android:layout_width="match_parent" android:layout_height="match_parent" app:cardBackgroundColor="#141414" app:cardCornerRadius="@dimen/dp_6" app:cardElevation="0.0dp">
+                <TextureView android:layout_gravity="center" android:id="@id/player_texture" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+                <LinearLayout android:gravity="center_vertical" android:layout_gravity="bottom" android:id="@id/player_controller" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_24" android:paddingStart="@dimen/dp_9" android:paddingEnd="@dimen/dp_14">
+                    <ImageView android:id="@id/icon_play" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/btn_spark_play" />
+                    <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white" android:gravity="center" android:id="@id/cur_play_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="@dimen/dp_30" android:text="@string/str_time_00_00" android:layout_marginStart="@dimen/dp_12" />
+                    <SeekBar android:id="@id/preview_seek_bar" android:background="@null" android:paddingLeft="@dimen/dp_12" android:paddingRight="@dimen/dp_12" android:layout_width="0.0dp" android:layout_height="match_parent" android:maxHeight="@dimen/dp_2" android:progressDrawable="@drawable/drawable_main_preview_seekbar" android:minHeight="@dimen/dp_2" android:thumb="@drawable/drawable_material_creator_preview_thumb" android:layout_weight="1.0" android:paddingHorizontal="@dimen/dp_12" />
+                    <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white" android:gravity="center" android:id="@id/duration_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="@dimen/dp_30" android:text="@string/str_time_00_00" />
+                </LinearLayout>
+                <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white90" android:gravity="center" android:layout_gravity="end" android:id="@id/change_cover" android:background="@drawable/bg_shape_white08_radius16" android:visibility="invisible" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_22" android:layout_marginTop="@dimen/dp_12" android:text="@string/str_modify_cover" android:layout_marginEnd="@dimen/dp_12" />
+            </androidx.cardview.widget.CardView>
+            <androidx.cardview.widget.CardView android:layout_gravity="center" android:id="@id/card_cover_image_layout" android:visibility="gone" android:layout_width="@dimen/dp_80" android:layout_height="@dimen/dp_80" app:cardBackgroundColor="@color/transparent" app:cardCornerRadius="@dimen/dp_6" app:cardElevation="0.0dp">
+                <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center" android:id="@id/card_cover_image_view" android:layout_width="match_parent" android:layout_height="match_parent" app:actualImageScaleType="fitCenter" />
+            </androidx.cardview.widget.CardView>
+            <androidx.recyclerview.widget.RecyclerView android:layout_gravity="center" android:id="@id/material_list" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+        </FrameLayout>
+        <androidx.core.widget.NestedScrollView android:id="@id/content_scroll_view" android:paddingBottom="@dimen/dp_40" android:scrollbars="none" android:layout_width="match_parent" android:layout_height="match_parent">
+            <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+                <FrameLayout android:id="@id/fl_filter_base_image" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content">
+                    <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_16" android:layout_marginTop="@dimen/dp_10" android:layout_marginRight="@dimen/dp_16" android:layout_marginBottom="@dimen/dp_10" android:layout_marginHorizontal="@dimen/dp_16" android:layout_marginVertical="@dimen/dp_10">
+                        <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white90" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/filter_background" />
+                        <androidx.legacy.widget.Space android:layout_width="0.0dp" android:layout_height="0.0dp" android:layout_weight="1.0" />
+                        <androidx.cardview.widget.CardView android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" app:cardCornerRadius="@dimen/dp_4" app:cardElevation="@dimen/dp_0">
+                            <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/iv_filter_base_image" android:layout_width="match_parent" android:layout_height="match_parent" />
+                        </androidx.cardview.widget.CardView>
+                        <androidx.appcompat.widget.AppCompatImageView android:layout_width="@dimen/dp_12" android:layout_height="@dimen/dp_12" android:layout_margin="@dimen/dp_8" android:src="@drawable/ky_common_edit_arrow" />
+                    </LinearLayout>
+                    <include android:layout_gravity="bottom" android:layout_width="match_parent" android:layout_height="@dimen/dp_0_5" android:layout_marginLeft="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:layout_marginHorizontal="@dimen/dp_16" layout="@layout/editor_pop_window_divider_layout" />
+                </FrameLayout>
+                <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:layout_marginHorizontal="@dimen/dp_16">
+                    <LinearLayout android:gravity="center" android:layout_width="wrap_content" android:layout_height="@dimen/dp_19" android:layout_marginTop="@dimen/dp_19" android:layout_centerVertical="true" android:layout_alignParentStart="true">
+                        <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white90" android:gravity="center" android:id="@id/text_lock_info_tips_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_type" />
+                        <ImageView android:id="@id/check_copyright_faq_iv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/icon_question_mark" android:layout_marginStart="@dimen/dp_6" />
+                    </LinearLayout>
+                    <androidx.appcompat.widget.LinearLayoutCompat android:gravity="center_vertical" android:orientation="horizontal" android:id="@id/check_copyright_click_area" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerVertical="true" android:layout_alignParentEnd="true">
+                        <ImageView android:id="@id/check_copyright" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:src="@drawable/material_creator_item_check_selector" />
+                        <TextView android:textSize="@dimen/sp_11" android:textColor="@color/white40" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_original" android:layout_marginStart="@dimen/dp_5" />
+                    </androidx.appcompat.widget.LinearLayoutCompat>
+                </RelativeLayout>
+                <include android:layout_width="match_parent" android:layout_height="@dimen/dp_0_5" android:layout_marginLeft="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:layout_marginHorizontal="@dimen/dp_16" layout="@layout/editor_pop_window_divider_layout" />
+                <Space android:layout_width="match_parent" android:layout_height="@dimen/dp_20" />
+                <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:layout_marginHorizontal="@dimen/dp_16">
+                        <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white90" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_category" />
+                        <TextView android:textColor="@color/text_highlight_star_color" android:gravity="top" android:layout_gravity="top" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_star_mark" android:includeFontPadding="false" android:layout_marginStart="@dimen/dp_2" />
+                    </LinearLayout>
+                    <com.kwai.videoeditor.widget.RecyclerViewInViewPager2 android:id="@id/classification_list" android:paddingLeft="@dimen/dp_10" android:paddingTop="@dimen/dp_5" android:paddingRight="@dimen/dp_10" android:paddingBottom="@dimen/dp_5" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="@dimen/dp_50" android:paddingHorizontal="@dimen/dp_10" android:paddingVertical="@dimen/dp_5" />
+                </LinearLayout>
+                <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_16" android:layout_marginTop="@dimen/dp_15" android:layout_marginRight="@dimen/dp_16" android:layout_marginHorizontal="@dimen/dp_16">
+                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
+                        <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white90" android:id="@id/tv_material_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/spark_input_title" />
+                        <TextView android:textColor="@color/text_highlight_star_color" android:gravity="top" android:layout_gravity="top" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_star_mark" android:includeFontPadding="false" android:layout_marginStart="@dimen/dp_2" />
+                        <ImageView android:id="@id/preview_material_theme_iv" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/icon_question_mark" android:layout_marginStart="@dimen/dp_6" />
+                    </LinearLayout>
+                    <RelativeLayout android:gravity="center_vertical" android:background="@drawable/bg_input_edittext_shape_radius_12" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:layout_marginTop="@dimen/dp_10">
+                        <EditText android:theme="@style/MainThemeEditText" android:textSize="@dimen/sp_13" android:textColor="#ffffffff" android:textColorHint="@color/white20" android:id="@id/name_edit" android:background="@null" android:paddingLeft="@dimen/dp_12" android:paddingRight="@dimen/dp_12" android:layout_width="match_parent" android:layout_height="match_parent" android:hint="@string/str_get_attention_by_title" android:layout_toStartOf="@id/name_length_tv" android:paddingHorizontal="@dimen/dp_12" />
+                        <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white20" android:id="@id/name_length_tv" android:paddingLeft="@dimen/dp_24" android:paddingRight="@dimen/dp_24" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerVertical="true" android:layout_alignParentEnd="true" android:paddingHorizontal="@dimen/dp_24" />
+                    </RelativeLayout>
+                </LinearLayout>
+                <Space android:layout_width="match_parent" android:layout_height="@dimen/dp_20" />
+                <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:layout_marginHorizontal="@dimen/dp_16">
+                        <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white90" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/tag" />
+                        <TextView android:textColor="@color/text_highlight_star_color" android:gravity="top" android:layout_gravity="top" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_star_mark" android:includeFontPadding="false" android:layout_marginStart="@dimen/dp_2" />
+                    </LinearLayout>
+                    <com.kwai.videoeditor.widget.RecyclerViewInViewPager2 android:id="@id/tag_list" android:paddingLeft="@dimen/dp_10" android:paddingTop="@dimen/dp_5" android:paddingRight="@dimen/dp_10" android:paddingBottom="@dimen/dp_5" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="@dimen/dp_60" android:paddingHorizontal="@dimen/dp_10" android:paddingVertical="@dimen/dp_5" />
+                </LinearLayout>
+                <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@id/ll_sticker_rule" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_16" android:layout_marginTop="@dimen/dp_14" android:layout_marginRight="@dimen/dp_16" android:layout_marginHorizontal="@dimen/dp_16">
+                    <TextView android:textSize="@dimen/sp_13" android:textColor="@color/ky_color_base_white_1_a40" android:gravity="center" android:id="@id/tv_sticker_rule" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/tip_sticker_upload_check_rule" />
+                    <ImageView android:id="@id/iv_sticker_rule" android:padding="@dimen/dp_4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/icon_question_mark" />
+                </LinearLayout>
+                <Space android:layout_width="match_parent" android:layout_height="@dimen/dp_18" />
+                <View android:layout_width="match_parent" android:layout_height="0.0dp" android:layout_weight="1.0" />
+                <View android:gravity="center" android:layout_gravity="bottom" android:layout_width="match_parent" android:layout_height="@dimen/dp_16" android:layout_marginTop="@dimen/dp_20" android:layout_marginBottom="@dimen/dp_20" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </LinearLayout>
+    <LinearLayout android:gravity="center" android:layout_gravity="bottom" android:orientation="horizontal" android:id="@id/ll_agreement" android:layout_width="match_parent" android:layout_height="@dimen/dp_16" android:layout_marginTop="@dimen/dp_20" android:layout_marginBottom="@dimen/dp_20">
+        <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center_vertical" android:id="@id/check_agreement" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:src="@drawable/material_creator_item_check_selector" />
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_13" android:textColor="@color/white" android:gravity="center_vertical" android:layout_gravity="center_vertical" android:id="@id/agreement_text" android:layout_width="wrap_content" android:layout_height="match_parent" android:text="@string/template_submit_text" android:includeFontPadding="false" android:layout_marginStart="@dimen/dp_5" />
+    </LinearLayout>
+</androidx.cardview.widget.CardView>

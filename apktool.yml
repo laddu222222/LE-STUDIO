@@ -1,0 +1,30 @@
+version: 3.0.3-dirty
+apkFileName: KwaiCut v7.50.0 Ads-Free xLite_ BY RAIYAN.apk
+usesFramework:
+  ids:
+  - 1
+sdkInfo:
+  minSdkVersion: 23
+  targetSdkVersion: 36
+versionInfo:
+  versionCode: 999999999
+  versionName: 7.50.0
+resourcesInfo:
+  packageId: 127
+doNotCompress:
+- aac
+- arsc
+- gif
+- jpg
+- mp3
+- mp4
+- ogg
+- png
+- assets/assetsResource/obj/019323d8c030521bbdc35c85d84e8358160fac0c.zip
+- assets/assetsResource/obj/035ec7f503c06021ce48665991491481.zip
+- assets/assetsResource/obj/c28d06a82ddea04ada10b44e72f0676530fe4c92.zip
+- assets/assetsResource/obj/f1f57e889a640d0ba2ae1d11ce1cf329.zip
+- assets/dexopt/baseline.prof
+- assets/dexopt/baseline.profm
+- assets/editorsdk/default_bilingual_template.zip
+- assets/editorsdk/default_typeface.zip

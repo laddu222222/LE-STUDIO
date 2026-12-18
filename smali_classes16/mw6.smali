@@ -1,0 +1,2 @@
+.class public final Lmw6;
+.super Ljava/lang/Object;

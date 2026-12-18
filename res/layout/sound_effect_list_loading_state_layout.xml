@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <include android:id="@id/sound_effect_page_loading_animation" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/loading_animation_layout" />
+    <include android:id="@id/sound_effect_page_no_net" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/sound_effect_list_no_net_layout" />
+    <include android:id="@id/sound_effect_page_no_content" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/sound_effect_list_no_content_layout" />
+</FrameLayout>

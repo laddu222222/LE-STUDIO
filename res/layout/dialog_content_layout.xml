@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.kwai.library.widget.popup.common.DialogScrollView android:scrollbarSize="3.0dp" android:scrollbarThumbVertical="@drawable/dialog_content_scrollbar_thumb" android:scrollbarTrackVertical="@android:color/transparent" android:scrollbarStyle="insideOverlay" android:id="@id/body" android:paddingRight="8.0dp" android:scrollbars="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dialog_content_margin_top_bottom">
+        <TextView android:textSize="@dimen/dialog_content_size" android:textColor="@color/dialog_content_color" android:gravity="center_horizontal" android:id="@id/content" android:paddingLeft="@dimen/dialog_frame_padding" android:paddingRight="@dimen/dialog_content_padding_right" android:layout_width="match_parent" android:layout_height="wrap_content" android:includeFontPadding="false" android:lineSpacingExtra="@dimen/dialog_round_btn_content_line_spacing" />
+    </com.kwai.library.widget.popup.common.DialogScrollView>
+    <View android:id="@id/widget_popup_bottom_shadow_white" android:background="@drawable/recycler_view_bottom_fading_edge" android:visibility="gone" android:layout_width="match_parent" android:layout_height="20.0dp" android:layout_marginLeft="@dimen/dialog_frame_padding" android:layout_marginTop="-32.0dp" android:layout_marginRight="@dimen/dialog_frame_padding" android:layout_marginBottom="@dimen/dialog_content_margin_top_bottom" />
+</merge>

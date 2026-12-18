@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <files-path name="sharekit_files" path="." />
+    <cache-path name="sharekit_cache" path="." />
+    <external-path name="sharekit_external" path="." />
+    <external-files-path name="sharekit_external_files" path="." />
+    <external-cache-path name="sharekit_external_cache" path="." />
+    <external-media-path name="sharekit_external_media" path="." />
+</paths>

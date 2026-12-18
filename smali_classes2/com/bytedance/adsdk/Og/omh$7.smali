@@ -1,0 +1,85 @@
+.class public final Lcom/bytedance/adsdk/Og/omh$7;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Ljava/util/concurrent/Callable;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lcom/bytedance/adsdk/Og/omh;->pA(Ljava/lang/String;Ljava/util/concurrent/Callable;)Lcom/bytedance/adsdk/Og/Wx;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x9
+    name = null
+.end annotation
+
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Ljava/lang/Object;",
+        "Ljava/util/concurrent/Callable<",
+        "Lcom/bytedance/adsdk/Og/WV<",
+        "Lcom/bytedance/adsdk/Og/SD;",
+        ">;>;"
+    }
+.end annotation
+
+
+# instance fields
+.field public final synthetic pA:Lcom/bytedance/adsdk/Og/SD;
+
+
+# direct methods
+.method public constructor <init>(Lcom/bytedance/adsdk/Og/SD;)V
+    .locals 0
+
+    iput-object p1, p0, Lcom/bytedance/adsdk/Og/omh$7;->pA:Lcom/bytedance/adsdk/Og/SD;
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public synthetic call()Ljava/lang/Object;
+    .locals 1
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/lang/Exception;
+        }
+    .end annotation
+
+    invoke-virtual {p0}, Lcom/bytedance/adsdk/Og/omh$7;->pA()Lcom/bytedance/adsdk/Og/WV;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public pA()Lcom/bytedance/adsdk/Og/WV;
+    .locals 2
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()",
+            "Lcom/bytedance/adsdk/Og/WV<",
+            "Lcom/bytedance/adsdk/Og/SD;",
+            ">;"
+        }
+    .end annotation
+
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/lang/Exception;
+        }
+    .end annotation
+
+    new-instance v0, Lcom/bytedance/adsdk/Og/WV;
+
+    iget-object v1, p0, Lcom/bytedance/adsdk/Og/omh$7;->pA:Lcom/bytedance/adsdk/Og/SD;
+
+    invoke-direct {v0, v1}, Lcom/bytedance/adsdk/Og/WV;-><init>(Ljava/lang/Object;)V
+
+    return-object v0
+.end method

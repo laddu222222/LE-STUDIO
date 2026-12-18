@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:id="@id/matting_container" android:layout_width="match_parent" android:layout_height="@dimen/dp_264"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <View android:background="#e5141414" android:layout_width="match_parent" android:layout_height="@dimen/dp_264" />
+    <androidx.constraintlayout.widget.ConstraintLayout android:layout_gravity="bottom" android:background="@drawable/edit_pop_window_speed_top_bar" android:layout_width="match_parent" android:layout_height="@dimen/dp_136">
+        <com.kwai.videoeditor.widget.standard.header.ConfirmHeader android:id="@id/header" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" />
+        <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/group_audio" android:layout_width="@dimen/dp_52" android:layout_height="@dimen/dp_52" android:layout_marginRight="@dimen/dp_16" app:layout_constraintRight_toLeftOf="@id/rotate_group" app:layout_constraintTop_toTopOf="@id/rotate_group">
+            <ImageView android:id="@id/iv_audio" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/ky_editor_toolbar_volume" />
+            <TextView android:textSize="@dimen/sp_10" android:textColor="@color/color_white_90" android:id="@id/tv_audio" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_5" android:text="@string/origin_sound_close" />
+        </LinearLayout>
+        <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/rotate_group" android:layout_width="@dimen/dp_52" android:layout_height="@dimen/dp_52" android:layout_marginRight="@dimen/dp_16" app:layout_constraintRight_toLeftOf="@id/flip_group" app:layout_constraintTop_toTopOf="@id/flip_group">
+            <ImageView android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/puzzle_rotate_ic" />
+            <TextView android:textSize="@dimen/sp_10" android:textColor="@color/color_white_90" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_5" android:text="@string/transfer_rotate" />
+        </LinearLayout>
+        <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/flip_group" android:layout_width="@dimen/dp_52" android:layout_height="@dimen/dp_52" android:layout_marginTop="@dimen/dp_20" app:layout_constraintLeft_toLeftOf="parent" app:layout_constraintRight_toRightOf="parent" app:layout_constraintTop_toBottomOf="@id/header">
+            <ImageView android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/ky_editor_toolbar_mirror" />
+            <TextView android:textSize="@dimen/sp_10" android:textColor="@color/color_white_90" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_5" android:text="@string/all_mirror" />
+        </LinearLayout>
+        <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/replace_group" android:layout_width="@dimen/dp_52" android:layout_height="@dimen/dp_52" android:layout_marginLeft="@dimen/dp_16" app:layout_constraintLeft_toRightOf="@id/flip_group" app:layout_constraintTop_toTopOf="@id/flip_group">
+            <ImageView android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/ky_editor_toolbar_replace" />
+            <TextView android:textSize="@dimen/sp_10" android:textColor="@color/color_white_90" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_5" android:text="@string/vega_replace_warning_ok" />
+        </LinearLayout>
+        <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/crop_group" android:layout_width="@dimen/dp_52" android:layout_height="@dimen/dp_52" android:layout_marginLeft="@dimen/dp_16" app:layout_constraintLeft_toRightOf="@id/replace_group" app:layout_constraintTop_toTopOf="@id/replace_group">
+            <ImageView android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/ky_editor_toolbar_crop" />
+            <TextView android:textSize="@dimen/sp_10" android:textColor="@color/color_white_90" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_5" android:text="@string/all_cut_into" />
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</FrameLayout>

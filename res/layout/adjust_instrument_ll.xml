@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:gravity="bottom" android:layout_gravity="bottom" android:layout_width="match_parent" android:layout_height="wrap_content" app:layout_constraintBottom_toBottomOf="parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:id="@id/instrument_title_bar" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" app:layout_constraintBottom_toTopOf="@id/instrument_content_ll" app:layout_constraintTop_toTopOf="parent">
+        <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/tune_title" android:layout_centerInParent="true" />
+        <ImageView android:id="@id/confirm_btn" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginRight="@dimen/dp_16" android:src="@drawable/ky_editor_popup_done" android:layout_alignParentRight="true" android:layout_centerVertical="true" />
+        <View android:background="@color/top_bar_divider_color" android:layout_width="match_parent" android:layout_height="@dimen/dp_0_5" android:layout_alignParentBottom="true" />
+    </RelativeLayout>
+    <LinearLayout android:orientation="vertical" android:id="@id/instrument_content_ll" android:background="@color/edit_pop_window_top_background_color_new" android:paddingBottom="@dimen/dp_12" android:layout_width="match_parent" android:layout_height="wrap_content" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintTop_toBottomOf="@id/instrument_content_ll">
+        <include android:id="@id/voice_seekbar_layout" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/ktv_seekbar_layout" />
+        <include android:id="@id/accompany_seekbar_layout" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/ktv_seekbar_layout" />
+        <include android:id="@id/updown_tone_seekbar_layout" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/ktv_seekbar_layout" />
+        <FrameLayout android:id="@id/audio_effect_container" android:visibility="gone" android:layout_width="match_parent" android:layout_height="114.0dp">
+            <TextView android:textSize="12.0dp" android:textColor="@color/white" android:gravity="center" android:layout_width="wrap_content" android:layout_height="@dimen/dp_44" android:layout_marginLeft="18.0dp" android:text="@string/sound_effect" android:includeFontPadding="false" />
+            <androidx.recyclerview.widget.RecyclerView android:id="@id/audio_effect_rv" android:layout_width="match_parent" android:layout_height="@dimen/dp_70" android:layout_marginLeft="16.0dp" android:layout_marginTop="44.0dp" android:layout_marginRight="16.0dp" />
+        </FrameLayout>
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

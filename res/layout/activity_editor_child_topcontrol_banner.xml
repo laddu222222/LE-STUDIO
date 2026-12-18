@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge android:padding="@dimen/dp_8" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView android:id="@id/banner_background" android:background="@drawable/icon_top_ratio_bg_hdr" android:layout_width="0.0dp" android:layout_height="0.0dp" android:scaleType="fitXY" />
+    <ImageView android:layout_gravity="center_vertical" android:id="@id/banner_icon" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/ky_editor_preview_search" android:layout_marginStart="@dimen/dp_8" />
+    <TextSwitcher android:layout_gravity="center_vertical" android:id="@id/banner_textSwitcher" android:layout_width="match_parent" android:layout_height="wrap_content" android:inAnimation="@anim/search_fade_in_slide_in" android:outAnimation="@anim/search_fade_out_slide_out" android:layout_marginStart="@dimen/dp_4" />
+</merge>

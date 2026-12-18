@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.coordinatorlayout.widget.CoordinatorLayout android:layout_width="match_parent" android:layout_height="match_parent">
+        <com.google.android.material.appbar.AppBarLayout android:theme="@style/Theme.Mv.AppBarOverlay" android:id="@id/appbar" android:background="@android:color/transparent" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_44" app:elevation="0.0dp">
+            <com.google.android.material.appbar.CollapsingToolbarLayout android:layout_width="match_parent" android:layout_height="wrap_content" app:layout_scrollFlags="scroll|exitUntilCollapsed" app:titleEnabled="true">
+                <FrameLayout android:id="@id/similar_template_header" android:layout_width="match_parent" android:layout_height="wrap_content" app:layout_scrollFlags="scroll|exitUntilCollapsed" />
+            </com.google.android.material.appbar.CollapsingToolbarLayout>
+        </com.google.android.material.appbar.AppBarLayout>
+        <FrameLayout android:id="@id/title_bar" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <ImageView android:layout_gravity="center_vertical" android:id="@id/similar_template_back" android:padding="@dimen/dp_10" android:layout_width="@dimen/dp_40" android:layout_height="@dimen/dp_40" android:layout_marginLeft="@dimen/dp_6" android:src="@drawable/ky_common_navigation_back" />
+            <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:layout_gravity="center" android:id="@id/similar_template_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:singleLine="true" />
+        </FrameLayout>
+        <me.dkzwm.widget.srl.SmoothRefreshLayout android:id="@id/smooth_refresh_layout" android:background="@drawable/bg_similar_template_content_view" android:paddingTop="@dimen/dp_24" android:paddingBottom="@dimen/dp_55" android:layout_width="match_parent" android:layout_height="match_parent" app:layout_behavior="@string/appbar_scrolling_view_behavior" app:layout_constraintTop_toBottomOf="@id/appbar">
+            <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+                <com.kwai.videoeditor.vega.similar.ui.CustomFilterView android:id="@id/feeds_filter" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:layout_marginBottom="@dimen/dp_16" app:panelBackgroundColor="@color/black222222" />
+                <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                    <com.kwai.videoeditor.vega.widgets.StaggeredView android:id="@id/feed_view" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="@dimen/dp_12" android:paddingEnd="@dimen/dp_12" app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+                    <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/no_filter_data_view" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent">
+                        <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_16" android:src="@drawable/ky_common_emptygraph_search" />
+                        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white40" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_200" android:text="@string/no_template_match_filter" />
+                    </LinearLayout>
+                </FrameLayout>
+            </LinearLayout>
+        </me.dkzwm.widget.srl.SmoothRefreshLayout>
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+    <include android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_44" layout="@layout/mv_loading_and_error_layout" />
+    <include android:id="@id/result_hot_word_list" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_44" layout="@layout/layout_template_search_result_empty_hotlist" />
+</merge>

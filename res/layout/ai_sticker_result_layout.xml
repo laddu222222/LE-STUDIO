@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/ai_sticker_result_container" android:background="@drawable/editor_pop_window_top_bar_new" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.kwai.videoeditor.widget.standard.header.BackHeader android:id="@id/ai_sticker_result_header" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" />
+    <FrameLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="@dimen/dp_344">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_250">
+            <androidx.recyclerview.widget.RecyclerView android:id="@id/ai_sticker_material_list" android:layout_width="match_parent" android:layout_height="match_parent" />
+            <include android:id="@id/empty_view" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/material_pick_empty" />
+            <View android:layout_gravity="bottom" android:background="@drawable/bg_gradient_222222_horizontal" android:layout_width="match_parent" android:layout_height="@dimen/dp_32" />
+        </FrameLayout>
+        <LinearLayout android:gravity="center" android:layout_gravity="center|bottom" android:orientation="horizontal" android:paddingLeft="@dimen/dp_20" android:paddingRight="@dimen/dp_20" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_46" android:paddingHorizontal="@dimen/dp_20">
+            <androidx.appcompat.widget.LinearLayoutCompat android:gravity="center" android:orientation="horizontal" android:id="@id/ai_sticker_adjust" android:background="@drawable/bg_ai_button_gradient_r22" android:layout_width="@dimen/dp_98" android:layout_height="@dimen/dp_44" android:backgroundTint="@color/ky_cs_common_background_white_a8">
+                <androidx.appcompat.widget.AppCompatImageView android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" app:srcCompat="@drawable/ky_editor_speed_curve_custom" />
+                <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_15" android:textColor="@color/ky_color_base_white_1_a90" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_4" android:text="@string/editor_adjustment" />
+            </androidx.appcompat.widget.LinearLayoutCompat>
+            <Button android:textSize="@dimen/sp_15" android:textColor="@color/ky_cs_common_text_black" android:gravity="center" android:id="@id/ai_sticker_continue_generate" android:background="@drawable/bg_ai_button_gradient_r22" android:layout_width="0.0dp" android:layout_height="@dimen/dp_44" android:layout_marginLeft="@dimen/dp_16" android:text="@string/generate_more" android:layout_weight="1.0" />
+        </LinearLayout>
+        <TextView android:textSize="@dimen/sp_10" android:textColor="@color/ky_cs_common_text_white_3" android:gravity="center" android:layout_gravity="center|bottom" android:layout_width="wrap_content" android:layout_height="@dimen/dp_14" android:layout_marginBottom="@dimen/dp_24" android:text="@string/ai_sticker_tip" />
+    </FrameLayout>
+</LinearLayout>

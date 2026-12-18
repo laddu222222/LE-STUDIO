@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape android:useLevel="false"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/camera_tab_selector_color" />
+    <corners android:radius="5.0dp" />
+    <stroke android:width="@dimen/dp_1" android:color="@color/camera_tab_selector_color" />
+    <size android:height="@dimen/dp_2" android:width="@dimen/dp_14" />
+</shape>

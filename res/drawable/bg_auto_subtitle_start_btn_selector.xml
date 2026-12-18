@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/start_btn_disable_bg_color" />
+            <corners android:radius="@dimen/dp_23" />
+        </shape>
+    </item>
+    <item android:state_enabled="true" android:drawable="@drawable/bg_auto_subtitle_start_btn" />
+</selector>

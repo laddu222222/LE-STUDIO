@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@drawable/edit_pop_window_speed_top_bar" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="match_parent">
+        <com.kwai.videoeditor.widget.standard.header.ReverseHeader android:id="@id/header" android:layout_width="match_parent" android:layout_height="@dimen/dp_45" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" />
+        <LinearLayout android:orientation="vertical" android:id="@id/mask_content" android:layout_width="match_parent" android:layout_height="@dimen/dp_221" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/header">
+            <com.kwai.videoeditor.widget.picklist.PickListView android:id="@id/mask_pick_list" android:paddingBottom="@dimen/dp_8" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="@dimen/dp_10" android:paddingEnd="@dimen/dp_16" />
+            <include android:id="@id/seekbar_viewgroup" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:layout_marginTop="@dimen/dp_2" android:layout_marginBottom="@dimen/dp_20" layout="@layout/volume_bar_layout_old" />
+        </LinearLayout>
+        <include android:id="@id/edit_view" android:visibility="gone" layout="@layout/pop_editor_mask_edit" />
+        <View android:id="@id/unable_mask" android:focusable="true" android:visibility="gone" android:clickable="true" android:layout_width="match_parent" android:layout_height="0.0dp" app:layout_constraintBottom_toBottomOf="@id/mask_content" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/header" />
+        <View android:background="@drawable/bg_gradient_222222_horizontal" android:layout_width="match_parent" android:layout_height="@dimen/dp_36" android:layout_alignParentBottom="true" app:layout_constraintBottom_toBottomOf="@id/mask_content" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>

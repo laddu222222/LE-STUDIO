@@ -1,0 +1,60 @@
+.class public final Ljn3;
+.super Ljava/lang/Object;
+
+
+# static fields
+.field public static final a:Ljn3;
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+.field public static b:Landroid/graphics/Typeface;
+    .annotation build Lorg/jetbrains/annotations/Nullable;
+    .end annotation
+.end field
+
+
+# direct methods
+.method public static constructor <clinit>()V
+    .locals 1
+
+    new-instance v0, Ljn3;
+
+    invoke-direct {v0}, Ljn3;-><init>()V
+
+    sput-object v0, Ljn3;->a:Ljn3;
+
+    return-void
+.end method
+
+.method public constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final a()Landroid/graphics/Typeface;
+    .locals 1
+    .annotation build Lorg/jetbrains/annotations/Nullable;
+    .end annotation
+
+    sget-object v0, Ljn3;->b:Landroid/graphics/Typeface;
+
+    return-object v0
+.end method
+
+.method public final b(Landroid/graphics/Typeface;)V
+    .locals 0
+    .param p1    # Landroid/graphics/Typeface;
+        .annotation build Lorg/jetbrains/annotations/Nullable;
+        .end annotation
+    .end param
+
+    sput-object p1, Ljn3;->b:Landroid/graphics/Typeface;
+
+    return-void
+.end method

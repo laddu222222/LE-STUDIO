@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/ttv_search_root_view" android:background="@color/color_141414" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="vertical" android:id="@id/ttv_search_input_layout" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <LinearLayout android:orientation="horizontal" android:paddingTop="@dimen/dp_7" android:focusable="true" android:focusableInTouchMode="true" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <ImageView android:layout_gravity="center_vertical" android:id="@id/back" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" android:src="@drawable/ic_back" android:layout_marginStart="@dimen/dp_16" />
+            <com.kwai.videoeditor.widget.SearchInputView android:layout_gravity="center_vertical" android:id="@id/material_search_input" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_weight="1.0" android:layout_marginStart="@dimen/dp_8" />
+            <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:gravity="center_vertical" android:layout_gravity="center_horizontal" android:id="@id/search_btn" android:paddingLeft="@dimen/dp_16" android:paddingRight="@dimen/dp_16" android:layout_width="wrap_content" android:layout_height="match_parent" android:text="@string/search" android:paddingHorizontal="@dimen/dp_16" />
+        </LinearLayout>
+        <FrameLayout android:id="@id/material_hot_word_container" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_23">
+            <androidx.recyclerview.widget.RecyclerView android:id="@id/hot_word_list" android:paddingLeft="@dimen/dp_16" android:paddingRight="@dimen/dp_16" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingHorizontal="@dimen/dp_16" />
+        </FrameLayout>
+    </LinearLayout>
+    <androidx.appcompat.widget.LinearLayoutCompat android:orientation="vertical" android:id="@id/suggest_layout" android:background="#141414" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="@dimen/dp_16">
+        <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white" android:id="@id/suggest_list_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_23" android:layout_marginBottom="@dimen/dp_8" android:text="@string/search_copy" android:alpha="0.9" />
+        <androidx.recyclerview.widget.RecyclerView android:id="@id/suggest_list_view" android:layout_width="match_parent" android:layout_height="match_parent" />
+    </androidx.appcompat.widget.LinearLayoutCompat>
+    <LinearLayout android:orientation="vertical" android:id="@id/material_search_layout" android:layout_width="match_parent" android:layout_height="match_parent">
+        <com.kwai.videoeditor.widget.standard.EdgeTransparentView android:layout_width="match_parent" android:layout_height="match_parent" app:edge_position="bottom" app:edge_width="@dimen/dp_89">
+            <androidx.recyclerview.widget.RecyclerView android:id="@id/material_search_list" android:paddingBottom="@dimen/dp_20" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_20" />
+        </com.kwai.videoeditor.widget.standard.EdgeTransparentView>
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:id="@id/preview_container" android:descendantFocusability="blocksDescendants" android:layout_width="wrap_content" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.yxcorp.gifshow.album.imageloader.CompatImageView android:id="@id/media_preview" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/ksalbum_preview" app:actualScaleType="centerCrop" app:placeholderDrawable="@drawable/ksa_placeholder" />
+    <TextView android:textSize="@dimen/ksa_text_size_12" android:textColor="#ffffff" android:gravity="center_vertical" android:layout_gravity="right|bottom" android:id="@id/media_duration" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="6.0dp" android:layout_marginBottom="5.0dp" android:includeFontPadding="false" android:shadowColor="@color/ksa_translucent_40_black" android:shadowDy="1.0" android:shadowRadius="3.0" android:fontFamily="sans-serif-medium" />
+    <ImageView android:layout_gravity="left|bottom" android:id="@id/multiselect_add" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="3.0dp" android:layout_marginBottom="3.0dp" android:src="@drawable/ksa_item_preview" />
+    <View android:id="@id/unable_select_mask" android:background="@color/ksa_photo_album_mask" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+</FrameLayout>

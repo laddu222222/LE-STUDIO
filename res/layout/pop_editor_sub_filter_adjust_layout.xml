@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@color/edit_pop_window_top_background_color_new" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.kwai.videoeditor.widget.standard.header.TitleHeader android:id="@id/header" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:alpha="1.0" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@id/rv_adjust_params" android:visibility="visible" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_16" android:layout_marginBottom="@dimen/dp_16" android:layout_centerInParent="true" />
+</LinearLayout>
