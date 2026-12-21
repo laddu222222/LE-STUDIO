@@ -368,7 +368,6 @@ fun VideoPreviewCanvas(
                 val canvasWPx = with(density) { maxWidth.toPx().coerceAtLeast(1f) }
                 val canvasHPx = with(density) { maxHeight.toPx().coerceAtLeast(1f) }
 
-                // Real Media3 ExoPlayer surface with pinch-zoom/pan support
                 AndroidView(
                     factory = { ctx ->
                         PlayerView(ctx).apply {

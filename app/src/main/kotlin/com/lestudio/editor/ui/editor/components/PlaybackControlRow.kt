@@ -1,22 +1,29 @@
 package com.lestudio.editor.ui.editor.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Redo
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.FullscreenExit
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.VolumeOff
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,7 +34,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lestudio.editor.ui.editor.EditorViewModel
+import com.lestudio.editor.ui.theme.ElectricViolet
 import com.lestudio.editor.ui.theme.PureBlack
+import com.lestudio.editor.ui.theme.SlateBorder
+import com.lestudio.editor.ui.theme.SlateCard
+import com.lestudio.editor.ui.theme.SlateElevated
+import com.lestudio.editor.ui.theme.SoftLavender
+import com.lestudio.editor.ui.theme.StatusRose
 import com.lestudio.editor.ui.theme.TextMuted
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
@@ -41,6 +54,8 @@ fun PlaybackControlRow(
     canUndo: Boolean,
     canRedo: Boolean,
     isFullscreen: Boolean,
+    isProjectMuted: Boolean,
+    hasCover: Boolean,
     onPlayPause: () -> Unit,
     onStepBack: () -> Unit,
     onStepForward: () -> Unit,
@@ -48,22 +63,62 @@ fun PlaybackControlRow(
     onUndo: () -> Unit,
     onRedo: () -> Unit,
     onToggleFullscreen: () -> Unit,
+    onToggleMuteProject: () -> Unit,
+    onOpenCover: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // True 3-zone CapCut row: Timecode left | Centered Play/Pause | Undo, Redo, Fullscreen right
     Row(
         modifier = modifier
             .fillMaxWidth()
             .background(PureBlack)
-            .padding(start = 12.dp, end = 2.dp)
+            .padding(start = 8.dp, end = 2.dp)
             .height(48.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Left: Crisp tabular mono timecode
+        // Left: Mute, Cover, and Tabular Mono Timecode
         Row(
             modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
+            Surface(
+                onClick = onToggleMuteProject,
+                modifier = Modifier
+                    .size(36.dp)
+                    .testTag("timeline_mute_clip_audio"),
+                shape = RoundedCornerShape(8.dp),
+                color = if (isProjectMuted) StatusRose.copy(alpha = 0.2f) else SlateElevated,
+                border = BorderStroke(1.dp, if (isProjectMuted) StatusRose else SlateBorder)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = if (isProjectMuted) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
+                        contentDescription = "Mute clip audio",
+                        tint = if (isProjectMuted) StatusRose else TextSecondary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+
+            Surface(
+                onClick = onOpenCover,
+                modifier = Modifier
+                    .size(36.dp)
+                    .testTag("timeline_cover_button"),
+                shape = RoundedCornerShape(8.dp),
+                color = SlateCard,
+                border = BorderStroke(1.dp, if (hasCover) ElectricViolet else SlateBorder)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Rounded.Image,
+                        contentDescription = "Edit cover",
+                        tint = if (hasCover) ElectricViolet else SoftLavender,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+
             Text(
                 text = EditorViewModel.formatTimecode(playheadMs),
                 style = MaterialTheme.typography.labelSmall.copy(
@@ -138,7 +193,7 @@ fun PlaybackControlRow(
                     imageVector = if (isFullscreen) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
                     contentDescription = "Fullscreen",
                     tint = TextSecondary,
-                    modifier = Modifier.size(21.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }

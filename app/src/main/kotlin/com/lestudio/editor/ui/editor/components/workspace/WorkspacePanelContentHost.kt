@@ -214,13 +214,17 @@ fun WorkspacePanelContentHost(
                     canUndo = uiState.canUndo,
                     canRedo = uiState.canRedo,
                     isFullscreen = uiState.isFullscreen,
+                    isProjectMuted = uiState.isProjectMuted,
+                    hasCover = uiState.coverSettings.title.isNotBlank(),
                     onPlayPause = callbacks.onTogglePlay,
                     onStepBack = callbacks.onStepBack,
                     onStepForward = callbacks.onStepForward,
                     onToggleLoop = callbacks.onToggleLoop,
                     onUndo = callbacks.onUndo,
                     onRedo = callbacks.onRedo,
-                    onToggleFullscreen = callbacks.onToggleFullscreenPreview
+                    onToggleFullscreen = callbacks.onToggleFullscreenPreview,
+                    onToggleMuteProject = callbacks.onToggleMuteProject,
+                    onOpenCover = callbacks.onOpenCover
                 )
                 MultiTrackTimeline(
                     uiState = uiState,
