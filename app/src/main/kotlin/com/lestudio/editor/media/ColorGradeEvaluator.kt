@@ -324,12 +324,12 @@ object ColorGradeEvaluator {
                 rr = mix(rr, nr, t); gg = mix(gg, ng, t); bb = mix(bb, nb, t)
             }
             if (adv.tritoneEnabled) {
-                val c0 = Color.valueOf(adv.tritoneShadowHex.toInt())
-                val c1 = Color.valueOf(adv.tritoneMidHex.toInt())
-                val c2 = Color.valueOf(adv.tritoneHighlightHex.toInt())
-                val tr = if (luma < 0.5f) mix(c0.red(), c1.red(), luma * 2f) else mix(c1.red(), c2.red(), (luma - 0.5f) * 2f)
-                val tg = if (luma < 0.5f) mix(c0.green(), c1.green(), luma * 2f) else mix(c1.green(), c2.green(), (luma - 0.5f) * 2f)
-                val tb = if (luma < 0.5f) mix(c0.blue(), c1.blue(), luma * 2f) else mix(c1.blue(), c2.blue(), (luma - 0.5f) * 2f)
+                val c0 = adv.tritoneShadowHex.toInt()
+                val c1 = adv.tritoneMidHex.toInt()
+                val c2 = adv.tritoneHighlightHex.toInt()
+                val tr = if (luma < 0.5f) mix(Color.red(c0) / 255f, Color.red(c1) / 255f, luma * 2f) else mix(Color.red(c1) / 255f, Color.red(c2) / 255f, (luma - 0.5f) * 2f)
+                val tg = if (luma < 0.5f) mix(Color.green(c0) / 255f, Color.green(c1) / 255f, luma * 2f) else mix(Color.green(c1) / 255f, Color.green(c2) / 255f, (luma - 0.5f) * 2f)
+                val tb = if (luma < 0.5f) mix(Color.blue(c0) / 255f, Color.blue(c1) / 255f, luma * 2f) else mix(Color.blue(c1) / 255f, Color.blue(c2) / 255f, (luma - 0.5f) * 2f)
                 val ti = adv.tritoneIntensity.coerceIn(0f, 1f)
                 rr = mix(rr, tr, ti); gg = mix(gg, tg, ti); bb = mix(bb, tb, ti)
             }
@@ -358,11 +358,11 @@ object ColorGradeEvaluator {
             if (adv.colorGradientEnabledCompat()) {
                 val angle = adv.gradientAngleDeg * PI.toFloat() / 180f
                 val t = (((u - 0.5f) * cos(angle) + (v - 0.5f) * sin(angle)) + 0.5f).coerceIn(0f, 1f)
-                val ca = Color.valueOf(adv.gradientColorAHex.toInt())
-                val cb = Color.valueOf(adv.gradientColorBHex.toInt())
-                val gr = mix(ca.red(), cb.red(), t)
-                val ggc = mix(ca.green(), cb.green(), t)
-                val gb = mix(ca.blue(), cb.blue(), t)
+                val ca = adv.gradientColorAHex.toInt()
+                val cb = adv.gradientColorBHex.toInt()
+                val gr = mix(Color.red(ca) / 255f, Color.red(cb) / 255f, t)
+                val ggc = mix(Color.green(ca) / 255f, Color.green(cb) / 255f, t)
+                val gb = mix(Color.blue(ca) / 255f, Color.blue(cb) / 255f, t)
                 val op = adv.gradientOpacity.coerceIn(0f, 0.85f)
                 rr = mix(rr, gr, op); gg = mix(gg, ggc, op); bb = mix(bb, gb, op)
             }
