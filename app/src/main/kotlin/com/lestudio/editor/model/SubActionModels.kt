@@ -215,7 +215,11 @@ data class StickerItem(
     val rotationDeg: Float = 0f,
     val opacity: Float = 1.0f,
     val mirrorH: Boolean = false,
-    val animation: ClipAnimationPreset = ClipAnimationPreset.NONE
+    val animation: ClipAnimationPreset = ClipAnimationPreset.NONE,
+    val isVisible: Boolean = true,
+    val isLocked: Boolean = false,
+    val groupId: String? = null,
+    val keyframes: List<KeyframePoint> = emptyList()
 )
 
 data class OverlayMediaItem(
@@ -230,14 +234,22 @@ data class OverlayMediaItem(
     val xBias: Float = 0.78f,
     val yBias: Float = 0.16f,
     val mask: MaskShape = MaskShape.RECTANGLE,
-    val zIndex: Int = 1
+    val zIndex: Int = 1,
+    val startMs: Long = 0L,
+    val endMs: Long = 5000L,
+    val isVisible: Boolean = true,
+    val isLocked: Boolean = false,
+    val groupId: String? = null,
+    val keyframes: List<KeyframePoint> = emptyList()
 )
 
 sealed interface CanvasSelection {
     data object None : CanvasSelection
+    data class Clip(val id: String) : CanvasSelection
     data class Text(val id: String) : CanvasSelection
     data class Sticker(val id: String) : CanvasSelection
     data class Overlay(val id: String) : CanvasSelection
+    data class ProLayer(val id: String) : CanvasSelection
 }
 
 data class DrawPoint(val x: Float, val y: Float)

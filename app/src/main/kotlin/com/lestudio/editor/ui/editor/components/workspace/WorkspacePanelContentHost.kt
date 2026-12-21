@@ -1,0 +1,766 @@
+package com.lestudio.editor.ui.editor.components.workspace
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.ColorLens
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.OpenInFull
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.media3.exoplayer.ExoPlayer
+import com.lestudio.editor.model.AdjustSettings
+import com.lestudio.editor.model.AudioTrackItem
+import com.lestudio.editor.model.CanvasSelection
+import com.lestudio.editor.model.ColorScopeMode
+import com.lestudio.editor.model.DrawStroke
+import com.lestudio.editor.model.EditorSheet
+import com.lestudio.editor.model.EditorUiState
+import com.lestudio.editor.model.EffectsPanelSection
+import com.lestudio.editor.model.KeyframeGraphParam
+import com.lestudio.editor.model.LayerNode
+import com.lestudio.editor.model.LayerToolPanelKind
+import com.lestudio.editor.model.OverlayMediaItem
+import com.lestudio.editor.model.SelectedLayerKind
+import com.lestudio.editor.model.SelectedTimelineTarget
+import com.lestudio.editor.model.StickerItem
+import com.lestudio.editor.model.TextOverlayItem
+import com.lestudio.editor.model.VideoClipItem
+import com.lestudio.editor.model.VideoEffectPreset
+import com.lestudio.editor.model.VideoFilterPreset
+import com.lestudio.editor.model.WorkspacePanelId
+import com.lestudio.editor.ui.editor.components.LayerToolSubPanelCard
+import com.lestudio.editor.ui.editor.components.MultiTrackTimeline
+import com.lestudio.editor.ui.editor.components.PlaybackControlRow
+import com.lestudio.editor.ui.editor.components.VideoPreviewCanvas
+import com.lestudio.editor.ui.editor.components.layers.LayersCallbacks
+import com.lestudio.editor.ui.editor.components.layers.LayersWorkstation
+import com.lestudio.editor.ui.theme.ElectricViolet
+import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
+import com.lestudio.editor.ui.theme.MidnightPurple
+import com.lestudio.editor.ui.theme.SlateBorder
+import com.lestudio.editor.ui.theme.SlateCard
+import com.lestudio.editor.ui.theme.SlateElevated
+import com.lestudio.editor.ui.theme.SlateSurface
+import com.lestudio.editor.ui.theme.SoftLavender
+import com.lestudio.editor.ui.theme.TextMuted
+import com.lestudio.editor.ui.theme.TextPrimary
+import com.lestudio.editor.ui.theme.TextSecondary
+import kotlin.math.roundToInt
+
+/**
+ * Unified callback bridge consumed by the 6 resizable workspace panels.
+ */
+data class WorkspacePanelCallbacks(
+    val onSeekTimeline: (Long) -> Unit,
+    val onTogglePlay: () -> Unit,
+    val onStepBack: () -> Unit,
+    val onStepForward: () -> Unit,
+    val onToggleLoop: () -> Unit,
+    val onUndo: () -> Unit,
+    val onRedo: () -> Unit,
+    val onToggleFullscreenPreview: () -> Unit,
+    val onImportVideo: () -> Unit,
+    val onOpenCamera: () -> Unit,
+    val onAddDrawStroke: (DrawStroke) -> Unit,
+    val onSelectCanvasItem: (CanvasSelection) -> Unit,
+    val onBeginGesture: () -> Unit,
+    val onUpdateTextTransform: (String, Float, Float, Float, Float) -> Unit,
+    val onUpdateStickerTransform: (String, Float, Float, Float, Float) -> Unit,
+    val onUpdateOverlayTransform: (String, Float, Float, Float, Float) -> Unit,
+    val onUpdateLayerTransform: (String, Float, Float, Float, Float) -> Unit,
+    val onUpdateClipPanZoom: (Float, Float, Float) -> Unit,
+    val onDoubleTapCanvasSelection: (CanvasSelection) -> Unit,
+    val onSelectScopeMode: (ColorScopeMode) -> Unit,
+    val onCloseScopes: () -> Unit,
+    val onCloseLoudnessMeter: () -> Unit,
+    val onBeforeAfterSplitChange: (Float) -> Unit,
+    val onEyedropperPick: (Float, Float) -> Unit,
+    val onTrackTargetPick: (Float, Float) -> Unit,
+    // Timeline callbacks
+    val onSelectClip: (String) -> Unit,
+    val onSelectAudio: (String) -> Unit,
+    val onSelectText: (String) -> Unit,
+    val onToggleMuteProject: () -> Unit,
+    val onOpenCover: () -> Unit,
+    val onOpenTransition: (String) -> Unit,
+    val onOpenTextStudio: () -> Unit,
+    val onOpenOverlay: () -> Unit,
+    val onOpenAudioSheet: () -> Unit,
+    val onTrimClip: (String, Long, Long, Boolean) -> Unit,
+    val onMoveAudioTrack: (String, Long) -> Unit,
+    val onMoveTextOverlay: (String, Long, Long) -> Unit,
+    val onClearSelection: () -> Unit,
+    val onSelectTarget: (SelectedTimelineTarget) -> Unit,
+    val onDoubleTapTarget: (SelectedTimelineTarget) -> Unit,
+    val onLongPressTarget: (SelectedTimelineTarget) -> Unit,
+    val onVerticalReorderTarget: (SelectedTimelineTarget, Int) -> Unit,
+    val onMoveClipOrder: (String, Int) -> Unit,
+    val onTrimAudioTrack: (String, Long, Boolean) -> Unit,
+    val onTrimTextOverlay: (String, Long, Long, Boolean) -> Unit,
+    val onMoveSticker: (String, Long, Long) -> Unit,
+    val onTrimSticker: (String, Long, Long, Boolean) -> Unit,
+    val onMoveOverlay: (String, Long, Long) -> Unit,
+    val onTrimOverlay: (String, Long, Long, Boolean) -> Unit,
+    val onShiftProLayer: (String, Long, Boolean) -> Unit,
+    val onResizeProLayer: (String, Long, Long) -> Unit,
+    val onTimelineZoomChange: (Float) -> Unit,
+    // Properties & Tool Panel callbacks
+    val onOpenToolPanel: (LayerToolPanelKind) -> Unit,
+    val onBackFromToolPanel: () -> Unit,
+    val onCancelToolPanel: () -> Unit,
+    val onApplyToolPanel: () -> Unit,
+    val onResetToolPanel: () -> Unit,
+    val onUpdateClip: (VideoClipItem) -> Unit,
+    val onUpdateAudio: (AudioTrackItem) -> Unit,
+    val onUpdateText: (TextOverlayItem) -> Unit,
+    val onUpdateSticker: (StickerItem) -> Unit,
+    val onUpdateOverlay: (OverlayMediaItem) -> Unit,
+    val onUpdateLayer: (LayerNode) -> Unit,
+    val onAddKeyframeAtPlayhead: () -> Unit,
+    val onOpenSheet: (EditorSheet) -> Unit,
+    // Effects & Color callbacks
+    val onSelectEffectsSection: (EffectsPanelSection) -> Unit,
+    val onSetFilter: (VideoFilterPreset, Float) -> Unit,
+    val onSetEffect: (VideoEffectPreset, Float, Float) -> Unit,
+    val onSetAdjust: (AdjustSettings) -> Unit,
+    val onAutoAdjust: () -> Unit,
+    val onSetAudioBypass: (Boolean) -> Unit,
+    // Layers workstation callbacks
+    val layersCallbacks: LayersCallbacks,
+    // Keyframe Graph callbacks
+    val onSelectGraphParam: (KeyframeGraphParam) -> Unit,
+    val onUpdateGraphKeyframe: (String, Long, Float) -> Unit,
+    val onCycleKeyframeEase: (String) -> Unit,
+    val onDeleteGraphKeyframe: (String) -> Unit
+)
+
+@Composable
+fun WorkspacePanelContentHost(
+    panelId: WorkspacePanelId,
+    uiState: EditorUiState,
+    player: ExoPlayer,
+    isDrawMode: Boolean,
+    callbacks: WorkspacePanelCallbacks,
+    modifier: Modifier = Modifier
+) {
+    when (panelId) {
+        WorkspacePanelId.PREVIEW -> {
+            VideoPreviewCanvas(
+                uiState = uiState,
+                player = player,
+                isDrawMode = isDrawMode,
+                onAddDrawStroke = callbacks.onAddDrawStroke,
+                onTogglePlay = callbacks.onTogglePlay,
+                onImportVideo = callbacks.onImportVideo,
+                onRecordCamera = callbacks.onOpenCamera,
+                onExitFullscreen = callbacks.onToggleFullscreenPreview,
+                onSelectCanvasItem = callbacks.onSelectCanvasItem,
+                onBeginGesture = callbacks.onBeginGesture,
+                onUpdateTextTransform = callbacks.onUpdateTextTransform,
+                onUpdateStickerTransform = callbacks.onUpdateStickerTransform,
+                onUpdateOverlayTransform = callbacks.onUpdateOverlayTransform,
+                onUpdateLayerTransform = callbacks.onUpdateLayerTransform,
+                onUpdateClipPanZoom = callbacks.onUpdateClipPanZoom,
+                onDoubleTapSelection = callbacks.onDoubleTapCanvasSelection,
+                onSelectScopeMode = callbacks.onSelectScopeMode,
+                onCloseScopes = callbacks.onCloseScopes,
+                onCloseLoudnessMeter = callbacks.onCloseLoudnessMeter,
+                onBeforeAfterSplitChange = callbacks.onBeforeAfterSplitChange,
+                onEyedropperPick = callbacks.onEyedropperPick,
+                onTrackTargetPick = callbacks.onTrackTargetPick,
+                modifier = modifier.fillMaxSize()
+            )
+        }
+
+        WorkspacePanelId.TIMELINE -> {
+            Column(modifier = modifier.fillMaxSize()) {
+                PlaybackControlRow(
+                    playheadMs = uiState.playheadMs,
+                    totalDurationMs = uiState.totalDurationMs,
+                    isPlaying = uiState.isPlaying,
+                    isLooping = uiState.isLooping,
+                    canUndo = uiState.canUndo,
+                    canRedo = uiState.canRedo,
+                    isFullscreen = uiState.isFullscreen,
+                    onPlayPause = callbacks.onTogglePlay,
+                    onStepBack = callbacks.onStepBack,
+                    onStepForward = callbacks.onStepForward,
+                    onToggleLoop = callbacks.onToggleLoop,
+                    onUndo = callbacks.onUndo,
+                    onRedo = callbacks.onRedo,
+                    onToggleFullscreen = callbacks.onToggleFullscreenPreview
+                )
+                MultiTrackTimeline(
+                    uiState = uiState,
+                    onSeek = callbacks.onSeekTimeline,
+                    onSelectClip = callbacks.onSelectClip,
+                    onSelectAudio = callbacks.onSelectAudio,
+                    onSelectText = callbacks.onSelectText,
+                    onToggleMuteProject = callbacks.onToggleMuteProject,
+                    onOpenCover = callbacks.onOpenCover,
+                    onOpenTransition = callbacks.onOpenTransition,
+                    onOpenText = callbacks.onOpenTextStudio,
+                    onOpenOverlay = callbacks.onOpenOverlay,
+                    onAddClip = callbacks.onImportVideo,
+                    onAddAudio = callbacks.onOpenAudioSheet,
+                    onBeginGesture = callbacks.onBeginGesture,
+                    onTrimClip = callbacks.onTrimClip,
+                    onMoveAudioTrack = callbacks.onMoveAudioTrack,
+                    onMoveTextOverlay = callbacks.onMoveTextOverlay,
+                    onClearSelection = callbacks.onClearSelection,
+                    onSelectTarget = callbacks.onSelectTarget,
+                    onDoubleTapTarget = callbacks.onDoubleTapTarget,
+                    onLongPressTarget = callbacks.onLongPressTarget,
+                    onVerticalReorderTarget = callbacks.onVerticalReorderTarget,
+                    onMoveClipOrder = callbacks.onMoveClipOrder,
+                    onTrimAudioTrack = callbacks.onTrimAudioTrack,
+                    onTrimTextOverlay = callbacks.onTrimTextOverlay,
+                    onMoveSticker = callbacks.onMoveSticker,
+                    onTrimSticker = callbacks.onTrimSticker,
+                    onMoveOverlay = callbacks.onMoveOverlay,
+                    onTrimOverlay = callbacks.onTrimOverlay,
+                    onShiftProLayer = callbacks.onShiftProLayer,
+                    onResizeProLayer = callbacks.onResizeProLayer,
+                    zoomDpPerSec = uiState.timelineZoomDpPerSec,
+                    onZoomDpPerSecChange = callbacks.onTimelineZoomChange,
+                    enforceFixedHeightBounds = false,
+                    modifier = Modifier.fillMaxWidth().weight(1f)
+                )
+            }
+        }
+
+        WorkspacePanelId.PROPERTIES -> {
+            DockedPropertiesPanel(
+                uiState = uiState,
+                callbacks = callbacks,
+                modifier = modifier
+            )
+        }
+
+        WorkspacePanelId.EFFECTS -> {
+            DockedEffectsPanel(
+                uiState = uiState,
+                callbacks = callbacks,
+                modifier = modifier
+            )
+        }
+
+        WorkspacePanelId.LAYERS -> {
+            LayersWorkstation(
+                uiState = uiState,
+                callbacks = callbacks.layersCallbacks,
+                modifier = modifier.fillMaxSize()
+            )
+        }
+
+        WorkspacePanelId.KEYFRAME_GRAPH -> {
+            KeyframeGraphPanel(
+                uiState = uiState,
+                onSelectParam = callbacks.onSelectGraphParam,
+                onSeekTimeline = callbacks.onSeekTimeline,
+                onAddKeyframeAtPlayhead = callbacks.onAddKeyframeAtPlayhead,
+                onBeginGesture = callbacks.onBeginGesture,
+                onUpdateGraphKeyframe = callbacks.onUpdateGraphKeyframe,
+                onCycleKeyframeEase = callbacks.onCycleKeyframeEase,
+                onDeleteKeyframe = callbacks.onDeleteGraphKeyframe,
+                modifier = modifier
+            )
+        }
+    }
+}
+
+@Composable
+private fun DockedPropertiesPanel(
+    uiState: EditorUiState,
+    callbacks: WorkspacePanelCallbacks,
+    modifier: Modifier = Modifier
+) {
+    val activeSubPanel = uiState.activeToolPanel
+    if (activeSubPanel != null) {
+        LayerToolSubPanelCard(
+            panelKind = activeSubPanel,
+            uiState = uiState,
+            onBack = callbacks.onBackFromToolPanel,
+            onCancel = callbacks.onCancelToolPanel,
+            onApply = callbacks.onApplyToolPanel,
+            onReset = callbacks.onResetToolPanel,
+            onUpdateClip = callbacks.onUpdateClip,
+            onUpdateAudio = callbacks.onUpdateAudio,
+            onUpdateText = callbacks.onUpdateText,
+            onUpdateSticker = callbacks.onUpdateSticker,
+            onUpdateOverlay = callbacks.onUpdateOverlay,
+            onUpdateLayer = callbacks.onUpdateLayer,
+            onAddKeyframeAtPlayhead = callbacks.onAddKeyframeAtPlayhead,
+            onOpenFullSheet = callbacks.onOpenSheet,
+            modifier = modifier.fillMaxSize()
+        )
+        return
+    }
+
+    val target = uiState.activeTimelineTarget
+    val kind = uiState.selectedLayerKind
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(SlateSurface)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .testTag("docked_properties_panel"),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Tune, contentDescription = null, tint = SoftLavender, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = if (kind == SelectedLayerKind.NONE) "Layer Properties" else "${kind.displayName} Inspector",
+                    color = TextPrimary,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            val studioSheet = when (target) {
+                is SelectedTimelineTarget.Audio -> EditorSheet.AUDIO_STUDIO
+                is SelectedTimelineTarget.Text -> EditorSheet.TEXT_STUDIO
+                is SelectedTimelineTarget.ProLayer -> EditorSheet.LAYERS_STUDIO
+                else -> EditorSheet.ADJUST
+            }
+            Surface(
+                color = MidnightPurple.copy(alpha = 0.24f),
+                border = BorderStroke(1.dp, ElectricViolet),
+                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .clickable { callbacks.onOpenSheet(studioSheet) }
+                    .testTag("props_open_pro_studio")
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Rounded.OpenInFull, contentDescription = "Open full studio", tint = SoftLavender, modifier = Modifier.size(13.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("Pro Studio", color = SoftLavender, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                }
+            }
+        }
+
+        // Quick tool panel launchers for active selection
+        val quickPanels = when (kind) {
+            SelectedLayerKind.VIDEO -> listOf(LayerToolPanelKind.TRANSFORM, LayerToolPanelKind.SPEED_VOLUME, LayerToolPanelKind.COLOR_ADJUST, LayerToolPanelKind.FILTER_EFFECT, LayerToolPanelKind.MASK_OPACITY)
+            SelectedLayerKind.IMAGE -> listOf(LayerToolPanelKind.TRANSFORM, LayerToolPanelKind.COLOR_ADJUST, LayerToolPanelKind.FILTER_EFFECT, LayerToolPanelKind.MASK_OPACITY)
+            SelectedLayerKind.TEXT -> listOf(LayerToolPanelKind.TEXT_STYLE, LayerToolPanelKind.TRANSFORM, LayerToolPanelKind.FILTER_EFFECT)
+            SelectedLayerKind.AUDIO -> listOf(LayerToolPanelKind.AUDIO_MIX, LayerToolPanelKind.SPEED_VOLUME)
+            SelectedLayerKind.STICKER -> listOf(LayerToolPanelKind.STICKER_FX, LayerToolPanelKind.TRANSFORM)
+            SelectedLayerKind.EFFECT -> listOf(LayerToolPanelKind.FILTER_EFFECT, LayerToolPanelKind.COLOR_ADJUST, LayerToolPanelKind.MASK_OPACITY)
+            SelectedLayerKind.SHAPE -> listOf(LayerToolPanelKind.SHAPE_STYLE, LayerToolPanelKind.TRANSFORM, LayerToolPanelKind.MASK_OPACITY)
+            SelectedLayerKind.MASK -> listOf(LayerToolPanelKind.MASK_OPACITY, LayerToolPanelKind.TRANSFORM)
+            SelectedLayerKind.ADJUSTMENT -> listOf(LayerToolPanelKind.COLOR_ADJUST, LayerToolPanelKind.FILTER_EFFECT)
+            SelectedLayerKind.MODEL_3D -> listOf(LayerToolPanelKind.MODEL_3D, LayerToolPanelKind.TRANSFORM, LayerToolPanelKind.FILTER_EFFECT)
+            SelectedLayerKind.CAMERA_LIGHT -> listOf(LayerToolPanelKind.CAMERA_LIGHT, LayerToolPanelKind.TRANSFORM)
+            SelectedLayerKind.GROUP -> listOf(LayerToolPanelKind.TRANSFORM, LayerToolPanelKind.MASK_OPACITY)
+            SelectedLayerKind.NULL_OBJECT -> listOf(LayerToolPanelKind.TRANSFORM, LayerToolPanelKind.MASK_OPACITY)
+            SelectedLayerKind.PARTICLE -> listOf(LayerToolPanelKind.PARTICLE_FX, LayerToolPanelKind.FILTER_EFFECT, LayerToolPanelKind.TRANSFORM)
+            SelectedLayerKind.NONE -> listOf(LayerToolPanelKind.TRANSFORM, LayerToolPanelKind.COLOR_ADJUST, LayerToolPanelKind.FILTER_EFFECT)
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            quickPanels.forEach { panel ->
+                Surface(
+                    color = SlateCard,
+                    border = BorderStroke(1.dp, SlateBorder),
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .clickable { callbacks.onOpenToolPanel(panel) }
+                        .testTag("props_quick_${panel.name.lowercase()}")
+                ) {
+                    Text(
+                        text = panel.title,
+                        color = TextPrimary,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                    )
+                }
+            }
+        }
+
+        // Direct inline controls for whatever target (or default clip) is active
+        when (target) {
+            is SelectedTimelineTarget.Audio -> {
+                val track = uiState.audioTracks.find { it.id == target.id }
+                if (track != null) {
+                    CompactPropertySlider("Volume", track.volume, 0f..2f, "${(track.volume * 100).roundToInt()}%") {
+                        callbacks.onUpdateAudio(track.copy(volume = it))
+                    }
+                    CompactPropertySlider("Speed", track.speed, 0.5f..2.5f, "${String.format("%.2f", track.speed)}x") {
+                        callbacks.onUpdateAudio(track.copy(speed = it))
+                    }
+                }
+            }
+            is SelectedTimelineTarget.Text -> {
+                val item = uiState.textOverlays.find { it.id == target.id }
+                if (item != null) {
+                    CompactPropertySlider("Scale", item.scale, 0.4f..2.8f, "${String.format("%.2f", item.scale)}x") {
+                        callbacks.onUpdateText(item.copy(scale = it))
+                    }
+                    CompactPropertySlider("Opacity", item.opacity, 0f..1f, "${(item.opacity * 100).roundToInt()}%") {
+                        callbacks.onUpdateText(item.copy(opacity = it))
+                    }
+                }
+            }
+            is SelectedTimelineTarget.Sticker -> {
+                val item = uiState.stickers.find { it.id == target.id }
+                if (item != null) {
+                    CompactPropertySlider("Scale", item.scale, 0.3f..3f, "${String.format("%.2f", item.scale)}x") {
+                        callbacks.onUpdateSticker(item.copy(scale = it))
+                    }
+                    CompactPropertySlider("Opacity", item.opacity, 0f..1f, "${(item.opacity * 100).roundToInt()}%") {
+                        callbacks.onUpdateSticker(item.copy(opacity = it))
+                    }
+                }
+            }
+            is SelectedTimelineTarget.Overlay -> {
+                val item = uiState.overlays.find { it.id == target.id }
+                if (item != null) {
+                    CompactPropertySlider("Scale", item.scale, 0.2f..2.5f, "${String.format("%.2f", item.scale)}x") {
+                        callbacks.onUpdateOverlay(item.copy(scale = it))
+                    }
+                    CompactPropertySlider("Opacity", item.opacity, 0f..1f, "${(item.opacity * 100).roundToInt()}%") {
+                        callbacks.onUpdateOverlay(item.copy(opacity = it))
+                    }
+                }
+            }
+            is SelectedTimelineTarget.ProLayer -> {
+                val layer = uiState.layers.find { it.id == target.id }
+                if (layer != null) {
+                    CompactPropertySlider("Pos X", layer.transform.posX, -1f..1f, "${(layer.transform.posX * 100).roundToInt()}%") {
+                        callbacks.onUpdateLayer(layer.copy(transform = layer.transform.copy(posX = it)))
+                    }
+                    CompactPropertySlider("Pos Y", layer.transform.posY, -1f..1f, "${(layer.transform.posY * 100).roundToInt()}%") {
+                        callbacks.onUpdateLayer(layer.copy(transform = layer.transform.copy(posY = it)))
+                    }
+                    CompactPropertySlider("Scale", layer.transform.scaleX, 0.2f..3f, "${String.format("%.2f", layer.transform.scaleX)}x") {
+                        callbacks.onUpdateLayer(layer.copy(transform = layer.transform.copy(scaleX = it, scaleY = it)))
+                    }
+                    CompactPropertySlider("Opacity", layer.transform.opacity, 0f..1f, "${(layer.transform.opacity * 100).roundToInt()}%") {
+                        callbacks.onUpdateLayer(layer.copy(transform = layer.transform.copy(opacity = it)))
+                    }
+                }
+            }
+            else -> {
+                val clip = uiState.selectedClip
+                if (clip != null) {
+                    CompactPropertySlider("Speed", clip.speed, 0.25f..3.0f, "${String.format("%.2f", clip.speed)}x") {
+                        callbacks.onUpdateClip(clip.copy(speed = it))
+                    }
+                    CompactPropertySlider("Zoom", clip.cropZoom, 1.0f..3.0f, "${String.format("%.2f", clip.cropZoom)}x") {
+                        callbacks.onUpdateClip(clip.copy(cropZoom = it))
+                    }
+                    CompactPropertySlider("Opacity", clip.opacity, 0f..1f, "${(clip.opacity * 100).roundToInt()}%") {
+                        callbacks.onUpdateClip(clip.copy(opacity = it))
+                    }
+                } else {
+                    Text(
+                        text = "Import a video or select any timeline layer to inspect properties.",
+                        color = TextMuted,
+                        fontSize = 11.sp
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DockedEffectsPanel(
+    uiState: EditorUiState,
+    callbacks: WorkspacePanelCallbacks,
+    modifier: Modifier = Modifier
+) {
+    val clip = uiState.selectedClip
+    val section = uiState.effectsPanelSection
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(SlateSurface)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .testTag("docked_effects_panel"),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            EffectsPanelSection.entries.forEach { sec ->
+                val selected = sec == section
+                Surface(
+                    color = if (selected) MidnightPurple.copy(alpha = 0.28f) else SlateCard,
+                    border = BorderStroke(1.dp, if (selected) ElectricViolet else SlateBorder),
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .clickable { callbacks.onSelectEffectsSection(sec) }
+                        .testTag("fx_panel_sec_${sec.name.lowercase()}")
+                ) {
+                    Text(
+                        text = sec.label,
+                        color = if (selected) SoftLavender else TextSecondary,
+                        fontSize = 11.sp,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                    )
+                }
+            }
+
+            Surface(
+                color = SlateElevated,
+                border = BorderStroke(1.dp, SlateBorder),
+                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .clickable { callbacks.onOpenSheet(EditorSheet.ADJUST) }
+                    .testTag("fx_open_full_grade")
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Rounded.ColorLens, contentDescription = "Open full color studio", tint = SoftLavender, modifier = Modifier.size(13.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("Full Grade", color = SoftLavender, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                }
+            }
+        }
+
+        if (clip == null && section != EffectsPanelSection.AUDIO_FX) {
+            Text(
+                text = "Import or select a video clip to apply live filters, effects, and color grading.",
+                color = TextMuted,
+                fontSize = 11.sp
+            )
+            return
+        }
+
+        when (section) {
+            EffectsPanelSection.FILTERS -> if (clip != null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    VideoFilterPreset.entries.take(14).forEach { preset ->
+                        val active = clip.filter == preset
+                        Surface(
+                            color = if (active) MidnightPurple.copy(alpha = 0.28f) else SlateCard,
+                            border = BorderStroke(1.dp, if (active) ElectricViolet else SlateBorder),
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .clickable { callbacks.onSetFilter(preset, clip.filterIntensity) }
+                        ) {
+                            Text(
+                                text = preset.displayName,
+                                color = if (active) SoftLavender else TextPrimary,
+                                fontSize = 11.sp,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+                }
+                CompactPropertySlider("Filter Strength", clip.filterIntensity, 0f..1f, "${(clip.filterIntensity * 100).roundToInt()}%") {
+                    callbacks.onSetFilter(clip.filter, it)
+                }
+            }
+
+            EffectsPanelSection.EFFECTS -> if (clip != null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    VideoEffectPreset.entries.take(14).forEach { preset ->
+                        val active = clip.effect == preset
+                        Surface(
+                            color = if (active) MidnightPurple.copy(alpha = 0.28f) else SlateCard,
+                            border = BorderStroke(1.dp, if (active) ElectricViolet else SlateBorder),
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .clickable { callbacks.onSetEffect(preset, clip.effectIntensity, clip.effectSpeed) }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = if (active) SoftLavender else TextMuted, modifier = Modifier.size(12.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(preset.displayName, color = if (active) SoftLavender else TextPrimary, fontSize = 11.sp, maxLines = 1, softWrap = false)
+                            }
+                        }
+                    }
+                }
+                CompactPropertySlider("FX Intensity", clip.effectIntensity, 0f..1f, "${(clip.effectIntensity * 100).roundToInt()}%") {
+                    callbacks.onSetEffect(clip.effect, it, clip.effectSpeed)
+                }
+                CompactPropertySlider("FX Speed", clip.effectSpeed, 0.25f..3f, "${String.format("%.2f", clip.effectSpeed)}x") {
+                    callbacks.onSetEffect(clip.effect, clip.effectIntensity, it)
+                }
+            }
+
+            EffectsPanelSection.COLOR -> if (clip != null) {
+                val adj = clip.adjust
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Quick Color Grading", color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Surface(
+                        color = SlateCard,
+                        border = BorderStroke(1.dp, SlateBorder),
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .clickable(onClick = callbacks.onAutoAdjust)
+                    ) {
+                        Text("Auto Grade", color = SoftLavender, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                    }
+                }
+                CompactPropertySlider("Brightness", adj.brightness, -0.5f..0.5f, "${(adj.brightness * 100).roundToInt()}") {
+                    callbacks.onSetAdjust(adj.copy(brightness = it))
+                }
+                CompactPropertySlider("Contrast", adj.contrast, -0.5f..0.5f, "${(adj.contrast * 100).roundToInt()}") {
+                    callbacks.onSetAdjust(adj.copy(contrast = it))
+                }
+                CompactPropertySlider("Saturation", adj.saturation, -1f..1f, "${(adj.saturation * 100).roundToInt()}") {
+                    callbacks.onSetAdjust(adj.copy(saturation = it))
+                }
+                CompactPropertySlider("Temp", adj.temp, -0.5f..0.5f, "${(adj.temp * 100).roundToInt()}") {
+                    callbacks.onSetAdjust(adj.copy(temp = it))
+                }
+            }
+
+            EffectsPanelSection.AUDIO_FX -> {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = SoftLavender, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Bypass Audio FX", color = TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                    }
+                    Switch(
+                        checked = uiState.audioBypassEnabled,
+                        onCheckedChange = callbacks.onSetAudioBypass,
+                        colors = SwitchDefaults.colors(checkedThumbColor = SoftLavender, checkedTrackColor = MidnightPurple)
+                    )
+                }
+                Surface(
+                    color = SlateCard,
+                    border = BorderStroke(1.dp, SlateBorder),
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .minimumInteractiveComponentSize()
+                        .clickable { callbacks.onOpenSheet(EditorSheet.AUDIO_STUDIO) }
+                ) {
+                    Text(
+                        text = "Open Full Pro Audio Mixer & FX Rack",
+                        color = SoftLavender,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompactPropertySlider(
+    label: String,
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    readout: String,
+    onValueChange: (Float) -> Unit
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(label, color = TextSecondary, fontSize = 11.sp, maxLines = 1)
+            Text(readout, color = SoftLavender, fontFamily = JetBrainsMonoFamily, fontSize = 10.sp, maxLines = 1)
+        }
+        Slider(
+            value = value.coerceIn(range.start, range.endInclusive),
+            onValueChange = onValueChange,
+            valueRange = range,
+            colors = SliderDefaults.colors(
+                thumbColor = SoftLavender,
+                activeTrackColor = ElectricViolet,
+                inactiveTrackColor = SlateBorder
+            ),
+            modifier = Modifier.fillMaxWidth().height(28.dp)
+        )
+    }
+}

@@ -128,6 +128,8 @@ import com.lestudio.editor.model.VideoEffectPreset
 import com.lestudio.editor.model.VideoFilterPreset
 import com.lestudio.editor.media.LayerSceneCompositor
 import com.lestudio.editor.media.ProTextCanvasRenderer
+import com.lestudio.editor.media.LayerGraphEvaluator
+import com.lestudio.editor.model.SelectedTimelineTarget
 import com.lestudio.editor.ui.editor.components.adjust.FloatingColorScopesHud
 import com.lestudio.editor.ui.editor.components.audio.FloatingLoudnessMeterHud
 import com.lestudio.editor.ui.theme.DeepPlum
@@ -165,7 +167,9 @@ fun VideoPreviewCanvas(
     onUpdateTextTransform: (id: String, xBias: Float, yBias: Float, scale: Float, rotDeg: Float) -> Unit = { _, _, _, _, _ -> },
     onUpdateStickerTransform: (id: String, xBias: Float, yBias: Float, scale: Float, rotDeg: Float) -> Unit = { _, _, _, _, _ -> },
     onUpdateOverlayTransform: (id: String, xBias: Float, yBias: Float, scale: Float, rotDeg: Float) -> Unit = { _, _, _, _, _ -> },
+    onUpdateLayerTransform: (id: String, posX: Float, posY: Float, scale: Float, rotZDeg: Float) -> Unit = { _, _, _, _, _ -> },
     onUpdateClipPanZoom: (zoom: Float, panXBias: Float, panYBias: Float) -> Unit = { _, _, _ -> },
+    onDoubleTapSelection: (CanvasSelection) -> Unit = {},
     onSelectScopeMode: (ColorScopeMode) -> Unit = {},
     onCloseScopes: () -> Unit = {},
     onCloseLoudnessMeter: () -> Unit = {},
@@ -189,7 +193,10 @@ fun VideoPreviewCanvas(
         .sortedBy { it.proText.zOrder }
     val behindTexts = activeTexts.filter { it.proText.effects.behindSubjectEnabled }
     val frontTexts = activeTexts.filterNot { it.proText.effects.behindSubjectEnabled }
-    val activeStickers = uiState.stickers.filter { uiState.playheadMs in it.startMs..it.endMs }
+    val activeStickers = uiState.stickers.filter { it.isVisible && uiState.playheadMs in it.startMs..it.endMs }
+    val activeOverlays = uiState.overlays
+        .filter { it.isVisible && uiState.playheadMs in it.startMs..it.endMs }
+        .sortedBy { it.zIndex }
 
     val frameRatio = if (uiState.aspectRatio == AspectRatioOption.ORIGINAL && activeClip != null) {
         (activeClip.width.toFloat() / activeClip.height.coerceAtLeast(1).toFloat()).coerceIn(0.45f, 2.4f)
@@ -610,18 +617,17 @@ fun VideoPreviewCanvas(
                     }
                 }
 
-                // Overlay PiP media preview badges (draggable, pinchable, rotatable)
-                if (uiState.overlays.isNotEmpty()) {
-                    uiState.overlays.sortedBy { it.zIndex }.forEach { ov ->
-                        val isSelected = uiState.activeCanvasSelection == CanvasSelection.Overlay(ov.id)
+                // Overlay PiP media preview badges (draggable, pinchable, rotatable, double-tappable)
+                if (activeOverlays.isNotEmpty()) {
+                    activeOverlays.forEach { ov ->
+                        val isSelected = uiState.activeCanvasSelection == CanvasSelection.Overlay(ov.id) ||
+                            uiState.activeTimelineTarget == SelectedTimelineTarget.Overlay(ov.id)
                         val latestOv by rememberUpdatedState(ov)
                         var itemSize by remember { mutableStateOf(IntSize.Zero) }
                         val xPx = (ov.xBias * canvasWPx - itemSize.width / 2f).roundToInt()
                         val yPx = (ov.yBias * canvasHPx - itemSize.height / 2f).roundToInt()
 
-                        OverlayPiPBadge(
-                            item = ov,
-                            isSelected = isSelected,
+                        Box(
                             modifier = Modifier
                                 .align(Alignment.TopStart)
                                 .offset { IntOffset(xPx, yPx) }
@@ -634,10 +640,11 @@ fun VideoPreviewCanvas(
                                 }
                                 .interactiveCanvasLayer(
                                     layerKey = ov.id,
-                                    enabled = !isDrawMode,
+                                    enabled = !isDrawMode && !ov.isLocked,
                                     currentRotationDeg = { latestOv.rotationDeg },
                                     currentScale = { latestOv.scale.coerceIn(0.4f, 1.8f) },
                                     onSelect = { onSelectCanvasItem(CanvasSelection.Overlay(latestOv.id)) },
+                                    onDoubleTap = { onDoubleTapSelection(CanvasSelection.Overlay(latestOv.id)) },
                                     onBeginGesture = {
                                         onSelectCanvasItem(CanvasSelection.Overlay(latestOv.id))
                                         onBeginGesture()
@@ -659,7 +666,15 @@ fun VideoPreviewCanvas(
                                     },
                                     onGestureEnd = { showSnapX = false; showSnapY = false }
                                 )
-                        )
+                        ) {
+                            OverlayPiPBadge(
+                                item = ov,
+                                isSelected = isSelected
+                            )
+                            if (isSelected) {
+                                SelectionBoundingBoxCorners(isLocked = ov.isLocked)
+                            }
+                        }
                     }
                 }
 
@@ -683,17 +698,16 @@ fun VideoPreviewCanvas(
                     }
                 }
 
-                // Active Stickers (draggable, pinchable, rotatable)
+                // Active Stickers (draggable, pinchable, rotatable, double-tappable)
                 activeStickers.forEach { sticker ->
-                    val isSelected = uiState.activeCanvasSelection == CanvasSelection.Sticker(sticker.id)
+                    val isSelected = uiState.activeCanvasSelection == CanvasSelection.Sticker(sticker.id) ||
+                        uiState.activeTimelineTarget == SelectedTimelineTarget.Sticker(sticker.id)
                     val latestSticker by rememberUpdatedState(sticker)
                     var itemSize by remember { mutableStateOf(IntSize.Zero) }
                     val xPx = (sticker.xBias * canvasWPx - itemSize.width / 2f).roundToInt()
                     val yPx = (sticker.yBias * canvasHPx - itemSize.height / 2f).roundToInt()
 
-                    PreviewStickerBadge(
-                        sticker = sticker,
-                        isSelected = isSelected,
+                    Box(
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .offset { IntOffset(xPx, yPx) }
@@ -706,10 +720,11 @@ fun VideoPreviewCanvas(
                             }
                             .interactiveCanvasLayer(
                                 layerKey = sticker.id,
-                                enabled = !isDrawMode,
+                                enabled = !isDrawMode && !sticker.isLocked,
                                 currentRotationDeg = { latestSticker.rotationDeg },
                                 currentScale = { latestSticker.scale },
                                 onSelect = { onSelectCanvasItem(CanvasSelection.Sticker(latestSticker.id)) },
+                                onDoubleTap = { onDoubleTapSelection(CanvasSelection.Sticker(latestSticker.id)) },
                                 onBeginGesture = {
                                     onSelectCanvasItem(CanvasSelection.Sticker(latestSticker.id))
                                     onBeginGesture()
@@ -731,7 +746,15 @@ fun VideoPreviewCanvas(
                                 },
                                 onGestureEnd = { showSnapX = false; showSnapY = false }
                             )
-                    )
+                    ) {
+                        PreviewStickerBadge(
+                            sticker = sticker,
+                            isSelected = isSelected
+                        )
+                        if (isSelected) {
+                            SelectionBoundingBoxCorners(isLocked = sticker.isLocked)
+                        }
+                    }
                 }
 
                 // Live Front Text Overlays rendered via shared ProTextCanvasRenderer (WYSIWYG with MP4 export)
@@ -757,6 +780,7 @@ fun VideoPreviewCanvas(
                 // Interactive selection & gesture hit-boxes for active text layers (honors isLocked)
                 activeTexts.forEach { textItem ->
                     val isSelected = uiState.activeCanvasSelection == CanvasSelection.Text(textItem.id) ||
+                        uiState.activeTimelineTarget == SelectedTimelineTarget.Text(textItem.id) ||
                         (uiState.activeSheet == EditorSheet.TEXT_STUDIO && uiState.selectedTextId == textItem.id)
                     val latestText by rememberUpdatedState(textItem)
                     val boxW = (canvasWPx * 0.56f * textItem.scale.coerceIn(0.45f, 2.2f)).coerceIn(88f, canvasWPx * 0.92f)
@@ -775,8 +799,8 @@ fun VideoPreviewCanvas(
                             .then(
                                 if (isSelected) {
                                     Modifier.border(
-                                        width = 1.5.dp,
-                                        color = if (textItem.proText.isLocked) Color(0xFFF59E0B) else ElectricViolet,
+                                        width = 1.75.dp,
+                                        color = if (textItem.proText.isLocked) Color(0xFFF59E0B) else Color.White,
                                         shape = RoundedCornerShape(8.dp)
                                     )
                                 } else Modifier
@@ -787,6 +811,7 @@ fun VideoPreviewCanvas(
                                 currentRotationDeg = { latestText.rotationDeg + latestText.curveBend * 0.45f },
                                 currentScale = { latestText.scale },
                                 onSelect = { onSelectCanvasItem(CanvasSelection.Text(latestText.id)) },
+                                onDoubleTap = { onDoubleTapSelection(CanvasSelection.Text(latestText.id)) },
                                 onBeginGesture = {
                                     onSelectCanvasItem(CanvasSelection.Text(latestText.id))
                                     onBeginGesture()
@@ -808,7 +833,11 @@ fun VideoPreviewCanvas(
                                 },
                                 onGestureEnd = { showSnapX = false; showSnapY = false }
                             )
-                    )
+                    ) {
+                        if (isSelected) {
+                            SelectionBoundingBoxCorners(isLocked = textItem.proText.isLocked)
+                        }
+                    }
                 }
 
                 // Pro Layer System live 2.5D/3D compositor (shared WYSIWYG engine with MP4 export)
@@ -824,9 +853,84 @@ fun VideoPreviewCanvas(
                                 compId = uiState.activeCompId,
                                 timeMs = uiState.playheadMs,
                                 selectedLayerId = uiState.selectedLayer?.id,
-                                showGizmos = uiState.activeSheet == EditorSheet.LAYERS_STUDIO
+                                showGizmos = uiState.activeSheet == EditorSheet.LAYERS_STUDIO ||
+                                    uiState.activeTimelineTarget is SelectedTimelineTarget.ProLayer
                             )
                         }
+                    }
+
+                    // Interactive preview bounding box + drag/pinch/rotate/double-tap for active ProLayer
+                    val activeProLayer = when (val t = uiState.activeTimelineTarget) {
+                        is SelectedTimelineTarget.ProLayer -> uiState.activeCompLayers.find { it.id == t.id }
+                        else -> if (uiState.activeSheet == EditorSheet.LAYERS_STUDIO) uiState.selectedLayer else null
+                    }
+                    if (activeProLayer != null && activeProLayer.isVisible && uiState.playheadMs in activeProLayer.startMs..activeProLayer.endMs) {
+                        val wt = remember(activeProLayer, uiState.layers, uiState.playheadMs) {
+                            LayerGraphEvaluator.resolveWorldTransform(activeProLayer, uiState.layers, uiState.playheadMs)
+                        }
+                        val latestNode by rememberUpdatedState(activeProLayer)
+                        val boxW = (canvasWPx * 0.44f * wt.scaleX.coerceIn(0.45f, 2.4f)).coerceIn(82f, canvasWPx * 0.92f)
+                        val boxH = (canvasHPx * 0.24f * wt.scaleY.coerceIn(0.45f, 2.4f)).coerceIn(72f, canvasHPx * 0.84f)
+                        val cx = (0.5f + wt.posX * 0.5f) * canvasWPx
+                        val cy = (0.5f + wt.posY * 0.5f) * canvasHPx
+                        val xPx = (cx - boxW / 2f).roundToInt()
+                        val yPx = (cy - boxH / 2f).roundToInt()
+
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopStart)
+                                .offset { IntOffset(xPx, yPx) }
+                                .size(width = with(density) { boxW.toDp() }, height = with(density) { boxH.toDp() })
+                                .graphicsLayer { rotationZ = wt.rotZDeg }
+                                .border(
+                                    width = 1.8.dp,
+                                    color = if (activeProLayer.isLocked) Color(0xFFF59E0B) else Color.White,
+                                    shape = RoundedCornerShape(8.dp)
+                                )
+                                .interactiveCanvasLayer(
+                                    layerKey = "pro_preview_${activeProLayer.id}",
+                                    enabled = !isDrawMode && !activeProLayer.isLocked,
+                                    currentRotationDeg = { latestNode.transform.rotZDeg },
+                                    currentScale = { latestNode.transform.scaleX },
+                                    onSelect = { onSelectCanvasItem(CanvasSelection.ProLayer(latestNode.id)) },
+                                    onDoubleTap = { onDoubleTapSelection(CanvasSelection.ProLayer(latestNode.id)) },
+                                    onBeginGesture = {
+                                        onSelectCanvasItem(CanvasSelection.ProLayer(latestNode.id))
+                                        onBeginGesture()
+                                    },
+                                    onTransformDelta = { dxPx, dyPx, zoomFactor, rotDelta ->
+                                        val nextX = (latestNode.transform.posX + (dxPx / (canvasWPx * 0.5f))).coerceIn(-1.2f, 1.2f)
+                                        val nextY = (latestNode.transform.posY + (dyPx / (canvasHPx * 0.5f))).coerceIn(-1.2f, 1.2f)
+                                        val snappedX = if (abs(nextX) < 0.04f) 0f else nextX
+                                        val snappedY = if (abs(nextY) < 0.04f) 0f else nextY
+                                        showSnapX = snappedX == 0f
+                                        showSnapY = snappedY == 0f
+                                        onUpdateLayerTransform(
+                                            latestNode.id,
+                                            snappedX,
+                                            snappedY,
+                                            (latestNode.transform.scaleX * zoomFactor).coerceIn(0.25f, 3.2f),
+                                            latestNode.transform.rotZDeg + rotDelta
+                                        )
+                                    },
+                                    onGestureEnd = { showSnapX = false; showSnapY = false }
+                                )
+                                .testTag("preview_bounding_box_${activeProLayer.id}")
+                        ) {
+                            SelectionBoundingBoxCorners(isLocked = activeProLayer.isLocked)
+                        }
+                    }
+                }
+
+                // Crisp video clip selection border when main clip is selected on timeline
+                if (uiState.activeTimelineTarget is SelectedTimelineTarget.Clip && !isDrawMode) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(3.dp)
+                            .border(2.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(10.dp))
+                    ) {
+                        SelectionBoundingBoxCorners(isLocked = activeClip?.isLocked == true)
                     }
                 }
 
@@ -1542,17 +1646,40 @@ private fun PreviewTextOverlay(
     }
 }
 
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.SelectionBoundingBoxCorners(isLocked: Boolean) {
+    val dotColor = if (isLocked) Color(0xFFF59E0B) else Color.White
+    val alignments = listOf(
+        Alignment.TopStart,
+        Alignment.TopEnd,
+        Alignment.BottomStart,
+        Alignment.BottomEnd
+    )
+    alignments.forEach { corner ->
+        Box(
+            modifier = Modifier
+                .align(corner)
+                .size(9.dp)
+                .clip(CircleShape)
+                .background(dotColor)
+                .border(1.dp, MidnightPurple, CircleShape)
+        )
+    }
+}
+
 private fun Modifier.interactiveCanvasLayer(
     layerKey: String,
     enabled: Boolean,
     currentRotationDeg: () -> Float,
     currentScale: () -> Float,
     onSelect: () -> Unit,
+    onDoubleTap: () -> Unit = {},
     onBeginGesture: () -> Unit,
     onTransformDelta: (dxPx: Float, dyPx: Float, zoomFactor: Float, rotDeltaDeg: Float) -> Unit,
     onGestureEnd: () -> Unit
 ): Modifier = this.pointerInput(layerKey, enabled) {
     if (!enabled) return@pointerInput
+    var lastTapTimeMs = 0L
     awaitEachGesture {
         awaitFirstDown(requireUnconsumed = false)
         var started = false
@@ -1593,7 +1720,14 @@ private fun Modifier.interactiveCanvasLayer(
         if (started) {
             onGestureEnd()
         } else {
-            onSelect()
+            val now = android.os.SystemClock.uptimeMillis()
+            if (now - lastTapTimeMs <= viewConfiguration.doubleTapTimeoutMillis) {
+                lastTapTimeMs = 0L
+                onDoubleTap()
+            } else {
+                lastTapTimeMs = now
+                onSelect()
+            }
         }
     }
 }

@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DashboardCustomize
 import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.AlertDialog
@@ -58,13 +59,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lestudio.editor.model.AdjustWorkstationTab
 import com.lestudio.editor.model.EditorSheet
 import com.lestudio.editor.model.ExportResolution
+import com.lestudio.editor.model.FullscreenPanelMode
+import com.lestudio.editor.model.LayerContextMenuAction
+import com.lestudio.editor.model.LayerStudioTab
 import com.lestudio.editor.model.LutLibraryItem
+import com.lestudio.editor.model.SelectedTimelineTarget
 import com.lestudio.editor.ui.editor.components.BottomActionToolbar
 import com.lestudio.editor.ui.editor.components.CompactStudioTimeline
 import com.lestudio.editor.ui.editor.components.TimelineSelectionContext
 import com.lestudio.editor.ui.editor.components.DrawSheetBody
 import com.lestudio.editor.ui.editor.components.EditorToolSheetHost
 import com.lestudio.editor.ui.editor.components.ExportStatusDialog
+import com.lestudio.editor.ui.editor.components.LayerLongPressContextMenuDialog
+import com.lestudio.editor.ui.editor.components.LayerRenameDialog
 import com.lestudio.editor.ui.editor.components.MultiTrackTimeline
 import com.lestudio.editor.ui.editor.components.PlaybackControlRow
 import com.lestudio.editor.ui.editor.components.VideoPreviewCanvas
@@ -74,6 +81,9 @@ import com.lestudio.editor.ui.editor.components.audio.ProAudioWorkstation
 import com.lestudio.editor.ui.editor.components.layers.LayersCallbacks
 import com.lestudio.editor.ui.editor.components.layers.LayersWorkstation
 import com.lestudio.editor.ui.editor.components.text.ProTextWorkstation
+import com.lestudio.editor.ui.editor.components.workspace.WorkspaceLayoutHost
+import com.lestudio.editor.ui.editor.components.workspace.WorkspacePanelCallbacks
+import com.lestudio.editor.ui.editor.components.workspace.WorkspaceSettingsSheet
 import com.lestudio.editor.ui.theme.MidnightPurple
 import com.lestudio.editor.ui.theme.PureBlack
 import com.lestudio.editor.ui.theme.SlateBorder
@@ -94,6 +104,8 @@ fun LStudioEditorScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showRenameDialog by remember { mutableStateOf(false) }
     var renameDraft by remember(uiState.projectName) { mutableStateOf(uiState.projectName) }
+    var contextMenuTarget by remember { mutableStateOf<SelectedTimelineTarget?>(null) }
+    var renameLayerTarget by remember { mutableStateOf<SelectedTimelineTarget?>(null) }
 
     val videoPickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) viewModel.importVideoUri(uri) }
     val replaceClipLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) viewModel.replaceSelectedClip(uri) }
@@ -125,14 +137,29 @@ fun LStudioEditorScreen(
         if (uri != null) viewModel.setVideoFillForSelectedText(uri)
     }
 
-    BackHandler(enabled = uiState.isFullscreen || uiState.activeSheet != EditorSheet.NONE) {
+    BackHandler(
+        enabled = uiState.workspaceSettingsOpen ||
+            uiState.workspaceLayout.fullscreenMode != FullscreenPanelMode.NONE ||
+            uiState.workspaceLayout.maximizedPanel != null ||
+            uiState.isFullscreen ||
+            uiState.activeSheet != EditorSheet.NONE ||
+            uiState.activeToolPanel != null ||
+            uiState.activeTimelineTarget != SelectedTimelineTarget.None
+    ) {
         when {
+            uiState.workspaceSettingsOpen -> viewModel.closeWorkspaceSettings()
+            uiState.workspaceLayout.fullscreenMode != FullscreenPanelMode.NONE -> viewModel.setWorkspaceFullscreenMode(FullscreenPanelMode.NONE)
+            uiState.workspaceLayout.maximizedPanel != null -> {
+                uiState.workspaceLayout.maximizedPanel?.let { viewModel.toggleWorkspacePanelMaximize(it) }
+            }
+            uiState.activeToolPanel != null -> viewModel.closeToolbarSubPanelBack()
             uiState.activeSheet == EditorSheet.VOICE_CHARACTER -> {
                 viewModel.stopVoicePreview()
                 viewModel.clearPendingTtsText()
                 viewModel.closeSheet()
             }
             uiState.activeSheet != EditorSheet.NONE -> viewModel.closeSheet()
+            uiState.activeTimelineTarget != SelectedTimelineTarget.None -> viewModel.clearTimelineSelection()
             uiState.isFullscreen -> viewModel.toggleFullscreen()
         }
     }
@@ -148,419 +175,116 @@ fun LStudioEditorScreen(
     val isTextStudioMode = uiState.activeSheet == EditorSheet.TEXT_STUDIO
     val isLayersStudioMode = uiState.activeSheet == EditorSheet.LAYERS_STUDIO
     val isAnyStudioMode = isVoiceStudioMode || isAdjustMode || isAudioStudioMode || isTextStudioMode || isLayersStudioMode
+    val isAnyFullscreen = uiState.isFullscreen || uiState.workspaceLayout.fullscreenMode != FullscreenPanelMode.NONE
+
+    val sharedLayersCallbacks = rememberSharedLayersCallbacks(
+        viewModel = viewModel,
+        onPickLayerMedia = { type, mediaType ->
+            pendingLayerType = type
+            layerMediaLauncher.launch(PickVisualMediaRequest(mediaType))
+        },
+        onShowContextMenu = { contextMenuTarget = it }
+    )
 
     Box(modifier = modifier.fillMaxSize().background(PureBlack)) {
         Column(modifier = Modifier.fillMaxSize()) {
-            if (!uiState.isFullscreen) {
+            if (!isAnyFullscreen) {
                 EditorTopBar(
                     projectName = uiState.projectName,
                     resolution = uiState.resolution,
+                    workspaceName = uiState.workspaceLayout.presetName,
                     exportEnabled = uiState.clips.isNotEmpty(),
                     onCloseClick = onNavigateHome,
                     onRenameProject = { renameDraft = uiState.projectName; showRenameDialog = true },
+                    onOpenWorkspaceSettings = { viewModel.openWorkspaceSettings() },
                     onOpenExportSettings = { viewModel.openSheet(EditorSheet.EXPORT_SETTINGS) },
                     onExportClick = { viewModel.startExport() }
                 )
             }
 
-            VideoPreviewCanvas(
-                uiState = uiState,
-                player = viewModel.videoPlayer,
-                isDrawMode = isDrawMode,
-                onAddDrawStroke = { viewModel.addDrawStroke(it) },
-                onTogglePlay = { viewModel.togglePlayPause() },
-                onImportVideo = { videoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
-                onRecordCamera = onOpenCamera,
-                onExitFullscreen = { viewModel.toggleFullscreen() },
-                onSelectCanvasItem = { viewModel.selectCanvasItem(it) },
-                onBeginGesture = { viewModel.beginGestureUndo() },
-                onUpdateTextTransform = { id, xb, yb, sc, rot -> viewModel.updateTextTransform(id, xb, yb, sc, rot) },
-                onUpdateStickerTransform = { id, xb, yb, sc, rot -> viewModel.updateStickerTransform(id, xb, yb, sc, rot) },
-                onUpdateOverlayTransform = { id, xb, yb, sc, rot -> viewModel.updateOverlayTransform(id, xb, yb, sc, rot) },
-                onUpdateClipPanZoom = { z, px, py -> viewModel.updateClipPanZoom(z, px, py) },
-                onSelectScopeMode = { viewModel.setColorScopeMode(it) },
-                onCloseScopes = { viewModel.toggleColorScopes() },
-                onCloseLoudnessMeter = { viewModel.toggleLoudnessMeter() },
-                onBeforeAfterSplitChange = { viewModel.setBeforeAfterSplit(it) },
-                onEyedropperPick = { xb, yb -> viewModel.pickTextEyedropperColorAt(xb, yb) },
-                onTrackTargetPick = { xb, yb -> viewModel.pickTextTrackTargetAt(xb, yb) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(if (isAnyStudioMode) 0.30f else 1f)
-            )
-
-            // Always-visible compact scrubbable timeline strip above every docked Pro Studio
-            if (isAnyStudioMode && !uiState.isFullscreen) {
-                CompactStudioTimeline(
+            if (isDrawMode || isAnyStudioMode) {
+                VideoPreviewCanvas(
                     uiState = uiState,
+                    player = viewModel.videoPlayer,
+                    isDrawMode = isDrawMode,
+                    onAddDrawStroke = { viewModel.addDrawStroke(it) },
                     onTogglePlay = { viewModel.togglePlayPause() },
-                    onSeek = { viewModel.seekTimeline(it) },
-                    onSelectClip = { viewModel.selectClip(it) },
-                    onSelectAudio = { viewModel.selectAudio(it) },
-                    onSelectText = { viewModel.selectText(it) },
-                    onAddClip = { videoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
-                    onExpandFullTimeline = {
-                        if (isVoiceStudioMode) {
-                            viewModel.stopVoicePreview()
-                            viewModel.clearPendingTtsText()
-                        }
-                        viewModel.closeSheet()
-                    }
-                )
-            }
-
-            if (isVoiceStudioMode && !uiState.isFullscreen) {
-                val teluguVoices = remember(uiState.ttsLanguages, uiState.ttsReady) { viewModel.getTeluguVoices() }
-                val isTeluguInstalled = remember(uiState.ttsLanguages, uiState.ttsReady) { viewModel.isTeluguPackInstalled() }
-                VoiceStudioDockedConsole(
-                    uiState = uiState,
-                    teluguVoices = teluguVoices,
-                    isTeluguInstalled = isTeluguInstalled,
-                    onDismiss = { viewModel.stopVoicePreview(); viewModel.clearPendingTtsText(); viewModel.closeSheet() },
-                    onSelectStudioTab = { viewModel.setVoiceStudioTab(it) },
-                    onGenerateTeluguTts = { text, model, tune, voiceName, autoCap ->
-                        viewModel.generateTeluguTts(text, model, tune, voiceName, autoCap)
-                    },
-                    onPreviewTeluguTts = { text, model, tune, voiceName ->
-                        viewModel.previewTeluguTts(text, model, tune, voiceName)
-                    },
-                    onGenerateTts = { text, preset, tune, langTag, voiceName, autoCap ->
-                        viewModel.generateTtsCharacter(text, preset, tune, langTag, voiceName, autoCap)
-                    },
-                    onPreviewTts = { text, preset, tune, langTag, voiceName ->
-                        viewModel.previewTtsSample(text, preset, tune, langTag, voiceName)
-                    },
-                    onGenerateDialogue = { lines, autoCap ->
-                        viewModel.generateDialogueSequence(lines, autoCap)
-                    },
-                    onSelectLanguage = { viewModel.selectTtsLanguage(it) },
-                    onSelectVoice = { viewModel.selectTtsVoice(it) },
-                    onRefreshLanguages = { viewModel.refreshTtsLanguages() },
-                    onToggleAutoCaptions = { viewModel.toggleTtsAutoCaptions() },
-                    onStartRecording = { viewModel.startVoiceRecording() },
-                    onStopRecording = { viewModel.stopVoiceRecording() },
-                    onApplyVoiceFilter = { uri, filter, tune -> viewModel.applyVoiceFilterAndAdd(uri, filter, tune) },
-                    onPreviewVoiceFilter = { uri, filter, tune -> viewModel.previewVoiceFilterSample(uri, filter, tune) },
-                    onStopPreview = { viewModel.stopVoicePreview() },
-                    onPreviewAudio = { uri -> viewModel.previewVoiceFilterUri(uri) },
-                    modifier = Modifier.fillMaxWidth().weight(0.70f)
-                )
-            }
-
-            if (isAdjustMode && !uiState.isFullscreen) {
-                ColorGradingWorkstation(
-                    uiState = uiState,
-                    onSelectTab = { viewModel.setAdjustTab(it) },
-                    onUpdateAdjust = { viewModel.setClipAdjust(it) },
-                    onUpdateProfile = { viewModel.setClipColorGrade(it) },
-                    onUpdateHsl = { ch, adj -> viewModel.setClipHsl(ch, adj) },
-                    onResetHslAll = { viewModel.resetHslAll() },
-                    onAutoAdjust = { viewModel.autoAdjustClip() },
-                    onSampleEyedropperWb = { viewModel.sampleAutoWhiteBalance() },
-                    onToggleScopes = { viewModel.toggleColorScopes() },
+                    onImportVideo = { videoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
+                    onRecordCamera = onOpenCamera,
+                    onExitFullscreen = { viewModel.toggleFullscreen() },
+                    onSelectCanvasItem = { viewModel.selectCanvasItem(it) },
+                    onBeginGesture = { viewModel.beginGestureUndo() },
+                    onUpdateTextTransform = { id, xb, yb, sc, rot -> viewModel.updateTextTransform(id, xb, yb, sc, rot) },
+                    onUpdateStickerTransform = { id, xb, yb, sc, rot -> viewModel.updateStickerTransform(id, xb, yb, sc, rot) },
+                    onUpdateOverlayTransform = { id, xb, yb, sc, rot -> viewModel.updateOverlayTransform(id, xb, yb, sc, rot) },
+                    onUpdateLayerTransform = { id, px, py, sc, rz -> viewModel.updateLayerTransform(id, px, py, sc, rz) },
+                    onUpdateClipPanZoom = { z, px, py -> viewModel.updateClipPanZoom(z, px, py) },
+                    onDoubleTapSelection = { viewModel.doubleTapOpenCanvasSelection(it) },
                     onSelectScopeMode = { viewModel.setColorScopeMode(it) },
-                    onToggleHighlightClip = { viewModel.toggleHighlightClipping() },
-                    onToggleShadowClip = { viewModel.toggleShadowClipping() },
-                    onToggleSkinIndicator = { viewModel.toggleSkinIndicator() },
-                    onToggleBeforeAfter = { viewModel.toggleBeforeAfter() },
-                    onHoldBeforeOriginal = { viewModel.setHoldBeforeOriginal(it) },
-                    onImportCubeLut = { lutImportLauncher.launch(arrayOf("*/*")) },
-                    onBakeCustomLut = { title -> viewModel.bakeCustomLut(title) },
+                    onCloseScopes = { viewModel.toggleColorScopes() },
+                    onCloseLoudnessMeter = { viewModel.toggleLoudnessMeter() },
+                    onBeforeAfterSplitChange = { viewModel.setBeforeAfterSplit(it) },
+                    onEyedropperPick = { xb, yb -> viewModel.pickTextEyedropperColorAt(xb, yb) },
+                    onTrackTargetPick = { xb, yb -> viewModel.pickTextTrackTargetAt(xb, yb) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(if (isAnyStudioMode) 0.30f else 1f)
+                )
+
+                // Always-visible compact scrubbable timeline strip above every docked Pro Studio
+                if (isAnyStudioMode && !isAnyFullscreen) {
+                    CompactStudioTimeline(
+                        uiState = uiState,
+                        onTogglePlay = { viewModel.togglePlayPause() },
+                        onSeek = { viewModel.seekTimeline(it) },
+                        onSelectClip = { viewModel.selectClip(it) },
+                        onSelectAudio = { viewModel.selectAudio(it) },
+                        onSelectText = { viewModel.selectText(it) },
+                        onAddClip = { videoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
+                        onExpandFullTimeline = {
+                            if (isVoiceStudioMode) {
+                                viewModel.stopVoicePreview()
+                                viewModel.clearPendingTtsText()
+                            }
+                            viewModel.closeSheet()
+                        }
+                    )
+                }
+
+                DockedStudioHostSection(
+                    uiState = uiState,
+                    viewModel = viewModel,
+                    layersCallbacks = sharedLayersCallbacks,
+                    isDrawMode = isDrawMode,
+                    isVoiceStudioMode = isVoiceStudioMode,
+                    isAdjustMode = isAdjustMode,
+                    isAudioStudioMode = isAudioStudioMode,
+                    isTextStudioMode = isTextStudioMode,
+                    isLayersStudioMode = isLayersStudioMode,
+                    onPickAudio = { audioPickerLauncher.launch(arrayOf("audio/*")) },
+                    onPickLut = { lutImportLauncher.launch(arrayOf("*/*")) },
                     onExportLut = { item ->
                         pendingExportLut = item
                         val safeFile = item.name.replace(Regex("[^a-zA-Z0-9._-]"), "_")
                         lutExportLauncher.launch("$safeFile.cube")
                     },
-                    onDeleteCustomLut = { viewModel.deleteCustomLut(it) },
-                    onAddOrUpdateColorKeyframe = { viewModel.addOrUpdateColorKeyframe() },
-                    onRemoveColorKeyframeAtPlayhead = { viewModel.removeColorKeyframeAtPlayhead() },
-                    onSeekTimeline = { viewModel.seekTimeline(it) },
-                    onMatchColorWithClip = { viewModel.matchColorWithClip(it) },
-                    onCopyGrade = { viewModel.copyColorGrade() },
-                    onPasteGrade = { viewModel.pasteColorGrade() },
-                    onSaveCustomPreset = { viewModel.saveCustomColorPreset(it) },
-                    onApplySavedPreset = { viewModel.applySavedColorPreset(it) },
-                    onDeleteSavedPreset = { viewModel.deleteSavedColorPreset(it) },
-                    onApplyToAllClips = { viewModel.applyFullGradeToAllClips() },
-                    onResetAllGrading = { viewModel.resetClipAllGrading() },
-                    onUndo = { viewModel.undo() },
-                    onRedo = { viewModel.redo() },
-                    onDismiss = { viewModel.closeSheet() },
+                    onPickFont = { fontImportLauncher.launch(arrayOf("*/*")) },
+                    onPickTextImageFill = { textImageFillLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                    onPickTextVideoFill = { textVideoFillLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
                     modifier = Modifier.fillMaxWidth().weight(0.70f)
                 )
-            }
-
-            if (isAudioStudioMode && !uiState.isFullscreen) {
-                ProAudioWorkstation(
+            } else {
+                WorkspaceMainStageSection(
                     uiState = uiState,
-                    onSelectTab = { viewModel.setAudioTab(it) },
-                    onSelectAudioTrack = { viewModel.selectAudio(it) },
-                    onImportAudio = { audioPickerLauncher.launch(arrayOf("audio/*")) },
-                    onExtractAudio = { viewModel.extractAudioFromSelectedClip() },
-                    onToggleLivePreview = { viewModel.toggleAudioLivePreview() },
-                    onSetBypass = { viewModel.setAudioBypass(it) },
-                    onToggleMeterHud = { viewModel.toggleLoudnessMeter() },
-                    onUpdateTrackProfile = { profile, pushUndo -> viewModel.updateSelectedAudioProfile(profile, pushUndo) },
-                    onUpdateTrackVolume = { viewModel.updateSelectedAudioVolume(it) },
-                    onSplitTrack = { viewModel.splitSelectedAudioAtPlayhead() },
-                    onCutTrack = { viewModel.cutSelectedAudio() },
-                    onCopyTrack = { viewModel.copySelectedAudio() },
-                    onPasteTrack = { viewModel.pasteCopiedAudio() },
-                    onDuplicateTrack = { viewModel.duplicateSelectedAudio() },
-                    onDeleteTrack = { viewModel.deleteSelectedAudio() },
-                    onNormalizeTrack = { viewModel.normalizeSelectedAudio(it) },
-                    onAddKeyframe = { param, value, ease -> viewModel.addAudioKeyframe(param, value, ease) },
-                    onDeleteKeyframe = { viewModel.deleteAudioKeyframe(it) },
-                    onSelectGraphParam = { viewModel.selectAudioGraphParam(it) },
-                    onUpdateKeyframePoint = { id, timeMs, value, ease -> viewModel.updateAudioKeyframePoint(id, timeMs, value, ease) },
-                    onToggleSoloTrack = { viewModel.toggleSoloAudioTrack(it) },
-                    onToggleMuteTrack = { viewModel.toggleMuteAudioTrack(it) },
-                    onToggleLockTrack = { viewModel.toggleLockAudioTrack(it) },
-                    onSaveAudioPreset = { name, cat -> viewModel.saveAudioPreset(name, cat) },
-                    onApplyAudioPreset = { viewModel.applyAudioPreset(it) },
-                    onOpenVoiceStudioTab = { tab -> viewModel.openVoiceStudio(tab) },
-                    onCloneVoiceFromTrack = { viewModel.cloneVoiceFromSelectedTrack(it) },
-                    onApplyVoiceProfile = { viewModel.applyVoiceProfileToTrack(it) },
-                    onDeleteVoiceProfile = { viewModel.deleteVoiceProfile(it) },
-                    onAddSfxRecipe = { recipe, pitch, darkness, intensity, durScale ->
-                        viewModel.addCinematicSfxRecipe(recipe, pitch, darkness, intensity, durScale)
-                    },
-                    onRenderSfxLayers = { layers, title -> viewModel.renderLayeredSfx(layers, title) },
-                    onDetectBeatsBpm = { viewModel.detectAudioBeatsBpm(it) },
-                    onSyncSubtitlesToSpeech = { viewModel.syncSubtitlesToSpeech() },
-                    onSyncWaveformToTrack = { viewModel.syncWaveformToReference(it) },
-                    onAutoAlignDialogue = { viewModel.autoAlignDialogueTracks() },
-                    onRunLipSyncCue = { viewModel.runLipSyncCue() },
-                    onGenerateMusic = { cfg, title -> viewModel.generateOfflineMusic(cfg, title) },
-                    onAddSavedMusic = { viewModel.addSavedMusicToTimeline(it) },
-                    onDeleteSavedMusic = { viewModel.deleteSavedMusicItem(it) },
-                    onSeparateStems = { viewModel.separateSelectedAudioStems() },
-                    onRemixTrack = { viewModel.remixSelectedAudioTrack() },
-                    onExtendTrack = { viewModel.extendSelectedAudioTrack(it) },
-                    onUpdateExportConfig = { viewModel.updateAudioExportConfig(it) },
-                    onStartAudioExport = { viewModel.startProAudioExport() },
-                    onResetAudioExportState = { viewModel.resetAudioExportState() },
-                    onSeekTimeline = { viewModel.seekTimeline(it) },
-                    onUndo = { viewModel.undo() },
-                    onRedo = { viewModel.redo() },
-                    onDismiss = { viewModel.closeSheet() },
-                    modifier = Modifier.fillMaxWidth().weight(0.70f)
-                )
-            }
-
-            if (isTextStudioMode && !uiState.isFullscreen) {
-                ProTextWorkstation(
-                    uiState = uiState,
-                    onSelectTab = { viewModel.setTextTab(it) },
-                    onSelectText = { viewModel.selectText(it) },
-                    onAddText = { viewModel.addQuickText(it) },
-                    onUpdateTextItem = { item, pushUndo -> viewModel.updateTextItem(item, pushUndo) },
-                    onUpdateTextProfile = { profile, pushUndo -> viewModel.updateSelectedTextProfile(profile, pushUndo) },
-                    onDeleteSelected = { viewModel.deleteSelectedText() },
-                    onDuplicateSelected = { viewModel.duplicateSelectedText() },
-                    onCopySelected = { viewModel.copySelectedText() },
-                    onPasteText = { viewModel.pasteCopiedText() },
-                    onSplitSelected = { viewModel.splitSelectedTextAtPlayhead() },
-                    onReorderLayer = { viewModel.reorderSelectedTextLayer(it) },
-                    onGroupAllActive = { viewModel.groupAllActiveTexts() },
-                    onUngroupSelected = { viewModel.ungroupSelectedText() },
-                    onImportFont = { fontImportLauncher.launch(arrayOf("*/*")) },
-                    onToggleFavoriteFont = { viewModel.toggleFavoriteFont(it) },
-                    onDeleteCustomFont = { viewModel.deleteCustomFont(it) },
-                    onPickImageFill = { textImageFillLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                    onPickVideoFill = { textVideoFillLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
-                    onToggleEyedropper = { viewModel.toggleTextEyedropper() },
-                    onToggleTrackPick = { viewModel.toggleTextTrackPick() },
-                    onRunMotionTrack = { viewModel.runTextMotionTrack() },
-                    onToggleBehindSubject = { viewModel.toggleTextBehindSubject(it) },
-                    onAddTransformKeyframe = { viewModel.addTextKeyframeAtPlayhead() },
-                    onRemoveKeyframeAtPlayhead = { viewModel.removeTextKeyframeAtPlayhead() },
-                    onApplyTitlePreset = { viewModel.applyCinematicTitlePreset(it) },
-                    onSaveCustomTextPreset = { name, cat -> viewModel.saveCustomTextPreset(name, cat) },
-                    onApplySavedTextPreset = { viewModel.applySavedTextPreset(it) },
-                    onDeleteSavedTextPreset = { viewModel.deleteSavedTextPreset(it) },
-                    onGenerateSmartTitles = { viewModel.generateSmartTitles(it) },
-                    onApplySmartScript = { viewModel.applySmartScriptToTitles(it) },
-                    onHighlightKeywords = { viewModel.highlightSelectedTextKeywords() },
-                    onAnalyzeFrameColorMatch = { viewModel.analyzeFrameColorMatch() },
-                    onApplySmartPalette = { viewModel.applySmartPalette() },
-                    onTranslateSelected = { lang, copy -> viewModel.translateSelectedText(lang, copy) },
-                    onAddDictatedText = { viewModel.addDictatedText(it) },
-                    onSaveAnimPreset = { viewModel.saveTextAnimPreset(it) },
-                    onApplyAnimPreset = { viewModel.applyTextAnimPreset(it) },
-                    onDeleteAnimPreset = { viewModel.deleteTextAnimPreset(it) },
-                    onSetCompareOriginal = { viewModel.setTextCompareOriginal(it) },
-                    onTogglePlay = { viewModel.togglePlayPause() },
-                    onSendToTts = { viewModel.sendTextToTts(it) },
-                    onUndo = { viewModel.undo() },
-                    onRedo = { viewModel.redo() },
-                    onDismiss = { viewModel.closeSheet() },
-                    modifier = Modifier.fillMaxWidth().weight(0.70f)
-                )
-            }
-
-            if (isLayersStudioMode && !uiState.isFullscreen) {
-                val layerCallbacks = remember(viewModel) {
-                    LayersCallbacks(
-                        onSelectTab = { viewModel.selectLayerStudioTab(it) },
-                        onAddLayer = { type ->
-                            when (type) {
-                                com.lestudio.editor.model.LayerType.IMAGE -> {
-                                    pendingLayerType = type
-                                    layerMediaLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                                }
-                                com.lestudio.editor.model.LayerType.VIDEO -> {
-                                    pendingLayerType = type
-                                    layerMediaLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly))
-                                }
-                                com.lestudio.editor.model.LayerType.MEDIA, com.lestudio.editor.model.LayerType.THREE_D -> {
-                                    pendingLayerType = type
-                                    layerMediaLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
-                                }
-                                else -> viewModel.addLayer(type)
-                            }
-                        },
-                        onSyncMediaLayers = { viewModel.syncSceneEntitiesToLayers() },
-                        onSelectLayer = { viewModel.selectLayer(it) },
-                        onToggleMultiSelect = { viewModel.toggleLayerMultiSelect(it) },
-                        onClearMultiSelect = { viewModel.clearLayerMultiSelect() },
-                        onToggleVisibility = { viewModel.toggleLayerVisibility(it) },
-                        onToggleLock = { viewModel.toggleLayerLock(it) },
-                        onToggleCollapseGroup = { viewModel.toggleLayerCollapse(it) },
-                        onMoveLayerOrder = { id, d -> viewModel.moveLayerOrder(id, d) },
-                        onDuplicateLayer = { viewModel.duplicateLayer(it) },
-                        onDeleteLayer = { viewModel.deleteLayer(it) },
-                        onSplitLayer = { viewModel.splitLayerAtPlayhead(it) },
-                        onRenameLayer = { id, name -> viewModel.renameLayer(id, name) },
-                        onSetColorLabel = { id, lbl -> viewModel.setLayerColorLabel(id, lbl) },
-                        onSetParent = { id, p -> viewModel.setLayerParent(id, p) },
-                        onGroupSelected = { viewModel.groupSelectedLayers() },
-                        onUngroupLayer = { viewModel.ungroupLayer(it) },
-                        onPrecomposeSelected = { viewModel.precomposeSelectedLayers() },
-                        onOpenComp = { viewModel.openComp(it) },
-                        onCopyProps = { viewModel.copyLayerProperties(it) },
-                        onPasteProps = { viewModel.pasteLayerProperties(it) },
-                        onBatchToggleVisibility = { viewModel.batchToggleLayerVisibility() },
-                        onBatchToggleLock = { viewModel.batchToggleLayerLock() },
-                        onBatchDelete = { viewModel.batchDeleteLayers() },
-                        onBatchSetColor = { viewModel.batchSetLayerColor(it) },
-                        onUpdateLayer = { viewModel.updateLayer(it) },
-                        onAddPropertyLink = { tid, tp, sid, sp, m, o -> viewModel.addLayerPropertyLink(tid, tp, sid, sp, m, o) },
-                        onRemovePropertyLink = { tid, lid -> viewModel.removeLayerPropertyLink(tid, lid) },
-                        onAddOrUpdateKeyframe = { viewModel.addOrUpdateLayerKeyframe(it) },
-                        onRemoveKeyframeAtPlayhead = { viewModel.removeLayerKeyframeAtPlayhead(it) },
-                        onJumpKeyframe = { id, fwd -> viewModel.jumpLayerKeyframe(id, fwd) },
-                        onShiftLayerTime = { id, d, snap -> viewModel.shiftLayerTime(id, d, snap) },
-                        onResizeLayer = { id, l, r -> viewModel.resizeLayerTime(id, l, r) },
-                        onToggleSnap = { viewModel.toggleLayerSnap() },
-                        onSearchChange = { viewModel.setLayerSearchQuery(it) },
-                        onFilterChange = { viewModel.setLayerFilterCategory(it) },
-                        onSavePreset = { name, id -> viewModel.saveLayerPreset(name, id) },
-                        onApplyPreset = { viewModel.applyLayerPreset(it) },
-                        onDeletePreset = { viewModel.deleteLayerPreset(it) },
-                        onSeekTimeline = { viewModel.seekTimeline(it) },
-                        onUndo = { viewModel.undo() },
-                        onRedo = { viewModel.redo() },
-                        onDismiss = { viewModel.closeSheet() }
-                    )
-                }
-                LayersWorkstation(
-                    uiState = uiState,
-                    callbacks = layerCallbacks,
-                    modifier = Modifier.fillMaxWidth().weight(0.70f)
-                )
-            }
-
-            if (isDrawMode && !uiState.isFullscreen) {
-                Surface(color = SlateSurface, shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp), border = BorderStroke(1.dp, SlateBorder), modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
-                        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Draw on Canvas", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
-                            TextButton(onClick = { viewModel.closeSheet() }) { Text("Done", color = SoftLavender, fontWeight = FontWeight.Bold) }
-                        }
-                        DrawSheetBody(uiState.activeDrawColor, uiState.activeDrawWidth, uiState.activeDrawNeon, uiState.drawStrokes.size, { c, w, n -> viewModel.setDrawBrush(c, w, n) }, { viewModel.undoDrawStroke() }, { viewModel.clearDrawStrokes() })
-                    }
-                }
-            }
-
-            if (!uiState.isFullscreen && !isDrawMode && !isVoiceStudioMode && !isAdjustMode && !isAudioStudioMode && !isTextStudioMode && !isLayersStudioMode) {
-                PlaybackControlRow(
-                    playheadMs = uiState.playheadMs,
-                    totalDurationMs = uiState.totalDurationMs,
-                    isPlaying = uiState.isPlaying,
-                    isLooping = uiState.isLooping,
-                    canUndo = uiState.canUndo,
-                    canRedo = uiState.canRedo,
-                    isFullscreen = uiState.isFullscreen,
-                    onPlayPause = { viewModel.togglePlayPause() },
-                    onStepBack = { viewModel.stepPlayheadBy(-500L) },
-                    onStepForward = { viewModel.stepPlayheadBy(500L) },
-                    onToggleLoop = { viewModel.toggleLoopPlayback() },
-                    onUndo = { viewModel.undo() },
-                    onRedo = { viewModel.redo() },
-                    onToggleFullscreen = { viewModel.toggleFullscreen() }
-                )
-
-                var toolbarCtx by remember { mutableStateOf(TimelineSelectionContext.NONE) }
-                var selectionSignal by remember { mutableIntStateOf(0) }
-
-                MultiTrackTimeline(
-                    uiState = uiState,
-                    onSeek = { viewModel.seekTimeline(it) },
-                    onSelectClip = {
-                        viewModel.selectClip(it)
-                        toolbarCtx = TimelineSelectionContext.CLIP
-                        selectionSignal++
-                    },
-                    onSelectAudio = {
-                        viewModel.selectAudio(it)
-                        toolbarCtx = TimelineSelectionContext.AUDIO
-                        selectionSignal++
-                    },
-                    onSelectText = {
-                        viewModel.selectText(it)
-                        toolbarCtx = TimelineSelectionContext.TEXT
-                        selectionSignal++
-                    },
-                    onToggleMuteProject = { viewModel.toggleProjectMute() },
-                    onOpenCover = { viewModel.openSheet(EditorSheet.COVER) },
-                    onOpenTransition = { clipId ->
-                        viewModel.selectClip(clipId)
-                        viewModel.openSheet(EditorSheet.TRANSITION)
-                    },
-                    onOpenText = { viewModel.openSheet(EditorSheet.TEXT_STUDIO) },
-                    onOpenOverlay = { viewModel.openSheet(EditorSheet.OVERLAY) },
-                    onAddClip = { videoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
-                    onAddAudio = { viewModel.openSheet(EditorSheet.AUDIO) },
-                    onBeginGesture = { viewModel.beginGestureUndo() },
-                    onTrimClip = { id, ts, te, commit -> viewModel.trimClip(id, ts, te, commit) },
-                    onMoveAudioTrack = { id, ms -> viewModel.moveAudioTrack(id, ms) },
-                    onMoveTextOverlay = { id, s, e -> viewModel.moveTextOverlay(id, s, e) }
-                )
-
-                BottomActionToolbar(
-                    activeSheet = uiState.activeSheet,
-                    selectionContext = toolbarCtx,
-                    selectionSignal = selectionSignal,
-                    onSplit = { viewModel.splitAtPlayhead() },
-                    onExtractAudio = { viewModel.extractAudioFromSelectedClip() },
-                    onFreeze = { viewModel.freezeAtPlayhead() },
-                    onReverse = { viewModel.toggleReverseSelectedClip() },
-                    onDuplicate = { viewModel.duplicateSelectedClip() },
-                    onReplace = {
-                        if (uiState.selectedClip != null) replaceClipLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly))
-                        else viewModel.showToast("Select a clip to replace")
-                    },
-                    onKeyframe = { viewModel.toggleKeyframeAtPlayhead() },
-                    onRotate = { viewModel.rotateSelectedClip() },
-                    onMirrorH = { viewModel.mirrorSelectedClipH() },
-                    onMirrorV = { viewModel.mirrorSelectedClipV() },
-                    onAddBeat = { viewModel.addBeatAtPlayhead() },
-                    onAutoAdjust = { viewModel.autoAdjustClip() },
-                    onColorMatch = { viewModel.matchColorToFirstClip() },
-                    onDelete = { viewModel.deleteSelectedClip() },
-                    onOpenSheet = { viewModel.openSheet(it) },
-                    onOpenVoiceTab = { tab -> viewModel.openVoiceStudio(tab) }
+                    viewModel = viewModel,
+                    layersCallbacks = sharedLayersCallbacks,
+                    isDrawMode = isDrawMode,
+                    isAnyFullscreen = isAnyFullscreen,
+                    onPickVideo = { videoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
+                    onReplaceClip = { replaceClipLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
+                    onOpenCamera = onOpenCamera,
+                    onShowContextMenu = { contextMenuTarget = it },
+                    modifier = Modifier.fillMaxWidth().weight(1f)
                 )
             }
         }
@@ -577,15 +301,569 @@ fun LStudioEditorScreen(
         }
     }
 
+    EditorToolSheetHostSection(
+        uiState = uiState,
+        viewModel = viewModel,
+        onImportAudio = { audioPickerLauncher.launch(arrayOf("audio/*")) },
+        onReplaceClip = { replaceClipLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
+        onAddOverlayVideo = { overlayVideoLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
+        onAddOverlayPhoto = { overlayPhotoLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+    )
+
+    ExportStatusDialog(uiState.exportState, { viewModel.cancelExport() }, { viewModel.dismissExport() })
+
+    EditorDialogsSection(
+        uiState = uiState,
+        showRenameDialog = showRenameDialog,
+        renameDraft = renameDraft,
+        onRenameDraftChange = { renameDraft = it },
+        onDismissRename = { showRenameDialog = false },
+        onConfirmProjectRename = { viewModel.setProjectName(renameDraft); showRenameDialog = false },
+        contextMenuTarget = contextMenuTarget,
+        onDismissContextMenu = { contextMenuTarget = null },
+        renameLayerTarget = renameLayerTarget,
+        onOpenRenameLayer = { renameLayerTarget = it },
+        onDismissRenameLayer = { renameLayerTarget = null },
+        onContextMenuAction = { target, action, text -> viewModel.handleContextMenuAction(target, action, text) }
+    )
+    if (uiState.workspaceSettingsOpen) {
+        WorkspaceSettingsSheet(
+            uiState = uiState,
+            onDismiss = { viewModel.closeWorkspaceSettings() },
+            onApplyPreset = { viewModel.applyWorkspacePreset(it) },
+            onSaveCustomWorkspace = { viewModel.saveCustomWorkspace(it) },
+            onRenameCustomWorkspace = { id, name -> viewModel.renameCustomWorkspace(id, name) },
+            onDeleteCustomWorkspace = { viewModel.deleteCustomWorkspace(it) },
+            onResetDefaultWorkspace = { viewModel.resetDefaultWorkspaceLayout() },
+            onSetFullscreenMode = { viewModel.setWorkspaceFullscreenMode(it) },
+            onTogglePanelVisibility = { viewModel.toggleWorkspacePanelVisibility(it) },
+            onTogglePanelCollapse = { viewModel.toggleWorkspacePanelCollapse(it) },
+            onTogglePanelMaximize = { viewModel.toggleWorkspacePanelMaximize(it) },
+            onMovePanelOrder = { id, dir -> viewModel.moveWorkspacePanelOrder(id, dir) },
+            onTogglePanelDockZone = { viewModel.toggleWorkspacePanelDockZone(it) },
+            onSetPanelSizeFraction = { id, f -> viewModel.setWorkspacePanelSizeFraction(id, f) },
+            onSetHorizontalSplitRatio = { viewModel.setWorkspaceHorizontalSplitRatio(it) },
+            onSwapInspectorSide = { viewModel.swapWorkspaceInspectorSide() }
+        )
+    }
+}
+
+@Composable
+private fun rememberSharedLayersCallbacks(
+    viewModel: EditorViewModel,
+    onPickLayerMedia: (com.lestudio.editor.model.LayerType, ActivityResultContracts.PickVisualMedia.VisualMediaType) -> Unit,
+    onShowContextMenu: (SelectedTimelineTarget) -> Unit
+): LayersCallbacks = remember(viewModel) {
+    LayersCallbacks(
+        onSelectTab = { viewModel.selectLayerStudioTab(it) },
+        onAddLayer = { type ->
+            when (type) {
+                com.lestudio.editor.model.LayerType.IMAGE -> onPickLayerMedia(type, ActivityResultContracts.PickVisualMedia.ImageOnly)
+                com.lestudio.editor.model.LayerType.VIDEO -> onPickLayerMedia(type, ActivityResultContracts.PickVisualMedia.VideoOnly)
+                com.lestudio.editor.model.LayerType.MEDIA, com.lestudio.editor.model.LayerType.THREE_D ->
+                    onPickLayerMedia(type, ActivityResultContracts.PickVisualMedia.ImageAndVideo)
+                else -> viewModel.addLayer(type)
+            }
+        },
+        onSyncMediaLayers = { viewModel.syncSceneEntitiesToLayers() },
+        onSelectLayer = { viewModel.selectLayer(it) },
+        onToggleMultiSelect = { viewModel.toggleLayerMultiSelect(it) },
+        onClearMultiSelect = { viewModel.clearLayerMultiSelect() },
+        onToggleVisibility = { viewModel.toggleLayerVisibility(it) },
+        onToggleLock = { viewModel.toggleLayerLock(it) },
+        onToggleCollapseGroup = { viewModel.toggleLayerCollapse(it) },
+        onMoveLayerOrder = { id, d -> viewModel.moveLayerOrder(id, d) },
+        onDuplicateLayer = { viewModel.duplicateLayer(it) },
+        onDeleteLayer = { viewModel.deleteLayer(it) },
+        onSplitLayer = { viewModel.splitLayerAtPlayhead(it) },
+        onRenameLayer = { id, name -> viewModel.renameLayer(id, name) },
+        onSetColorLabel = { id, lbl -> viewModel.setLayerColorLabel(id, lbl) },
+        onSetParent = { id, p -> viewModel.setLayerParent(id, p) },
+        onGroupSelected = { viewModel.groupSelectedLayers() },
+        onUngroupLayer = { viewModel.ungroupLayer(it) },
+        onPrecomposeSelected = { viewModel.precomposeSelectedLayers() },
+        onOpenComp = { viewModel.openComp(it) },
+        onCopyProps = { viewModel.copyLayerProperties(it) },
+        onPasteProps = { viewModel.pasteLayerProperties(it) },
+        onBatchToggleVisibility = { viewModel.batchToggleLayerVisibility() },
+        onBatchToggleLock = { viewModel.batchToggleLayerLock() },
+        onBatchDelete = { viewModel.batchDeleteLayers() },
+        onBatchSetColor = { viewModel.batchSetLayerColor(it) },
+        onUpdateLayer = { viewModel.updateLayer(it) },
+        onAddPropertyLink = { tid, tp, sid, sp, m, o -> viewModel.addLayerPropertyLink(tid, tp, sid, sp, m, o) },
+        onRemovePropertyLink = { tid, lid -> viewModel.removeLayerPropertyLink(tid, lid) },
+        onAddOrUpdateKeyframe = { viewModel.addOrUpdateLayerKeyframe(it) },
+        onRemoveKeyframeAtPlayhead = { viewModel.removeLayerKeyframeAtPlayhead(it) },
+        onJumpKeyframe = { id, fwd -> viewModel.jumpLayerKeyframe(id, fwd) },
+        onShiftLayerTime = { id, d, snap -> viewModel.shiftLayerTime(id, d, snap) },
+        onResizeLayer = { id, l, r -> viewModel.resizeLayerTime(id, l, r) },
+        onToggleSnap = { viewModel.toggleLayerSnap() },
+        onSearchChange = { viewModel.setLayerSearchQuery(it) },
+        onFilterChange = { viewModel.setLayerFilterCategory(it) },
+        onSavePreset = { name, id -> viewModel.saveLayerPreset(name, id) },
+        onApplyPreset = { viewModel.applyLayerPreset(it) },
+        onDeletePreset = { viewModel.deleteLayerPreset(it) },
+        onSeekTimeline = { viewModel.seekTimeline(it) },
+        onUndo = { viewModel.undo() },
+        onRedo = { viewModel.redo() },
+        onDismiss = { viewModel.closeSheet() },
+        onClearLayerSelection = { viewModel.clearTimelineSelection() },
+        onDoubleTapLayer = { id ->
+            viewModel.selectLayer(id)
+            viewModel.selectLayerStudioTab(LayerStudioTab.PROPERTIES)
+        },
+        onLongPressLayer = { id ->
+            val node = viewModel.uiState.value.layers.find { it.id == id }
+            if (node != null) {
+                viewModel.selectLayer(id)
+                onShowContextMenu(SelectedTimelineTarget.ProLayer(node.id, node.type))
+            }
+        },
+        onVerticalReorderLayer = { id, dir ->
+            val node = viewModel.uiState.value.layers.find { it.id == id }
+            if (node != null) {
+                viewModel.reorderTargetVertically(SelectedTimelineTarget.ProLayer(node.id, node.type), dir)
+            }
+        }
+    )
+}
+
+@Composable
+private fun WorkspaceMainStageSection(
+    uiState: com.lestudio.editor.model.EditorUiState,
+    viewModel: EditorViewModel,
+    layersCallbacks: LayersCallbacks,
+    isDrawMode: Boolean,
+    isAnyFullscreen: Boolean,
+    onPickVideo: () -> Unit,
+    onReplaceClip: () -> Unit,
+    onOpenCamera: () -> Unit,
+    onShowContextMenu: (SelectedTimelineTarget) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var toolbarCtx by remember { mutableStateOf(TimelineSelectionContext.NONE) }
+    var selectionSignal by remember { mutableIntStateOf(0) }
+
+    val panelCallbacks = remember(viewModel, layersCallbacks) {
+        WorkspacePanelCallbacks(
+            onSeekTimeline = { viewModel.seekTimeline(it) },
+            onTogglePlay = { viewModel.togglePlayPause() },
+            onStepBack = { viewModel.stepPlayheadBy(-500L) },
+            onStepForward = { viewModel.stepPlayheadBy(500L) },
+            onToggleLoop = { viewModel.toggleLoopPlayback() },
+            onUndo = { viewModel.undo() },
+            onRedo = { viewModel.redo() },
+            onToggleFullscreenPreview = { viewModel.toggleFullscreen() },
+            onImportVideo = onPickVideo,
+            onOpenCamera = onOpenCamera,
+            onAddDrawStroke = { viewModel.addDrawStroke(it) },
+            onSelectCanvasItem = { viewModel.selectCanvasItem(it) },
+            onBeginGesture = { viewModel.beginGestureUndo() },
+            onUpdateTextTransform = { id, xb, yb, sc, rot -> viewModel.updateTextTransform(id, xb, yb, sc, rot) },
+            onUpdateStickerTransform = { id, xb, yb, sc, rot -> viewModel.updateStickerTransform(id, xb, yb, sc, rot) },
+            onUpdateOverlayTransform = { id, xb, yb, sc, rot -> viewModel.updateOverlayTransform(id, xb, yb, sc, rot) },
+            onUpdateLayerTransform = { id, px, py, sc, rz -> viewModel.updateLayerTransform(id, px, py, sc, rz) },
+            onUpdateClipPanZoom = { z, px, py -> viewModel.updateClipPanZoom(z, px, py) },
+            onDoubleTapCanvasSelection = { viewModel.doubleTapOpenCanvasSelection(it) },
+            onSelectScopeMode = { viewModel.setColorScopeMode(it) },
+            onCloseScopes = { viewModel.toggleColorScopes() },
+            onCloseLoudnessMeter = { viewModel.toggleLoudnessMeter() },
+            onBeforeAfterSplitChange = { viewModel.setBeforeAfterSplit(it) },
+            onEyedropperPick = { xb, yb -> viewModel.pickTextEyedropperColorAt(xb, yb) },
+            onTrackTargetPick = { xb, yb -> viewModel.pickTextTrackTargetAt(xb, yb) },
+            onSelectClip = {
+                viewModel.selectClip(it)
+                toolbarCtx = TimelineSelectionContext.CLIP
+                selectionSignal++
+            },
+            onSelectAudio = {
+                viewModel.selectAudio(it)
+                toolbarCtx = TimelineSelectionContext.AUDIO
+                selectionSignal++
+            },
+            onSelectText = {
+                viewModel.selectText(it)
+                toolbarCtx = TimelineSelectionContext.TEXT
+                selectionSignal++
+            },
+            onToggleMuteProject = { viewModel.toggleProjectMute() },
+            onOpenCover = { viewModel.openSheet(EditorSheet.COVER) },
+            onOpenTransition = { clipId ->
+                viewModel.selectClip(clipId)
+                viewModel.openSheet(EditorSheet.TRANSITION)
+            },
+            onOpenTextStudio = { viewModel.openSheet(EditorSheet.TEXT_STUDIO) },
+            onOpenOverlay = { viewModel.openSheet(EditorSheet.OVERLAY) },
+            onOpenAudioSheet = { viewModel.openSheet(EditorSheet.AUDIO) },
+            onTrimClip = { id, ts, te, commit -> viewModel.trimClip(id, ts, te, commit) },
+            onMoveAudioTrack = { id, ms -> viewModel.moveAudioTrack(id, ms) },
+            onMoveTextOverlay = { id, s, e -> viewModel.moveTextOverlay(id, s, e) },
+            onClearSelection = {
+                viewModel.clearTimelineSelection()
+                toolbarCtx = TimelineSelectionContext.NONE
+            },
+            onSelectTarget = { target ->
+                viewModel.selectTimelineTarget(target)
+                selectionSignal++
+            },
+            onDoubleTapTarget = { viewModel.doubleTapOpenLayerEditor(it) },
+            onLongPressTarget = { target ->
+                viewModel.selectTimelineTarget(target)
+                onShowContextMenu(target)
+            },
+            onVerticalReorderTarget = { target, dir -> viewModel.reorderTargetVertically(target, dir) },
+            onMoveClipOrder = { id, d -> viewModel.moveClipOrder(id, d) },
+            onTrimAudioTrack = { id, dur, commit -> viewModel.trimAudioTrack(id, dur, commit) },
+            onTrimTextOverlay = { id, s, e, commit -> viewModel.trimTextOverlay(id, s, e, commit) },
+            onMoveSticker = { id, s, e -> viewModel.moveSticker(id, s, e) },
+            onTrimSticker = { id, s, e, commit -> viewModel.trimSticker(id, s, e, commit) },
+            onMoveOverlay = { id, s, e -> viewModel.moveOverlay(id, s, e) },
+            onTrimOverlay = { id, s, e, commit -> viewModel.trimOverlay(id, s, e, commit) },
+            onShiftProLayer = { id, d, snap -> viewModel.shiftLayerTime(id, d, snap) },
+            onResizeProLayer = { id, l, r -> viewModel.resizeLayerTime(id, l, r) },
+            onTimelineZoomChange = { viewModel.setTimelineZoom(it) },
+            onOpenToolPanel = { viewModel.openToolbarSubPanel(it) },
+            onBackFromToolPanel = { viewModel.closeToolbarSubPanelBack() },
+            onCancelToolPanel = { viewModel.cancelToolbarSubPanel() },
+            onApplyToolPanel = { viewModel.applyToolbarSubPanel() },
+            onResetToolPanel = { viewModel.resetActiveToolPanel() },
+            onUpdateClip = { viewModel.updateClipDirect(it) },
+            onUpdateAudio = { viewModel.updateAudioDirect(it) },
+            onUpdateText = { viewModel.updateTextItem(it, pushUndo = false) },
+            onUpdateSticker = { viewModel.updateStickerDirect(it) },
+            onUpdateOverlay = { viewModel.updateOverlayDirect(it) },
+            onUpdateLayer = { viewModel.updateLayer(it) },
+            onAddKeyframeAtPlayhead = { viewModel.addKeyframeForActiveTarget() },
+            onOpenSheet = { viewModel.openSheet(it) },
+            onSelectEffectsSection = { viewModel.selectEffectsPanelSection(it) },
+            onSetFilter = { f, i -> viewModel.setClipFilter(f, i) },
+            onSetEffect = { e, i, s -> viewModel.setClipEffect(e, i, s) },
+            onSetAdjust = { viewModel.setClipAdjust(it) },
+            onAutoAdjust = { viewModel.autoAdjustClip() },
+            onSetAudioBypass = { viewModel.setAudioBypass(it) },
+            layersCallbacks = layersCallbacks,
+            onSelectGraphParam = { viewModel.selectKeyframeGraphParam(it) },
+            onUpdateGraphKeyframe = { id, ms, v -> viewModel.updateGraphKeyframe(id, ms, v) },
+            onCycleKeyframeEase = { viewModel.cycleGraphKeyframeEase(it) },
+            onDeleteGraphKeyframe = { viewModel.deleteGraphKeyframe(it) }
+        )
+    }
+
+    Column(modifier = modifier) {
+        WorkspaceLayoutHost(
+            uiState = uiState,
+            player = viewModel.videoPlayer,
+            isDrawMode = isDrawMode,
+            callbacks = panelCallbacks,
+            onResizeVerticalPair = { top, bot, df, isLand ->
+                viewModel.resizeWorkspaceVerticalPair(top, bot, df, isLand)
+            },
+            onResizeHorizontalSplit = { df -> viewModel.resizeWorkspaceHorizontalSplit(df) },
+            onFinishResizePersist = { viewModel.persistActiveWorkspaceNow() },
+            onDoubleTapDivider = { id -> viewModel.toggleWorkspacePanelMaximize(id) },
+            onToggleCollapse = { id -> viewModel.toggleWorkspacePanelCollapse(id) },
+            onToggleMaximize = { id -> viewModel.toggleWorkspacePanelMaximize(id) },
+            onToggleFullscreenPanel = { id -> viewModel.toggleWorkspacePanelFullscreen(id) },
+            onExitFullscreenMode = { viewModel.setWorkspaceFullscreenMode(FullscreenPanelMode.NONE) },
+            onHidePanel = { id -> viewModel.toggleWorkspacePanelVisibility(id) },
+            modifier = Modifier.fillMaxWidth().weight(1f)
+        )
+
+        if (!isAnyFullscreen) {
+            BottomActionToolbar(
+                uiState = uiState,
+                activeSheet = uiState.activeSheet,
+                selectionContext = toolbarCtx,
+                selectionSignal = selectionSignal,
+                onSplit = { viewModel.splitAtPlayhead() },
+                onExtractAudio = { viewModel.extractAudioFromSelectedClip() },
+                onFreeze = { viewModel.freezeAtPlayhead() },
+                onReverse = { viewModel.toggleReverseSelectedClip() },
+                onDuplicate = { viewModel.duplicateSelectedClip() },
+                onReplace = {
+                    if (uiState.selectedClip != null) onReplaceClip()
+                    else viewModel.showToast("Select a clip to replace")
+                },
+                onKeyframe = { viewModel.addKeyframeForActiveTarget() },
+                onRotate = { viewModel.rotateSelectedClip() },
+                onMirrorH = { viewModel.mirrorSelectedClipH() },
+                onMirrorV = { viewModel.mirrorSelectedClipV() },
+                onAddBeat = { viewModel.addBeatAtPlayhead() },
+                onAutoAdjust = { viewModel.autoAdjustClip() },
+                onColorMatch = { viewModel.matchColorToFirstClip() },
+                onDelete = { viewModel.deleteSelectedClip() },
+                onOpenSheet = { viewModel.openSheet(it) },
+                onOpenVoiceTab = { tab -> viewModel.openVoiceStudio(tab) },
+                onClearLayerSelection = {
+                    viewModel.clearTimelineSelection()
+                    toolbarCtx = TimelineSelectionContext.NONE
+                },
+                onOpenToolPanel = { viewModel.openToolbarSubPanel(it) },
+                onBackFromToolPanel = { viewModel.closeToolbarSubPanelBack() },
+                onCancelToolPanel = { viewModel.cancelToolbarSubPanel() },
+                onApplyToolPanel = { viewModel.applyToolbarSubPanel() },
+                onResetToolPanel = { viewModel.resetActiveToolPanel() },
+                onUpdateClip = { viewModel.updateClipDirect(it) },
+                onUpdateAudio = { viewModel.updateAudioDirect(it) },
+                onUpdateText = { viewModel.updateTextItem(it, pushUndo = false) },
+                onUpdateSticker = { viewModel.updateStickerDirect(it) },
+                onUpdateOverlay = { viewModel.updateOverlayDirect(it) },
+                onUpdateLayer = { viewModel.updateLayer(it) },
+                onTargetSplit = { viewModel.splitActiveTarget() },
+                onTargetDuplicate = { viewModel.duplicateActiveTarget() },
+                onTargetDelete = { viewModel.deleteActiveTarget() },
+                onTargetToggleLock = { viewModel.toggleLockActiveTarget() },
+                onTargetToggleVisibility = { viewModel.toggleVisibilityActiveTarget() },
+                onTargetUngroup = { viewModel.ungroupActiveTarget() }
+            )
+        }
+    }
+}
+
+@Composable
+private fun DockedStudioHostSection(
+    uiState: com.lestudio.editor.model.EditorUiState,
+    viewModel: EditorViewModel,
+    layersCallbacks: LayersCallbacks,
+    isDrawMode: Boolean,
+    isVoiceStudioMode: Boolean,
+    isAdjustMode: Boolean,
+    isAudioStudioMode: Boolean,
+    isTextStudioMode: Boolean,
+    isLayersStudioMode: Boolean,
+    onPickAudio: () -> Unit,
+    onPickLut: () -> Unit,
+    onExportLut: (LutLibraryItem) -> Unit,
+    onPickFont: () -> Unit,
+    onPickTextImageFill: () -> Unit,
+    onPickTextVideoFill: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    if (isVoiceStudioMode && !uiState.isFullscreen) {
+        val teluguVoices = remember(uiState.ttsLanguages, uiState.ttsReady) { viewModel.getTeluguVoices() }
+        val isTeluguInstalled = remember(uiState.ttsLanguages, uiState.ttsReady) { viewModel.isTeluguPackInstalled() }
+        VoiceStudioDockedConsole(
+            uiState = uiState,
+            teluguVoices = teluguVoices,
+            isTeluguInstalled = isTeluguInstalled,
+            onDismiss = { viewModel.stopVoicePreview(); viewModel.clearPendingTtsText(); viewModel.closeSheet() },
+            onSelectStudioTab = { viewModel.setVoiceStudioTab(it) },
+            onGenerateTeluguTts = { text, model, tune, voiceName, autoCap ->
+                viewModel.generateTeluguTts(text, model, tune, voiceName, autoCap)
+            },
+            onPreviewTeluguTts = { text, model, tune, voiceName ->
+                viewModel.previewTeluguTts(text, model, tune, voiceName)
+            },
+            onGenerateTts = { text, preset, tune, langTag, voiceName, autoCap ->
+                viewModel.generateTtsCharacter(text, preset, tune, langTag, voiceName, autoCap)
+            },
+            onPreviewTts = { text, preset, tune, langTag, voiceName ->
+                viewModel.previewTtsSample(text, preset, tune, langTag, voiceName)
+            },
+            onGenerateDialogue = { lines, autoCap ->
+                viewModel.generateDialogueSequence(lines, autoCap)
+            },
+            onSelectLanguage = { viewModel.selectTtsLanguage(it) },
+            onSelectVoice = { viewModel.selectTtsVoice(it) },
+            onRefreshLanguages = { viewModel.refreshTtsLanguages() },
+            onToggleAutoCaptions = { viewModel.toggleTtsAutoCaptions() },
+            onStartRecording = { viewModel.startVoiceRecording() },
+            onStopRecording = { viewModel.stopVoiceRecording() },
+            onApplyVoiceFilter = { uri, filter, tune -> viewModel.applyVoiceFilterAndAdd(uri, filter, tune) },
+            onPreviewVoiceFilter = { uri, filter, tune -> viewModel.previewVoiceFilterSample(uri, filter, tune) },
+            onStopPreview = { viewModel.stopVoicePreview() },
+            onPreviewAudio = { uri -> viewModel.previewVoiceFilterUri(uri) },
+            modifier = modifier
+        )
+    }
+
+    if (isAdjustMode && !uiState.isFullscreen) {
+        ColorGradingWorkstation(
+            uiState = uiState,
+            onSelectTab = { viewModel.setAdjustTab(it) },
+            onUpdateAdjust = { viewModel.setClipAdjust(it) },
+            onUpdateProfile = { viewModel.setClipColorGrade(it) },
+            onUpdateHsl = { ch, adj -> viewModel.setClipHsl(ch, adj) },
+            onResetHslAll = { viewModel.resetHslAll() },
+            onAutoAdjust = { viewModel.autoAdjustClip() },
+            onSampleEyedropperWb = { viewModel.sampleAutoWhiteBalance() },
+            onToggleScopes = { viewModel.toggleColorScopes() },
+            onSelectScopeMode = { viewModel.setColorScopeMode(it) },
+            onToggleHighlightClip = { viewModel.toggleHighlightClipping() },
+            onToggleShadowClip = { viewModel.toggleShadowClipping() },
+            onToggleSkinIndicator = { viewModel.toggleSkinIndicator() },
+            onToggleBeforeAfter = { viewModel.toggleBeforeAfter() },
+            onHoldBeforeOriginal = { viewModel.setHoldBeforeOriginal(it) },
+            onImportCubeLut = onPickLut,
+            onBakeCustomLut = { title -> viewModel.bakeCustomLut(title) },
+            onExportLut = onExportLut,
+            onDeleteCustomLut = { viewModel.deleteCustomLut(it) },
+            onAddOrUpdateColorKeyframe = { viewModel.addOrUpdateColorKeyframe() },
+            onRemoveColorKeyframeAtPlayhead = { viewModel.removeColorKeyframeAtPlayhead() },
+            onSeekTimeline = { viewModel.seekTimeline(it) },
+            onMatchColorWithClip = { viewModel.matchColorWithClip(it) },
+            onCopyGrade = { viewModel.copyColorGrade() },
+            onPasteGrade = { viewModel.pasteColorGrade() },
+            onSaveCustomPreset = { viewModel.saveCustomColorPreset(it) },
+            onApplySavedPreset = { viewModel.applySavedColorPreset(it) },
+            onDeleteSavedPreset = { viewModel.deleteSavedColorPreset(it) },
+            onApplyToAllClips = { viewModel.applyFullGradeToAllClips() },
+            onResetAllGrading = { viewModel.resetClipAllGrading() },
+            onUndo = { viewModel.undo() },
+            onRedo = { viewModel.redo() },
+            onDismiss = { viewModel.closeSheet() },
+            modifier = modifier
+        )
+    }
+
+    if (isAudioStudioMode && !uiState.isFullscreen) {
+        ProAudioWorkstation(
+            uiState = uiState,
+            onSelectTab = { viewModel.setAudioTab(it) },
+            onSelectAudioTrack = { viewModel.selectAudio(it) },
+            onImportAudio = onPickAudio,
+            onExtractAudio = { viewModel.extractAudioFromSelectedClip() },
+            onToggleLivePreview = { viewModel.toggleAudioLivePreview() },
+            onSetBypass = { viewModel.setAudioBypass(it) },
+            onToggleMeterHud = { viewModel.toggleLoudnessMeter() },
+            onUpdateTrackProfile = { profile, pushUndo -> viewModel.updateSelectedAudioProfile(profile, pushUndo) },
+            onUpdateTrackVolume = { viewModel.updateSelectedAudioVolume(it) },
+            onSplitTrack = { viewModel.splitSelectedAudioAtPlayhead() },
+            onCutTrack = { viewModel.cutSelectedAudio() },
+            onCopyTrack = { viewModel.copySelectedAudio() },
+            onPasteTrack = { viewModel.pasteCopiedAudio() },
+            onDuplicateTrack = { viewModel.duplicateSelectedAudio() },
+            onDeleteTrack = { viewModel.deleteSelectedAudio() },
+            onNormalizeTrack = { viewModel.normalizeSelectedAudio(it) },
+            onAddKeyframe = { param, value, ease -> viewModel.addAudioKeyframe(param, value, ease) },
+            onDeleteKeyframe = { viewModel.deleteAudioKeyframe(it) },
+            onSelectGraphParam = { viewModel.selectAudioGraphParam(it) },
+            onUpdateKeyframePoint = { id, timeMs, value, ease -> viewModel.updateAudioKeyframePoint(id, timeMs, value, ease) },
+            onToggleSoloTrack = { viewModel.toggleSoloAudioTrack(it) },
+            onToggleMuteTrack = { viewModel.toggleMuteAudioTrack(it) },
+            onToggleLockTrack = { viewModel.toggleLockAudioTrack(it) },
+            onSaveAudioPreset = { name, cat -> viewModel.saveAudioPreset(name, cat) },
+            onApplyAudioPreset = { viewModel.applyAudioPreset(it) },
+            onOpenVoiceStudioTab = { tab -> viewModel.openVoiceStudio(tab) },
+            onCloneVoiceFromTrack = { viewModel.cloneVoiceFromSelectedTrack(it) },
+            onApplyVoiceProfile = { viewModel.applyVoiceProfileToTrack(it) },
+            onDeleteVoiceProfile = { viewModel.deleteVoiceProfile(it) },
+            onAddSfxRecipe = { recipe, pitch, darkness, intensity, durScale ->
+                viewModel.addCinematicSfxRecipe(recipe, pitch, darkness, intensity, durScale)
+            },
+            onRenderSfxLayers = { layers, title -> viewModel.renderLayeredSfx(layers, title) },
+            onDetectBeatsBpm = { viewModel.detectAudioBeatsBpm(it) },
+            onSyncSubtitlesToSpeech = { viewModel.syncSubtitlesToSpeech() },
+            onSyncWaveformToTrack = { viewModel.syncWaveformToReference(it) },
+            onAutoAlignDialogue = { viewModel.autoAlignDialogueTracks() },
+            onRunLipSyncCue = { viewModel.runLipSyncCue() },
+            onGenerateMusic = { cfg, title -> viewModel.generateOfflineMusic(cfg, title) },
+            onAddSavedMusic = { viewModel.addSavedMusicToTimeline(it) },
+            onDeleteSavedMusic = { viewModel.deleteSavedMusicItem(it) },
+            onSeparateStems = { viewModel.separateSelectedAudioStems() },
+            onRemixTrack = { viewModel.remixSelectedAudioTrack() },
+            onExtendTrack = { viewModel.extendSelectedAudioTrack(it) },
+            onUpdateExportConfig = { viewModel.updateAudioExportConfig(it) },
+            onStartAudioExport = { viewModel.startProAudioExport() },
+            onResetAudioExportState = { viewModel.resetAudioExportState() },
+            onSeekTimeline = { viewModel.seekTimeline(it) },
+            onUndo = { viewModel.undo() },
+            onRedo = { viewModel.redo() },
+            onDismiss = { viewModel.closeSheet() },
+            modifier = modifier
+        )
+    }
+
+    if (isTextStudioMode && !uiState.isFullscreen) {
+        ProTextWorkstation(
+            uiState = uiState,
+            onSelectTab = { viewModel.setTextTab(it) },
+            onSelectText = { viewModel.selectText(it) },
+            onAddText = { viewModel.addQuickText(it) },
+            onUpdateTextItem = { item, pushUndo -> viewModel.updateTextItem(item, pushUndo) },
+            onUpdateTextProfile = { profile, pushUndo -> viewModel.updateSelectedTextProfile(profile, pushUndo) },
+            onDeleteSelected = { viewModel.deleteSelectedText() },
+            onDuplicateSelected = { viewModel.duplicateSelectedText() },
+            onCopySelected = { viewModel.copySelectedText() },
+            onPasteText = { viewModel.pasteCopiedText() },
+            onSplitSelected = { viewModel.splitSelectedTextAtPlayhead() },
+            onReorderLayer = { viewModel.reorderSelectedTextLayer(it) },
+            onGroupAllActive = { viewModel.groupAllActiveTexts() },
+            onUngroupSelected = { viewModel.ungroupSelectedText() },
+            onImportFont = onPickFont,
+            onToggleFavoriteFont = { viewModel.toggleFavoriteFont(it) },
+            onDeleteCustomFont = { viewModel.deleteCustomFont(it) },
+            onPickImageFill = onPickTextImageFill,
+            onPickVideoFill = onPickTextVideoFill,
+            onToggleEyedropper = { viewModel.toggleTextEyedropper() },
+            onToggleTrackPick = { viewModel.toggleTextTrackPick() },
+            onRunMotionTrack = { viewModel.runTextMotionTrack() },
+            onToggleBehindSubject = { viewModel.toggleTextBehindSubject(it) },
+            onAddTransformKeyframe = { viewModel.addTextKeyframeAtPlayhead() },
+            onRemoveKeyframeAtPlayhead = { viewModel.removeTextKeyframeAtPlayhead() },
+            onApplyTitlePreset = { viewModel.applyCinematicTitlePreset(it) },
+            onSaveCustomTextPreset = { name, cat -> viewModel.saveCustomTextPreset(name, cat) },
+            onApplySavedTextPreset = { viewModel.applySavedTextPreset(it) },
+            onDeleteSavedTextPreset = { viewModel.deleteSavedTextPreset(it) },
+            onGenerateSmartTitles = { viewModel.generateSmartTitles(it) },
+            onApplySmartScript = { viewModel.applySmartScriptToTitles(it) },
+            onHighlightKeywords = { viewModel.highlightSelectedTextKeywords() },
+            onAnalyzeFrameColorMatch = { viewModel.analyzeFrameColorMatch() },
+            onApplySmartPalette = { viewModel.applySmartPalette() },
+            onTranslateSelected = { lang, copy -> viewModel.translateSelectedText(lang, copy) },
+            onAddDictatedText = { viewModel.addDictatedText(it) },
+            onSaveAnimPreset = { viewModel.saveTextAnimPreset(it) },
+            onApplyAnimPreset = { viewModel.applyTextAnimPreset(it) },
+            onDeleteAnimPreset = { viewModel.deleteTextAnimPreset(it) },
+            onSetCompareOriginal = { viewModel.setTextCompareOriginal(it) },
+            onTogglePlay = { viewModel.togglePlayPause() },
+            onSendToTts = { viewModel.sendTextToTts(it) },
+            onUndo = { viewModel.undo() },
+            onRedo = { viewModel.redo() },
+            onDismiss = { viewModel.closeSheet() },
+            modifier = modifier
+        )
+    }
+
+    if (isLayersStudioMode && !uiState.isFullscreen) {
+        LayersWorkstation(
+            uiState = uiState,
+            callbacks = layersCallbacks,
+            modifier = modifier
+        )
+    }
+
+    if (isDrawMode && !uiState.isFullscreen) {
+        Surface(color = SlateSurface, shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp), border = BorderStroke(1.dp, SlateBorder), modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Draw on Canvas", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
+                    TextButton(onClick = { viewModel.closeSheet() }) { Text("Done", color = SoftLavender, fontWeight = FontWeight.Bold) }
+                }
+                DrawSheetBody(uiState.activeDrawColor, uiState.activeDrawWidth, uiState.activeDrawNeon, uiState.drawStrokes.size, { c, w, n -> viewModel.setDrawBrush(c, w, n) }, { viewModel.undoDrawStroke() }, { viewModel.clearDrawStrokes() })
+            }
+        }
+    }
+}
+
+@Composable
+private fun EditorToolSheetHostSection(
+    uiState: com.lestudio.editor.model.EditorUiState,
+    viewModel: EditorViewModel,
+    onImportAudio: () -> Unit,
+    onReplaceClip: () -> Unit,
+    onAddOverlayVideo: () -> Unit,
+    onAddOverlayPhoto: () -> Unit
+) {
     EditorToolSheetHost(
         uiState = uiState,
         onDismiss = { viewModel.closeSheet() },
         onOpenSheet = { viewModel.openSheet(it) },
-        onImportAudio = { audioPickerLauncher.launch(arrayOf("audio/*")) },
+        onImportAudio = onImportAudio,
         onExtractAudio = { viewModel.extractAudioFromSelectedClip() },
-        onReplaceClip = { replaceClipLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
-        onAddOverlayVideo = { overlayVideoLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
-        onAddOverlayPhoto = { overlayPhotoLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+        onReplaceClip = onReplaceClip,
+        onAddOverlayVideo = onAddOverlayVideo,
+        onAddOverlayPhoto = onAddOverlayPhoto,
         onSetSpeed = { viewModel.setClipSpeed(it) },
         onSetSpeedCurve = { viewModel.setClipSpeedCurve(it) },
         onSetSmoothSlowMo = { viewModel.setSmoothSlowMo(it) },
@@ -666,17 +944,127 @@ fun LStudioEditorScreen(
         onToggleLoop = { viewModel.toggleLoopPlayback() },
         onExportNow = { viewModel.startExport() }
     )
+}
 
-    ExportStatusDialog(uiState.exportState, { viewModel.cancelExport() }, { viewModel.dismissExport() })
-
+@Composable
+private fun EditorDialogsSection(
+    uiState: com.lestudio.editor.model.EditorUiState,
+    showRenameDialog: Boolean,
+    renameDraft: String,
+    onRenameDraftChange: (String) -> Unit,
+    onDismissRename: () -> Unit,
+    onConfirmProjectRename: () -> Unit,
+    contextMenuTarget: SelectedTimelineTarget?,
+    onDismissContextMenu: () -> Unit,
+    renameLayerTarget: SelectedTimelineTarget?,
+    onOpenRenameLayer: (SelectedTimelineTarget) -> Unit,
+    onDismissRenameLayer: () -> Unit,
+    onContextMenuAction: (SelectedTimelineTarget, LayerContextMenuAction, String?) -> Unit
+) {
     if (showRenameDialog) {
         AlertDialog(
-            onDismissRequest = { showRenameDialog = false },
+            onDismissRequest = onDismissRename,
             containerColor = SlateSurface,
             title = { Text("Rename Project", color = TextPrimary) },
-            text = { OutlinedTextField(value = renameDraft, onValueChange = { renameDraft = it }, singleLine = true, modifier = Modifier.fillMaxWidth()) },
-            confirmButton = { TextButton(onClick = { viewModel.setProjectName(renameDraft); showRenameDialog = false }) { Text("Save", color = SoftLavender, fontWeight = FontWeight.Bold) } },
-            dismissButton = { TextButton(onClick = { showRenameDialog = false }) { Text("Cancel", color = TextSecondary) } }
+            text = { OutlinedTextField(value = renameDraft, onValueChange = onRenameDraftChange, singleLine = true, modifier = Modifier.fillMaxWidth()) },
+            confirmButton = { TextButton(onClick = onConfirmProjectRename) { Text("Save", color = SoftLavender, fontWeight = FontWeight.Bold) } },
+            dismissButton = { TextButton(onClick = onDismissRename) { Text("Cancel", color = TextSecondary) } }
+        )
+    }
+
+    if (contextMenuTarget != null && contextMenuTarget != SelectedTimelineTarget.None) {
+        val title: String
+        val badge: String
+        val isLocked: Boolean
+        val isVisible: Boolean
+        val isGrouped: Boolean
+        when (contextMenuTarget) {
+            is SelectedTimelineTarget.Clip -> {
+                val c = uiState.clips.find { it.id == contextMenuTarget.id }
+                title = c?.displayName ?: "Clip"
+                badge = "CLIP"
+                isLocked = c?.isLocked ?: false
+                isVisible = c?.isVisible ?: true
+                isGrouped = c?.groupId != null
+            }
+            is SelectedTimelineTarget.Audio -> {
+                val a = uiState.audioTracks.find { it.id == contextMenuTarget.id }
+                title = a?.title ?: "Audio"
+                badge = "AUDIO"
+                isLocked = a?.isLocked ?: false
+                isVisible = a?.isVisible ?: true
+                isGrouped = a?.groupId != null
+            }
+            is SelectedTimelineTarget.Text -> {
+                val t = uiState.textOverlays.find { it.id == contextMenuTarget.id }
+                title = t?.text ?: "Text"
+                badge = "TEXT"
+                isLocked = t?.proText?.isLocked ?: false
+                isVisible = t?.proText?.isVisible ?: true
+                isGrouped = t?.groupId != null
+            }
+            is SelectedTimelineTarget.Sticker -> {
+                val s = uiState.stickers.find { it.id == contextMenuTarget.id }
+                title = s?.label ?: "Sticker"
+                badge = "STICKER"
+                isLocked = s?.isLocked ?: false
+                isVisible = s?.isVisible ?: true
+                isGrouped = s?.groupId != null
+            }
+            is SelectedTimelineTarget.Overlay -> {
+                val o = uiState.overlays.find { it.id == contextMenuTarget.id }
+                title = o?.displayName ?: "Overlay"
+                badge = "PIP"
+                isLocked = o?.isLocked ?: false
+                isVisible = o?.isVisible ?: true
+                isGrouped = o?.groupId != null
+            }
+            is SelectedTimelineTarget.ProLayer -> {
+                val l = uiState.layers.find { it.id == contextMenuTarget.id }
+                title = l?.name ?: "Layer"
+                badge = l?.type?.badge ?: "LYR"
+                isLocked = l?.isLocked ?: false
+                isVisible = l?.isVisible ?: true
+                isGrouped = l?.groupId != null || l?.type == com.lestudio.editor.model.LayerType.GROUP
+            }
+            SelectedTimelineTarget.None -> {
+                title = "Layer"; badge = "LYR"; isLocked = false; isVisible = true; isGrouped = false
+            }
+        }
+        val isMulti = contextMenuTarget.selectionKey() in uiState.multiSelectedTimelineKeys
+        LayerLongPressContextMenuDialog(
+            title = title,
+            badge = badge,
+            isLocked = isLocked,
+            isVisible = isVisible,
+            isGrouped = isGrouped,
+            isMultiSelected = isMulti,
+            hasCopiedItem = uiState.hasCopiedTimelineLayer,
+            onAction = { action ->
+                if (action == LayerContextMenuAction.RENAME) {
+                    onOpenRenameLayer(contextMenuTarget)
+                } else {
+                    onContextMenuAction(contextMenuTarget, action, null)
+                }
+            },
+            onDismiss = onDismissContextMenu
+        )
+    }
+
+    if (renameLayerTarget != null && renameLayerTarget != SelectedTimelineTarget.None) {
+        val currentName = when (renameLayerTarget) {
+            is SelectedTimelineTarget.Clip -> uiState.clips.find { it.id == renameLayerTarget.id }?.displayName ?: ""
+            is SelectedTimelineTarget.Audio -> uiState.audioTracks.find { it.id == renameLayerTarget.id }?.title ?: ""
+            is SelectedTimelineTarget.Text -> uiState.textOverlays.find { it.id == renameLayerTarget.id }?.text ?: ""
+            is SelectedTimelineTarget.Sticker -> uiState.stickers.find { it.id == renameLayerTarget.id }?.label ?: ""
+            is SelectedTimelineTarget.Overlay -> uiState.overlays.find { it.id == renameLayerTarget.id }?.displayName ?: ""
+            is SelectedTimelineTarget.ProLayer -> uiState.layers.find { it.id == renameLayerTarget.id }?.name ?: ""
+            SelectedTimelineTarget.None -> ""
+        }
+        LayerRenameDialog(
+            initialName = currentName,
+            onConfirm = { clean -> onContextMenuAction(renameLayerTarget, LayerContextMenuAction.RENAME, clean) },
+            onDismiss = onDismissRenameLayer
         )
     }
 }
@@ -685,9 +1073,11 @@ fun LStudioEditorScreen(
 private fun EditorTopBar(
     projectName: String,
     resolution: ExportResolution,
+    workspaceName: String,
     exportEnabled: Boolean,
     onCloseClick: () -> Unit,
     onRenameProject: () -> Unit,
+    onOpenWorkspaceSettings: () -> Unit,
     onOpenExportSettings: () -> Unit,
     onExportClick: () -> Unit
 ) {
@@ -703,7 +1093,7 @@ private fun EditorTopBar(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.weight(1f).padding(end = 8.dp)
+            modifier = Modifier.weight(1f).padding(end = 6.dp)
         ) {
             IconButton(onClick = onCloseClick, modifier = Modifier.testTag("top_close_button")) {
                 Icon(Icons.Rounded.Close, contentDescription = "Back to home", tint = TextPrimary, modifier = Modifier.size(23.dp))
@@ -728,8 +1118,33 @@ private fun EditorTopBar(
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
+            Surface(
+                shape = CircleShape,
+                color = SlateCard,
+                border = BorderStroke(1.dp, MidnightPurple.copy(alpha = 0.6f)),
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .clickable(onClick = onOpenWorkspaceSettings)
+                    .testTag("top_workspace_chip")
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Rounded.DashboardCustomize, contentDescription = "Workspace layout settings", tint = SoftLavender, modifier = Modifier.size(14.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = workspaceName.substringBefore(" ").take(9),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = SoftLavender,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            }
             Surface(
                 shape = CircleShape,
                 color = SlateCard,
@@ -740,7 +1155,7 @@ private fun EditorTopBar(
                     .testTag("resolution_dropdown_button")
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
@@ -765,11 +1180,11 @@ private fun EditorTopBar(
                     disabledContentColor = Color.White.copy(alpha = 0.45f)
                 ),
                 shape = CircleShape,
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 7.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp),
                 modifier = Modifier.testTag("top_export_button")
             ) {
-                Icon(Icons.Rounded.FileUpload, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(modifier = Modifier.width(4.dp))
+                Icon(Icons.Rounded.FileUpload, contentDescription = null, modifier = Modifier.size(15.dp))
+                Spacer(modifier = Modifier.width(3.dp))
                 Text("Export", style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false)
             }
         }

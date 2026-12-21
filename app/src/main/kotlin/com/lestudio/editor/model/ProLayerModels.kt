@@ -308,6 +308,7 @@ data class LayerNode(
     val type: LayerType,
     val compId: String = MAIN_COMP_ID,
     val zOrder: Int = 0,
+    val laneIndex: Int = 0,
     val startMs: Long = 0L,
     val endMs: Long = 5000L,
     val isVisible: Boolean = true,
@@ -384,3 +385,72 @@ data class LayerClipboardPayload(
 )
 
 const val MAIN_COMP_ID = "comp_main"
+
+enum class SelectedLayerKind(val displayName: String) {
+    NONE("Editor"),
+    VIDEO("Video"),
+    IMAGE("Image"),
+    TEXT("Text"),
+    AUDIO("Audio"),
+    STICKER("Sticker"),
+    EFFECT("Effect"),
+    SHAPE("Shape"),
+    MASK("Mask"),
+    ADJUSTMENT("Adjustment"),
+    GROUP("Group"),
+    NULL_OBJECT("Null Object"),
+    MODEL_3D("3D Model"),
+    CAMERA_LIGHT("Camera / Light"),
+    PARTICLE("Particles")
+}
+
+sealed interface SelectedTimelineTarget {
+    data object None : SelectedTimelineTarget
+    data class Clip(val id: String) : SelectedTimelineTarget
+    data class Audio(val id: String) : SelectedTimelineTarget
+    data class Text(val id: String) : SelectedTimelineTarget
+    data class Sticker(val id: String) : SelectedTimelineTarget
+    data class Overlay(val id: String) : SelectedTimelineTarget
+    data class ProLayer(val id: String, val layerType: LayerType) : SelectedTimelineTarget
+
+    fun selectionKey(): String = when (this) {
+        None -> ""
+        is Clip -> "clip:$id"
+        is Audio -> "audio:$id"
+        is Text -> "text:$id"
+        is Sticker -> "sticker:$id"
+        is Overlay -> "overlay:$id"
+        is ProLayer -> "layer:$id"
+    }
+}
+
+enum class LayerContextMenuAction(val label: String) {
+    COPY("Copy"),
+    PASTE("Paste"),
+    DUPLICATE("Duplicate"),
+    DELETE("Delete"),
+    RENAME("Rename"),
+    GROUP("Group"),
+    UNGROUP("Ungroup"),
+    TOGGLE_LOCK("Lock / Unlock"),
+    TOGGLE_VISIBILITY("Hide / Show"),
+    MULTI_SELECT("Multi-select"),
+    MOVE_UP("Move Up (Front)"),
+    MOVE_DOWN("Move Down (Back)")
+}
+
+enum class LayerToolPanelKind(val title: String) {
+    TRANSFORM("Transform & Motion"),
+    SPEED_VOLUME("Speed & Volume"),
+    COLOR_ADJUST("Color Adjustment"),
+    FILTER_EFFECT("Effects & Blend"),
+    MASK_OPACITY("Mask & Opacity"),
+    SHAPE_STYLE("Shape Fill & Stroke"),
+    PARTICLE_FX("Particle Emitter"),
+    MODEL_3D("3D Mesh & Depth"),
+    CAMERA_LIGHT("Camera & Light Rig"),
+    AUDIO_MIX("Audio Level & Fade"),
+    TEXT_STYLE("Text Typography"),
+    STICKER_FX("Sticker Style & Flip")
+}
+

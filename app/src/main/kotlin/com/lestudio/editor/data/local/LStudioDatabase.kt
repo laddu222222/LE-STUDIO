@@ -17,9 +17,10 @@ import androidx.room.RoomDatabase
         FavoriteFontEntity::class,
         TextPresetEntity::class,
         TextAnimPresetEntity::class,
-        LayerPresetEntity::class
+        LayerPresetEntity::class,
+        WorkspacePresetEntity::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = false
 )
 abstract class LStudioDatabase : RoomDatabase() {
@@ -28,6 +29,7 @@ abstract class LStudioDatabase : RoomDatabase() {
     abstract fun audioLibraryDao(): AudioLibraryDao
     abstract fun textLibraryDao(): TextLibraryDao
     abstract fun layerLibraryDao(): LayerLibraryDao
+    abstract fun workspaceLibraryDao(): WorkspaceLibraryDao
 
     companion object {
         @Volatile

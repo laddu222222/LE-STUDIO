@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.ui.graphics.Color
 import com.lestudio.editor.data.local.ProjectDraftSummary
+import com.lestudio.editor.data.local.WorkspacePresets
 
 enum class ExportResolution(
     val label: String,
@@ -442,7 +443,10 @@ data class VideoClipItem(
     val blendMode: BlendModeOption = BlendModeOption.NORMAL,
     val retouch: RetouchSettings = RetouchSettings(),
     val motionBlur: MotionBlurSettings = MotionBlurSettings(),
-    val keyframes: List<KeyframePoint> = emptyList()
+    val keyframes: List<KeyframePoint> = emptyList(),
+    val isVisible: Boolean = true,
+    val isLocked: Boolean = false,
+    val groupId: String? = null
 ) {
     val effectiveDurationMs: Long
         get() = ((trimEndMs - trimStartMs).coerceAtLeast(100L) / speed.coerceAtLeast(0.1f)).toLong()
@@ -471,7 +475,10 @@ data class AudioTrackItem(
     val appliedCharacter: String? = null,
     val appliedFilter: VoiceFilterPreset? = null,
     val waveform: List<Float> = emptyList(),
-    val audioProfile: ProAudioProfile = ProAudioProfile()
+    val audioProfile: ProAudioProfile = ProAudioProfile(),
+    val isVisible: Boolean = true,
+    val isLocked: Boolean = false,
+    val groupId: String? = null
 )
 
 data class TextOverlayItem(
@@ -499,7 +506,8 @@ data class TextOverlayItem(
     val lineSpacingScale: Float = 1.15f,
     val curveBend: Float = 0f,
     val animation: ClipAnimationPreset = ClipAnimationPreset.NONE,
-    val proText: ProTextProfile = ProTextProfile()
+    val proText: ProTextProfile = ProTextProfile(),
+    val groupId: String? = null
 )
 
 data class EditorSnapshot(
@@ -550,6 +558,14 @@ data class EditorUiState(
     val selectedClipId: String? = null,
     val selectedAudioId: String? = null,
     val selectedTextId: String? = null,
+    val selectedStickerId: String? = null,
+    val selectedOverlayId: String? = null,
+    val activeTimelineTarget: SelectedTimelineTarget = SelectedTimelineTarget.None,
+    val multiSelectedTimelineKeys: Set<String> = emptySet(),
+    val hasCopiedTimelineLayer: Boolean = false,
+    val activeToolPanel: LayerToolPanelKind? = null,
+    val activeToolbarEditSession: Boolean = false,
+    val timelineSnapGuideMs: Long? = null,
     val playheadMs: Long = 0L,
     val isPlaying: Boolean = false,
     val isLooping: Boolean = true,
@@ -635,7 +651,14 @@ data class EditorUiState(
     val layerFilterCategory: LayerFilterCategory = LayerFilterCategory.ALL,
     val layerSnapEnabled: Boolean = true,
     val hasCopiedLayerProps: Boolean = false,
-    val savedLayerPresets: List<LayerPresetItem> = emptyList()
+    val savedLayerPresets: List<LayerPresetItem> = emptyList(),
+    // Customizable Workspace Layout System State
+    val workspaceLayout: WorkspaceLayoutConfig = WorkspacePresets.defaultWorkspace(),
+    val savedWorkspaces: List<WorkspacePresetItem> = WorkspacePresets.allBuiltIn(),
+    val timelineZoomDpPerSec: Float = 64f,
+    val selectedKeyframeGraphParam: KeyframeGraphParam = KeyframeGraphParam.OPACITY,
+    val effectsPanelSection: EffectsPanelSection = EffectsPanelSection.FILTERS,
+    val workspaceSettingsOpen: Boolean = false
 ) {
     val totalDurationMs: Long
         get() {
@@ -664,4 +687,37 @@ data class EditorUiState(
 
     val activeCompName: String
         get() = nestedComps.find { it.id == activeCompId }?.name ?: "Main"
+
+    val selectedSticker: StickerItem?
+        get() = stickers.find { it.id == selectedStickerId }
+
+    val selectedOverlay: OverlayMediaItem?
+        get() = overlays.find { it.id == selectedOverlayId }
+
+    val selectedLayerKind: SelectedLayerKind
+        get() = when (val t = activeTimelineTarget) {
+            SelectedTimelineTarget.None -> SelectedLayerKind.NONE
+            is SelectedTimelineTarget.Clip -> SelectedLayerKind.VIDEO
+            is SelectedTimelineTarget.Audio -> SelectedLayerKind.AUDIO
+            is SelectedTimelineTarget.Text -> SelectedLayerKind.TEXT
+            is SelectedTimelineTarget.Sticker -> SelectedLayerKind.STICKER
+            is SelectedTimelineTarget.Overlay -> {
+                val ov = overlays.find { it.id == t.id }
+                if (ov?.isVideo == false) SelectedLayerKind.IMAGE else SelectedLayerKind.VIDEO
+            }
+            is SelectedTimelineTarget.ProLayer -> when (t.layerType) {
+                LayerType.VIDEO, LayerType.MEDIA, LayerType.FREEZE_FRAME, LayerType.NESTED_COMP, LayerType.REFERENCE -> SelectedLayerKind.VIDEO
+                LayerType.IMAGE, LayerType.SOLID_COLOR, LayerType.GRADIENT -> SelectedLayerKind.IMAGE
+                LayerType.TEXT -> SelectedLayerKind.TEXT
+                LayerType.AUDIO -> SelectedLayerKind.AUDIO
+                LayerType.ADJUSTMENT -> SelectedLayerKind.ADJUSTMENT
+                LayerType.GROUP -> SelectedLayerKind.GROUP
+                LayerType.NULL_OBJECT -> SelectedLayerKind.NULL_OBJECT
+                LayerType.SHAPE -> SelectedLayerKind.SHAPE
+                LayerType.VIDEO_MASK, LayerType.TRACK_MATTE -> SelectedLayerKind.MASK
+                LayerType.MODEL_3D, LayerType.THREE_D -> SelectedLayerKind.MODEL_3D
+                LayerType.CAMERA, LayerType.LIGHT -> SelectedLayerKind.CAMERA_LIGHT
+                LayerType.PARTICLE -> SelectedLayerKind.PARTICLE
+            }
+        }
 }

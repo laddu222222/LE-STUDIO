@@ -23,17 +23,21 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.AspectRatio
-import androidx.compose.material.icons.rounded.AudioFile
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Brush
+import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.CenterFocusStrong
 import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.ColorLens
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ContentCut
@@ -48,20 +52,23 @@ import androidx.compose.material.icons.rounded.HighQuality
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.LayersClear
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MotionPhotosOn
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.NoiseAware
 import androidx.compose.material.icons.rounded.Opacity
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.RotateRight
 import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Transform
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Undo
+import androidx.compose.material.icons.rounded.ViewInAr
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.HorizontalDivider
@@ -77,6 +84,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -84,34 +92,36 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lestudio.editor.model.AudioTrackItem
 import com.lestudio.editor.model.EditorSheet
+import com.lestudio.editor.model.EditorUiState
+import com.lestudio.editor.model.LayerNode
+import com.lestudio.editor.model.LayerToolPanelKind
+import com.lestudio.editor.model.OverlayMediaItem
+import com.lestudio.editor.model.SelectedLayerKind
+import com.lestudio.editor.model.SelectedTimelineTarget
+import com.lestudio.editor.model.StickerItem
+import com.lestudio.editor.model.TextOverlayItem
+import com.lestudio.editor.model.VideoClipItem
 import com.lestudio.editor.ui.theme.ElectricViolet
 import com.lestudio.editor.ui.theme.PureBlack
+import com.lestudio.editor.ui.theme.SlateCard
+import com.lestudio.editor.ui.theme.SlateElevated
 import com.lestudio.editor.ui.theme.SlateHairline
 import com.lestudio.editor.ui.theme.SoftLavender
 import com.lestudio.editor.ui.theme.StatusRose
+import com.lestudio.editor.ui.theme.TextMuted
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
 
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.ui.draw.clip
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.TextMuted
-
 /**
- * CapCut-inspired 3-level action stack (Main -> Sub -> Sub-sub).
+ * CapCut-inspired 3-level action stack (Main -> Sub -> Sub-sub) + Layer-Contextual Toolbars.
  */
 enum class ToolbarMenu(val title: String) {
-    // Level 1
     MAIN("Main"),
-    // Level 2 (3 streamlined folders)
     EDIT("Edit"),
     EFFECTS("Effects"),
     CANVAS("Canvas"),
-    // Level 3 (sub-sub menus — every action appears once)
     EDIT_SPEED("Speed"),
     EDIT_ANIMATION("Anim"),
     EDIT_TRANSFORM("Transform"),
@@ -132,6 +142,7 @@ private data class ToolbarActionItem(
     val icon: ImageVector,
     val sheet: EditorSheet? = null,
     val nextMenu: ToolbarMenu? = null,
+    val toolPanel: LayerToolPanelKind? = null,
     val isAccent: Boolean = false,
     val isDestructive: Boolean = false,
     val directAction: (() -> Unit)? = null
@@ -139,6 +150,7 @@ private data class ToolbarActionItem(
 
 @Composable
 fun BottomActionToolbar(
+    uiState: EditorUiState,
     activeSheet: EditorSheet,
     selectionContext: TimelineSelectionContext = TimelineSelectionContext.NONE,
     selectionSignal: Int = 0,
@@ -158,38 +170,210 @@ fun BottomActionToolbar(
     onDelete: () -> Unit,
     onOpenSheet: (EditorSheet) -> Unit,
     onOpenVoiceTab: (Int) -> Unit = { onOpenSheet(EditorSheet.VOICE_CHARACTER) },
+    onClearLayerSelection: () -> Unit = {},
+    onOpenToolPanel: (LayerToolPanelKind) -> Unit = {},
+    onBackFromToolPanel: () -> Unit = {},
+    onCancelToolPanel: () -> Unit = {},
+    onApplyToolPanel: () -> Unit = {},
+    onResetToolPanel: () -> Unit = {},
+    onUpdateClip: (VideoClipItem) -> Unit = {},
+    onUpdateAudio: (AudioTrackItem) -> Unit = {},
+    onUpdateText: (TextOverlayItem) -> Unit = {},
+    onUpdateSticker: (StickerItem) -> Unit = {},
+    onUpdateOverlay: (OverlayMediaItem) -> Unit = {},
+    onUpdateLayer: (LayerNode) -> Unit = {},
+    onTargetSplit: () -> Unit = onSplit,
+    onTargetDuplicate: () -> Unit = onDuplicate,
+    onTargetDelete: () -> Unit = onDelete,
+    onTargetToggleLock: () -> Unit = {},
+    onTargetToggleVisibility: () -> Unit = {},
+    onTargetUngroup: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    // True navigation stack supporting 1-step-at-a-time Back navigation
     var stack by remember { mutableStateOf(listOf(ToolbarMenu.MAIN)) }
     val activeMenu = stack.lastOrNull() ?: ToolbarMenu.MAIN
     val listState = rememberLazyListState()
+    val layerKind = uiState.selectedLayerKind
+    val isLayerMode = layerKind != SelectedLayerKind.NONE
 
-    // Auto-switch toolbar or open direct Pro Studio whenever user taps a Clip, Audio, or Text item on the timeline
-    LaunchedEffect(selectionSignal) {
-        if (selectionSignal > 0) {
-            when (selectionContext) {
-                TimelineSelectionContext.CLIP -> stack = listOf(ToolbarMenu.MAIN, ToolbarMenu.EDIT)
-                TimelineSelectionContext.AUDIO -> {
-                    stack = listOf(ToolbarMenu.MAIN)
-                    onOpenSheet(EditorSheet.AUDIO_STUDIO)
-                }
-                TimelineSelectionContext.TEXT -> {
-                    stack = listOf(ToolbarMenu.MAIN)
-                    onOpenSheet(EditorSheet.TEXT_STUDIO)
-                }
-                TimelineSelectionContext.NONE -> stack = listOf(ToolbarMenu.MAIN)
-            }
+    LaunchedEffect(uiState.activeTimelineTarget, selectionSignal) {
+        if (uiState.activeTimelineTarget == SelectedTimelineTarget.None && selectionContext == TimelineSelectionContext.NONE) {
+            stack = listOf(ToolbarMenu.MAIN)
         }
-    }
-
-    // Always snap horizontal scroll smoothly to the first button when pushing/popping a level
-    LaunchedEffect(activeMenu) {
         listState.scrollToItem(0)
     }
 
-    val actions = when (activeMenu) {
-        // ---- LEVEL 1: MAIN (11 unique items — 5 direct Pro Studios, 3 direct tools, 3 folders) ----
+    LaunchedEffect(activeMenu, layerKind) {
+        listState.scrollToItem(0)
+    }
+
+    val layerActions: List<ToolbarActionItem> = when (layerKind) {
+        SelectedLayerKind.VIDEO -> {
+            val isClipTarget = uiState.activeTimelineTarget is SelectedTimelineTarget.Clip
+            val isOverlayTarget = uiState.activeTimelineTarget is SelectedTimelineTarget.Overlay
+            listOf(
+                ToolbarActionItem("l_split", "Split", Icons.Rounded.ContentCut, directAction = onTargetSplit),
+                ToolbarActionItem("l_transform", "Transform", Icons.Rounded.Transform, toolPanel = LayerToolPanelKind.TRANSFORM),
+                ToolbarActionItem(
+                    "l_speed",
+                    "Speed",
+                    Icons.Rounded.Speed,
+                    sheet = if (isClipTarget) EditorSheet.SPEED else null,
+                    toolPanel = if (isClipTarget) null else LayerToolPanelKind.SPEED_VOLUME
+                ),
+                ToolbarActionItem(
+                    "l_adjust",
+                    "Color",
+                    Icons.Rounded.Tune,
+                    isAccent = true,
+                    sheet = if (isClipTarget) EditorSheet.ADJUST else null,
+                    toolPanel = if (isClipTarget) null else LayerToolPanelKind.COLOR_ADJUST
+                ),
+                ToolbarActionItem(
+                    "l_fx",
+                    "Effects",
+                    Icons.Rounded.AutoAwesome,
+                    sheet = if (isClipTarget) EditorSheet.EFFECTS else null,
+                    toolPanel = if (isClipTarget) null else LayerToolPanelKind.FILTER_EFFECT
+                ),
+                ToolbarActionItem(
+                    "l_mask",
+                    "Mask",
+                    Icons.Rounded.CenterFocusStrong,
+                    sheet = if (isClipTarget) EditorSheet.MASK else null,
+                    toolPanel = if (isClipTarget) null else LayerToolPanelKind.MASK_OPACITY
+                ),
+                ToolbarActionItem("l_opacity", "Opacity", Icons.Rounded.Opacity, toolPanel = LayerToolPanelKind.MASK_OPACITY),
+                ToolbarActionItem("l_keyframe", "Keyframe", Icons.Rounded.Key, directAction = onKeyframe),
+                if (isClipTarget) {
+                    ToolbarActionItem("l_extract", "Extract", Icons.Rounded.GraphicEq, directAction = onExtractAudio)
+                } else if (isOverlayTarget) {
+                    ToolbarActionItem("l_overlay_full", "Overlay", Icons.Rounded.Image, sheet = EditorSheet.OVERLAY)
+                } else {
+                    ToolbarActionItem("l_props", "Props", Icons.Rounded.Layers, sheet = EditorSheet.LAYERS_STUDIO)
+                },
+                ToolbarActionItem("l_dup", "Duplicate", Icons.Rounded.ContentCopy, directAction = onTargetDuplicate),
+                ToolbarActionItem("l_lock", "Lock", Icons.Rounded.Lock, directAction = onTargetToggleLock),
+                ToolbarActionItem("l_del", "Delete", Icons.Rounded.DeleteOutline, isDestructive = true, directAction = onTargetDelete)
+            )
+        }
+        SelectedLayerKind.IMAGE -> listOf(
+            ToolbarActionItem("l_transform", "Transform", Icons.Rounded.Transform, toolPanel = LayerToolPanelKind.TRANSFORM),
+            ToolbarActionItem("l_adjust", "Color", Icons.Rounded.Tune, isAccent = true, toolPanel = LayerToolPanelKind.COLOR_ADJUST),
+            ToolbarActionItem("l_fx", "Effects", Icons.Rounded.AutoAwesome, toolPanel = LayerToolPanelKind.FILTER_EFFECT),
+            ToolbarActionItem("l_mask", "Mask", Icons.Rounded.CenterFocusStrong, toolPanel = LayerToolPanelKind.MASK_OPACITY),
+            ToolbarActionItem("l_keyframe", "Keyframe", Icons.Rounded.Key, directAction = onKeyframe),
+            ToolbarActionItem("l_dup", "Duplicate", Icons.Rounded.ContentCopy, directAction = onTargetDuplicate),
+            ToolbarActionItem("l_vis", "Show/Hide", Icons.Rounded.Visibility, directAction = onTargetToggleVisibility),
+            ToolbarActionItem("l_lock", "Lock", Icons.Rounded.Lock, directAction = onTargetToggleLock),
+            ToolbarActionItem("l_del", "Delete", Icons.Rounded.DeleteOutline, isDestructive = true, directAction = onTargetDelete)
+        )
+        SelectedLayerKind.TEXT -> listOf(
+            ToolbarActionItem("l_text_studio", "Text Studio", Icons.Rounded.TextFields, isAccent = true, sheet = EditorSheet.TEXT_STUDIO),
+            ToolbarActionItem("l_style", "Style", Icons.Rounded.Palette, toolPanel = LayerToolPanelKind.TEXT_STYLE),
+            ToolbarActionItem("l_transform", "Transform", Icons.Rounded.Transform, toolPanel = LayerToolPanelKind.TRANSFORM),
+            ToolbarActionItem("l_split", "Split", Icons.Rounded.ContentCut, directAction = onTargetSplit),
+            ToolbarActionItem("l_keyframe", "Keyframe", Icons.Rounded.Key, directAction = onKeyframe),
+            ToolbarActionItem("l_dup", "Duplicate", Icons.Rounded.ContentCopy, directAction = onTargetDuplicate),
+            ToolbarActionItem("l_lock", "Lock", Icons.Rounded.Lock, directAction = onTargetToggleLock),
+            ToolbarActionItem("l_del", "Delete", Icons.Rounded.DeleteOutline, isDestructive = true, directAction = onTargetDelete)
+        )
+        SelectedLayerKind.AUDIO -> listOf(
+            ToolbarActionItem("l_audio_studio", "Audio Studio", Icons.Rounded.GraphicEq, isAccent = true, sheet = EditorSheet.AUDIO_STUDIO),
+            ToolbarActionItem("l_mix", "Volume/Fade", Icons.Rounded.VolumeUp, toolPanel = LayerToolPanelKind.AUDIO_MIX),
+            ToolbarActionItem("l_speed", "Speed", Icons.Rounded.Speed, toolPanel = LayerToolPanelKind.SPEED_VOLUME),
+            ToolbarActionItem("l_voice", "Voice FX", Icons.Rounded.RecordVoiceOver, directAction = { onOpenVoiceTab(0) }),
+            ToolbarActionItem("l_split", "Split", Icons.Rounded.ContentCut, directAction = onTargetSplit),
+            ToolbarActionItem("l_beat", "Beat", Icons.Rounded.AutoAwesome, directAction = onAddBeat),
+            ToolbarActionItem("l_dup", "Duplicate", Icons.Rounded.ContentCopy, directAction = onTargetDuplicate),
+            ToolbarActionItem("l_lock", "Lock", Icons.Rounded.Lock, directAction = onTargetToggleLock),
+            ToolbarActionItem("l_del", "Delete", Icons.Rounded.DeleteOutline, isDestructive = true, directAction = onTargetDelete)
+        )
+        SelectedLayerKind.STICKER -> listOf(
+            ToolbarActionItem("l_sticker_sheet", "Stickers", Icons.Rounded.EmojiEmotions, isAccent = true, sheet = EditorSheet.STICKERS),
+            ToolbarActionItem("l_sticker_fx", "Style/Flip", Icons.Rounded.AutoAwesome, toolPanel = LayerToolPanelKind.STICKER_FX),
+            ToolbarActionItem("l_transform", "Transform", Icons.Rounded.Transform, toolPanel = LayerToolPanelKind.TRANSFORM),
+            ToolbarActionItem("l_keyframe", "Keyframe", Icons.Rounded.Key, directAction = onKeyframe),
+            ToolbarActionItem("l_dup", "Duplicate", Icons.Rounded.ContentCopy, directAction = onTargetDuplicate),
+            ToolbarActionItem("l_vis", "Show/Hide", Icons.Rounded.Visibility, directAction = onTargetToggleVisibility),
+            ToolbarActionItem("l_lock", "Lock", Icons.Rounded.Lock, directAction = onTargetToggleLock),
+            ToolbarActionItem("l_del", "Delete", Icons.Rounded.DeleteOutline, isDestructive = true, directAction = onTargetDelete)
+        )
+        SelectedLayerKind.EFFECT, SelectedLayerKind.PARTICLE -> listOf(
+            ToolbarActionItem("l_particle", "Particles", Icons.Rounded.AutoAwesome, isAccent = true, toolPanel = LayerToolPanelKind.PARTICLE_FX),
+            ToolbarActionItem("l_fx_blend", "Effects/Blend", Icons.Rounded.BlurOn, toolPanel = LayerToolPanelKind.FILTER_EFFECT),
+            ToolbarActionItem("l_transform", "Transform", Icons.Rounded.Transform, toolPanel = LayerToolPanelKind.TRANSFORM),
+            ToolbarActionItem("l_layers_props", "Layer Props", Icons.Rounded.Layers, sheet = EditorSheet.LAYERS_STUDIO),
+            ToolbarActionItem("l_keyframe", "Keyframe", Icons.Rounded.Key, directAction = onKeyframe),
+            ToolbarActionItem("l_dup", "Duplicate", Icons.Rounded.ContentCopy, directAction = onTargetDuplicate),
+            ToolbarActionItem("l_del", "Delete", Icons.Rounded.DeleteOutline, isDestructive = true, directAction = onTargetDelete)
+        )
+        SelectedLayerKind.SHAPE -> listOf(
+            ToolbarActionItem("l_shape", "Shape", Icons.Rounded.Category, isAccent = true, toolPanel = LayerToolPanelKind.SHAPE_STYLE),
+            ToolbarActionItem("l_transform", "Transform", Icons.Rounded.Transform, toolPanel = LayerToolPanelKind.TRANSFORM),
+            ToolbarActionItem("l_mask", "Mask/Opacity", Icons.Rounded.Opacity, toolPanel = LayerToolPanelKind.MASK_OPACITY),
+            ToolbarActionItem("l_fx_blend", "Glow/Blend", Icons.Rounded.AutoAwesome, toolPanel = LayerToolPanelKind.FILTER_EFFECT),
+            ToolbarActionItem("l_keyframe", "Keyframe", Icons.Rounded.Key, directAction = onKeyframe),
+            ToolbarActionItem("l_dup", "Duplicate", Icons.Rounded.ContentCopy, directAction = onTargetDuplicate),
+            ToolbarActionItem("l_del", "Delete", Icons.Rounded.DeleteOutline, isDestructive = true, directAction = onTargetDelete)
+        )
+        SelectedLayerKind.MASK -> listOf(
+            ToolbarActionItem("l_mask", "Mask", Icons.Rounded.CenterFocusStrong, isAccent = true, toolPanel = LayerToolPanelKind.MASK_OPACITY),
+            ToolbarActionItem("l_transform", "Transform", Icons.Rounded.Transform, toolPanel = LayerToolPanelKind.TRANSFORM),
+            ToolbarActionItem("l_fx_blend", "Feather/FX", Icons.Rounded.BlurOn, toolPanel = LayerToolPanelKind.FILTER_EFFECT),
+            ToolbarActionItem("l_layers_props", "Matte", Icons.Rounded.Layers, sheet = EditorSheet.LAYERS_STUDIO),
+            ToolbarActionItem("l_keyframe", "Keyframe", Icons.Rounded.Key, directAction = onKeyframe),
+            ToolbarActionItem("l_dup", "Duplicate", Icons.Rounded.ContentCopy, directAction = onTargetDuplicate),
+            ToolbarActionItem("l_del", "Delete", Icons.Rounded.DeleteOutline, isDestructive = true, directAction = onTargetDelete)
+        )
+        SelectedLayerKind.ADJUSTMENT -> listOf(
+            ToolbarActionItem("l_color", "Color Grade", Icons.Rounded.Tune, isAccent = true, toolPanel = LayerToolPanelKind.COLOR_ADJUST),
+            ToolbarActionItem("l_fx", "FX/Glow", Icons.Rounded.AutoAwesome, toolPanel = LayerToolPanelKind.FILTER_EFFECT),
+            ToolbarActionItem("l_mask", "Mask/Opacity", Icons.Rounded.Opacity, toolPanel = LayerToolPanelKind.MASK_OPACITY),
+            ToolbarActionItem("l_split", "Split", Icons.Rounded.ContentCut, directAction = onTargetSplit),
+            ToolbarActionItem("l_keyframe", "Keyframe", Icons.Rounded.Key, directAction = onKeyframe),
+            ToolbarActionItem("l_dup", "Duplicate", Icons.Rounded.ContentCopy, directAction = onTargetDuplicate),
+            ToolbarActionItem("l_del", "Delete", Icons.Rounded.DeleteOutline, isDestructive = true, directAction = onTargetDelete)
+        )
+        SelectedLayerKind.GROUP -> listOf(
+            ToolbarActionItem("l_layers_props", "Group Props", Icons.Rounded.Layers, isAccent = true, sheet = EditorSheet.LAYERS_STUDIO),
+            ToolbarActionItem("l_transform", "Transform", Icons.Rounded.Transform, toolPanel = LayerToolPanelKind.TRANSFORM),
+            ToolbarActionItem("l_mask", "Opacity/Mask", Icons.Rounded.Opacity, toolPanel = LayerToolPanelKind.MASK_OPACITY),
+            ToolbarActionItem("l_ungroup", "Ungroup", Icons.Rounded.LayersClear, directAction = onTargetUngroup),
+            ToolbarActionItem("l_vis", "Show/Hide", Icons.Rounded.Visibility, directAction = onTargetToggleVisibility),
+            ToolbarActionItem("l_lock", "Lock", Icons.Rounded.Lock, directAction = onTargetToggleLock),
+            ToolbarActionItem("l_dup", "Duplicate", Icons.Rounded.ContentCopy, directAction = onTargetDuplicate),
+            ToolbarActionItem("l_del", "Delete", Icons.Rounded.DeleteOutline, isDestructive = true, directAction = onTargetDelete)
+        )
+        SelectedLayerKind.NULL_OBJECT -> listOf(
+            ToolbarActionItem("l_transform", "Transform", Icons.Rounded.Transform, isAccent = true, toolPanel = LayerToolPanelKind.TRANSFORM),
+            ToolbarActionItem("l_keyframe", "Keyframe", Icons.Rounded.Key, directAction = onKeyframe),
+            ToolbarActionItem("l_layers_props", "Parenting", Icons.Rounded.Layers, sheet = EditorSheet.LAYERS_STUDIO),
+            ToolbarActionItem("l_dup", "Duplicate", Icons.Rounded.ContentCopy, directAction = onTargetDuplicate),
+            ToolbarActionItem("l_lock", "Lock", Icons.Rounded.Lock, directAction = onTargetToggleLock),
+            ToolbarActionItem("l_del", "Delete", Icons.Rounded.DeleteOutline, isDestructive = true, directAction = onTargetDelete)
+        )
+        SelectedLayerKind.MODEL_3D -> listOf(
+            ToolbarActionItem("l_model3d", "3D Mesh", Icons.Rounded.ViewInAr, isAccent = true, toolPanel = LayerToolPanelKind.MODEL_3D),
+            ToolbarActionItem("l_transform", "Transform", Icons.Rounded.Transform, toolPanel = LayerToolPanelKind.TRANSFORM),
+            ToolbarActionItem("l_fx_blend", "Shade/FX", Icons.Rounded.AutoAwesome, toolPanel = LayerToolPanelKind.FILTER_EFFECT),
+            ToolbarActionItem("l_keyframe", "Keyframe", Icons.Rounded.Key, directAction = onKeyframe),
+            ToolbarActionItem("l_layers_props", "3D Props", Icons.Rounded.Layers, sheet = EditorSheet.LAYERS_STUDIO),
+            ToolbarActionItem("l_dup", "Duplicate", Icons.Rounded.ContentCopy, directAction = onTargetDuplicate),
+            ToolbarActionItem("l_del", "Delete", Icons.Rounded.DeleteOutline, isDestructive = true, directAction = onTargetDelete)
+        )
+        SelectedLayerKind.CAMERA_LIGHT -> listOf(
+            ToolbarActionItem("l_camlight", "Rig & Optics", Icons.Rounded.CameraAlt, isAccent = true, toolPanel = LayerToolPanelKind.CAMERA_LIGHT),
+            ToolbarActionItem("l_transform", "Transform", Icons.Rounded.Transform, toolPanel = LayerToolPanelKind.TRANSFORM),
+            ToolbarActionItem("l_keyframe", "Keyframe", Icons.Rounded.Key, directAction = onKeyframe),
+            ToolbarActionItem("l_layers_props", "Layer Props", Icons.Rounded.LightMode, sheet = EditorSheet.LAYERS_STUDIO),
+            ToolbarActionItem("l_dup", "Duplicate", Icons.Rounded.ContentCopy, directAction = onTargetDuplicate),
+            ToolbarActionItem("l_del", "Delete", Icons.Rounded.DeleteOutline, isDestructive = true, directAction = onTargetDelete)
+        )
+        SelectedLayerKind.NONE -> emptyList()
+    }
+
+    val defaultMenuActions = when (activeMenu) {
         ToolbarMenu.MAIN -> listOf(
             ToolbarActionItem("cat_edit", "Edit", Icons.Rounded.ContentCut, nextMenu = ToolbarMenu.EDIT),
             ToolbarActionItem("studio_layers", "Layers", Icons.Rounded.Layers, isAccent = true, sheet = EditorSheet.LAYERS_STUDIO),
@@ -203,8 +387,6 @@ fun BottomActionToolbar(
             ToolbarActionItem("draw", "Draw", Icons.Rounded.Brush, sheet = EditorSheet.DRAW),
             ToolbarActionItem("cat_canvas", "Canvas", Icons.Rounded.Wallpaper, nextMenu = ToolbarMenu.CANVAS)
         )
-
-        // ---- LEVEL 2: EDIT ----
         ToolbarMenu.EDIT -> listOf(
             ToolbarActionItem("split", "Split", Icons.Rounded.ContentCut, directAction = onSplit),
             ToolbarActionItem("sub_speed", "Speed", Icons.Rounded.Speed, nextMenu = ToolbarMenu.EDIT_SPEED),
@@ -216,8 +398,6 @@ fun BottomActionToolbar(
             ToolbarActionItem("sub_more", "More", Icons.Rounded.ContentCopy, nextMenu = ToolbarMenu.EDIT_MORE),
             ToolbarActionItem("delete", "Delete", Icons.Rounded.DeleteOutline, isDestructive = true, directAction = onDelete)
         )
-
-        // ---- LEVEL 3: EDIT SUB-SUB ----
         ToolbarMenu.EDIT_SPEED -> listOf(
             ToolbarActionItem("spd_normal", "Normal", Icons.Rounded.Speed, sheet = EditorSheet.SPEED),
             ToolbarActionItem("spd_curve", "Curve", Icons.Rounded.GraphicEq, sheet = EditorSheet.SPEED),
@@ -248,8 +428,6 @@ fun BottomActionToolbar(
             ToolbarActionItem("mg_replace", "Replace", Icons.Rounded.SwapHoriz, directAction = onReplace),
             ToolbarActionItem("mg_retouch", "Retouch", Icons.Rounded.FaceRetouchingNatural, sheet = EditorSheet.RETOUCH)
         )
-
-        // ---- LEVEL 2: EFFECTS ----
         ToolbarMenu.EFFECTS -> listOf(
             ToolbarActionItem("ef_video", "Video FX", Icons.Rounded.AutoAwesome, sheet = EditorSheet.EFFECTS),
             ToolbarActionItem("ef_body", "Body FX", Icons.Rounded.FaceRetouchingNatural, sheet = EditorSheet.EFFECTS),
@@ -258,7 +436,6 @@ fun BottomActionToolbar(
             ToolbarActionItem("sub_ef_motion", "Motion", Icons.Rounded.BlurOn, nextMenu = ToolbarMenu.EFFECTS_MOTION),
             ToolbarActionItem("sub_ef_quality", "Quality", Icons.Rounded.HighQuality, nextMenu = ToolbarMenu.EFFECTS_QUALITY)
         )
-        // ---- LEVEL 3: EFFECTS SUB-SUB ----
         ToolbarMenu.EFFECTS_MOTION -> listOf(
             ToolbarActionItem("em_blur", "Blur", Icons.Rounded.BlurOn, sheet = EditorSheet.MOTION_BLUR),
             ToolbarActionItem("em_track", "Track", Icons.Rounded.GpsFixed, sheet = EditorSheet.CAMERA_TRACKING)
@@ -268,21 +445,22 @@ fun BottomActionToolbar(
             ToolbarActionItem("eq_relight", "Relight", Icons.Rounded.WbSunny, sheet = EditorSheet.RELIGHT),
             ToolbarActionItem("eq_style", "Style", Icons.Rounded.AutoFixHigh, sheet = EditorSheet.STYLE)
         )
-
-        // ---- LEVEL 2: CANVAS ----
         ToolbarMenu.CANVAS -> listOf(
             ToolbarActionItem("cv_ratio", "Ratio", Icons.Rounded.AspectRatio, sheet = EditorSheet.RATIO),
             ToolbarActionItem("sub_cv_bg", "Background", Icons.Rounded.Wallpaper, nextMenu = ToolbarMenu.CANVAS_BG),
             ToolbarActionItem("cv_cover", "Cover", Icons.Rounded.Image, sheet = EditorSheet.COVER),
             ToolbarActionItem("cv_export", "Export", Icons.Rounded.HighQuality, sheet = EditorSheet.EXPORT_SETTINGS)
         )
-        // ---- LEVEL 3: CANVAS SUB-SUB ----
         ToolbarMenu.CANVAS_BG -> listOf(
             ToolbarActionItem("cb_color", "Color", Icons.Rounded.ColorLens, sheet = EditorSheet.BACKGROUND),
             ToolbarActionItem("cb_grad", "Gradient", Icons.Rounded.Palette, sheet = EditorSheet.BACKGROUND),
             ToolbarActionItem("cb_blur", "Blur", Icons.Rounded.BlurOn, sheet = EditorSheet.BACKGROUND)
         )
     }
+
+    val actions = if (isLayerMode) layerActions else defaultMenuActions
+    val activeSubPanel = uiState.activeToolPanel
+    val showBackChevron = isLayerMode || stack.size > 1 || activeSubPanel != null
 
     Surface(
         modifier = modifier
@@ -291,70 +469,148 @@ fun BottomActionToolbar(
         color = PureBlack
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
+            val propertiesPanelExpanded = uiState.workspaceLayout.placement(com.lestudio.editor.model.WorkspacePanelId.PROPERTIES).let {
+                it.visible && !it.collapsed
+            }
+            // Docked nested tool sub-panel with Back, Apply, Cancel, Reset controls (when Properties panel is not already hosting it)
+            if (activeSubPanel != null && !propertiesPanelExpanded) {
+                LayerToolSubPanelCard(
+                    panelKind = activeSubPanel,
+                    uiState = uiState,
+                    onBack = onBackFromToolPanel,
+                    onCancel = onCancelToolPanel,
+                    onApply = onApplyToolPanel,
+                    onReset = onResetToolPanel,
+                    onUpdateClip = onUpdateClip,
+                    onUpdateAudio = onUpdateAudio,
+                    onUpdateText = onUpdateText,
+                    onUpdateSticker = onUpdateSticker,
+                    onUpdateOverlay = onUpdateOverlay,
+                    onUpdateLayer = onUpdateLayer,
+                    onAddKeyframeAtPlayhead = onKeyframe,
+                    onOpenFullSheet = onOpenSheet
+                )
+            }
+
             HorizontalDivider(color = SlateHairline, thickness = 0.8.dp)
 
-            // Sleek Actions -> Sub -> Sub-sub breadcrumb strip when inside Level 2 or Level 3
-            if (stack.size > 1) {
+            // Context breadcrumb strip when a layer is selected or inside a subfolder
+            if (isLayerMode || stack.size > 1) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 28.dp)
-                        .background(SlateElevated.copy(alpha = 0.65f))
+                        .background(SlateElevated.copy(alpha = 0.72f))
                         .padding(horizontal = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .horizontalScroll(rememberScrollState())
-                            .padding(end = 6.dp)
-                    ) {
-                        stack.forEachIndexed { idx, menu ->
-                            val isLast = idx == stack.lastIndex
+                    if (isLayerMode) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .horizontalScroll(rememberScrollState())
+                                .padding(end = 6.dp)
+                        ) {
                             Box(
                                 modifier = Modifier
-                                    .then(if (!isLast) Modifier.minimumInteractiveComponentSize() else Modifier)
                                     .clip(RoundedCornerShape(6.dp))
-                                    .clickable(enabled = !isLast) {
-                                        stack = stack.take(idx + 1)
+                                    .clickable {
+                                        onCancelToolPanel()
+                                        onClearLayerSelection()
                                     }
-                                    .padding(horizontal = 6.dp, vertical = 2.dp),
-                                contentAlignment = Alignment.Center
+                                    .padding(horizontal = 6.dp, vertical = 2.dp)
+                            ) {
+                                Text("Main", color = TextMuted, fontSize = 10.sp, maxLines = 1, softWrap = false)
+                            }
+                            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = TextMuted, modifier = Modifier.size(12.dp))
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .clickable(enabled = activeSubPanel != null) { onBackFromToolPanel() }
+                                    .padding(horizontal = 6.dp, vertical = 2.dp)
                             ) {
                                 Text(
-                                    text = menu.title,
-                                    color = if (isLast) SoftLavender else TextMuted,
+                                    text = "${layerKind.displayName} Tools",
+                                    color = if (activeSubPanel == null) SoftLavender else TextMuted,
                                     fontSize = 10.sp,
-                                    fontWeight = if (isLast) FontWeight.Bold else FontWeight.Medium,
+                                    fontWeight = if (activeSubPanel == null) FontWeight.Bold else FontWeight.Medium,
                                     maxLines = 1,
                                     softWrap = false
                                 )
                             }
-                            if (!isLast) {
-                                Icon(
-                                    imageVector = Icons.Rounded.ChevronRight,
-                                    contentDescription = null,
-                                    tint = TextMuted,
-                                    modifier = Modifier.size(12.dp)
+                            if (activeSubPanel != null) {
+                                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = TextMuted, modifier = Modifier.size(12.dp))
+                                Text(
+                                    text = activeSubPanel.title,
+                                    color = SoftLavender,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    modifier = Modifier.padding(horizontal = 4.dp)
                                 )
                             }
                         }
-                    }
-                    Surface(
-                        shape = CircleShape,
-                        color = SlateCard
-                    ) {
-                        Text(
-                            text = if (stack.size == 2) "SUB" else "SUB-SUB",
-                            color = ElectricViolet,
-                            fontSize = 8.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 0.6.sp,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                        )
+                        Surface(shape = CircleShape, color = SlateCard) {
+                            Text(
+                                text = layerKind.displayName.uppercase(),
+                                color = ElectricViolet,
+                                fontSize = 8.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                letterSpacing = 0.6.sp,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    } else {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .horizontalScroll(rememberScrollState())
+                                .padding(end = 6.dp)
+                        ) {
+                            stack.forEachIndexed { idx, menu ->
+                                val isLast = idx == stack.lastIndex
+                                Box(
+                                    modifier = Modifier
+                                        .then(if (!isLast) Modifier.minimumInteractiveComponentSize() else Modifier)
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .clickable(enabled = !isLast) { stack = stack.take(idx + 1) }
+                                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = menu.title,
+                                        color = if (isLast) SoftLavender else TextMuted,
+                                        fontSize = 10.sp,
+                                        fontWeight = if (isLast) FontWeight.Bold else FontWeight.Medium,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                }
+                                if (!isLast) {
+                                    Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = TextMuted, modifier = Modifier.size(12.dp))
+                                }
+                            }
+                        }
+                        Surface(shape = CircleShape, color = SlateCard) {
+                            Text(
+                                text = if (stack.size == 2) "SUB" else "SUB-SUB",
+                                color = ElectricViolet,
+                                fontSize = 8.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                letterSpacing = 0.6.sp,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -366,13 +622,16 @@ fun BottomActionToolbar(
                     .padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Stationary pinned Back chevron pops ONE level at a time (Sub-sub -> Sub -> Main)
-                if (stack.size > 1) {
+                if (showBackChevron) {
                     Box(
                         modifier = Modifier
                             .size(width = 48.dp, height = 54.dp)
                             .clickable {
-                                if (stack.size > 1) stack = stack.dropLast(1)
+                                when {
+                                    activeSubPanel != null -> onBackFromToolPanel()
+                                    isLayerMode -> onClearLayerSelection()
+                                    stack.size > 1 -> stack = stack.dropLast(1)
+                                }
                             }
                             .testTag("toolbar_back_root"),
                         contentAlignment = Alignment.Center
@@ -393,7 +652,6 @@ fun BottomActionToolbar(
                     Spacer(modifier = Modifier.width(2.dp))
                 }
 
-                // Pure CapCut flat icons — zero pill boxes, subtle subfolder cue & thin active underline
                 LazyRow(
                     state = listState,
                     modifier = Modifier.weight(1f),
@@ -401,9 +659,10 @@ fun BottomActionToolbar(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    items(items = actions, key = { "${activeMenu.name}_${it.id}" }) { btn ->
-                        val isSelected = btn.sheet != null && activeSheet == btn.sheet
-                        val hasSubMenu = btn.nextMenu != null
+                    items(items = actions, key = { "${layerKind.name}_${activeMenu.name}_${it.id}" }) { btn ->
+                        val isSelected = (btn.sheet != null && activeSheet == btn.sheet) ||
+                            (btn.toolPanel != null && activeSubPanel == btn.toolPanel)
+                        val hasSubMenu = btn.nextMenu != null || btn.toolPanel != null
                         val iconTint = when {
                             isSelected -> ElectricViolet
                             btn.isDestructive -> StatusRose
@@ -416,6 +675,7 @@ fun BottomActionToolbar(
                                 .height(54.dp)
                                 .clickable {
                                     when {
+                                        btn.toolPanel != null -> onOpenToolPanel(btn.toolPanel)
                                         btn.nextMenu != null -> stack = stack + btn.nextMenu
                                         btn.directAction != null -> btn.directAction.invoke()
                                         btn.sheet != null -> onOpenSheet(btn.sheet)
@@ -444,7 +704,7 @@ fun BottomActionToolbar(
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = if (hasSubMenu) "${btn.label} ›" else btn.label,
+                                text = if (btn.nextMenu != null) "${btn.label} ›" else btn.label,
                                 color = when {
                                     isSelected -> Color.White
                                     btn.isDestructive -> StatusRose

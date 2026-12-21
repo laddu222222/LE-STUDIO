@@ -191,7 +191,10 @@ data class SavedVideoClip(
     val motionBlurBlur: Float = 0f,
     val motionBlurBlend: Float = 0f,
     val keyframes: List<SavedKeyframe> = emptyList(),
-    val colorGrade: ColorGradeProfile = ColorGradeProfile()
+    val colorGrade: ColorGradeProfile = ColorGradeProfile(),
+    val isVisible: Boolean = true,
+    val isLocked: Boolean = false,
+    val groupId: String? = null
 )
 
 @Serializable
@@ -227,7 +230,10 @@ data class SavedAudioTrack(
     val appliedCharacter: String? = null,
     val appliedFilter: String? = null,
     val waveform: List<Float> = emptyList(),
-    val audioProfile: ProAudioProfile = ProAudioProfile()
+    val audioProfile: ProAudioProfile = ProAudioProfile(),
+    val isVisible: Boolean = true,
+    val isLocked: Boolean = false,
+    val groupId: String? = null
 )
 
 @Serializable
@@ -256,7 +262,8 @@ data class SavedTextOverlay(
     val lineSpacingScale: Float = 1.15f,
     val curveBend: Float = 0f,
     val animation: String = ClipAnimationPreset.NONE.name,
-    val proText: com.lestudio.editor.model.ProTextProfile = com.lestudio.editor.model.ProTextProfile()
+    val proText: com.lestudio.editor.model.ProTextProfile = com.lestudio.editor.model.ProTextProfile(),
+    val groupId: String? = null
 )
 
 @Serializable
@@ -272,7 +279,10 @@ data class SavedSticker(
     val rotationDeg: Float = 0f,
     val opacity: Float = 1.0f,
     val mirrorH: Boolean = false,
-    val animation: String = ClipAnimationPreset.NONE.name
+    val animation: String = ClipAnimationPreset.NONE.name,
+    val isVisible: Boolean = true,
+    val isLocked: Boolean = false,
+    val groupId: String? = null
 )
 
 @Serializable
@@ -288,7 +298,12 @@ data class SavedOverlayMedia(
     val xBias: Float = 0.78f,
     val yBias: Float = 0.16f,
     val mask: String = MaskShape.RECTANGLE.name,
-    val zIndex: Int = 1
+    val zIndex: Int = 1,
+    val startMs: Long = 0L,
+    val endMs: Long = -1L,
+    val isVisible: Boolean = true,
+    val isLocked: Boolean = false,
+    val groupId: String? = null
 )
 
 @Serializable
@@ -412,7 +427,10 @@ object ProjectSerializer {
                 motionBlurBlur = c.motionBlur.blur,
                 motionBlurBlend = c.motionBlur.blend,
                 keyframes = c.keyframes.map { SavedKeyframe(it.id, it.timeMs, it.scale, it.opacity, it.ease) },
-                colorGrade = c.colorGrade
+                colorGrade = c.colorGrade,
+                isVisible = c.isVisible,
+                isLocked = c.isLocked,
+                groupId = c.groupId
             )
         },
         audioTracks = state.audioTracks.map { a ->
@@ -439,7 +457,10 @@ object ProjectSerializer {
                 appliedCharacter = a.appliedCharacter,
                 appliedFilter = a.appliedFilter?.name,
                 waveform = a.waveform,
-                audioProfile = a.audioProfile
+                audioProfile = a.audioProfile,
+                isVisible = a.isVisible,
+                isLocked = a.isLocked,
+                groupId = a.groupId
             )
         },
         textOverlays = state.textOverlays.map { t ->
@@ -468,7 +489,8 @@ object ProjectSerializer {
                 lineSpacingScale = t.lineSpacingScale,
                 curveBend = t.curveBend,
                 animation = t.animation.name,
-                proText = t.proText
+                proText = t.proText,
+                groupId = t.groupId
             )
         },
         stickers = state.stickers.map { s ->
@@ -484,7 +506,10 @@ object ProjectSerializer {
                 rotationDeg = s.rotationDeg,
                 opacity = s.opacity,
                 mirrorH = s.mirrorH,
-                animation = s.animation.name
+                animation = s.animation.name,
+                isVisible = s.isVisible,
+                isLocked = s.isLocked,
+                groupId = s.groupId
             )
         },
         overlays = state.overlays.map { o ->
@@ -500,7 +525,12 @@ object ProjectSerializer {
                 xBias = o.xBias,
                 yBias = o.yBias,
                 mask = o.mask.name,
-                zIndex = o.zIndex
+                zIndex = o.zIndex,
+                startMs = o.startMs,
+                endMs = o.endMs,
+                isVisible = o.isVisible,
+                isLocked = o.isLocked,
+                groupId = o.groupId
             )
         },
         drawStrokes = state.drawStrokes.map { d ->
@@ -641,9 +671,14 @@ object ProjectSerializer {
                 ),
                 motionBlur = MotionBlurSettings(c.motionBlurBlur, c.motionBlurBlend),
                 keyframes = c.keyframes.map { KeyframePoint(it.id, it.timeMs, it.scale, it.opacity, it.ease) },
-                colorGrade = c.colorGrade
+                colorGrade = c.colorGrade,
+                isVisible = c.isVisible,
+                isLocked = c.isLocked,
+                groupId = c.groupId
             )
         }
+
+        val defaultOverlayEndMs = maxOf(clips.sumOf { it.effectiveDurationMs }, 5000L)
 
         val audioTracks = payload.audioTracks.map { a ->
             AudioTrackItem(
@@ -669,7 +704,10 @@ object ProjectSerializer {
                 appliedCharacter = a.appliedCharacter,
                 appliedFilter = a.appliedFilter?.let { enumOrNull<VoiceFilterPreset>(it) },
                 waveform = a.waveform,
-                audioProfile = a.audioProfile
+                audioProfile = a.audioProfile,
+                isVisible = a.isVisible,
+                isLocked = a.isLocked,
+                groupId = a.groupId
             )
         }
 
@@ -699,7 +737,8 @@ object ProjectSerializer {
                 lineSpacingScale = t.lineSpacingScale,
                 curveBend = t.curveBend,
                 animation = enumOrDefault(t.animation, ClipAnimationPreset.NONE),
-                proText = t.proText
+                proText = t.proText,
+                groupId = t.groupId
             )
         }
 
@@ -716,7 +755,10 @@ object ProjectSerializer {
                 rotationDeg = s.rotationDeg,
                 opacity = s.opacity,
                 mirrorH = s.mirrorH,
-                animation = enumOrDefault(s.animation, ClipAnimationPreset.NONE)
+                animation = enumOrDefault(s.animation, ClipAnimationPreset.NONE),
+                isVisible = s.isVisible,
+                isLocked = s.isLocked,
+                groupId = s.groupId
             )
         }
 
@@ -733,7 +775,12 @@ object ProjectSerializer {
                 xBias = o.xBias,
                 yBias = o.yBias,
                 mask = enumOrDefault(o.mask, MaskShape.RECTANGLE),
-                zIndex = o.zIndex
+                zIndex = o.zIndex,
+                startMs = o.startMs.coerceAtLeast(0L),
+                endMs = if (o.endMs > 0L) o.endMs else defaultOverlayEndMs,
+                isVisible = o.isVisible,
+                isLocked = o.isLocked,
+                groupId = o.groupId
             )
         }
 

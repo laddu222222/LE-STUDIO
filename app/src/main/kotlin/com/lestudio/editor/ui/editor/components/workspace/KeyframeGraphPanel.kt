@@ -1,0 +1,578 @@
+package com.lestudio.editor.ui.editor.components.workspace
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Timeline
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.lestudio.editor.model.EditorUiState
+import com.lestudio.editor.model.KeyframeGraphParam
+import com.lestudio.editor.model.SelectedTimelineTarget
+import com.lestudio.editor.ui.theme.BeatMarkerGold
+import com.lestudio.editor.ui.theme.ElectricViolet
+import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
+import com.lestudio.editor.ui.theme.MidnightPurple
+import com.lestudio.editor.ui.theme.PlayheadWhite
+import com.lestudio.editor.ui.theme.SlateBorder
+import com.lestudio.editor.ui.theme.SlateCard
+import com.lestudio.editor.ui.theme.SlateElevated
+import com.lestudio.editor.ui.theme.SlateHairline
+import com.lestudio.editor.ui.theme.SlateSurface
+import com.lestudio.editor.ui.theme.SoftLavender
+import com.lestudio.editor.ui.theme.StatusRose
+import com.lestudio.editor.ui.theme.TextMuted
+import com.lestudio.editor.ui.theme.TextPrimary
+import com.lestudio.editor.ui.theme.TextSecondary
+import kotlin.math.abs
+
+data class GraphKeyNode(
+    val id: String,
+    val timeMs: Long,
+    val normalizedValue: Float,
+    val displayLabel: String,
+    val easeLabel: String
+)
+
+@Composable
+fun KeyframeGraphPanel(
+    uiState: EditorUiState,
+    onSelectParam: (KeyframeGraphParam) -> Unit,
+    onSeekTimeline: (Long) -> Unit,
+    onAddKeyframeAtPlayhead: () -> Unit,
+    onBeginGesture: () -> Unit,
+    onUpdateGraphKeyframe: (id: String, timeMs: Long, normalizedValue: Float) -> Unit,
+    onCycleKeyframeEase: (id: String) -> Unit,
+    onDeleteKeyframe: (id: String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val activeTarget = uiState.activeTimelineTarget
+    val param = uiState.selectedKeyframeGraphParam
+    val totalMs = maxOf(uiState.totalDurationMs, 5_000L)
+
+    val points = remember(
+        activeTarget,
+        param,
+        uiState.clips,
+        uiState.audioTracks,
+        uiState.textOverlays,
+        uiState.stickers,
+        uiState.overlays,
+        uiState.layers
+    ) {
+        extractGraphNodes(uiState, activeTarget, param).sortedBy { it.timeMs }
+    }
+
+    var selectedKeyId by remember(activeTarget, param) { mutableStateOf<String?>(null) }
+    val activeKey = points.find { it.id == selectedKeyId } ?: points.minByOrNull { abs(it.timeMs - uiState.playheadMs) }
+
+    val latestPoints by rememberUpdatedState(points)
+    val latestTotalMs by rememberUpdatedState(totalMs)
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(SlateSurface)
+            .padding(horizontal = 10.dp, vertical = 6.dp)
+            .testTag("keyframe_graph_panel"),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        // Parameter selector & keyframe controls
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                KeyframeGraphParam.entries.forEach { p ->
+                    val selected = p == param
+                    Surface(
+                        color = if (selected) MidnightPurple.copy(alpha = 0.28f) else SlateCard,
+                        border = BorderStroke(1.dp, if (selected) ElectricViolet else SlateBorder),
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .clickable { onSelectParam(p) }
+                            .testTag("kfg_param_${p.name.lowercase()}")
+                    ) {
+                        Text(
+                            text = p.label,
+                            color = if (selected) SoftLavender else TextSecondary,
+                            fontSize = 11.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.width(6.dp))
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    color = SlateCard,
+                    border = BorderStroke(1.dp, SlateBorder),
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .clickable {
+                            val prev = points.lastOrNull { it.timeMs < uiState.playheadMs - 15L }
+                            if (prev != null) {
+                                selectedKeyId = prev.id
+                                onSeekTimeline(prev.timeMs)
+                            }
+                        }
+                        .testTag("kfg_prev_key")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.ChevronLeft,
+                        contentDescription = "Previous keyframe",
+                        tint = TextPrimary,
+                        modifier = Modifier.padding(6.dp).size(16.dp)
+                    )
+                }
+
+                Surface(
+                    color = MidnightPurple.copy(alpha = 0.26f),
+                    border = BorderStroke(1.dp, ElectricViolet),
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .clickable(onClick = onAddKeyframeAtPlayhead)
+                        .testTag("kfg_add_key")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Add,
+                            contentDescription = "Add keyframe",
+                            tint = SoftLavender,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Spacer(modifier = Modifier.width(2.dp))
+                        Text(
+                            text = "Key",
+                            color = SoftLavender,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                }
+
+                Surface(
+                    color = SlateCard,
+                    border = BorderStroke(1.dp, SlateBorder),
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .clickable {
+                            val next = points.firstOrNull { it.timeMs > uiState.playheadMs + 15L }
+                            if (next != null) {
+                                selectedKeyId = next.id
+                                onSeekTimeline(next.timeMs)
+                            }
+                        }
+                        .testTag("kfg_next_key")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.ChevronRight,
+                        contentDescription = "Next keyframe",
+                        tint = TextPrimary,
+                        modifier = Modifier.padding(6.dp).size(16.dp)
+                    )
+                }
+            }
+        }
+
+        // Active keyframe readout + Ease cycle + Delete
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Timeline,
+                    contentDescription = null,
+                    tint = ElectricViolet,
+                    modifier = Modifier.size(14.dp)
+                )
+                Text(
+                    text = when {
+                        activeTarget == SelectedTimelineTarget.None && uiState.selectedClip == null ->
+                            "Select a clip or layer on the timeline"
+                        activeKey != null ->
+                            "${activeKey.timeMs}ms · ${activeKey.displayLabel}"
+                        else ->
+                            "${points.size} keys · Tap +Key at ${uiState.playheadMs}ms"
+                    },
+                    color = TextSecondary,
+                    fontFamily = JetBrainsMonoFamily,
+                    fontSize = 10.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            if (activeKey != null) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        color = SlateElevated,
+                        border = BorderStroke(1.dp, SlateBorder),
+                        shape = RoundedCornerShape(6.dp),
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .clickable { onCycleKeyframeEase(activeKey.id) }
+                            .testTag("kfg_ease_button")
+                    ) {
+                        Text(
+                            text = activeKey.easeLabel,
+                            color = SoftLavender,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                    Surface(
+                        color = StatusRose.copy(alpha = 0.14f),
+                        border = BorderStroke(1.dp, StatusRose.copy(alpha = 0.55f)),
+                        shape = RoundedCornerShape(6.dp),
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .clickable { onDeleteKeyframe(activeKey.id) }
+                            .testTag("kfg_delete_key")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.DeleteOutline,
+                            contentDescription = "Delete selected keyframe",
+                            tint = StatusRose,
+                            modifier = Modifier.padding(5.dp).size(15.dp)
+                        )
+                    }
+                }
+            }
+        }
+
+        // Interactive Graph Canvas
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .clip(RoundedCornerShape(10.dp))
+                .background(SlateElevated)
+        ) {
+            var draggedKeyId by remember { mutableStateOf<String?>(null) }
+
+            Canvas(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .pointerInput(activeTarget, param) {
+                        detectTapGestures { pos ->
+                            val w = size.width.toFloat().coerceAtLeast(1f)
+                            val h = size.height.toFloat().coerceAtLeast(1f)
+                            val pad = 16f
+                            val hit = latestPoints.minByOrNull { pt ->
+                                val px = pad + ((pt.timeMs.toFloat() / latestTotalMs) * (w - pad * 2f))
+                                val py = h - pad - (pt.normalizedValue.coerceIn(0f, 1f) * (h - pad * 2f))
+                                abs(pos.x - px) + abs(pos.y - py)
+                            }
+                            if (hit != null) {
+                                val hx = pad + ((hit.timeMs.toFloat() / latestTotalMs) * (w - pad * 2f))
+                                val hy = h - pad - (hit.normalizedValue.coerceIn(0f, 1f) * (h - pad * 2f))
+                                if (abs(pos.x - hx) < 38f && abs(pos.y - hy) < 38f) {
+                                    selectedKeyId = hit.id
+                                    onSeekTimeline(hit.timeMs)
+                                    return@detectTapGestures
+                                }
+                            }
+                            val frac = ((pos.x - pad) / (w - pad * 2f)).coerceIn(0f, 1f)
+                            onSeekTimeline((frac * latestTotalMs).toLong())
+                        }
+                    }
+                    .pointerInput(activeTarget, param) {
+                        detectDragGestures(
+                            onDragStart = { start ->
+                                val w = size.width.toFloat().coerceAtLeast(1f)
+                                val h = size.height.toFloat().coerceAtLeast(1f)
+                                val pad = 16f
+                                val hit = latestPoints.minByOrNull { pt ->
+                                    val px = pad + ((pt.timeMs.toFloat() / latestTotalMs) * (w - pad * 2f))
+                                    val py = h - pad - (pt.normalizedValue.coerceIn(0f, 1f) * (h - pad * 2f))
+                                    abs(start.x - px) + abs(start.y - py)
+                                }
+                                if (hit != null) {
+                                    val hx = pad + ((hit.timeMs.toFloat() / latestTotalMs) * (w - pad * 2f))
+                                    val hy = h - pad - (hit.normalizedValue.coerceIn(0f, 1f) * (h - pad * 2f))
+                                    if (abs(start.x - hx) < 44f && abs(start.y - hy) < 44f) {
+                                        draggedKeyId = hit.id
+                                        selectedKeyId = hit.id
+                                        onBeginGesture()
+                                    }
+                                }
+                            },
+                            onDragEnd = { draggedKeyId = null },
+                            onDragCancel = { draggedKeyId = null },
+                            onDrag = { change, _ ->
+                                val id = draggedKeyId ?: return@detectDragGestures
+                                change.consume()
+                                val w = size.width.toFloat().coerceAtLeast(1f)
+                                val h = size.height.toFloat().coerceAtLeast(1f)
+                                val pad = 16f
+                                val xFrac = ((change.position.x - pad) / (w - pad * 2f)).coerceIn(0f, 1f)
+                                val yFrac = (1f - ((change.position.y - pad) / (h - pad * 2f))).coerceIn(0f, 1f)
+                                val newTime = (xFrac * latestTotalMs).toLong()
+                                onUpdateGraphKeyframe(id, newTime, yFrac)
+                                onSeekTimeline(newTime)
+                            }
+                        )
+                    }
+                    .testTag("keyframe_graph_canvas")
+            ) {
+                val pad = 16f
+                val drawW = (size.width - pad * 2f).coerceAtLeast(1f)
+                val drawH = (size.height - pad * 2f).coerceAtLeast(1f)
+
+                // Subtle grid lines (horizontal 25% steps + vertical 5 divisions)
+                for (i in 0..4) {
+                    val y = pad + (drawH * i / 4f)
+                    drawLine(
+                        color = SlateHairline,
+                        start = Offset(pad, y),
+                        end = Offset(size.width - pad, y),
+                        strokeWidth = 1.dp.toPx()
+                    )
+                }
+                for (j in 0..5) {
+                    val x = pad + (drawW * j / 5f)
+                    drawLine(
+                        color = SlateHairline,
+                        start = Offset(x, pad),
+                        end = Offset(x, size.height - pad),
+                        strokeWidth = 1.dp.toPx()
+                    )
+                }
+
+                // Centered/current playhead line
+                val playX = pad + ((uiState.playheadMs.toFloat() / totalMs).coerceIn(0f, 1f) * drawW)
+                drawLine(
+                    color = PlayheadWhite.copy(alpha = 0.8f),
+                    start = Offset(playX, 4f),
+                    end = Offset(playX, size.height - 4f),
+                    strokeWidth = 1.5.dp.toPx()
+                )
+
+                // Draw bezier / linear curve across keyframes
+                if (points.isNotEmpty()) {
+                    val coords = points.map { pt ->
+                        Offset(
+                            x = pad + ((pt.timeMs.toFloat() / totalMs).coerceIn(0f, 1f) * drawW),
+                            y = size.height - pad - (pt.normalizedValue.coerceIn(0f, 1f) * drawH)
+                        )
+                    }
+                    if (coords.size >= 2) {
+                        val path = Path().apply {
+                            moveTo(coords.first().x, coords.first().y)
+                            for (i in 0 until coords.lastIndex) {
+                                val p0 = coords[i]
+                                val p1 = coords[i + 1]
+                                val ease = points[i].easeLabel
+                                if (ease.equals("Linear", ignoreCase = true)) {
+                                    lineTo(p1.x, p1.y)
+                                } else {
+                                    val midX = (p0.x + p1.x) * 0.5f
+                                    cubicTo(midX, p0.y, midX, p1.y, p1.x, p1.y)
+                                }
+                            }
+                        }
+                        drawPath(
+                            path = path,
+                            color = ElectricViolet,
+                            style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round)
+                        )
+                    } else {
+                        val only = coords.first()
+                        drawLine(
+                            color = ElectricViolet.copy(alpha = 0.55f),
+                            start = Offset(pad, only.y),
+                            end = Offset(size.width - pad, only.y),
+                            strokeWidth = 2.dp.toPx()
+                        )
+                    }
+
+                    coords.forEachIndexed { idx, c ->
+                        val node = points[idx]
+                        val isSel = node.id == activeKey?.id
+                        val r = if (isSel) 7.dp.toPx() else 5.dp.toPx()
+                        drawCircle(
+                            color = if (isSel) BeatMarkerGold else SoftLavender,
+                            radius = r,
+                            center = c
+                        )
+                        drawCircle(
+                            color = Color.Black,
+                            radius = r * 0.45f,
+                            center = c
+                        )
+                    }
+                }
+            }
+
+            if (points.isEmpty()) {
+                Text(
+                    text = "Tap + Key to animate ${param.label}",
+                    color = TextMuted,
+                    fontSize = 11.sp,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
+        }
+    }
+}
+
+private fun extractGraphNodes(
+    uiState: EditorUiState,
+    target: SelectedTimelineTarget,
+    param: KeyframeGraphParam
+): List<GraphKeyNode> {
+    val resolvedTarget = if (target == SelectedTimelineTarget.None) {
+        uiState.selectedClip?.let { SelectedTimelineTarget.Clip(it.id) } ?: SelectedTimelineTarget.None
+    } else target
+
+    return when (resolvedTarget) {
+        is SelectedTimelineTarget.ProLayer -> {
+            val layer = uiState.layers.find { it.id == resolvedTarget.id } ?: return emptyList()
+            layer.keyframes.map { kf ->
+                val norm = when (param) {
+                    KeyframeGraphParam.POS_X -> ((kf.posX + 1f) / 2f).coerceIn(0f, 1f)
+                    KeyframeGraphParam.POS_Y -> ((kf.posY + 1f) / 2f).coerceIn(0f, 1f)
+                    KeyframeGraphParam.SCALE -> (kf.scaleX / 3f).coerceIn(0f, 1f)
+                    KeyframeGraphParam.ROTATION -> ((kf.rotZDeg + 180f) / 360f).coerceIn(0f, 1f)
+                    KeyframeGraphParam.OPACITY, KeyframeGraphParam.VOLUME -> kf.opacity.coerceIn(0f, 1f)
+                }
+                val label = when (param) {
+                    KeyframeGraphParam.POS_X -> "${(kf.posX * 100).toInt()}%"
+                    KeyframeGraphParam.POS_Y -> "${(kf.posY * 100).toInt()}%"
+                    KeyframeGraphParam.SCALE -> "${String.format("%.2f", kf.scaleX)}x"
+                    KeyframeGraphParam.ROTATION -> "${kf.rotZDeg.toInt()}°"
+                    KeyframeGraphParam.OPACITY, KeyframeGraphParam.VOLUME -> "${(kf.opacity * 100).toInt()}%"
+                }
+                GraphKeyNode(kf.id, kf.timeMs, norm, label, kf.ease.label)
+            }
+        }
+        is SelectedTimelineTarget.Text -> {
+            val item = uiState.textOverlays.find { it.id == resolvedTarget.id } ?: return emptyList()
+            item.proText.keyframes.map { kf ->
+                val norm = when (param) {
+                    KeyframeGraphParam.POS_X -> kf.xBias.coerceIn(0f, 1f)
+                    KeyframeGraphParam.POS_Y -> kf.yBias.coerceIn(0f, 1f)
+                    KeyframeGraphParam.SCALE -> (kf.scale / 3f).coerceIn(0f, 1f)
+                    KeyframeGraphParam.ROTATION -> ((kf.rotationDeg + 180f) / 360f).coerceIn(0f, 1f)
+                    KeyframeGraphParam.OPACITY, KeyframeGraphParam.VOLUME -> kf.opacity.coerceIn(0f, 1f)
+                }
+                GraphKeyNode(kf.id, kf.timeMs, norm, "${(norm * 100).toInt()}%", "Ease")
+            }
+        }
+        is SelectedTimelineTarget.Audio -> {
+            val track = uiState.audioTracks.find { it.id == resolvedTarget.id } ?: return emptyList()
+            track.audioProfile.keyframes.map { kf ->
+                val norm = (kf.value / 2f).coerceIn(0f, 1f)
+                GraphKeyNode(kf.id, kf.timeMs, norm, "${(kf.value * 100).toInt()}%", kf.ease.label)
+            }
+        }
+        is SelectedTimelineTarget.Clip -> {
+            val clip = uiState.clips.find { it.id == resolvedTarget.id } ?: return emptyList()
+            clip.keyframes.map { kf ->
+                val norm = when (param) {
+                    KeyframeGraphParam.SCALE -> (kf.scale / 3f).coerceIn(0f, 1f)
+                    else -> kf.opacity.coerceIn(0f, 1f)
+                }
+                val label = if (param == KeyframeGraphParam.SCALE) "${String.format("%.2f", kf.scale)}x" else "${(kf.opacity * 100).toInt()}%"
+                GraphKeyNode(kf.id, kf.timeMs, norm, label, kf.ease)
+            }
+        }
+        is SelectedTimelineTarget.Sticker -> {
+            val s = uiState.stickers.find { it.id == resolvedTarget.id } ?: return emptyList()
+            s.keyframes.map { kf ->
+                val norm = if (param == KeyframeGraphParam.SCALE) (kf.scale / 3f).coerceIn(0f, 1f) else kf.opacity.coerceIn(0f, 1f)
+                GraphKeyNode(kf.id, kf.timeMs, norm, "${(norm * 100).toInt()}%", kf.ease)
+            }
+        }
+        is SelectedTimelineTarget.Overlay -> {
+            val o = uiState.overlays.find { it.id == resolvedTarget.id } ?: return emptyList()
+            o.keyframes.map { kf ->
+                val norm = if (param == KeyframeGraphParam.SCALE) (kf.scale / 3f).coerceIn(0f, 1f) else kf.opacity.coerceIn(0f, 1f)
+                GraphKeyNode(kf.id, kf.timeMs, norm, "${(norm * 100).toInt()}%", kf.ease)
+            }
+        }
+        SelectedTimelineTarget.None -> emptyList()
+    }
+}

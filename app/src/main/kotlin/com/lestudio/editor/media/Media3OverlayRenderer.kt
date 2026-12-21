@@ -58,7 +58,7 @@ object Media3OverlayRenderer {
         clipTrimStartMs: Long = 0L,
         layers: List<LayerNode> = emptyList()
     ): OverlayEffect? {
-        val photoOverlays = overlays.filter { !it.isVideo }
+        val photoOverlays = overlays.filter { !it.isVideo && it.isVisible }
         if (textOverlays.isEmpty() && stickers.isEmpty() && photoOverlays.isEmpty() && drawStrokes.isEmpty() && layers.isEmpty()) {
             return null
         }
@@ -85,7 +85,8 @@ object Media3OverlayRenderer {
                 val activeTexts = textOverlays
                     .filter { it.proText.isVisible && timeMs in it.startMs..it.endMs }
                     .sortedBy { it.proText.zOrder }
-                val activeStickers = stickers.filter { timeMs in it.startMs..it.endMs }
+                val activeStickers = stickers.filter { it.isVisible && timeMs in it.startMs..it.endMs }
+                val activePhotoOverlays = photoOverlays.filter { timeMs in it.startMs..it.endMs }
                 val behindTexts = activeTexts.filter { it.proText.effects.behindSubjectEnabled }
                 val frontTexts = activeTexts.filterNot { it.proText.effects.behindSubjectEnabled }
                 val needsFrameTick = activeTexts.any { txt ->
@@ -113,7 +114,8 @@ object Media3OverlayRenderer {
                 val key = buildString {
                     activeTexts.forEach { append("T:${it.id},") }
                     activeStickers.forEach { append("S:${it.id},") }
-                    append("F:$frameBucket,C:$cutoutBucket,P:${photoOverlays.size},D:${drawStrokes.size},L:${layers.size}")
+                    activePhotoOverlays.forEach { append("O:${it.id},") }
+                    append("F:$frameBucket,C:$cutoutBucket,P:${activePhotoOverlays.size},D:${drawStrokes.size},L:${layers.size}")
                 }
                 val existing = cachedBitmap
                 if (existing != null && !existing.isRecycled && key == lastKey) {
@@ -124,7 +126,7 @@ object Media3OverlayRenderer {
                 val canvas = Canvas(frameBmp)
 
                 // 1. Photo PiP Overlays
-                photoOverlays.sortedBy { it.zIndex }.forEach { ov ->
+                activePhotoOverlays.sortedBy { it.zIndex }.forEach { ov ->
                     val bmp = photoBitmaps[ov.id] ?: return@forEach
                     drawPhotoOverlay(canvas, targetW, targetH, ov, bmp)
                 }

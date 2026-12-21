@@ -2,8 +2,12 @@ package com.lestudio.editor.ui.editor.components.layers
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -21,12 +25,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.GridOn
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
@@ -40,8 +44,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,11 +61,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.lestudio.editor.model.EditorUiState
 import com.lestudio.editor.model.LayerColorLabel
 import com.lestudio.editor.model.LayerFilterCategory
+import com.lestudio.editor.ui.editor.components.TimelineSelectionChrome
+import com.lestudio.editor.ui.editor.components.TimelineSnapEngine
+import com.lestudio.editor.ui.editor.components.layerBarGestures
+import com.lestudio.editor.ui.theme.BeatMarkerGold
 import com.lestudio.editor.ui.theme.ElectricViolet
 import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
+import com.lestudio.editor.ui.theme.MidnightPurple
 import com.lestudio.editor.ui.theme.SlateBorder
 import com.lestudio.editor.ui.theme.SlateCard
 import com.lestudio.editor.ui.theme.SlateElevated
@@ -67,6 +79,7 @@ import com.lestudio.editor.ui.theme.SoftLavender
 import com.lestudio.editor.ui.theme.StatusEmerald
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Composable
@@ -92,9 +105,34 @@ fun LayersTimelineTab(
         layers.maxOfOrNull { it.endMs } ?: 5000L,
         5000L
     )
+    var zoomScale by remember { mutableFloatStateOf(1.0f) }
+    var activeSnapGuideMs by remember { mutableStateOf<Long?>(null) }
+    val sharedHScroll = rememberScrollState()
+    val density = LocalDensity.current
+    val verticalSwapThresholdPx = with(density) { 44.dp.toPx() }
+    val projectFps = uiState.exportSettings.frameRate.fps
+    val neighborEdges = remember(layers) { layers.flatMap { listOf(it.startMs, it.endMs) } }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        // Timeline controls bar
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .pointerInput(Unit) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    do {
+                        val event = awaitPointerEvent()
+                        if (event.changes.count { it.pressed } >= 2) {
+                            val z = event.calculateZoom()
+                            if (abs(z - 1f) > 0.005f) {
+                                zoomScale = (zoomScale * z).coerceIn(0.6f, 3.6f)
+                                event.changes.forEach { it.consume() }
+                            }
+                        }
+                    } while (event.changes.any { it.pressed })
+                }
+            }
+    ) {
+        // Timeline controls bar with Zoom pill & Snap toggle
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
@@ -108,6 +146,23 @@ fun LayersTimelineTab(
                 fontFamily = JetBrainsMonoFamily,
                 modifier = Modifier.weight(1f)
             )
+            if (abs(zoomScale - 1f) > 0.06f) {
+                Surface(
+                    shape = CircleShape,
+                    color = MidnightPurple.copy(alpha = 0.25f),
+                    border = BorderStroke(1.dp, SoftLavender.copy(alpha = 0.55f)),
+                    onClick = { zoomScale = 1.0f },
+                    modifier = Modifier.padding(end = 6.dp).testTag("layers_timeline_zoom_reset")
+                ) {
+                    Text(
+                        text = "${String.format("%.1f", zoomScale)}× Reset",
+                        color = SoftLavender,
+                        fontSize = 10.sp,
+                        fontFamily = JetBrainsMonoFamily,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+            }
             Surface(
                 shape = RoundedCornerShape(10.dp),
                 color = if (uiState.layerSnapEnabled) ElectricViolet.copy(alpha = 0.25f) else SlateCard,
@@ -129,15 +184,25 @@ fun LayersTimelineTab(
                     Text(
                         text = if (uiState.layerSnapEnabled) "Snap ON" else "Snap OFF",
                         color = if (uiState.layerSnapEnabled) SoftLavender else TextSecondary,
-                        fontSize = 11.sp
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
         }
 
         if (layers.isEmpty()) {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.weight(1f).fillMaxWidth()) {
-                Text("Add layers to drag, resize, and scrub them on the Layer Timeline.", color = TextSecondary, fontSize = 12.sp)
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .pointerInput(Unit) {
+                        detectTapGestures(onTap = { callbacks.onClearLayerSelection() })
+                    }
+            ) {
+                Text("Add layers to drag, resize, reorder tracks, and scrub.", color = TextSecondary, fontSize = 12.sp)
             }
             return
         }
@@ -145,19 +210,27 @@ fun LayersTimelineTab(
         LazyColumn(
             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.weight(1f)
+            modifier = Modifier
+                .weight(1f)
+                .pointerInput(Unit) {
+                    detectTapGestures(onTap = { callbacks.onClearLayerSelection() })
+                }
         ) {
             items(layers, key = { it.id }) { layer ->
                 val accent = Color(if (layer.colorLabel != LayerColorLabel.NONE) layer.colorLabel.argbHex else layer.type.defaultAccentHex)
-                val isSelected = uiState.selectedLayer?.id == layer.id
+                val isSelected = uiState.selectedLayerId == layer.id
+                val isMultiSelected = layer.id in uiState.multiSelectedLayerIds
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp)
+                        .height(50.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (isSelected) SlateElevated else SlateCard)
+                        .background(
+                            if (isSelected) ElectricViolet.copy(alpha = 0.16f)
+                            else SlateCard
+                        )
                 ) {
                     // Left compact header column
                     Row(
@@ -168,9 +241,9 @@ fun LayersTimelineTab(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(7.dp)
+                                .size(width = 3.dp, height = 22.dp)
                                 .clip(CircleShape)
-                                .background(accent)
+                                .background(if (isSelected) ElectricViolet else accent)
                         )
                         Spacer(Modifier.width(5.dp))
                         Text(
@@ -195,7 +268,7 @@ fun LayersTimelineTab(
                         }
                     }
 
-                    // Right interactive timeline lane
+                    // Right interactive zoomed + scrollable timeline lane
                     BoxWithConstraints(
                         modifier = Modifier
                             .weight(1f)
@@ -203,101 +276,161 @@ fun LayersTimelineTab(
                             .padding(end = 6.dp, top = 5.dp, bottom = 5.dp)
                             .clip(RoundedCornerShape(8.dp))
                             .background(Color(0xFF0A0A12))
-                            .pointerInput(totalMs) {
-                                detectTapGestures { offset ->
-                                    val frac = (offset.x / size.width.toFloat()).coerceIn(0f, 1f)
-                                    callbacks.onSeekTimeline((frac * totalMs).toLong())
-                                    callbacks.onSelectLayer(layer.id)
-                                }
-                            }
                     ) {
-                        val density = LocalDensity.current
-                        val trackWidthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
+                        val baseWidthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
+                        val trackWidthPx = (baseWidthPx * zoomScale).coerceAtLeast(baseWidthPx)
+                        val trackWidthDp = with(density) { trackWidthPx.toDp() }
+                        val pxPerMs = trackWidthPx / totalMs.toFloat().coerceAtLeast(1f)
                         val startFrac = (layer.startMs.toFloat() / totalMs.toFloat()).coerceIn(0f, 0.96f)
                         val endFrac = (layer.endMs.toFloat() / totalMs.toFloat()).coerceIn(startFrac + 0.04f, 1f)
                         val barX = (startFrac * trackWidthPx).roundToInt()
-                        val barWidthDp = with(density) { ((endFrac - startFrac) * trackWidthPx).coerceAtLeast(36f).toDp() }
+                        val barWidthDp = with(density) { ((endFrac - startFrac) * trackWidthPx).coerceAtLeast(42f).toDp() }
                         val playheadX = ((uiState.playheadMs.toFloat() / totalMs.toFloat()).coerceIn(0f, 1f) * trackWidthPx).roundToInt()
 
-                        // Draggable Layer Bar
                         Box(
                             modifier = Modifier
-                                .offset { IntOffset(barX, 0) }
-                                .width(barWidthDp)
                                 .fillMaxHeight()
-                                .clip(RoundedCornerShape(7.dp))
-                                .background(accent.copy(alpha = if (layer.isLocked) 0.35f else 0.72f))
-                                .pointerInput(layer.id, layer.isLocked, totalMs) {
-                                    if (!layer.isLocked) {
-                                        detectDragGestures { change, drag ->
-                                            change.consume()
-                                            val deltaMs = (drag.x / trackWidthPx * totalMs).toLong()
-                                            callbacks.onShiftLayerTime(layer.id, deltaMs, uiState.layerSnapEnabled)
-                                        }
-                                    }
-                                }
+                                .horizontalScroll(sharedHScroll)
                         ) {
-                            // Left trim handle
                             Box(
                                 modifier = Modifier
-                                    .align(Alignment.CenterStart)
-                                    .width(14.dp)
+                                    .width(trackWidthDp)
                                     .fillMaxHeight()
-                                    .background(Color.White.copy(alpha = 0.28f))
-                                    .pointerInput(layer.id, layer.isLocked, totalMs) {
-                                        if (!layer.isLocked) {
-                                            detectDragGestures { change, drag ->
-                                                change.consume()
-                                                val deltaMs = (drag.x / trackWidthPx * totalMs).toLong()
-                                                callbacks.onResizeLayer(layer.id, deltaMs, 0L)
+                                    .pointerInput(totalMs, trackWidthPx) {
+                                        detectTapGestures(
+                                            onTap = { callbacks.onClearLayerSelection() },
+                                            onLongPress = { offset ->
+                                                val frac = (offset.x / trackWidthPx).coerceIn(0f, 1f)
+                                                callbacks.onSeekTimeline((frac * totalMs).toLong())
                                             }
-                                        }
+                                        )
                                     }
-                            )
-                            // Right trim handle
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.CenterEnd)
-                                    .width(14.dp)
-                                    .fillMaxHeight()
-                                    .background(Color.White.copy(alpha = 0.28f))
-                                    .pointerInput(layer.id, layer.isLocked, totalMs) {
-                                        if (!layer.isLocked) {
-                                            detectDragGestures { change, drag ->
-                                                change.consume()
-                                                val deltaMs = (drag.x / trackWidthPx * totalMs).toLong()
-                                                callbacks.onResizeLayer(layer.id, 0L, deltaMs)
+                            ) {
+                                val latestLayer by rememberUpdatedState(layer)
+                                var lastShiftMs by remember(layer.id) { mutableStateOf(0L) }
+                                var lastLeftMs by remember(layer.id) { mutableStateOf(0L) }
+                                var lastRightMs by remember(layer.id) { mutableStateOf(0L) }
+                                var accDragPx by remember(layer.id) { mutableFloatStateOf(0f) }
+                                var accDyPx by remember(layer.id) { mutableFloatStateOf(0f) }
+
+                                // Draggable, Trimmable, Double-Tappable, Long-Pressable Layer Bar
+                                Box(
+                                    modifier = Modifier
+                                        .offset { IntOffset(barX, 0) }
+                                        .width(barWidthDp)
+                                        .fillMaxHeight()
+                                        .clip(RoundedCornerShape(7.dp))
+                                        .background(accent.copy(alpha = if (layer.isLocked) 0.35f else 0.72f))
+                                        .layerBarGestures(
+                                            itemKey = "studio_layer_${layer.id}",
+                                            isLocked = layer.isLocked,
+                                            onSingleTap = { callbacks.onSelectLayer(latestLayer.id) },
+                                            onDoubleTap = { callbacks.onDoubleTapLayer(latestLayer.id) },
+                                            onLongPress = { callbacks.onLongPressLayer(latestLayer.id) },
+                                            onDragStart = {
+                                                accDragPx = 0f
+                                                accDyPx = 0f
+                                                lastShiftMs = 0L
+                                            },
+                                            onDragDelta = { dxPx, dyPx ->
+                                                accDragPx += dxPx
+                                                accDyPx += dyPx
+                                                if (abs(accDyPx) >= verticalSwapThresholdPx) {
+                                                    val dir = if (accDyPx > 0f) -1 else 1
+                                                    accDyPx = 0f
+                                                    callbacks.onVerticalReorderLayer(latestLayer.id, dir)
+                                                }
+                                                val totalDeltaMs = (accDragPx / pxPerMs).toLong()
+                                                val stepMs = totalDeltaMs - lastShiftMs
+                                                if (stepMs != 0L) {
+                                                    lastShiftMs = totalDeltaMs
+                                                    val snap = TimelineSnapEngine.snapRange(
+                                                        candidateStartMs = latestLayer.startMs + stepMs,
+                                                        durationMs = latestLayer.durationMs,
+                                                        snapEnabled = uiState.layerSnapEnabled,
+                                                        pxPerMs = pxPerMs,
+                                                        playheadMs = uiState.playheadMs,
+                                                        beatMarkersMs = uiState.beatMarkersMs,
+                                                        neighborEdgesMs = neighborEdges.filterNot { it == latestLayer.startMs || it == latestLayer.endMs },
+                                                        fps = projectFps
+                                                    )
+                                                    activeSnapGuideMs = snap.guideMs
+                                                    callbacks.onShiftLayerTime(latestLayer.id, snap.snappedMs - latestLayer.startMs, false)
+                                                }
+                                            },
+                                            onDragEnd = { activeSnapGuideMs = null }
+                                        )
+                                        .testTag("studio_timeline_layer_${layer.id}")
+                                ) {
+                                    Text(
+                                        text = "${layer.type.badge} · ${formatShortSec(layer.durationMs)}",
+                                        color = Color.White,
+                                        fontSize = 9.sp,
+                                        fontFamily = JetBrainsMonoFamily,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier
+                                            .align(Alignment.Center)
+                                            .padding(horizontal = 12.dp)
+                                    )
+
+                                    TimelineSelectionChrome(
+                                        itemKey = "studio_layer_${layer.id}",
+                                        isSelected = isSelected,
+                                        isMultiSelected = isMultiSelected,
+                                        isLocked = layer.isLocked,
+                                        isVisible = layer.isVisible,
+                                        durationMs = layer.durationMs,
+                                        cornerRadius = 7.dp,
+                                        onBeginTrim = {
+                                            lastLeftMs = 0L
+                                            lastRightMs = 0L
+                                        },
+                                        onTrimLeftPx = { accPx ->
+                                            val totalDeltaMs = (accPx / pxPerMs).toLong()
+                                            val stepMs = totalDeltaMs - lastLeftMs
+                                            if (stepMs != 0L) {
+                                                lastLeftMs = totalDeltaMs
+                                                callbacks.onResizeLayer(latestLayer.id, stepMs, 0L)
                                             }
-                                        }
-                                    }
-                            )
-                            if (layer.isLocked) {
-                                Icon(
-                                    Icons.Rounded.Lock,
-                                    contentDescription = "Locked",
-                                    tint = Color.White,
-                                    modifier = Modifier.align(Alignment.Center).size(13.dp)
-                                )
-                            } else {
-                                Text(
-                                    text = "${formatShortSec(layer.durationMs)}",
-                                    color = Color.White,
-                                    fontSize = 9.sp,
-                                    fontFamily = JetBrainsMonoFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.align(Alignment.Center)
+                                        },
+                                        onTrimRightPx = { accPx ->
+                                            val totalDeltaMs = (accPx / pxPerMs).toLong()
+                                            val stepMs = totalDeltaMs - lastRightMs
+                                            if (stepMs != 0L) {
+                                                lastRightMs = totalDeltaMs
+                                                callbacks.onResizeLayer(latestLayer.id, 0L, stepMs)
+                                            }
+                                        },
+                                        onEndTrim = { }
+                                    )
+                                }
+
+                                // Magnetic snap guide indicator
+                                activeSnapGuideMs?.let { gMs ->
+                                    val guideX = ((gMs.toFloat() / totalMs.toFloat()).coerceIn(0f, 1f) * trackWidthPx).roundToInt()
+                                    Box(
+                                        modifier = Modifier
+                                            .offset { IntOffset(guideX, 0) }
+                                            .width(1.5.dp)
+                                            .fillMaxHeight()
+                                            .background(BeatMarkerGold)
+                                            .zIndex(10f)
+                                    )
+                                }
+
+                                // Synced playhead needle
+                                Box(
+                                    modifier = Modifier
+                                        .offset { IntOffset(playheadX, 0) }
+                                        .width(2.dp)
+                                        .fillMaxHeight()
+                                        .background(Color.White)
+                                        .zIndex(11f)
                                 )
                             }
                         }
-
-                        // Synced playhead needle
-                        Box(
-                            modifier = Modifier
-                                .offset { IntOffset(playheadX, 0) }
-                                .width(2.dp)
-                                .fillMaxHeight()
-                                .background(Color.White)
-                        )
                     }
                 }
             }
