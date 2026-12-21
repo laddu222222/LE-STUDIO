@@ -1,0 +1,6 @@
+{
+  "name": "LSTUDIO",
+  "description": "Offline video editor powered by AndroidX Media3 with multi-track timeline, offline Text-to-Speech voice characters, pitch/tempo voice filters, color filters, effects, denoise, beat sync, and 1080P/4K MP4 export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
