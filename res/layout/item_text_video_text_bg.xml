@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:background="@drawable/bg_text_video_font_style_inner_unselected" android:layout_width="wrap_content" android:layout_height="wrap_content">
-        <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/text_video_text_bg_image" android:background="@drawable/bg_text_video_text_color" android:padding="@dimen/dp_1" android:layout_width="@dimen/dp_36" android:layout_height="@dimen/dp_36" app:placeholderImage="@drawable/ic_choose_image_from_album" app:roundedCornerRadius="@dimen/dp_4" />
-        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white" android:id="@id/text_video_text_bg_type" android:paddingTop="@dimen/dp_2" android:paddingBottom="@dimen/dp_2" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/all_main_template" android:drawablePadding="@dimen/dp_1" android:drawableStart="@drawable/ic_arrow_up" android:paddingStart="@dimen/dp_5" android:paddingEnd="@dimen/dp_9" />
-    </LinearLayout>
-    <View android:background="#ff5b5b5b" android:layout_width="@dimen/dp_1" android:layout_height="match_parent" android:layout_marginLeft="@dimen/dp_8" android:layout_marginRight="@dimen/dp_8" android:layout_marginHorizontal="@dimen/dp_8" />
-</LinearLayout>

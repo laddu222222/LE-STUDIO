@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:id="@id/item_root_layout" android:layout_width="match_parent" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <com.kwai.videoeditor.widget.SquareRelativeLayout android:id="@id/content_root_layout" android:padding="@dimen/dp_4" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_centerInParent="true">
-        <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/img_sticker" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_centerInParent="true" />
-        <com.kwai.videoeditor.widget.TasksCompletedView android:layout_gravity="center" android:id="@id/img_download_task" android:visibility="gone" android:layout_width="@dimen/dp_12" android:layout_height="@dimen/dp_12" android:layout_marginBottom="@dimen/dp_5" android:layout_alignParentBottom="true" android:layout_marginEnd="@dimen/dp_5" android:layout_alignParentEnd="true" app:radius="@dimen/dp_4" app:ringBgColor="@color/main_theme_color" app:ringColor="@color/main_theme_color" app:strokeWidth="@dimen/dp_2" />
-    </com.kwai.videoeditor.widget.SquareRelativeLayout>
-</RelativeLayout>

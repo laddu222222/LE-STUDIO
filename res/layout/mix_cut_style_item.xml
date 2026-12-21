@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:layout_width="85.0dp" android:layout_height="64.0dp" android:layout_marginLeft="2.0dp" android:layout_marginRight="2.0dp" android:layout_marginHorizontal="2.0dp"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/icon" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="4.0dp" app:roundedCornerRadius="@dimen/dp_6" />
-    <View android:layout_gravity="center" android:id="@id/border_view" android:background="@drawable/border_blue_material_radius_10" android:layout_width="match_parent" android:layout_height="match_parent" android:alpha="0.0" />
-    <TextView android:textSize="12.0sp" android:textColor="@color/white" android:id="@id/name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="10.0dp" />
-</FrameLayout>

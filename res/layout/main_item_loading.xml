@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:id="@id/progress_container_layout" android:background="@color/black80" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_centerInParent="true"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <com.kwai.videoeditor.widget.DonutProgress android:layout_gravity="center" android:id="@id/donut_progress" android:visibility="gone" android:layout_width="@dimen/dp_40" android:layout_height="@dimen/dp_40" app:donut_background_color="@color/transparent" app:donut_circle_starting_degree="-90" app:donut_finished_color="@color/ky_cs_common_tint_white_a90" app:donut_finished_stroke_width="@dimen/dp_2_5" app:donut_max="100" app:donut_progress="0.0" app:donut_text_color="@color/ky_cs_common_text_white_2" app:donut_text_size="@dimen/sp_12" app:donut_unfinished_color="@color/ky_cs_common_tint_white_a30" app:donut_unfinished_stroke_width="@dimen/dp_2_5" app:layout_constraintLeft_toLeftOf="parent" app:layout_constraintTop_toTopOf="parent" />
-    <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center" android:id="@id/progress_image" android:visibility="gone" android:layout_width="@dimen/dp_40" android:layout_height="@dimen/dp_40" />
-</FrameLayout>

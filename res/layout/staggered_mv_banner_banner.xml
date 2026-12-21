@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<com.kwai.videoeditor.vega.banner.MvFeedsBannerView android:id="@id/banner_view" android:visibility="gone" android:layout_width="0.0dp" android:layout_height="0.0dp"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <com.youth.banner.Banner android:layout_gravity="center" android:id="@id/banners" android:layout_width="match_parent" android:layout_height="match_parent" app:banner_indicator_height="@dimen/dp_4" app:banner_indicator_normal_color="@color/white50" app:banner_indicator_selected_color="@color/white" app:banner_indicator_selected_width="@dimen/dp_8" />
-</com.kwai.videoeditor.vega.banner.MvFeedsBannerView>

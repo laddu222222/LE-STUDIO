@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:paddingBottom="@dimen/dp_24" android:layout_width="match_parent" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <ImageView android:layout_gravity="center_horizontal" android:layout_width="@dimen/dp_80" android:layout_height="@dimen/dp_80" android:src="@drawable/ky_common_emptygraph_search" />
-    <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white40" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12.0dp" android:text="@string/music_not_support_platform" android:lineSpacingExtra="18.0dp" />
-    <TextView android:textSize="13.0sp" android:textStyle="bold" android:textColor="@color/white90" android:gravity="center" android:id="@id/tv_back" android:background="@drawable/backgroud_music_search_empty_btn" android:visibility="visible" android:layout_width="158.0dp" android:layout_height="44.0dp" android:layout_marginTop="24.0dp" android:text="@string/return_history_list" android:lineSpacingExtra="16.0dp" />
-</LinearLayout>

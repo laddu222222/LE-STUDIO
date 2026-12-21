@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:id="@id/root_rl" android:layout_width="match_parent" android:layout_height="@dimen/dp_70"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <com.kwai.videoeditor.widget.customView.camera.MorphingView android:id="@id/bg_oval" android:layout_width="@dimen/dp_55" android:layout_height="@dimen/dp_55" android:layout_centerInParent="true" />
-    <ImageView android:id="@id/drag_guide_line" android:layout_width="match_parent" android:layout_height="1.0px" android:layout_marginLeft="@dimen/dimen_8dp" android:layout_marginRight="@dimen/dimen_8dp" android:src="@color/white50" android:layout_toLeftOf="@id/lock_btn_iv" android:layout_toRightOf="@id/bg_oval" android:layout_centerVertical="true" />
-    <ImageView android:id="@id/lock_btn_iv" android:layout_width="@dimen/dp_44" android:layout_height="@dimen/dp_44" android:layout_marginRight="@dimen/dp_58" android:src="@drawable/camera_btn_unlock" android:layout_alignParentRight="true" android:layout_centerVertical="true" />
-    <com.kwai.videoeditor.widget.customView.camera.MorphingView android:id="@id/drag_oval" android:layout_width="@dimen/dp_35" android:layout_height="@dimen/dp_35" android:layout_centerInParent="true" />
-</RelativeLayout>

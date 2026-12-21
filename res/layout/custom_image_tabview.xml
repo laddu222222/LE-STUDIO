@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:id="@id/root_view" android:layout_width="wrap_content" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <TextView android:textSize="@dimen/sp_15" android:gravity="center" android:layout_gravity="center" android:id="@id/tab_text" android:tag="tabName" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="match_parent" />
-    <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center" android:id="@id/tab_image" android:layout_width="@dimen/dp_60" android:layout_height="@dimen/dp_24" app:actualImageScaleType="fitCenter" />
-</FrameLayout>

@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white50" android:gravity="center" android:layout_gravity="center|top" android:id="@id/commercial_footer_text" android:layout_width="wrap_content" android:layout_height="wrap_content" app:drawableRightCompat="@drawable/ky_common_edit_help2" />
-    <View android:id="@id/space_view" android:layout_width="0.0dp" android:layout_height="0.0dp" />
-</LinearLayout>

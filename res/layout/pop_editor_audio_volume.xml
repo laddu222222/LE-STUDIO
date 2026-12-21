@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <com.kwai.videoeditor.widget.standard.header.ApplyAllHeader android:id="@id/header" android:layout_width="match_parent" android:layout_height="@dimen/dp_45" />
-    <LinearLayout android:orientation="vertical" android:background="@color/edit_pop_window_top_background_color_new" android:layout_width="match_parent" android:layout_height="wrap_content">
-        <include android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:layout_marginTop="@dimen/dp_16" android:layout_marginBottom="@dimen/dp_20" layout="@layout/volume_bar_layout" />
-    </LinearLayout>
-</LinearLayout>

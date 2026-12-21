@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@id/ll_no_content" android:paddingTop="@dimen/dp_26" android:paddingBottom="@dimen/dp_12" android:layout_width="match_parent" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_12" android:textColor="@color/ky_cs_common_text_white_3" android:id="@id/tv_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_8" android:layout_marginRight="@dimen/dp_8" android:text="@string/material_search_no_more_result_tip" android:layout_marginHorizontal="@dimen/dp_8" android:lineHeight="@dimen/dp_17" />
-</LinearLayout>

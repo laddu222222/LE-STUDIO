@@ -1,6 +1,0 @@
-com.incubation.android.component.sharekit.qq.QQPlatformFinder
-com.incubation.android.component.sharekit.system.SystemPlatformFinder
-com.incubation.android.component.sharekit.sharewechat.WechatPlatformFinder
-com.incubation.android.component.sharekit.sharexhs.XhsPlatformFinder
-com.incubation.android.component.sharekit.facebook.FacebookPlatformFinder
-com.incubation.android.component.sharekit.google.GooglePlatformFinder

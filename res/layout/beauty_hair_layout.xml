@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <include android:id="@id/dye_hair_list" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/pop_editor_sub_dye_hair_layout" />
-    <include android:id="@id/thicker_hair_list" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/pop_editor_sub_thick_hair_layout" />
-    <FrameLayout android:id="@id/no_net_layout" android:background="@color/edit_pop_window_top_background_color_new" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent">
-        <include android:layout_gravity="center" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/common_page_list_no_net_layout" />
-    </FrameLayout>
-</FrameLayout>

@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:background="@drawable/bg_black_capsule" android:layout_width="wrap_content" android:layout_height="@dimen/dp_28"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <ImageView android:id="@id/star_unselected" android:layout_width="@dimen/dp_14" android:layout_height="@dimen/dp_14" android:src="@drawable/star_unselected" android:layout_centerVertical="true" android:layout_marginStart="@dimen/dp_11" />
-    <ImageView android:id="@id/star_selected" android:layout_width="@dimen/dp_14" android:layout_height="@dimen/dp_14" android:src="@drawable/star_selected" android:layout_centerVertical="true" android:alpha="0.0" android:layout_marginStart="@dimen/dp_11" />
-    <TextView android:textSize="@dimen/sp_11" android:textStyle="bold" android:textColor="@color/white90" android:id="@id/text_done" android:layout_width="0.0dp" android:layout_height="wrap_content" android:text="@string/str_have" android:layout_centerVertical="true" android:layout_marginStart="@dimen/dp_4" android:layout_toEndOf="@id/star_selected" />
-    <TextView android:textSize="@dimen/sp_11" android:textStyle="bold" android:textColor="@color/white90" android:id="@id/text_collect" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/community_music_favorite" android:layout_centerVertical="true" android:layout_marginEnd="@dimen/dp_12" android:layout_toEndOf="@id/text_done" />
-</RelativeLayout>

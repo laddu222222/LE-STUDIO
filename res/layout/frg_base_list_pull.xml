@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <com.kwai.modules.middleware.ui.PullRefreshLayout android:id="@id/refresh_layout" android:descendantFocusability="blocksDescendants" android:layout_width="match_parent" android:layout_height="match_parent">
-        <androidx.recyclerview.widget.RecyclerView android:id="@id/recycler_view" android:scrollbars="none" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="match_parent" android:overScrollMode="never" />
-    </com.kwai.modules.middleware.ui.PullRefreshLayout>
-    <ImageView android:layout_gravity="center_horizontal" android:id="@id/loading_anim_view" android:visibility="gone" android:layout_width="64.0dp" android:layout_height="64.0dp" />
-</FrameLayout>

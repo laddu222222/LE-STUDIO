@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:orientation="vertical" android:background="@drawable/bg_ai_image_expansion_result" android:layout_width="@dimen/dimen_45dp" android:layout_height="@dimen/dimen_45dp"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center" android:id="@id/iv_result" android:layout_width="@dimen/dimen_40dp" android:layout_height="@dimen/dimen_40dp" android:layout_centerInParent="true" app:roundedCornerRadius="4.0dp" />
-    <TextView android:textSize="8.0sp" android:textColor="@color/white90" android:id="@id/tv_label" android:background="@drawable/cloud_effect_item_duration_bg" android:paddingLeft="4.0dp" android:paddingTop="1.5dp" android:paddingRight="4.0dp" android:paddingBottom="1.5dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="@dimen/dimen_2dp" android:layout_alignLeft="@id/iv_result" android:layout_alignTop="@id/iv_result" android:paddingHorizontal="4.0dp" android:paddingVertical="1.5dp" />
-</RelativeLayout>

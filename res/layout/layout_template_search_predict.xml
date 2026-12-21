@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:orientation="vertical" android:background="@color/color_141414" android:layout_width="match_parent" android:layout_height="match_parent" app:background_light="@color/color_F8F8F8" app:background_night="@color/color_141414"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <TextView android:textSize="@dimen/sp_13" android:textStyle="bold" android:textColor="@color/white" android:id="@id/predict_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_21" android:layout_marginBottom="@dimen/dp_8" android:text="@string/search_template" android:alpha="0.9" app:textColor_light="@color/black90" app:textColor_night="@color/white" />
-    <androidx.recyclerview.widget.RecyclerView android:id="@id/predict_list_view" android:layout_width="match_parent" android:layout_height="match_parent" />
-</LinearLayout>

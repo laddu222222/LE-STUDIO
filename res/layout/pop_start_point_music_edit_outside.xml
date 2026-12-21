@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:focusable="true" android:clickable="true" android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <include android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_above="@id/empty_view" layout="@layout/pop_start_point_music_edit" />
-    <View android:id="@id/empty_view" android:background="@color/edit_pop_window_top_background_color_new" android:layout_width="match_parent" android:layout_height="@dimen/dp_51" android:layout_alignParentBottom="true" />
-</RelativeLayout>

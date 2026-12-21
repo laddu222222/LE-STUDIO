@@ -1,5 +1,0 @@
-.class public interface abstract Lb07;
-.super Ljava/lang/Object;
-
-# interfaces
-.implements Lcom/google/protobuf/MessageLiteOrBuilder;

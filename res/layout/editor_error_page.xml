@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:id="@id/error_page" android:background="@color/editor_background_color" android:layout_width="match_parent" android:layout_height="match_parent" android:elevation="@dimen/dp_10"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <ImageView android:id="@id/iv_no_network" android:layout_width="@dimen/dp_275" android:layout_height="@dimen/dp_165" android:layout_marginTop="@dimen/dp_170" android:src="@drawable/editor_no_network" android:layout_centerHorizontal="true" />
-    <TextView android:textSize="@dimen/sp_16" android:textColor="@color/white" android:id="@id/tv_refresh" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_5" android:text="@string/network_error_refresh" android:layout_below="@id/iv_no_network" android:layout_centerHorizontal="true" android:alpha="0.5" />
-    <TextView android:textSize="@dimen/sp_14" android:textColor="@color/white" android:id="@id/tv_warning" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_15" android:text="@string/network_error_no_content" android:layout_below="@id/tv_refresh" android:layout_centerHorizontal="true" android:alpha="0.5" />
-    <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white" android:gravity="center" android:id="@id/tv_refresh_button" android:background="@drawable/button_shape_refresh" android:layout_width="@dimen/dp_100" android:layout_height="@dimen/dp_40" android:layout_marginTop="@dimen/dp_25" android:text="@string/click_refresh" android:layout_below="@id/tv_warning" android:layout_centerHorizontal="true" />
-</RelativeLayout>

@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center" android:orientation="vertical" android:background="@drawable/share_bottom_sheet_dialog" android:layout_width="match_parent" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:gravity="center" android:layout_gravity="center_horizontal" android:id="@id/report_work" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:text="@string/report_work" />
-    <View android:background="@color/black30" android:layout_width="wrap_content" android:layout_height="@dimen/dp_8" />
-    <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:gravity="center" android:layout_gravity="center_horizontal" android:id="@id/report_cancel" android:layout_width="match_parent" android:layout_height="@dimen/dp_58" android:text="@string/all_cancel" />
-</LinearLayout>

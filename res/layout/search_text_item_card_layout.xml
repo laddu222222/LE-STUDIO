@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_9" android:layout_marginTop="@dimen/dp_16" android:layout_marginBottom="@dimen/dp_8"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_12" android:textColor="#7fffffff" android:id="@id/item_card_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:lineHeight="@dimen/dp_13" />
-</FrameLayout>

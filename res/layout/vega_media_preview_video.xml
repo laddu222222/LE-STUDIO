@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:orientation="vertical" android:background="@color/ksa_translucent_00_black" android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <com.kwai.videoeditor.support.album.custom.KyAlbumVideoPlayerView android:id="@id/ksa_preview_video" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/ksalbum_preview" />
-</FrameLayout>

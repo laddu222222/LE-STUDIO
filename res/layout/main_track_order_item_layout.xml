@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/video_sort_preview" android:layout_width="@dimen/dp_48" android:layout_height="@dimen/dp_48" android:scaleType="centerCrop" />
-    <androidx.appcompat.widget.AppCompatTextView android:textSize="10.0sp" android:textColor="#ffffff" android:layout_gravity="end|top" android:id="@id/video_sort_duration" android:background="@drawable/bg_shape_black50_radius4" android:paddingTop="1.0dp" android:paddingBottom="1.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="@dimen/dp_4" android:paddingStart="2.0dp" android:paddingEnd="2.0dp" />
-</FrameLayout>

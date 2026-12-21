@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:id="@id/editor_filter_dialog" android:layout_width="match_parent" android:layout_height="@dimen/dp_44"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <androidx.appcompat.widget.AppCompatImageView android:id="@id/iv_reset_btn" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/ky_editor_popup_none" android:scaleType="fitXY" android:layout_centerVertical="true" android:contentDescription="@null" android:layout_marginStart="@dimen/dp_16" android:layout_alignParentStart="true" />
-    <com.kwai.videoeditor.widget.standard.KYPageSlidingTabStrip android:id="@id/category" android:fadingEdgeLength="40.0dp" android:layout_width="match_parent" android:layout_height="@dimen/dp_26" android:layout_centerVertical="true" android:requiresFadingEdge="horizontal" android:layout_marginStart="@dimen/dp_6" android:layout_toEndOf="@id/iv_reset_btn" app:headerLayout="@layout/filter_category_header_layout" style="@style/filter_red_tab_style" />
-</RelativeLayout>

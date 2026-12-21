@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:background="@drawable/main_create_bg_white04_radius_6" android:paddingTop="@dimen/dp_6" android:paddingBottom="@dimen/dp_6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="@dimen/dp_12" android:paddingEnd="@dimen/dp_12" android:layout_marginEnd="@dimen/dp_8"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <ProgressBar android:id="@id/pb_quick_fill_loading" android:layout_width="@dimen/dp_12" android:layout_height="@dimen/dp_12" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/loading_img" android:indeterminateBehavior="repeat" />
-    <TextView android:textSize="11.0sp" android:textColor="#b2ffffff" android:id="@id/tv_quick_fill_loading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/ai_music_generating_by_video" android:layout_marginStart="@dimen/dp_4" />
-</LinearLayout>

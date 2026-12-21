@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:orientation="vertical" android:id="@id/function_menu_view" android:clipChildren="false" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <com.kwai.videoeditor.widget.configchange.ConfigChangeRecyclerView android:id="@id/function_menu_page_rv" android:layout_width="match_parent" android:layout_height="wrap_content" />
-    <FrameLayout android:layout_gravity="center_horizontal" android:id="@id/indicator_view_full" android:background="@drawable/bg_white08_radius_28" android:visibility="gone" android:layout_width="@dimen/dp_28" android:layout_height="@dimen/dp_4">
-        <View android:id="@id/indicator_view" android:background="@drawable/bg_white90_radius_28" android:layout_width="@dimen/dimen_14dp" android:layout_height="match_parent" />
-    </FrameLayout>
-</LinearLayout>

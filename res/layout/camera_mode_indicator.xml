@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <LinearLayout android:gravity="bottom" android:orientation="horizontal" android:id="@id/mode_container" android:layout_width="wrap_content" android:layout_height="wrap_content" />
-    <ImageView android:id="@id/mode_indicator_view" android:background="@drawable/slider_line" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_below="@id/mode_container" android:layout_centerHorizontal="true" android:contentDescription="@null" />
-</RelativeLayout>

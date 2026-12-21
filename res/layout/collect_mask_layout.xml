@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView android:layout_width="match_parent" android:layout_height="match_parent" app:cardBackgroundColor="#cd000000" app:cardCornerRadius="@dimen/dp_6"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <TextView android:textSize="@dimen/sp_12" android:textColor="#ffffffff" android:ellipsize="end" android:gravity="center" android:layout_gravity="center" android:id="@id/collect_tv" android:padding="@dimen/dp_0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/community_discollect" android:singleLine="true" android:includeFontPadding="false" android:textAlignment="center" />
-</androidx.cardview.widget.CardView>

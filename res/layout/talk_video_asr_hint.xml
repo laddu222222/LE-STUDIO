@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout android:id="@id/asr_hint" android:background="#222222" android:visibility="visible" android:layout_width="match_parent" android:layout_height="44.0dp"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white50" android:gravity="center_vertical" android:id="@id/hint_text" android:paddingLeft="16.0dp" android:layout_width="match_parent" android:layout_height="match_parent" android:text="@string/talk_video_text_edit_hint" android:drawableLeft="@drawable/ky_common_guide_announcement" android:drawablePadding="@dimen/dp_7" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintLeft_toLeftOf="parent" app:layout_constraintTop_toTopOf="parent" />
-    <ImageView android:id="@id/hint_close" android:padding="@dimen/dp_3" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" android:src="@drawable/ky_common_commercialize_selectionpage_close" android:layout_marginEnd="@dimen/dp_12" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintRight_toRightOf="parent" app:layout_constraintTop_toTopOf="parent" />
-</androidx.constraintlayout.widget.ConstraintLayout>

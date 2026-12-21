@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:background="@drawable/ai_jump_in_bg" android:layout_width="@dimen/dp_78" android:layout_height="@dimen/dp_112"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <ImageView android:id="@id/item_bg_open_ai_creator_new_tips" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ky_common_operationtag_new_h12_w24" />
-</FrameLayout>

@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:layout_width="wrap_content" android:layout_height="@dimen/dp_35"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:background="@drawable/share_list_item_bg" android:paddingLeft="@dimen/dp_11" android:paddingTop="@dimen/dp_8" android:paddingRight="@dimen/dp_11" android:paddingBottom="@dimen/dp_8" android:layout_width="wrap_content" android:layout_height="wrap_content">
-        <TextView android:textSize="@dimen/text_size_12" android:textColor="@color/m_9c9c9c_909092" android:ellipsize="end" android:gravity="center_vertical" android:id="@id/topic_name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxEms="10" android:singleLine="true" app:drawableTint="@color/m_9c9c9c_909092" />
-        <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center_vertical" android:id="@id/recommend_tag" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:layout_marginLeft="@dimen/dp_4" android:layout_marginTop="@dimen/dp_1" android:src="@drawable/icon_recommend_hor" />
-    </LinearLayout>
-</FrameLayout>

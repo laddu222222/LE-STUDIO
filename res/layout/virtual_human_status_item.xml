@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:background="#141414" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_14"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:fresco="http://schemas.android.com/apk/res-auto">
-    <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/virtual_human_loading_iv" android:visibility="gone" android:layout_width="@dimen/dp_12" android:layout_height="@dimen/dp_12" android:layout_marginRight="@dimen/dp_2" android:src="@drawable/ky_common_awebp_common_awebp_ai_load" fresco:actualImageScaleType="centerCrop" />
-    <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white_trans_50p" android:ellipsize="end" android:id="@id/virtual_human_process_status_tv" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/virtual_human_process_failed" android:singleLine="true" android:includeFontPadding="false" android:layout_toRightOf="@id/virtual_human_loading_iv" />
-    <ImageView android:id="@id/virtual_human_retry_icon" android:visibility="gone" android:layout_width="@dimen/dp_12" android:layout_height="@dimen/dp_12" android:layout_marginLeft="@dimen/dp_2" android:src="@drawable/ky_editor_popup_reset" android:layout_toRightOf="@id/virtual_human_process_status_tv" />
-</RelativeLayout>

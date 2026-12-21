@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_7" android:layout_marginBottom="@dimen/dp_9"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white_trans_50p" android:ellipsize="end" android:gravity="center" android:id="@id/main_video_time_modify" android:layout_width="wrap_content" android:layout_height="wrap_content" android:singleLine="true" android:includeFontPadding="false" android:layout_alignTop="@id/go_look" android:layout_alignBottom="@id/go_look" android:layout_centerVertical="true" />
-    <ImageView android:id="@id/go_look_image" android:background="@drawable/ky_editor_popup_reset" android:visibility="gone" android:layout_width="@dimen/dp_12" android:layout_height="@dimen/dp_12" android:layout_marginRight="@dimen/dp_2" android:layout_toLeftOf="@id/go_look" android:layout_centerVertical="true" />
-    <TextView android:textSize="@dimen/sp_10" android:textColor="@color/ky_cs_common_text_white_1" android:gravity="center" android:id="@id/go_look" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/all_go_look" android:singleLine="true" android:layout_centerHorizontal="true" android:layout_centerVertical="true" android:layout_alignParentEnd="true" />
-</RelativeLayout>

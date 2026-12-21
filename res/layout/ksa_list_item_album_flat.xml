@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:id="@id/item_root" android:background="@drawable/ksa_list_selector" android:paddingTop="0.5dp" android:paddingBottom="0.5dp" android:layout_width="match_parent" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <com.yxcorp.gifshow.album.imageloader.CompatImageView android:id="@id/icon" android:background="@drawable/ksa_background_album_noimage" android:layout_width="@dimen/ksa_directory_icon_size" android:layout_height="@dimen/ksa_directory_icon_size" android:src="@drawable/ksa_icon_noimage" android:scaleType="centerCrop" />
-    <LinearLayout android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/ksa_dimen_20dp" android:layout_toRightOf="@id/icon" android:layout_centerVertical="true">
-        <TextView android:textSize="@dimen/ksa_text_size_16" android:textColor="@color/ksa_color_text" android:ellipsize="end" android:id="@id/label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:singleLine="true" style="@style/Kwai.Widget.Album.Text" />
-        <TextView android:textSize="@dimen/ksa_text_size3" android:textColor="@color/ksa_color_text_secondary" android:id="@id/photo_count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/ksa_margin_narrow" />
-    </LinearLayout>
-</RelativeLayout>

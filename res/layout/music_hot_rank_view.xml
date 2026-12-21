@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:background="@drawable/shape_hot_word_bg" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_16" android:layout_marginBottom="@dimen/dp_16" android:layout_marginStart="@dimen/dp_16" android:layout_marginEnd="@dimen/dp_16"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <ImageView android:background="@drawable/bg_hot_word_gradient" android:layout_width="match_parent" android:layout_height="@dimen/dp_195" />
-    <ImageView android:id="@id/music_hot_rank_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_18" android:layout_marginBottom="@dimen/dp_18" android:src="@drawable/ky_editor_music_musichotlist" android:layout_marginStart="@dimen/dp_16" android:layout_marginEnd="@dimen/dp_16" />
-    <View android:background="@color/white08" android:layout_width="match_parent" android:layout_height="0.5dp" android:layout_below="@id/music_hot_rank_title" android:layout_marginStart="@dimen/dp_16" android:layout_marginEnd="@dimen/dp_16" />
-    <androidx.recyclerview.widget.RecyclerView android:id="@id/music_hot_rank_rv" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_18" android:layout_marginBottom="@dimen/dp_9" android:layout_below="@id/music_hot_rank_title" android:layout_marginStart="@dimen/dp_16" android:layout_marginEnd="@dimen/dp_16" />
-</RelativeLayout>

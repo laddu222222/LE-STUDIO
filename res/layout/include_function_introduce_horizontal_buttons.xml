@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@id/ll_horizontal_buttons" android:paddingLeft="@dimen/dp_24" android:paddingTop="@dimen/dp_16" android:paddingRight="@dimen/dp_24" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="@dimen/dp_24"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <TextView android:textSize="@dimen/sp_14" android:textColor="@color/ky_cs_common_text_black_2" android:gravity="center" android:id="@id/btn_function_negative_horizontal" android:background="@drawable/bg_function_introduce_negative_horizontal" android:visibility="gone" android:layout_width="0.0dp" android:layout_height="@dimen/dp_44" android:layout_weight="1.0" android:layout_marginEnd="@dimen/dp_8" />
-    <TextView android:textSize="@dimen/sp_14" android:textStyle="bold" android:textColor="@color/white90" android:gravity="center" android:id="@id/btn_function_positive_horizontal" android:background="@drawable/bg_function_introduce_positive" android:layout_width="0.0dp" android:layout_height="@dimen/dp_44" android:layout_weight="1.0" android:layout_marginStart="@dimen/dp_8" />
-</LinearLayout>

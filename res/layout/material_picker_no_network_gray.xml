@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center" android:layout_gravity="center_vertical" android:orientation="vertical" android:id="@id/no_network_ll" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_12" android:textColor="@color/white40" android:layout_gravity="center_horizontal" android:id="@id/no_network_tip_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/server_error_please_try_again" />
-    <FrameLayout android:id="@id/retry_btn" android:background="@drawable/bg_white04_radius_20" android:layout_width="@dimen/dp_76" android:layout_height="@dimen/dp_40" android:layout_marginTop="12.0dp">
-        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_12" android:textColor="@color/white90" android:gravity="center" android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/all_retry" android:fontFamily="sans-serif-medium" />
-    </FrameLayout>
-</LinearLayout>

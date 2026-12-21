@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<com.kwai.videoeditor.widget.configchange.FrameLayout android:id="@id/banner_title_container" android:paddingLeft="@dimen/normal_margin" android:paddingRight="@dimen/normal_margin" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:paddingHorizontal="@dimen/normal_margin" app:config_paddingHorizontal="@dimen/normal_margin"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <TextView android:textSize="15.0sp" android:textStyle="bold" android:textColor="@color/white90" android:gravity="center_vertical" android:layout_gravity="center_vertical" android:id="@id/banner_header" android:layout_width="wrap_content" android:layout_height="match_parent" android:text="@string/banner_creative_trial" />
-    <ImageView android:layout_gravity="right|center" android:id="@id/banner_show_more" android:layout_width="16.0dp" android:layout_height="16.0dp" android:src="@drawable/ky_common_edit_arrow_a50" />
-</com.kwai.videoeditor.widget.configchange.FrameLayout>

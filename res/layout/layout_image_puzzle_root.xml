@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <FrameLayout android:id="@id/preview_layout" android:layout_width="match_parent" android:layout_height="match_parent" />
-    <com.kwai.videoeditor.widget.puzzleview.PuzzleView android:id="@id/puzzle_view" android:layout_width="match_parent" android:layout_height="match_parent" app:bar_size="@dimen/dp_6" app:handle_bar_color="@color/white" app:line_size="@dimen/dp_2" app:selected_line_color="@color/white" />
-</FrameLayout>

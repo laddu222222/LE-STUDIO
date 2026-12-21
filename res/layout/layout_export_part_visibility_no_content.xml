@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <androidx.appcompat.widget.AppCompatImageView android:layout_width="@dimen/dp_96" android:layout_height="@dimen/dp_96" android:src="@drawable/ky_editor_publish_neiron_wu" />
-    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_18" android:textStyle="bold" android:textColor="@color/ky_color_base_black_2" android:gravity="bottom" android:id="@id/sound_effect_no_content_text" android:layout_width="wrap_content" android:layout_height="@dimen/dp_43" />
-</LinearLayout>

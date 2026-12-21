@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ScrollView android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
-        <include android:id="@id/text_video_style_text_font" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/item_text_video_font_style" />
-        <include android:id="@id/text_video_style_text_color" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/item_text_video_font_style" />
-        <include android:id="@id/text_video_style_background" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/item_text_video_bg_color" />
-    </LinearLayout>
-</ScrollView>

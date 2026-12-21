@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <androidx.recyclerview.widget.RecyclerView android:id="@id/recyclerview" android:paddingLeft="@dimen/dp_12" android:paddingRight="@dimen/dp_12" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="@dimen/dp_85" android:layout_marginTop="@dimen/dp_20" android:paddingHorizontal="@dimen/dp_12" />
-    <include android:id="@id/empty_view" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/material_pick_empty" />
-</FrameLayout>

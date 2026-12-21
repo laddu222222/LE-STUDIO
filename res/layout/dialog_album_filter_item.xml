@@ -1,3 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_12" android:textColor="@color/album_filter_item" android:gravity="center" android:background="@drawable/bg_album_filter_item" android:paddingLeft="@dimen/dp_16" android:paddingRight="@dimen/dp_16" android:layout_width="wrap_content" android:layout_height="@dimen/dp_28" android:layout_marginTop="@dimen/dp_10" android:layout_marginRight="@dimen/dp_10"
-  xmlns:android="http://schemas.android.com/apk/res/android" />

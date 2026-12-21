@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center" android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <com.kwai.videoeditor.widget.SelectableIconTextView android:textSize="@dimen/sp_11" android:textColor="@color/editor_scale_text_color" android:gravity="center" android:id="@id/ratio_name_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/editor_scle_type_11" android:drawablePadding="@dimen/dp_5" app:text_icon_defaultColor="@color/white50" app:text_icon_selectedColor="@color/white" />
-</LinearLayout>

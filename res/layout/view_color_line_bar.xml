@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<merge android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <com.color.picker.colorline.ColorHsvLineView android:layout_gravity="center" android:id="@id/bg_view" android:layout_width="match_parent" android:layout_height="@dimen/dp_10" />
-    <androidx.cardview.widget.CardView android:layout_gravity="center" android:id="@id/view_line_parent" android:background="@color/white90" android:layout_width="@dimen/dp_14" android:layout_height="@dimen/dp_14" app:cardBackgroundColor="@color/white90" app:cardCornerRadius="@dimen/dp_20" app:cardElevation="0.0dp">
-        <androidx.cardview.widget.CardView android:layout_gravity="center" android:id="@id/view_line_pov" android:layout_width="@dimen/dp_10" android:layout_height="@dimen/dp_10" app:cardBackgroundColor="#fff" app:cardCornerRadius="@dimen/dp_9" app:cardElevation="0.0dp" />
-    </androidx.cardview.widget.CardView>
-</merge>

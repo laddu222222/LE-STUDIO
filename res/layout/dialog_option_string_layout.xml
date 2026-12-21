@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:background="@drawable/dialog_option_string_bg" android:layout_width="match_parent" android:layout_height="@dimen/dp_36" app:background_light="@drawable/dialog_option_string_bg_black" app:background_night="@drawable/dialog_option_string_bg"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white70" android:gravity="center" android:layout_gravity="center" android:id="@id/item_content_tv" android:layout_width="match_parent" android:layout_height="match_parent" app:textColor_light="@color/black70" app:textColor_night="@color/white70" />
-    <androidx.appcompat.widget.AppCompatImageView android:id="@id/iv_label" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" />
-</FrameLayout>

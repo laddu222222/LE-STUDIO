@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center" android:orientation="horizontal" android:background="@drawable/drawable_toast" android:paddingLeft="@dimen/dp_24" android:paddingTop="@dimen/dp_10" android:paddingRight="@dimen/dp_24" android:paddingBottom="@dimen/dp_10" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingHorizontal="@dimen/dp_24" android:paddingVertical="@dimen/dp_10"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <androidx.appcompat.widget.AppCompatImageView android:id="@id/iv_icon" android:visibility="gone" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginRight="@dimen/dp_8" app:srcCompat="@drawable/ky_common_edit_success" />
-    <TextView android:textSize="@dimen/sp_13" android:textColor="@color/color_313131" android:gravity="center" android:id="@id/custom_toast_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" />
-</LinearLayout>

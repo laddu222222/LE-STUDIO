@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:gravity="center_horizontal" android:layout_width="84.0dp" android:layout_height="84.0dp"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center" android:id="@id/record_animation_iv" android:visibility="visible" android:clickable="true" android:layout_width="@dimen/dp_84" android:layout_height="@dimen/dp_84" />
-    <FrameLayout android:layout_gravity="center" android:id="@id/record_re_fl" android:background="@drawable/bg_record_start_corner_34" android:layout_width="68.0dp" android:layout_height="68.0dp">
-        <ImageView android:layout_gravity="center" android:id="@id/count_down_init_iv" android:layout_width="28.0dp" android:layout_height="28.0dp" android:src="@drawable/ky_editor_toolbar_recorder" />
-        <TextView android:textSize="20.0sp" android:textStyle="bold" android:textColor="@color/color_white" android:gravity="center" android:layout_gravity="center" android:id="@id/count_down_tv" android:visibility="visible" android:clickable="true" android:layout_width="wrap_content" android:layout_height="wrap_content" />
-    </FrameLayout>
-</FrameLayout>

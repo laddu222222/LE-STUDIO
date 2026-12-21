@@ -1,3 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TextView android:textSize="14.0dp" android:textColor="@color/white" android:paddingLeft="8.0dp" android:paddingTop="12.0dp" android:paddingRight="8.0dp" android:paddingBottom="12.0dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="123" android:drawableLeft="@drawable/ic_select_box" android:drawablePadding="12.0dp" android:paddingHorizontal="8.0dp" android:paddingVertical="12.0dp"
-  xmlns:android="http://schemas.android.com/apk/res/android" />

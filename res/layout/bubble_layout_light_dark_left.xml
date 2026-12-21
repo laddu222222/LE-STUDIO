@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center" android:orientation="horizontal" android:paddingLeft="@dimen/bubble_padding" android:paddingTop="@dimen/bubble_padding" android:paddingRight="@dimen/bubble_padding" android:paddingBottom="@dimen/bubble_padding" android:layout_width="wrap_content" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <TextView android:textSize="@dimen/bubble_text_size" android:textColor="@color/widget_bubble_text_color" android:gravity="center" android:id="@id/text" android:background="@drawable/bubble_light_dark_background_color" android:paddingLeft="@dimen/bubble_text_padding_left_and_right" android:paddingTop="@dimen/bubble_text_padding_top_and_bottom" android:paddingRight="@dimen/bubble_text_padding_left_and_right" android:paddingBottom="@dimen/bubble_text_padding_top_and_bottom" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_weight="1.0" />
-    <View android:id="@id/arrow" android:background="@drawable/bubble_triangle_left" android:layout_width="7.5dp" android:layout_height="21.0dp" />
-</LinearLayout>

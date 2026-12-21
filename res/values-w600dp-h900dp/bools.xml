@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <bool name="common_is_large_screen">false</bool>
-    <bool name="common_is_xlarge_screen">true</bool>
-</resources>

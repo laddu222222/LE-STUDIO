@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:id="@id/text_to_video_tts_material_layout_root" android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <androidx.appcompat.widget.LinearLayoutCompat android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
-        <androidx.recyclerview.widget.RecyclerView android:id="@id/category_recyclerview" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:layout_centerVertical="true" android:layout_marginStart="@dimen/dp_4" />
-        <androidx.recyclerview.widget.RecyclerView android:id="@id/recyclerview" android:paddingLeft="12.0dp" android:paddingRight="12.0dp" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="@dimen/dp_85" />
-    </androidx.appcompat.widget.LinearLayoutCompat>
-    <include android:id="@id/empty_view" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/material_pick_empty" />
-</FrameLayout>

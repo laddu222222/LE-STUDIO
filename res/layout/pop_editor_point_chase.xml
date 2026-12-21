@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:orientation="vertical" android:id="@id/editor_point_chase_dialog" android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <include android:id="@id/header" layout="@layout/header_reset_tab_confirm_layout" />
-    <LinearLayout android:orientation="vertical" android:id="@id/pop_editor_point_chase" android:background="@color/edit_pop_window_top_background_color_new" android:layout_width="match_parent" android:layout_height="@dimen/dp_142">
-        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white40" android:gravity="center" android:layout_gravity="center_horizontal" android:id="@id/chase_desc_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_36" android:maxWidth="@dimen/dp_280" android:text="@string/point_chase_tips" />
-        <Button android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:layout_gravity="center_horizontal" android:id="@id/btn_point_chase" android:background="@drawable/confirm_drawable" android:layout_width="@dimen/dp_159" android:layout_height="@dimen/dp_44" android:layout_marginTop="@dimen/dp_16" android:text="@string/start_chase" android:textAllCaps="false" />
-    </LinearLayout>
-</LinearLayout>

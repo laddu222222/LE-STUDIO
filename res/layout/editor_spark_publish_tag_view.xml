@@ -1,3 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TextView android:id="@id/tag_name" android:text="@string/all_edit" android:drawablePadding="@dimen/dp_2" android:drawableStart="@drawable/ky_common_template_creator_edit" style="@style/style_spark_publish_selected_tag"
-  xmlns:android="http://schemas.android.com/apk/res/android" />

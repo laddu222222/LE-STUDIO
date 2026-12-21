@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<shape android:shape="oval"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <corners android:radius="@dimen/global_radius_full_round_300dp" />
-    <size android:height="@dimen/dialog_dimen_6dp" android:width="@dimen/dialog_dimen_6dp" />
-    <solid android:color="@color/widget_dialog_color_orange" />
-</shape>

@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_16"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <FrameLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_48">
-        <ImageView android:textColor="@color/white" android:layout_gravity="end|center" android:id="@id/clear_history" android:padding="@dimen/dp_5" android:layout_width="@dimen/dp_28" android:layout_height="@dimen/dp_28" android:src="@drawable/delete_btn" android:layout_marginEnd="@dimen/dp_16" />
-        <TextView android:textSize="@dimen/sp_13" android:textStyle="bold" android:textColor="@color/white" android:layout_gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/search_history" android:alpha="0.9" android:layout_marginStart="@dimen/dp_16" />
-    </FrameLayout>
-    <com.kwai.videoeditor.vega.search.view.FlexTextLayout android:id="@id/history_search_view" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_4" android:layout_marginStart="@dimen/dp_12" android:layout_marginEnd="@dimen/dp_13" />
-</LinearLayout>

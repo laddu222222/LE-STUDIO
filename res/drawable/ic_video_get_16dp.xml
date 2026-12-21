@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<layer-list
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:height="@dimen/dp_16" android:width="@dimen/dp_16">
-        <bitmap android:src="@drawable/ky_common_edit_video_sub" android:tint="@color/white" />
-    </item>
-</layer-list>

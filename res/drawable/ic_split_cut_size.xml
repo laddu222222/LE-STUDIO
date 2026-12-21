@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<layer-list
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:height="@dimen/dp_13" android:width="@dimen/dp_13" android:drawable="@drawable/ky_editor_toolbar_split" />
-</layer-list>

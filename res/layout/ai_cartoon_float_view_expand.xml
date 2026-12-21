@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:orientation="vertical" android:id="@id/root_view" android:background="@drawable/bg_ai_cartoon_folat_view_expand_black" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginLeft="@dimen/dp_7" android:layout_marginTop="@dimen/dp_7" android:layout_marginRight="@dimen/dp_7" android:layout_marginHorizontal="@dimen/dp_7"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <com.yxcorp.gifshow.image.KwaiImageView android:gravity="center" android:layout_gravity="center_horizontal" android:id="@id/title_image" android:layout_width="match_parent" android:layout_height="@dimen/dp_13" app:placeholderImage="@drawable/bg_ai_cartoon_float_view_title" />
-    <TextView android:textSize="@dimen/sp_10" android:textColor="#e6ffffff" android:gravity="center" android:layout_gravity="center_horizontal" android:id="@id/content1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_7" />
-    <ImageView android:layout_gravity="center_horizontal" android:id="@id/icon" android:visibility="gone" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:layout_marginTop="@dimen/dp_5" />
-    <TextView android:textSize="@dimen/sp_10" android:textColor="#66ffffff" android:gravity="center" android:layout_gravity="center_horizontal" android:id="@id/content2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_2" />
-</LinearLayout>

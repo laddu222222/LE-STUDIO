@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<shape android:shape="rectangle"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="@color/editor_subtitle_input_edittext_background" />
-    <corners android:radius="@dimen/dp_8" />
-</shape>

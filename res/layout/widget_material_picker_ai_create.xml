@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:layout_gravity="center" android:padding="@dimen/dimen_3dp" android:layout_width="@dimen/dp_74" android:layout_height="@dimen/dp_74" android:layout_margin="@dimen/dp_7"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <ImageView android:layout_width="@dimen/dp_74" android:layout_height="@dimen/dp_74" android:src="@drawable/ai_generate" />
-    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ky_common_vip_limit_h13" />
-</RelativeLayout>

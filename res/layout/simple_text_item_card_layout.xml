@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_40"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <View android:background="@color/ky_cs_common_text_white_3" android:layout_width="@dimen/dp_12_5" android:layout_height="@dimen/dp_0_5" />
-    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_12" android:textColor="@color/ky_cs_common_text_white_3" android:ellipsize="end" android:gravity="center" android:id="@id/item_card_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_5" android:layout_marginRight="@dimen/dp_5" android:maxLines="1" android:lines="1" android:singleLine="true" android:textIsSelectable="true" android:textAlignment="center" android:layout_marginHorizontal="@dimen/dp_5" />
-    <View android:background="@color/ky_cs_common_text_white_3" android:layout_width="@dimen/dp_12_5" android:layout_height="@dimen/dp_0_5" />
-</LinearLayout>

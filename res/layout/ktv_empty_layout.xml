@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:gravity="center" android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/error_page" android:layout_width="match_parent" android:layout_height="match_parent">
-        <ImageView android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ky_common_emptygraph_dataloss" />
-        <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white" android:gravity="center" android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_12" android:text="@string/accompaniment_load_failed" />
-        <TextView android:textSize="@dimen/sp_13" android:textStyle="bold" android:textColor="@color/color_white" android:gravity="center" android:layout_gravity="center_horizontal" android:id="@id/fetch_comment_retry_btn" android:background="@drawable/retry_btn_bg" android:paddingLeft="@dimen/dp_28" android:paddingRight="@dimen/dp_28" android:layout_width="wrap_content" android:layout_height="@dimen/dp_44" android:layout_marginTop="@dimen/dp_24" android:text="@string/all_retry" android:paddingHorizontal="@dimen/dp_28" />
-    </LinearLayout>
-</FrameLayout>

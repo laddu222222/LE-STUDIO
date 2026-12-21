@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<com.kwai.videoeditor.widget.guide.DrawableFrameLayout android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <android.widget.TextView android:textSize="13.0dp" android:textColor="@color/ky_cs_common_text_white_1" android:layout_gravity="right" android:id="@id/dismiss" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="50.0dp" android:layout_marginRight="16.0dp" android:text="@string/splash_skip_title" />
-</com.kwai.videoeditor.widget.guide.DrawableFrameLayout>

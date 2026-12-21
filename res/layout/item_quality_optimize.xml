@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:id="@id/fl_interpolation_item" android:clipChildren="false" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_72"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <FrameLayout android:layout_gravity="center_horizontal" android:clipChildren="false" android:layout_width="@dimen/dp_28" android:layout_height="@dimen/dp_28" android:layout_marginTop="@dimen/dp_18">
-        <androidx.appcompat.widget.AppCompatImageView android:id="@id/iv_item" android:layout_width="@dimen/dp_28" android:layout_height="@dimen/dp_28" />
-        <View android:layout_gravity="end|top" android:id="@id/v_tag" android:layout_width="@dimen/dp_18" android:layout_height="@dimen/dp_10" android:layout_marginTop="@dimen/dp_m_8" android:layout_marginRight="@dimen/dp_m_12" />
-    </FrameLayout>
-    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_10" android:textColor="@color/white90" android:layout_gravity="center|bottom" android:id="@id/tv_item" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_4" />
-</FrameLayout>

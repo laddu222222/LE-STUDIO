@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:id="@id/root_view" android:layout_width="@dimen/dp_80" android:layout_height="@dimen/dp_48"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white90" android:gravity="center" android:layout_gravity="center" android:id="@id/text_view" android:background="@drawable/bg_speaker_emotion" android:layout_width="@dimen/dp_72" android:layout_height="@dimen/dp_40" />
-    <View android:layout_gravity="center" android:id="@id/border_view" android:background="@drawable/border_speaker_emotion" android:visibility="invisible" android:layout_width="match_parent" android:layout_height="match_parent" />
-</FrameLayout>

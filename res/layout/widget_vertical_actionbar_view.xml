@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<merge android:gravity="center_vertical" android:background="@color/widget_actionbar_bg_color" android:layout_width="match_parent" android:layout_height="@dimen/widget_actionbar_height"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <com.kwai.library.widget.icon.KwaiIconView android:id="@id/widget_actionbar_back" android:background="@null" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/widget_vertical_back_icon" android:adjustViewBounds="true" app:icon_enable_pressed="true" />
-    <TextView android:textSize="@dimen/widget_actionbar_title_size" android:textStyle="bold" android:textColor="@color/widget_actionbar_title_color" android:ellipsize="end" android:id="@id/widget_actionbar_title" android:layout_width="0.0dp" android:layout_height="wrap_content" android:maxLines="1" android:layout_weight="1.0" android:textDirection="ltr" android:layout_marginStart="6.0dp" android:layout_marginEnd="16.0dp" android:layout_toEndOf="@id/widget_actionbar_back" />
-</merge>

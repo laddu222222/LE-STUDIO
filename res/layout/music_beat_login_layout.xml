@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:orientation="vertical" android:id="@id/login_fl" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white40" android:id="@id/login_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_16" android:text="@string/add_beat_music_first" android:layout_above="@id/login_btn" android:layout_centerHorizontal="true" />
-    <com.kwai.videoeditor.widget.DrawableButton android:textSize="@dimen/sp_15" android:textStyle="bold" android:textColor="@color/white" android:layout_gravity="center" android:id="@id/login_btn" android:background="@drawable/bg_auto_subtitle_start_btn" android:layout_width="224.0dp" android:layout_height="@dimen/dp_44" android:text="@string/go_select_music" android:layout_centerInParent="true" android:stateListAnimator="@null" android:textFontWeight="600" />
-</RelativeLayout>

@@ -1,3 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<com.kwai.videoeditor.widget.standard.colorpicker.ColorPicker android:id="@id/color_picker" android:paddingLeft="@dimen/dp_16" android:paddingRight="@dimen/dp_16" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="@dimen/dp_32" android:layout_marginLeft="@dimen/dp_m_12" android:layout_marginTop="@dimen/dp_8" android:layout_marginRight="@dimen/dp_m_12" android:layout_marginBottom="@dimen/dp_16" android:layout_marginHorizontal="@dimen/dp_m_12" android:paddingHorizontal="@dimen/dp_16" app:cpColorResource="@array/video_background_pure_colors"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" />

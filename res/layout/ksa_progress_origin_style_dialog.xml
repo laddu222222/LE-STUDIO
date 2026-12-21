@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center" android:orientation="vertical" android:paddingLeft="19.5dp" android:paddingTop="16.5dp" android:paddingRight="19.5dp" android:paddingBottom="15.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="@dimen/ksa_dimen_110dp" android:minHeight="@dimen/ksa_dimen_110dp"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <com.kwai.moved.ks_page.fragment.KsAlbumAttrAnimProgressBar android:id="@id/progress" android:visibility="visible" android:layout_width="40.0dp" android:layout_height="40.0dp" />
-    <TextView android:textSize="@dimen/ksa_text_size_14" android:gravity="center" android:id="@id/label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10.0dp" android:minWidth="90.0dp" android:text="@string/ksalbum_model_loading" android:singleLine="true" style="@style/Theme.Navigator.Title" />
-    <Button android:textSize="@dimen/ksa_text_size_12" android:textColor="@color/ksa_text_color_button12" android:id="@id/button" android:background="@drawable/ksa_background_progress_new_style_dialog_button" android:paddingLeft="10.0dp" android:paddingRight="10.0dp" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="22.0dp" android:layout_marginTop="12.0dp" android:minWidth="60.0dp" />
-</LinearLayout>

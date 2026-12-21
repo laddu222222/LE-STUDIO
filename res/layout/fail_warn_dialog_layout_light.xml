@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:background="@drawable/pop_dialog_round_bg_light" android:clipChildren="true" android:clipToPadding="true" android:layout_width="@dimen/dp_280" android:layout_height="wrap_content" android:minHeight="@dimen/dp_121"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <ImageView android:id="@id/icon" android:layout_width="@dimen/dp_60" android:layout_height="@dimen/dp_60" android:layout_marginTop="@dimen/dp_26" android:src="@drawable/ic_fail" />
-    <TextView android:textSize="@dimen/sp_15" android:textStyle="bold" android:textColor="@color/black90" android:gravity="center" android:id="@id/title" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_32" android:layout_marginTop="@dimen/dp_16" android:layout_marginRight="@dimen/dp_32" android:layout_marginHorizontal="@dimen/dp_32" />
-    <TextView android:textSize="@dimen/sp_13" android:textColor="@color/black40" android:gravity="center" android:id="@id/content" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_32" android:layout_marginTop="@dimen/dp_8" android:layout_marginRight="@dimen/dp_32" android:layout_marginHorizontal="@dimen/dp_32" />
-    <View android:background="@color/black06" android:layout_width="match_parent" android:layout_height="@dimen/dp_1" android:layout_marginTop="@dimen/dp_25" />
-    <TextView android:textSize="@dimen/sp_15" android:textColor="@color/black90" android:gravity="center" android:id="@id/tv_right_btn" android:focusable="true" android:clickable="true" android:layout_width="match_parent" android:layout_height="@dimen/dp_48" android:text="@string/main_delete_confirm" />
-</LinearLayout>

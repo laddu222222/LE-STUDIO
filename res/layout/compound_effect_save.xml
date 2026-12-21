@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:orientation="vertical" android:id="@id/save_btn" android:background="@drawable/radius_8_color_2f2f2f" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_76"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center" android:id="@id/save_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_16" android:src="@drawable/ky_editor_common_save_local" />
-    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/dimen_10dp" android:textColor="@color/white90" android:gravity="center" android:id="@id/save_tv" android:layout_width="@dimen/dimen_56dp" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_5" android:text="@string/str_save_formula" android:includeFontPadding="false" />
-</LinearLayout>

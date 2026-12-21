@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<com.kwai.videoeditor.vega.similar.ui.SimilarTypeTemplateContainerView android:id="@id/similar_template_container_view" android:background="@color/black" android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:fresco="http://schemas.android.com/apk/res-auto">
-    <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/header_background" android:layout_width="match_parent" android:layout_height="@dimen/dp_250" fresco:actualImageScaleType="centerCrop" />
-    <include layout="@layout/similar_template_content_view" />
-</com.kwai.videoeditor.vega.similar.ui.SimilarTypeTemplateContainerView>

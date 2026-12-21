@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <ImageView android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ky_common_emptygraph_search" />
-    <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white40" android:gravity="center" android:id="@id/music_search_none" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12.0dp" android:text="@string/recommend_local_import" android:lineSpacingExtra="18.0dp" />
-    <TextView android:textSize="13.0sp" android:textStyle="bold" android:textColor="@color/white90" android:gravity="center" android:id="@id/go_to_import_music" android:background="@drawable/backgroud_music_search_empty_btn" android:layout_width="158.0dp" android:layout_height="44.0dp" android:layout_marginTop="24.0dp" android:layout_marginBottom="@dimen/dp_28" android:text="@string/go_to_import_music" android:lineSpacingExtra="16.0dp" />
-</LinearLayout>

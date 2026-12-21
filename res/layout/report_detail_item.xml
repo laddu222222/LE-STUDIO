@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="@dimen/dp_58"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <View android:background="@color/white10" android:layout_width="match_parent" android:layout_height="@dimen/dp_0_5" />
-    <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:gravity="center" android:id="@id/report_detail_name" android:layout_width="match_parent" android:layout_height="match_parent" />
-</LinearLayout>

@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:orientation="vertical" android:id="@id/generate_bottom_layout" android:background="@color/edit_pop_window_top_background_color_new" android:paddingTop="@dimen/dp_10" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_alignParentBottom="true" android:layout_centerHorizontal="true"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <CheckedTextView android:textSize="@dimen/sp_13" android:textColor="@color/white90" android:gravity="center" android:id="@id/apply_all_ctv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_16" android:text="@string/apply_all_audio" android:drawableLeft="@drawable/text_apply_all_check_selector" android:drawablePadding="@dimen/dp_8" />
-    <com.kwai.videoeditor.widget.DrawableButton android:textSize="@dimen/sp_15" android:textColor="@color/white" android:layout_gravity="center" android:id="@id/generate_vhuman_btn" android:background="@drawable/bg_auto_subtitle_start_btn" android:layout_width="224.0dp" android:layout_height="@dimen/dp_44" android:layout_marginTop="@dimen/dp_12" android:layout_marginBottom="@dimen/dp_20" android:text="@string/generate_vhuman" android:stateListAnimator="@null" />
-</LinearLayout>

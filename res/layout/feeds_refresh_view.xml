@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<com.kwai.lego.view.RefreshView android:layout_width="match_parent" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="@dimen/dp_14">
-        <com.airbnb.lottie.LottieAnimationView android:layout_gravity="center_horizontal" android:id="@id/loading_animation" android:layout_width="@dimen/lottie_loading_width" android:layout_height="@dimen/lottie_loading_height" app:lottie_fileName="lottie/loading/loading.json" app:lottie_loop="true" />
-        <com.airbnb.lottie.LottieAnimationView android:layout_gravity="center_horizontal" android:id="@id/refresh_success" android:visibility="gone" android:layout_width="@dimen/lottie_loading_width" android:layout_height="@dimen/lottie_loading_height" app:lottie_fileName="lottie/loading/loading.json" app:lottie_loop="true" />
-        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white50" android:layout_gravity="center_horizontal" android:id="@id/refresh_text" android:paddingBottom="@dimen/dp_12" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_26" app:textColor_light="@color/black50" app:textColor_night="@color/white50" />
-    </FrameLayout>
-</com.kwai.lego.view.RefreshView>

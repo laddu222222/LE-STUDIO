@@ -1,3 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TextView android:textSize="13.0sp" android:textColor="@color/white" android:id="@id/tag_name" android:background="@drawable/main_create_bg_white04_radius_6" android:paddingLeft="14.0dp" android:paddingTop="9.0dp" android:paddingRight="14.0dp" android:paddingBottom="9.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="@dimen/dimen_12dp" android:layout_marginBottom="@dimen/dimen_12dp" android:paddingHorizontal="14.0dp" android:paddingVertical="9.0dp"
-  xmlns:android="http://schemas.android.com/apk/res/android" />

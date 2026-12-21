@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/iv_cover" android:background="@drawable/bg_input_edittext_shape_radius_6" android:layout_width="@dimen/dimen_56dp" android:layout_height="@dimen/dimen_56dp" android:scaleType="centerCrop" android:clipToOutline="true" app:roundedCornerRadius="@dimen/dp_6" />
-    <ImageView android:id="@id/picture_live_icon" android:visibility="gone" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:layout_marginRight="@dimen/dp_2" android:layout_marginBottom="@dimen/dp_2" android:src="@drawable/ky_common_album_live" android:layout_alignRight="@id/iv_cover" android:layout_alignBottom="@id/iv_cover" />
-    <ImageView android:id="@id/picture_image_icon" android:visibility="gone" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:layout_marginRight="@dimen/dp_2" android:layout_marginBottom="@dimen/dp_2" android:src="@drawable/ky_common_album_photo_h12" android:layout_alignRight="@id/iv_cover" android:layout_alignBottom="@id/iv_cover" />
-</RelativeLayout>

@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="@dimen/dp_56"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white90" android:id="@id/audio_ref_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/music_keypoint" android:layout_centerVertical="true" android:layout_marginStart="@dimen/dp_18" />
-    <View android:id="@id/audio_ref_container" android:background="@null" android:focusable="false" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0" app:padding_end="@dimen/dp_20" app:padding_start="@dimen/dp_20" />
-    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
-        <com.kwai.videoeditor.speedKeypoint.view.CustomSpinner android:textSize="@dimen/sp_12" android:textColor="@color/ky_cs_common_text_white_3" android:ellipsize="end" android:gravity="right|center" android:id="@id/audio_ref_customSpinner" android:paddingLeft="@dimen/dp_4" android:paddingRight="@dimen/dp_5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxWidth="@dimen/dp_140" android:text="@string/video_orgsound_text" android:maxLines="1" android:drawableRight="@drawable/ky_common_edit_dropdown_10" android:drawablePadding="@dimen/dp_4" android:layout_alignParentRight="true" android:layout_centerVertical="true" android:layout_marginEnd="@dimen/dp_18" android:layout_alignParentEnd="true" />
-    </LinearLayout>
-</LinearLayout>

@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:id="@id/editor_filter_dialog" android:layout_width="match_parent" android:layout_height="@dimen/dp_44"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <androidx.appcompat.widget.AppCompatImageView android:id="@id/search_bar_mini" android:visibility="gone" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginLeft="@dimen/dp_16" android:src="@drawable/ky_common_edit_search_1" android:layout_centerVertical="true" />
-    <ImageView android:id="@id/iv_reset_btn" android:visibility="gone" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/co_label_no2" android:scaleType="fitXY" android:layout_centerVertical="true" android:contentDescription="@null" android:layout_marginStart="@dimen/dp_19_5" android:layout_toEndOf="@id/search_bar_mini" />
-    <androidx.recyclerview.widget.RecyclerView android:id="@id/category" android:fadingEdgeLength="40.0dp" android:layout_width="match_parent" android:layout_height="@dimen/dp_26" android:layout_centerVertical="true" android:requiresFadingEdge="horizontal" android:layout_marginStart="@dimen/dp_4" android:layout_toEndOf="@id/iv_reset_btn" />
-</RelativeLayout>

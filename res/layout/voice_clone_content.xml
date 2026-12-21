@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:id="@id/content_rl" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_44"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <androidx.recyclerview.widget.RecyclerView android:id="@id/content_rv" android:clipChildren="false" android:clipToPadding="true" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_6" android:layout_marginBottom="@dimen/dp_12" android:layout_above="@id/to_generate_tts" />
-    <View android:id="@id/mask_layout" android:background="@drawable/export_setting_gradient" android:layout_width="match_parent" android:layout_height="@dimen/dp_28" android:layout_alignBottom="@id/content_rv" />
-    <com.kwai.videoeditor.widget.DrawableButton android:textSize="@dimen/dp_15" android:textColor="@color/white" android:layout_gravity="center|bottom" android:id="@id/to_generate_tts" android:background="@drawable/push_switch_dialog_btn_bg" android:layout_width="@dimen/dp_224" android:layout_height="@dimen/dp_44" android:layout_marginBottom="@dimen/dimen_16dp" android:text="@string/to_generate_tts" android:layout_alignParentBottom="true" android:layout_centerHorizontal="true" android:fontFamily="sans-serif-medium" android:stateListAnimator="@null" />
-</RelativeLayout>

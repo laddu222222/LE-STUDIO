@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <include layout="@layout/guide_comment_layout" />
-    <include android:visibility="gone" layout="@layout/guide_comment_app_market_layout" />
-    <include android:visibility="gone" layout="@layout/guide_comment_go_to_feed_back_layout" />
-</RelativeLayout>

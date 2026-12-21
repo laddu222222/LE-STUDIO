@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="@dimen/dp_48"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <TextView android:textSize="@dimen/sp_13" android:textColor="@drawable/sort_item_color" android:id="@id/text" android:layout_width="0.0dp" android:layout_height="wrap_content" android:maxLines="1" android:layout_weight="1.0" android:layout_marginStart="@dimen/dp_20" app:textColor_light="@drawable/sort_item_color_black" app:textColor_night="@drawable/sort_item_color" />
-    <ImageView android:id="@id/selected_icon" android:visibility="invisible" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginTop="@dimen/dp_14" android:layout_marginBottom="@dimen/dp_14" android:src="@drawable/icon_filter_sort_list_selected" android:contentDescription="@null" android:layout_marginStart="@dimen/dp_8" android:layout_marginEnd="@dimen/dp_20" android:layout_marginVertical="@dimen/dp_14" app:src_light="@drawable/ky_template_search_result_sort_selected_light" app:src_night="@drawable/icon_filter_sort_list_selected" />
-</LinearLayout>

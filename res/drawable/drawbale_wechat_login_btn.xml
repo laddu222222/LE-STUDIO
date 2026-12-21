@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<shape android:shape="rectangle"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <corners android:radius="@dimen/dp_25" />
-    <gradient android:startColor="#ff51c247" android:endColor="#ff51c247" android:angle="135.0" android:type="linear" android:centerColor="#ff51c247" />
-</shape>

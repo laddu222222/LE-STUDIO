@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:background="@drawable/dialog_fragment_background_shape" android:layout_width="@dimen/dp_270" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <TextView android:textSize="@dimen/dp_13" android:textColor="@color/color_white_50" android:gravity="center_horizontal" android:id="@id/desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_28" android:text="@string/transcode_error_tips" android:singleLine="false" />
-    <View android:id="@id/view" android:background="@color/color_white_10" android:layout_width="match_parent" android:layout_height="@dimen/dp_1" android:layout_marginTop="@dimen/dp_28" />
-    <TextView android:textSize="@dimen/dp_15" android:textColor="@color/white" android:gravity="center" android:id="@id/i_know_btn" android:paddingTop="@dimen/dp_18" android:paddingBottom="@dimen/dp_18" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/dialog_positive_content" />
-</LinearLayout>

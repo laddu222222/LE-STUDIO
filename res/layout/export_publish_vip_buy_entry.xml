@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:background="@drawable/drawable_buy_vip" android:paddingLeft="@dimen/dp_9" android:paddingRight="@dimen/dp_11" android:layout_width="wrap_content" android:layout_height="@dimen/dp_28" android:keepScreenOn="true"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/icon_vip" android:background="@drawable/ky_common_vip_diamond_gold_20" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_centerVertical="true" />
-    <TextView android:textSize="@dimen/dp_12" android:textStyle="bold" android:textColor="@color/ky_cs_common_text_white_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/buy_vip" android:layout_toRightOf="@id/icon_vip" android:layout_centerVertical="true" />
-</RelativeLayout>

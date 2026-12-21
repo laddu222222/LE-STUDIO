@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center" android:layout_gravity="center_vertical" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <TextView android:textSize="@dimen/sp_11" android:textColor="@color/color_white" android:gravity="center" android:id="@id/cover_text_size" android:background="@drawable/bg_text_video_cover_text_size" android:paddingLeft="@dimen/dp_13" android:paddingTop="@dimen/dp_5" android:paddingRight="@dimen/dp_13" android:paddingBottom="@dimen/dp_5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/flutter_text_font_size_big" android:layout_marginEnd="@dimen/dp_15" android:paddingHorizontal="@dimen/dp_13" android:paddingVertical="@dimen/dp_5" />
-    <View android:background="#ff5b5b5b" android:layout_width="@dimen/dp_1" android:layout_height="match_parent" android:layout_marginEnd="@dimen/dp_15" />
-</LinearLayout>

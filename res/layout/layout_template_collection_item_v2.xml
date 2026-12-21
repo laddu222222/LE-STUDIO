@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:orientation="horizontal" android:background="@drawable/template_collection_item_v2_bg" android:layout_width="wrap_content" android:layout_height="@dimen/dp_33" app:background_light="@drawable/radius_8_black_08" app:background_night="@drawable/template_collection_item_v2_bg"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white90" android:ellipsize="end" android:gravity="start" android:layout_gravity="center_vertical" android:id="@id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:lines="1" android:layout_marginStart="@dimen/dp_10" android:layout_marginEnd="@dimen/dp_10" app:textColor_light="@color/black90" app:textColor_night="@color/white90" />
-</LinearLayout>

@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:layout_gravity="center" android:orientation="horizontal" android:id="@id/ll_character_name" android:background="@drawable/selector_bg_round_character_edit" android:paddingLeft="@dimen/dp_6" android:paddingRight="@dimen/dp_6" android:layout_width="wrap_content" android:layout_height="@dimen/dp_32" android:layout_marginLeft="@dimen/dp_4" android:layout_marginRight="@dimen/dp_4" android:layout_marginHorizontal="@dimen/dp_4" android:paddingHorizontal="@dimen/dp_6"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <com.kwai.videoeditor.widget.color.ColorPointView android:layout_gravity="center" android:id="@id/color_point" android:layout_width="@dimen/dp_6" android:layout_height="@dimen/dp_6" android:layout_marginStart="@dimen/dp_3" />
-    <TextView android:textSize="@dimen/sp_14" android:textColor="@color/white70" android:gravity="center" android:id="@id/tv_character_name" android:layout_width="wrap_content" android:layout_height="match_parent" android:minWidth="@dimen/dp_15" android:text="@string/character_name_1" android:layout_marginStart="@dimen/dp_4" android:layout_marginEnd="@dimen/dp_4" android:lineHeight="@dimen/sp_20" />
-</LinearLayout>

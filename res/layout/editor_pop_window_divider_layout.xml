@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_0_5"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <View android:background="@color/edit_pop_window_divide_line_color" android:layout_width="match_parent" android:layout_height="@dimen/editor_pop_window_divide_line_height" />
-</FrameLayout>

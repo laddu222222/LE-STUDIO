@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/ai_pending_error_container" android:background="@color/black_1c1c1c" android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_13" android:textColor="@color/white40" android:gravity="center" android:id="@id/error_tips_text" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_18" android:text="@string/network_error_retry" />
-    <com.kwai.videoeditor.widget.RoundTextView android:textSize="@dimen/sp_13" android:textColor="@color/white90" android:id="@id/retry_btn" android:paddingLeft="@dimen/dp_26" android:paddingTop="@dimen/dp_14" android:paddingRight="@dimen/dp_26" android:paddingBottom="@dimen/dp_14" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_24" android:text="@string/all_retry" android:paddingHorizontal="@dimen/dp_26" android:paddingVertical="@dimen/dp_14" app:rtv_backgroundColor="@color/white08" app:rtv_cornerRadius="@dimen/dp_28" />
-</LinearLayout>

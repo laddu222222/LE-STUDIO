@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_56"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <androidx.cardview.widget.CardView android:id="@id/z_order_thumb_card" android:layout_width="@dimen/dp_28" android:layout_height="@dimen/dp_28" android:layout_centerVertical="true" android:layout_marginStart="@dimen/dp_20" android:layout_alignParentStart="true" app:cardCornerRadius="@dimen/dp_4">
-        <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/z_order_thumb" android:background="@drawable/zorder_icon_bg" android:layout_width="@dimen/dp_28" android:layout_height="@dimen/dp_28" android:scaleType="fitCenter" app:actualImageScaleType="fitCenter" />
-    </androidx.cardview.widget.CardView>
-    <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white90" android:ellipsize="end" android:id="@id/z_order_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true" android:layout_centerVertical="true" android:layout_marginStart="@dimen/dp_12" android:layout_marginEnd="@dimen/dp_60" android:layout_toEndOf="@id/z_order_thumb_card" />
-    <ImageView android:id="@id/z_order_drag" android:padding="@dimen/dimen_10dp" android:layout_width="@dimen/dp_44" android:layout_height="@dimen/dp_44" android:src="@drawable/icon_zorder_drag" android:layout_centerVertical="true" android:layout_marginEnd="@dimen/dimen_10dp" android:layout_alignParentEnd="true" />
-</RelativeLayout>

@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <TextView android:textSize="14.0dp" android:textColor="@color/ky_cs_common_text_black_4" android:layout_gravity="center" android:id="@id/desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/ttv_edit_text_v1_hint" />
-    <com.kwai.videoeditor.widget.GradientTextView android:textSize="12.0dp" android:textColor="@color/ky_cs_common_text_black_1" android:gravity="center" android:id="@id/btn" android:background="@drawable/bg_ai_generate_hint_light" android:paddingLeft="8.0dp" android:paddingRight="8.0dp" android:layout_width="wrap_content" android:layout_height="28.0dp" android:layout_marginLeft="4.0dp" android:text="@string/ai_generate_text" android:drawableLeft="@drawable/ai_generate_hint_icon_light" android:drawablePadding="2.0dp" android:paddingHorizontal="8.0dp" app:endColor="@color/ky_cs_common_text_black_1" app:startColor="@color/ky_cs_common_text_black_1" />
-</LinearLayout>

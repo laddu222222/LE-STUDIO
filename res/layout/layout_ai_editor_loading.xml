@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/ai_pending_loading_container" android:background="@color/black_1c1c1c" android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center" android:id="@id/progress_image" android:layout_width="@dimen/dp_280" android:layout_height="@dimen/dp_148" android:layout_marginLeft="@dimen/dp_33" android:layout_marginTop="@dimen/dp_20" android:layout_marginRight="@dimen/dp_33" android:layout_marginBottom="@dimen/dp_20" android:layout_marginHorizontal="@dimen/dp_33" android:layout_marginVertical="@dimen/dp_20" app:actualImageScaleType="centerCrop" />
-    <com.kwai.videoeditor.widget.HorizontalGradientTextView android:textSize="@dimen/sp_20" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/editing_in_progress" app:hgtv_endColor="#88a0ff" app:hgtv_startColor="#87f1f1" />
-    <com.kwai.videoeditor.widget.CycleTitleSwitcher android:id="@id/ai_cut_tip_text" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" />
-    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_13" android:textColor="@color/white50" android:id="@id/tv_duration_tips" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_24" android:text="@string/estimated_2_min_left" />
-</LinearLayout>

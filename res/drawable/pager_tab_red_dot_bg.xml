@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<shape
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <corners android:radius="@dimen/global_radius_full_round_300dp" />
-    <solid android:color="@color/kwai_widget_tab_red_dot" />
-</shape>

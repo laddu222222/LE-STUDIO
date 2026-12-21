@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:orientation="vertical" android:id="@id/image_tab_root" android:background="@drawable/new_text_item_selector" android:layout_width="wrap_content" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <com.yxcorp.gifshow.image.KwaiImageView android:layout_gravity="center" android:id="@id/tab_icon" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginTop="@dimen/dp_4" app:actualImageScaleType="centerCrop" app:failureImage="@drawable/sticker_error" app:roundedCornerRadius="@dimen/dp_3" />
-    <View android:layout_gravity="center_horizontal" android:id="@id/dot" android:background="@drawable/dot_white" android:visibility="invisible" android:layout_width="@dimen/dp_2" android:layout_height="@dimen/dp_2" android:layout_marginTop="@dimen/dp_2" />
-</LinearLayout>

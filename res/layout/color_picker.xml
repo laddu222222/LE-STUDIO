@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <TextView android:textSize="13.0dp" android:textColor="@color/white" android:id="@id/color_picker_tips" android:paddingBottom="@dimen/color_picker_title_padding_bottom" android:layout_width="82.0dp" android:layout_height="@dimen/color_picker_title_height" android:text="@string/all_drag_to_select_color" android:textAlignment="center" />
-    <com.kwai.videoeditor.widget.ColorPickerCircleView android:id="@id/color_picker_circle" android:layout_width="@dimen/color_picker_circle_diameter" android:layout_height="@dimen/color_picker_circle_diameter" />
-</LinearLayout>

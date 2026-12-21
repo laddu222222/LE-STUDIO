@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:background="@drawable/pop_dialog_round_bg" android:layout_width="@dimen/dp_270" android:layout_height="@dimen/dp_190"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <ImageView android:id="@id/iv_close" android:layout_width="@dimen/dp_30" android:layout_height="@dimen/dp_30" android:layout_marginTop="@dimen/dp_8" android:src="@drawable/btn_close_gery_normal" android:layout_alignParentTop="true" android:layout_marginEnd="@dimen/dp_8" android:layout_alignParentEnd="true" />
-    <ImageView android:id="@id/tip_icon" android:layout_width="@dimen/dp_65" android:layout_height="@dimen/dp_65" android:layout_marginTop="@dimen/dp_22" android:layout_centerHorizontal="true" />
-    <TextView android:textSize="@dimen/sp_15" android:textColor="@color/color_white_50" android:id="@id/tv_content" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_100" android:singleLine="true" android:layout_centerHorizontal="true" />
-    <View android:background="@color/color_white_10" android:layout_width="match_parent" android:layout_height="@dimen/dp_0_5" android:layout_marginTop="138.5dp" />
-    <TextView android:textSize="@dimen/sp_17" android:textColor="@color/color_white_90" android:gravity="center" android:id="@id/tv_confirm" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="13.5dp" android:singleLine="true" android:layout_alignParentBottom="true" android:layout_centerHorizontal="true" />
-</RelativeLayout>

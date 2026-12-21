@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center_vertical" android:background="@drawable/widget_vertical_view_search_bg" android:layout_width="0.0dp" android:layout_height="@dimen/widget_actionbar_search_edit_height" android:layout_weight="1.0" android:paddingStart="12.0dp" android:paddingEnd="12.0dp"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <ImageView android:id="@id/widget_actionbar_search_edit_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/widget_vertical_search_edit_icon" android:adjustViewBounds="true" />
-    <TextView android:textSize="14.0sp" android:textColor="@color/widget_actionbar_title_color" android:ellipsize="end" android:id="@id/widget_actionbar_search_edit_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:layout_marginStart="4.0dp" />
-</LinearLayout>

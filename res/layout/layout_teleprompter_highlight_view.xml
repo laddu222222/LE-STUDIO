@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <com.kwai.videoeditor.widget.teleprompter.internal.TeleprompterTextView android:textSize="@dimen/sp_17" android:textColor="@color/white40" android:id="@id/text_view" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_8" android:layout_marginRight="@dimen/dp_8" android:lineSpacingExtra="3.0sp" android:layout_marginHorizontal="@dimen/dp_8" />
-</FrameLayout>

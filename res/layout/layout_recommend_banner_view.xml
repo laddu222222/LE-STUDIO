@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<com.kwai.videoeditor.homepage.presenter.newhomepage.RecommendBannerView android:orientation="vertical" android:id="@id/recommend_banner_view" android:layout_width="match_parent" android:layout_height="wrap_content" app:bannerStyle="2"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <androidx.cardview.widget.CardView android:layout_width="match_parent" android:layout_height="wrap_content" app:cardBackgroundColor="@color/transparent" app:cardElevation="@dimen/dp_0">
-        <com.kwai.videoeditor.vega.banner.KwaiBanner android:id="@id/kwai_banners" android:layout_width="match_parent" android:layout_height="wrap_content" app:isShowMore="false" />
-    </androidx.cardview.widget.CardView>
-</com.kwai.videoeditor.homepage.presenter.newhomepage.RecommendBannerView>

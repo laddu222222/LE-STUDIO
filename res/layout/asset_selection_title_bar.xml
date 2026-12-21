@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:paddingStart="@dimen/dp_16" android:paddingEnd="@dimen/dp_16"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <ImageView android:id="@id/iv_left_finish" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" android:src="@drawable/nav_btn_back_normal_new" android:layout_centerVertical="true" android:layout_alignParentStart="true" />
-    <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:id="@id/tv_title_name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/spark_choose_replaceable_videos" android:layout_centerInParent="true" />
-    <TextView android:textSize="@dimen/sp_12" android:textStyle="bold" android:textColor="#ffffffff" android:gravity="center" android:id="@id/tv_next_step" android:background="@drawable/bg_title_bar_next" android:paddingTop="@dimen/dp_6" android:paddingBottom="@dimen/dp_6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/editor_publish" android:layout_centerVertical="true" android:paddingStart="@dimen/dp_16" android:paddingEnd="@dimen/dp_16" android:layout_alignParentEnd="true" />
-</RelativeLayout>

@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center" android:orientation="vertical" android:background="@color/black0B" android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <ImageView android:layout_gravity="center_horizontal" android:id="@id/error_image" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_6" android:src="@drawable/ky_common_emptygraph_dataloss" />
-    <TextView android:textSize="@dimen/sp_16" android:textColor="@color/white70" android:id="@id/error_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_6" android:text="@string/page_content_disappear" />
-    <TextView android:textSize="@dimen/sp_14" android:textColor="@color/white50" android:id="@id/error_hint" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_14" android:text="@string/please_refresh" />
-    <TextView android:textSize="@dimen/sp_15" android:textColor="#ffffff" android:gravity="center" android:id="@id/refresh_button" android:background="@drawable/main_error_page_button_bg" android:layout_width="@dimen/dp_104" android:layout_height="@dimen/dp_40" android:layout_marginTop="@dimen/dp_26" android:text="@string/click_refresh" />
-</LinearLayout>

@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:orientation="vertical" android:background="@color/edit_menu_background" android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <FrameLayout android:id="@id/content_container" android:paddingTop="@dimen/dp_22" android:layout_width="match_parent" android:layout_height="match_parent" />
-</LinearLayout>

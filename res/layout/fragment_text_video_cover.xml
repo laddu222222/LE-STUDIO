@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout android:layout_gravity="center" android:id="@id/text_video_cover_scroll_view" android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <include android:id="@id/text_video_cover_font" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/item_text_video_font_style" />
-    <include android:id="@id/text_video_cover_size_and_color" android:layout_width="match_parent" android:layout_height="wrap_content" app:layout_constraintTop_toBottomOf="@id/text_video_cover_font" layout="@layout/item_text_video_font_style" />
-    <TextView android:textSize="@dimen/sp_15" android:textColor="@color/color_white_66" android:gravity="center" android:id="@id/text_video_cover_tip" android:background="@color/black" android:clickable="true" android:layout_width="match_parent" android:layout_height="match_parent" android:text="@string/flutter_text_cover_tab_tips" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintTop_toTopOf="parent" />
-</androidx.constraintlayout.widget.ConstraintLayout>

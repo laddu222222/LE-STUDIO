@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_24"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_14" android:textStyle="bold" android:textColor="@color/ky_cs_common_text_white_1" android:id="@id/tv_title" android:layout_width="match_parent" android:layout_height="@dimen/dp_16" android:layout_marginBottom="@dimen/dp_6" android:text="@string/layout_style" />
-    <androidx.recyclerview.widget.RecyclerView android:id="@id/rv_options" android:layout_width="match_parent" android:layout_height="wrap_content" android:overScrollMode="never" />
-</LinearLayout>

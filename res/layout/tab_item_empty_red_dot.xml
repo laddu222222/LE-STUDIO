@@ -1,3 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TextView android:textSize="8.0sp" android:gravity="center" android:id="@id/tv_empty_red_dot" android:background="@drawable/bg_oval_red_dot" android:layout_width="5.0dp" android:layout_height="5.0dp" android:text=""
-  xmlns:android="http://schemas.android.com/apk/res/android" />

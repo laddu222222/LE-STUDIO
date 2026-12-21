@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <LinearLayout android:gravity="center" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="@dimen/dp_105">
-        <androidx.appcompat.widget.AppCompatImageView android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_62" app:srcCompat="@drawable/ky_editor_ky_editor_copywriting_packup_left" />
-        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/sp_11" android:textColor="@color/ky_cs_common_text_white_3" android:gravity="center_vertical" android:id="@id/item_card_title" android:background="@drawable/rect_top_bottom_border_bg" android:layout_width="wrap_content" android:layout_height="@dimen/dp_62" android:layout_weight="1.0" android:textIsSelectable="true" android:textFontWeight="400" />
-        <View android:background="@drawable/ky_editor_ky_editor_copywriting_packup_right" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_62" android:layout_marginRight="@dimen/dp_30" />
-    </LinearLayout>
-</FrameLayout>

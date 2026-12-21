@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_46"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <com.kwai.emotion.widget.text.KEmojiTextView android:textSize="@dimen/sp_20" android:textColor="@color/black" android:gravity="center" android:id="@id/item_emotion" android:layout_width="@dimen/dp_36" android:layout_height="@dimen/dp_36" app:collapseShow="false" app:collapseText="@string/fold" app:expandText="@string/push" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintLeft_toLeftOf="parent" app:layout_constraintRight_toRightOf="parent" app:layout_constraintTop_toTopOf="parent" />
-</androidx.constraintlayout.widget.ConstraintLayout>

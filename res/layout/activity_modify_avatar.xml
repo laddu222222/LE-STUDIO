@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:background="@color/black" android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <com.kwai.videoeditor.widget.SquareRelativeLayout android:layout_gravity="center" android:layout_width="match_parent" android:layout_height="@dimen/dp_200">
-        <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/avatar" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="@dimen/dp_30" app:failureImage="@drawable/ic_login_avatar_placeholder" app:failureImageScaleType="centerCrop" app:roundAsCircle="true" />
-    </com.kwai.videoeditor.widget.SquareRelativeLayout>
-    <ImageView android:id="@id/back" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="@dimen/dp_20" android:src="@drawable/topic_page_new_navback_black" />
-    <Button android:textSize="@dimen/sp_15" android:textColor="@color/white" android:layout_gravity="center|bottom" android:id="@id/modify_btn" android:background="@drawable/avatar_modify_btn_bg" android:layout_width="wrap_content" android:layout_height="@dimen/dp_40" android:layout_marginBottom="@dimen/dp_60" android:minWidth="@dimen/dp_125" android:text="@string/change_icon" />
-</FrameLayout>

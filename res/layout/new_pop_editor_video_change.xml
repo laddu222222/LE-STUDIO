@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:gravity="bottom" android:id="@id/track_audio_root_layout" android:layout_width="match_parent" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <include android:id="@id/audio_layout" layout="@layout/pop_editor_audio" />
-    <include android:id="@id/audio_change_layout" android:visibility="gone" layout="@layout/pop_editor_audio_change" />
-</FrameLayout>

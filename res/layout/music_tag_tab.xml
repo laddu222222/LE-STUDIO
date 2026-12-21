@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:clipChildren="false" android:layout_width="wrap_content" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <androidx.cardview.widget.CardView android:layout_gravity="center_vertical" android:id="@id/tag_card_view" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="@dimen/dimen_6dp" app:cardBackgroundColor="#33656565" app:cardCornerRadius="@dimen/dp_90" app:cardElevation="0.0dp">
-        <TextView android:textSize="@dimen/sp_10" android:textColor="#9d9d9d" android:ellipsize="end" android:gravity="center" android:layout_gravity="center_vertical" android:id="@id/tag_text_view" android:paddingLeft="10.0dp" android:paddingTop="6.0dp" android:paddingRight="10.0dp" android:paddingBottom="6.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:singleLine="true" android:includeFontPadding="false" android:paddingHorizontal="10.0dp" android:paddingVertical="6.0dp" />
-        <ImageView android:layout_gravity="right" android:id="@id/red_dot" android:visibility="gone" android:layout_width="@dimen/dp_6" android:layout_height="@dimen/dp_6" android:layout_margin="@dimen/dimen_4dp" android:src="@drawable/red_dot" />
-    </androidx.cardview.widget.CardView>
-    <ImageView android:layout_gravity="right" android:id="@id/music_tag_tab_new" android:layout_width="@dimen/dp_18" android:layout_height="@dimen/dp_12" android:src="@drawable/common_operationtag_new_round" />
-</FrameLayout>

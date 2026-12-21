@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:id="@id/item_card_root_view" android:layout_width="@dimen/dp_8" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <View android:layout_gravity="center" android:background="@color/white08" android:layout_width="@dimen/dp_0_5" android:layout_height="@dimen/dp_56" android:layout_marginTop="@dimen/dp_10" />
-</FrameLayout>

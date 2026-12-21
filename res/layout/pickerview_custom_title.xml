@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:layout_width="match_parent" android:layout_height="@dimen/widget_timepicker_title_height"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <TextView android:textSize="@dimen/widget_timepicker_title_click_text_size" android:textStyle="bold" android:textColor="@color/library_timepicker_cancel_button" android:gravity="center" android:id="@id/cancel" android:paddingLeft="@dimen/widget_timepicker_btn_margin" android:paddingRight="@dimen/widget_timepicker_btn_margin" android:layout_width="wrap_content" android:layout_height="match_parent" android:text="@string/widget_timepicker_cancel" />
-    <TextView android:textSize="@dimen/library_timepicker_text_size_17" android:textStyle="bold" android:textColor="@color/library_timepicker_title_text" android:gravity="center" android:id="@id/title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true" />
-    <TextView android:textSize="@dimen/widget_timepicker_title_click_text_size" android:textStyle="bold" android:textColor="@color/library_timepicker_done_button" android:gravity="center" android:id="@id/finish" android:paddingLeft="@dimen/widget_timepicker_btn_margin" android:paddingRight="@dimen/widget_timepicker_btn_margin" android:layout_width="wrap_content" android:layout_height="match_parent" android:text="@string/widget_timepicker_finish" android:layout_alignParentRight="true" />
-</RelativeLayout>

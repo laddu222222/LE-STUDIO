@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:background="@color/homepage_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:enforceStatusBarContrast="false" android:enforceNavigationBarContrast="false"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <include android:id="@id/main_create_container" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/fragment_main_create_v8_content" />
-</FrameLayout>

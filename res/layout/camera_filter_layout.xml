@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <LinearLayout android:orientation="vertical" android:id="@id/ll_rv" android:layout_width="match_parent" android:layout_height="wrap_content">
-        <androidx.recyclerview.widget.RecyclerView android:id="@id/rv_data_list" android:paddingLeft="@dimen/dp_16" android:paddingRight="@dimen/dp_16" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="@dimen/dp_76" android:layout_marginTop="@dimen/dp_4" />
-    </LinearLayout>
-    <include layout="@layout/material_picker_login_gray" />
-    <include layout="@layout/material_picker_no_favorite_gray" />
-</FrameLayout>

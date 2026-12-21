@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <LinearLayout android:layout_gravity="center" android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content">
-        <ImageView android:layout_gravity="center_horizontal" android:layout_width="@dimen/dp_70" android:layout_height="@dimen/dp_70" android:src="@drawable/ky_common_emptygraph_nocontent" />
-        <TextView android:textSize="@dimen/sp_12" android:textColor="@color/ff6_black" android:layout_gravity="center_horizontal" android:id="@id/empty_tips" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="-10.0dp" android:text="@string/music_recentl_empty" />
-    </LinearLayout>
-</FrameLayout>

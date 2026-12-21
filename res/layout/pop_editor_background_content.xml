@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:orientation="horizontal" android:background="#222222" android:layout_width="match_parent" android:layout_height="@dimen/dp_300"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <include android:id="@id/scale_effect_layout" android:visibility="gone" layout="@layout/pop_editor_picture_background_scale_effect_layout" />
-    <include android:id="@id/pop_editor_picture_background_style_layout" android:visibility="gone" layout="@layout/pop_editor_picture_background_style_tab_layout" />
-    <include android:id="@id/pop_editor_picture_background_proportion_layout" android:visibility="gone" layout="@layout/pop_editor_picture_background_scale_ratio_layout" />
-    <include android:id="@id/pop_editor_picture_background_effect_layout" android:visibility="gone" layout="@layout/pop_editor_picture_background_effect_layout" />
-</RelativeLayout>

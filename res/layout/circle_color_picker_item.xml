@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:layout_gravity="center_vertical" android:id="@id/parent" android:layout_width="@dimen/dp_30" android:layout_height="@dimen/dp_30"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <com.kwai.videoeditor.widget.color.ColorStrokeView android:layout_gravity="center" android:id="@id/color_stroke" android:layout_width="match_parent" android:layout_height="match_parent" />
-    <com.kwai.videoeditor.widget.color.ColorPointView android:layout_gravity="center" android:id="@id/color_point" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="@dimen/dp_3" />
-</FrameLayout>

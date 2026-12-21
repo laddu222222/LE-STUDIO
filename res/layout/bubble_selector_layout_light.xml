@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:clipChildren="false" android:layout_width="wrap_content" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <LinearLayout android:orientation="vertical" android:id="@id/selector_container" android:background="@drawable/bg_bubble_selector_container_light" android:layout_width="@dimen/dp_76" android:layout_height="wrap_content" />
-    <ImageView android:id="@id/iconArrow" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_8" android:src="@drawable/ky_common_ai_play_menutriangle_light" />
-</FrameLayout>

@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:id="@id/my_rela_item" android:layout_width="@dimen/dp_75" android:layout_height="wrap_content" android:layout_margin="@dimen/dp_5"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <ImageView android:id="@id/iv_icon" android:visibility="gone" android:layout_width="@dimen/dp_8" android:layout_height="@dimen/dp_8" android:layout_marginTop="@dimen/dp_4" android:layout_marginRight="@dimen/dp_4" android:src="@drawable/ky_common_template_tab_drag" android:scaleType="fitXY" android:layout_alignRight="@id/tv_des" />
-    <TextView android:textSize="@dimen/sp_13" android:textColor="@color/color_white_50" android:gravity="center" android:id="@id/tv_des" android:background="@drawable/bg_tab_no_selected" android:layout_width="match_parent" android:layout_height="36.0dp" android:text="@string/recommend_tag_bro_world" />
-</RelativeLayout>

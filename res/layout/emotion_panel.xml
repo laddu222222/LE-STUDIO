@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<merge android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <androidx.recyclerview.widget.RecyclerView android:id="@id/recycler_view" android:paddingLeft="2.0dp" android:paddingRight="2.0dp" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingHorizontal="2.0dp" />
-    <LinearLayout android:layout_gravity="end|bottom" android:orientation="horizontal" android:id="@id/emoji_btn_container" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="@dimen/dp_16" android:layout_marginBottom="@dimen/dp_8">
-        <ImageView android:id="@id/delete_btn" android:background="@drawable/icon_emoji_delete_bg" android:paddingLeft="18.0dp" android:paddingTop="5.0dp" android:paddingRight="20.0dp" android:paddingBottom="5.0dp" android:layout_width="@dimen/dp_68" android:layout_height="@dimen/dp_40" android:src="@drawable/ky_common_template_delete" android:contentDescription="@null" android:paddingVertical="5.0dp" />
-        <TextView android:textSize="@dimen/sp_16" android:textColor="@color/white90" android:gravity="center" android:id="@id/send_btn" android:background="@drawable/main_theme_color_btn_bg" android:layout_width="@dimen/dp_68" android:layout_height="@dimen/dp_40" android:text="@string/send" android:layout_marginStart="@dimen/dp_10" />
-    </LinearLayout>
-</merge>

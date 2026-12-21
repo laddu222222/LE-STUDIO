@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:id="@id/native_ad_container" android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <FrameLayout android:gravity="center" android:id="@id/ad_occupy_container" android:background="@color/black" android:layout_width="match_parent" android:layout_height="match_parent" />
-    <com.airbnb.lottie.LottieAnimationView android:layout_gravity="center" android:id="@id/ad_loading_state" android:layout_width="@dimen/lottie_loading_width" android:layout_height="@dimen/lottie_loading_height" app:lottie_fileName="lottie/loading/loading.json" app:lottie_loop="true" />
-</FrameLayout>

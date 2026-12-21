@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:orientation="vertical" android:background="@drawable/bg_home_tool_group" android:paddingBottom="@dimen/dp_20" android:layout_width="match_parent" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <TextView android:textSize="@dimen/sp_16" android:textColor="@color/ky_color_base_white_1_a90" android:id="@id/tv_group_title" android:paddingLeft="@dimen/dp_16" android:paddingTop="@dimen/dp_24" android:paddingRight="@dimen/dp_16" android:paddingBottom="@dimen/dp_12" android:layout_width="match_parent" android:layout_height="wrap_content" android:includeFontPadding="false" android:paddingHorizontal="@dimen/dp_16" />
-    <GridLayout android:id="@id/vg_tools" android:paddingLeft="@dimen/dp_12" android:paddingRight="@dimen/dp_12" android:clipChildren="false" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:columnCount="4" android:paddingHorizontal="@dimen/dp_12" />
-</LinearLayout>

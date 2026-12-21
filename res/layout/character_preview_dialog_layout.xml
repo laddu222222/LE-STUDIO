@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:clipChildren="true" android:clipToPadding="true" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/dp_121"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <com.kwai.videoeditor.widget.standard.header.CloseHeader android:id="@id/header_panel" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" />
-    <FrameLayout android:background="@color/edit_pop_window_top_background_color_new" android:layout_width="match_parent" android:layout_height="wrap_content">
-        <android.widget.TextView android:textSize="@dimen/sp_14" android:textColor="@color/white90" android:gravity="start" android:id="@id/tv_content" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_24" android:layout_marginTop="@dimen/dp_20" android:layout_marginRight="@dimen/dp_24" android:layout_marginBottom="@dimen/dp_28" android:text="" android:layout_marginHorizontal="@dimen/dp_24" />
-    </FrameLayout>
-</LinearLayout>

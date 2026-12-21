@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <TextView android:textSize="@dimen/sp_11" android:textColor="@color/white90" android:layout_gravity="center_horizontal" android:id="@id/start_end_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_20" />
-    <com.kwai.videoeditor.musicMv.view.MusicClipViewV2 android:id="@id/musicClipView" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_51" />
-    <TextView android:textSize="@dimen/sp_11" android:textColor="@color/white40" android:layout_gravity="center_horizontal" android:id="@id/tv_music_clip_tips" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_117" android:text="@string/str_drag_to_crop_music" />
-</FrameLayout>

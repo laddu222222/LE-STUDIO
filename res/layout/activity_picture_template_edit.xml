@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:id="@id/root_view" android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <include android:id="@id/layout_edit_video" layout="@layout/layout_picture_template_edit_video_replace" />
-    <include android:id="@id/layout_edit_info" android:visibility="invisible" layout="@layout/activity_picture_template_edit_info_input" />
-    <include android:id="@id/layout_spark_ultra_setting" android:visibility="invisible" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/activity_picture_template_ultra_setting" />
-    <include android:id="@id/activity_spark_adaptation_view" android:visibility="invisible" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/activity_spark_adaptation_view" />
-    <include android:id="@id/activity_editor_tag_select" android:visibility="invisible" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/editor_spark_tag_select" />
-</FrameLayout>

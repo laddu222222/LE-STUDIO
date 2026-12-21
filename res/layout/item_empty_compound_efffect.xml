@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:orientation="horizontal" android:id="@id/ll_empty" android:layout_width="match_parent" android:layout_height="@dimen/dp_76"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <include android:id="@id/layout_add_clone_filter" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0" layout="@layout/item_add_compound_effect" />
-    <androidx.legacy.widget.Space android:id="@id/space" android:layout_width="@dimen/dimen_8dp" android:layout_height="0.0dp" />
-    <include android:id="@id/layout_save_compound_effect" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0" layout="@layout/item_add_compound_effect" />
-    <androidx.legacy.widget.Space android:id="@id/place_view_space" android:visibility="gone" android:layout_width="@dimen/dimen_8dp" android:layout_height="0.0dp" />
-    <androidx.legacy.widget.Space android:id="@id/place_view_item" android:visibility="gone" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0" />
-</LinearLayout>

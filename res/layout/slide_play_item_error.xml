@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center" android:orientation="vertical" android:background="@color/black80" android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white70" android:id="@id/network_error_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/network_error" />
-    <TextView android:textSize="@dimen/sp_14" android:textColor="@color/white50" android:id="@id/network_error_hint" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_14" android:text="@string/network_check_hint" />
-    <TextView android:gravity="center" android:id="@id/btn_refresh" android:background="@drawable/radius_20_grey" android:layout_width="@dimen/dp_106" android:layout_height="@dimen/dp_40" android:layout_marginTop="@dimen/dp_26" android:text="@string/click_refresh" />
-</LinearLayout>

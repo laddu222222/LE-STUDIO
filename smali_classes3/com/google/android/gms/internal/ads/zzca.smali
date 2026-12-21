@@ -1,7 +1,0 @@
-.class public interface abstract Lcom/google/android/gms/internal/ads/zzca;
-.super Ljava/lang/Object;
-
-
-# virtual methods
-.method public abstract a(Landroid/content/Context;Lcom/google/android/gms/internal/ads/zzk;Lcom/google/android/gms/internal/ads/zzn;Lcom/google/android/gms/internal/ads/zzcb;Ljava/util/concurrent/Executor;Lcom/google/android/gms/internal/ads/zzbv;Ljava/util/List;JZ)Lcom/google/android/gms/internal/ads/zzcc;
-.end method

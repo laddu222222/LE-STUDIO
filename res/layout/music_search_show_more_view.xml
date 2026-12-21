@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <TextView android:textSize="@dimen/sp_13" android:textStyle="bold" android:textColor="@color/white90" android:gravity="center" android:layout_gravity="center_horizontal" android:id="@id/text" android:background="@drawable/backgroud_music_search_empty_btn" android:layout_width="@dimen/dp_158" android:layout_height="@dimen/dp_44" android:layout_marginTop="@dimen/dp_20" android:layout_marginBottom="@dimen/dp_20" android:text="@string/show_more_data" android:lineSpacingExtra="@dimen/dp_16" android:layout_marginVertical="@dimen/dp_20" />
-</FrameLayout>

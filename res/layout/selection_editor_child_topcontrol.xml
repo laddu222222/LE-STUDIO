@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_52"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <androidx.appcompat.widget.AppCompatImageView android:id="@id/editor_activity_back" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:src="@drawable/ky_editor_preview_close" android:layout_centerVertical="true" android:layout_marginStart="@dimen/dp_16" />
-    <LinearLayout android:orientation="horizontal" android:id="@id/ll_btn_task_dec" android:visibility="visible" android:layout_width="wrap_content" android:layout_height="@dimen/dp_28" android:layout_marginLeft="@dimen/dp_17" android:layout_centerVertical="true" android:layout_toEndOf="@id/editor_activity_back">
-        <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center_vertical" android:layout_width="@dimen/dp_22" android:layout_height="@dimen/dp_22" android:src="@drawable/ky_common_navigation_help" />
-    </LinearLayout>
-</RelativeLayout>

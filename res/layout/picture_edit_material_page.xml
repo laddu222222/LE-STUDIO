@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="@dimen/dp_120"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <LinearLayout android:gravity="center" android:layout_gravity="center_vertical" android:orientation="vertical" android:id="@id/picture_material_add_layout" android:background="@drawable/bg_shape_white08_radius06" android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_76" android:layout_marginLeft="@dimen/dp_16">
-        <ImageView android:id="@id/picture_material_add_btn" android:layout_width="@dimen/dp_40" android:layout_height="@dimen/dp_20" android:src="@drawable/ky_editor_ky_editor_copywriting_add" />
-        <TextView android:textSize="@dimen/sp_10" android:textColor="@color/white90" android:id="@id/picture_material_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4.0dp" android:text="@string/add_material" android:layout_centerInParent="true" />
-    </LinearLayout>
-    <androidx.recyclerview.widget.RecyclerView android:layout_gravity="center_vertical" android:id="@id/picture_material_recycler_view" android:layout_width="match_parent" android:layout_height="@dimen/dp_84" android:layout_marginStart="@dimen/dp_8" />
-</LinearLayout>

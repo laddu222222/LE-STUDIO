@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/dp_67"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <androidx.appcompat.widget.AppCompatEditText android:theme="@style/editor_subtitle_input_edit_text" android:textSize="@dimen/sp_14" android:textColor="@color/white90" android:textColorHint="@color/white20" android:id="@id/input_edit_text" android:background="@null" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/please_input_subtitle" android:layout_toLeftOf="@id/duration_tv" android:layout_centerVertical="true" />
-    <TextView android:textSize="@dimen/sp_12" android:textColor="@color/white40" android:gravity="center" android:id="@id/duration_tv" android:layout_width="72.0dp" android:layout_height="wrap_content" android:layout_alignParentRight="true" android:layout_centerVertical="true" />
-    <View android:background="@color/white08" android:layout_width="match_parent" android:layout_height="1.0px" android:layout_alignParentBottom="true" />
-</RelativeLayout>

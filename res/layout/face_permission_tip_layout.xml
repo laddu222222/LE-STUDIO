@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:background="@color/face_recognition_translucent_50_black" android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <LinearLayout android:orientation="vertical" android:background="@drawable/face_dialog_permission_tip_bg" android:padding="16.0dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="8.0dp" android:layout_marginRight="8.0dp" android:alpha="0.96">
-        <TextView android:textSize="15.0sp" android:textColor="@color/face_recognition_color_base_black_8" android:id="@id/permission_title" android:layout_width="wrap_content" android:layout_height="wrap_content" />
-        <TextView android:textSize="13.0sp" android:textColor="@color/face_recognition_color_base_black_8_a74" android:id="@id/permission_subtitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6.0dp" android:lineSpacingExtra="2.0dp" />
-    </LinearLayout>
-</FrameLayout>

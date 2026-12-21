@@ -1,3 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<com.kwai.videoeditor.widget.ClearableEditText android:theme="@style/editor_subtitle_input_edit_text" android:textSize="@dimen/sp_14" android:textColor="@color/white" android:textColorHint="#777777" android:id="@id/input_edit_text" android:background="@drawable/dialog_header_edittext_shape" android:paddingTop="@dimen/dp_5" android:paddingRight="@dimen/dp_7_5" android:paddingBottom="@dimen/dp_5" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="@dimen/dp_9" android:hint="@string/please_input_subtitle" android:maxLines="3" android:textCursorDrawable="@drawable/editor_text_cursor_bg" android:paddingStart="@dimen/dp_10"
-  xmlns:android="http://schemas.android.com/apk/res/android" />

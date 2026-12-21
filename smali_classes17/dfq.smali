@@ -1,2 +1,0 @@
-.class public interface abstract Ldfq;
-.super Ljava/lang/Object;

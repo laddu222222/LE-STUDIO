@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:gravity="center_horizontal" android:layout_gravity="center" android:orientation="vertical" android:background="@drawable/bg_asset_replace_dialog" android:layout_width="@dimen/dp_280" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <TextView android:textSize="@dimen/sp_15" android:textColor="#ffe6e6e6" android:id="@id/spark_lock_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_24" android:text="@string/spark_lock_video_info_title" />
-    <TextView android:textSize="@dimen/sp_13" android:textColor="@color/white40" android:gravity="center" android:id="@id/spark_lock_video_info_content_textview" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:text="@string/spark_lock_video_info_content" android:lineSpacingMultiplier="1.2" android:paddingStart="@dimen/dp_32" android:paddingEnd="@dimen/dp_32" />
-    <View android:background="#444444" android:layout_width="match_parent" android:layout_height="@dimen/dp_0_5" android:layout_marginTop="@dimen/dp_25" />
-    <TextView android:textSize="@dimen/sp_15" android:textColor="@color/white90" android:gravity="center" android:id="@id/close_tv" android:layout_width="match_parent" android:layout_height="@dimen/dp_50" android:text="@string/dialog_positive_content" />
-</LinearLayout>

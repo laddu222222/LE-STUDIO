@@ -1,2 +1,0 @@
-.class public interface abstract Lcom/bytedance/sdk/openadsdk/core/Wx/Og/Og;
-.super Ljava/lang/Object;

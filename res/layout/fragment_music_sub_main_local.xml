@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <View android:background="@color/color_white_06" android:layout_width="match_parent" android:layout_height="@dimen/dp_0_5" />
-    <com.google.android.material.tabs.TabLayout android:id="@id/sub_tab_layout" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:layout_marginTop="@dimen/dp_16" app:tabContentStart="@dimen/dp_20" app:tabGravity="center" app:tabIndicatorHeight="@dimen/dp_0" app:tabMode="fixed" app:tabPaddingTop="0.0dp" app:tabRippleColor="@android:color/transparent" app:tabSelectedTextColor="@color/background_style_selected" app:tabTextAppearance="@style/SubTabTextAppearance" app:tabTextColor="@color/white40" />
-    <com.kwai.videoeditor.widget.NestedScrollableHost android:layout_width="match_parent" android:layout_height="match_parent">
-        <androidx.viewpager2.widget.ViewPager2 android:id="@id/sub_viewpager2" android:layout_width="match_parent" android:layout_height="match_parent" />
-    </com.kwai.videoeditor.widget.NestedScrollableHost>
-</LinearLayout>

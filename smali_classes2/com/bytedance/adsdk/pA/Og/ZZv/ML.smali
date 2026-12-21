@@ -1,2 +1,0 @@
-.class public interface abstract Lcom/bytedance/adsdk/pA/Og/ZZv/ML;
-.super Ljava/lang/Object;

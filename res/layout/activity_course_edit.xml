@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:id="@id/root_view" android:layout_width="match_parent" android:layout_height="match_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <include android:id="@id/course_info_edit_layout" android:visibility="visible" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/course_edit_info_input" />
-    <include android:id="@id/course_edit_tag_select_layout" android:visibility="invisible" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/course_edit_tag_select" />
-    <include android:id="@id/course_edit_zip_layout" android:visibility="invisible" android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/course_edit_zip_layout" />
-</FrameLayout>

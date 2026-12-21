@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout android:layout_width="@dimen/dp_83" android:layout_height="@dimen/dp_40" android:layout_marginTop="@dimen/dp_6"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/font_style_inner_image" android:background="@drawable/bg_text_video_font_style_inner" android:padding="@dimen/dp_1" android:layout_width="@dimen/dp_75" android:layout_height="@dimen/dp_38" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:roundedCornerRadius="4.0dp" />
-    <com.kwai.videoeditor.widget.TasksCompletedView android:id="@id/font_style_inner_loading" android:visibility="gone" android:layout_width="@dimen/dp_12" android:layout_height="@dimen/dp_12" android:layout_marginTop="@dimen/dp_2" android:layout_marginEnd="@dimen/dp_8" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" app:radius="@dimen/dp_5" app:ringBgColor="@color/main_theme_color" app:ringColor="@color/main_theme_color" app:strokeWidth="@dimen/dp_1" />
-    <ImageView android:id="@id/font_style_inner_un_loading" android:background="@drawable/ic_font_download" android:visibility="gone" android:layout_width="@dimen/dp_12" android:layout_height="@dimen/dp_12" android:layout_marginEnd="@dimen/dp_6" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" />
-</androidx.constraintlayout.widget.ConstraintLayout>

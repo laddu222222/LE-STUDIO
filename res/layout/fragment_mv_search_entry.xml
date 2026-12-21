@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<com.kwai.videoeditor.vega.search.view.SearchEntryView android:id="@id/search_entry_view" android:layout_width="match_parent" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <include layout="@layout/search_entry" />
-</com.kwai.videoeditor.vega.search.view.SearchEntryView>

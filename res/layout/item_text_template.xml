@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout android:descendantFocusability="afterDescendants" android:layout_width="@dimen/dp_74" android:layout_height="@dimen/dp_74"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:fresco="http://schemas.android.com/apk/res-auto">
-    <androidx.cardview.widget.CardView android:layout_width="match_parent" android:layout_height="match_parent" android:layerType="software" android:elevation="0.0dp" fresco:cardCornerRadius="@dimen/dp_8" fresco:cardElevation="0.0dp">
-        <com.yxcorp.gifshow.image.KwaiImageView android:id="@id/iv_text_item" android:layout_width="match_parent" android:layout_height="match_parent" fresco:actualImageScaleType="centerCrop" fresco:roundBottomLeft="true" fresco:roundBottomRight="true" fresco:roundTopLeft="true" fresco:roundTopRight="true" fresco:roundedCornerRadius="8.0dp" />
-    </androidx.cardview.widget.CardView>
-    <ImageView android:id="@id/iv_vip_label" android:layout_width="@dimen/dp_22" android:layout_height="@dimen/dp_12" android:src="@drawable/ky_common_vip_label_h13" fresco:layout_constraintLeft_toLeftOf="parent" fresco:layout_constraintTop_toTopOf="parent" />
-</androidx.constraintlayout.widget.ConstraintLayout>

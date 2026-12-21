@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <LinearLayout android:gravity="center" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="32.0dp" android:layout_marginBottom="12.0dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintTop_toTopOf="parent">
-        <ImageView android:id="@id/profile_type_icon" android:layout_width="22.0dp" android:layout_height="22.0dp" android:src="@drawable/icon_profile_type" />
-        <TextView android:textSize="15.0sp" android:textColor="@color/color_white_90" android:gravity="center" android:id="@id/profile_type_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/my_favourite" android:textAllCaps="true" android:layout_marginStart="2.0dp" />
-    </LinearLayout>
-    <View android:background="@color/color_white_10" android:layout_width="match_parent" android:layout_height="1.0dp" app:layout_constraintBottom_toBottomOf="parent" />
-</androidx.constraintlayout.widget.ConstraintLayout>
