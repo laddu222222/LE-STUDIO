@@ -3,6 +3,7 @@ package com.lestudio.editor.model
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.ui.graphics.Color
+import com.lestudio.editor.data.local.ProjectDraftSummary
 
 enum class ExportResolution(
     val label: String,
@@ -352,8 +353,10 @@ enum class EditorSheet {
     EDIT_TRANSFORM,
     STYLE,
     AUDIO,
+    AUDIO_STUDIO,
     VOICE_CHARACTER,
     TEXT,
+    TEXT_STUDIO,
     STICKERS,
     OVERLAY,
     DRAW,
@@ -377,6 +380,7 @@ enum class EditorSheet {
     COVER,
     SFX,
     AUTOCUT,
+    LAYERS_STUDIO,
     EXPORT_SETTINGS
 }
 
@@ -407,6 +411,7 @@ data class VideoClipItem(
     val adjust: AdjustSettings = AdjustSettings(),
     val hsl: Map<HslColorChannel, HslAdjust> = emptyMap(),
     val curves: CurveSettings = CurveSettings(),
+    val colorGrade: ColorGradeProfile = ColorGradeProfile(),
     val effectTarget: LayerObjectTarget = LayerObjectTarget.MAIN_VIDEO,
     val animationCategory: AnimationCategory = AnimationCategory.IN,
     val animation: ClipAnimationPreset = ClipAnimationPreset.NONE,
@@ -420,6 +425,8 @@ data class VideoClipItem(
     val mirrorHorizontal: Boolean = false,
     val mirrorVertical: Boolean = false,
     val cropZoom: Float = 1.0f,
+    val panXBias: Float = 0f,
+    val panYBias: Float = 0f,
     val lensCorrection: Float = 0f,
     val maskShape: MaskShape = MaskShape.NONE,
     val maskInvert: Boolean = false,
@@ -463,7 +470,8 @@ data class AudioTrackItem(
     val isTts: Boolean = false,
     val appliedCharacter: String? = null,
     val appliedFilter: VoiceFilterPreset? = null,
-    val waveform: List<Float> = emptyList()
+    val waveform: List<Float> = emptyList(),
+    val audioProfile: ProAudioProfile = ProAudioProfile()
 )
 
 data class TextOverlayItem(
@@ -475,8 +483,10 @@ data class TextOverlayItem(
     val font: TextFontOption = TextFontOption.SPACE,
     val align: TextAlignOption = TextAlignOption.CENTER,
     val textCase: TextCaseOption = TextCaseOption.NORMAL,
+    val xBias: Float = 0.5f,
     val verticalBias: Float = 0.78f,
     val scale: Float = 1.0f,
+    val rotationDeg: Float = 0f,
     val opacity: Float = 1.0f,
     val isBold: Boolean = true,
     val isItalic: Boolean = false,
@@ -488,7 +498,8 @@ data class TextOverlayItem(
     val letterSpacingSp: Float = 0f,
     val lineSpacingScale: Float = 1.15f,
     val curveBend: Float = 0f,
-    val animation: ClipAnimationPreset = ClipAnimationPreset.NONE
+    val animation: ClipAnimationPreset = ClipAnimationPreset.NONE,
+    val proText: ProTextProfile = ProTextProfile()
 )
 
 data class EditorSnapshot(
@@ -502,7 +513,9 @@ data class EditorSnapshot(
     val beatMarkersMs: List<Long>,
     val bgMode: CanvasBackgroundMode,
     val bgColorHex: Long,
-    val bgBlurLevel: Int
+    val bgBlurLevel: Int,
+    val layers: List<LayerNode> = emptyList(),
+    val nestedComps: List<NestedComposition> = emptyList()
 )
 
 sealed interface ExportUiState {
@@ -519,6 +532,9 @@ sealed interface ExportUiState {
 }
 
 data class EditorUiState(
+    val activeDraftId: String = "draft_default",
+    val savedDrafts: List<ProjectDraftSummary> = emptyList(),
+    val cutoutPreviewBitmap: Bitmap? = null,
     val projectName: String = "Untitled Edit",
     val clips: List<VideoClipItem> = emptyList(),
     val audioTracks: List<AudioTrackItem> = emptyList(),
@@ -567,13 +583,67 @@ data class EditorUiState(
     val selectedTtsLanguageTag: String = "auto",
     val selectedTtsVoiceName: String? = null,
     val ttsAutoCaptions: Boolean = true,
-    val ttsDialogueProgress: String? = null
+    val ttsDialogueProgress: String? = null,
+    val voiceStudioTab: Int = 0,
+    val activeCanvasSelection: CanvasSelection = CanvasSelection.None,
+    val adjustTab: AdjustWorkstationTab = AdjustWorkstationTab.BASIC,
+    val colorAnalysis: ColorAnalysisState = ColorAnalysisState(),
+    val scopeFrameData: ScopeFrameData? = null,
+    val lutLibrary: List<LutLibraryItem> = emptyList(),
+    val savedColorPresets: List<SavedColorPresetItem> = emptyList(),
+    val hasCopiedColorGrade: Boolean = false,
+    // 9-Module Pro Audio Workstation State
+    val audioTab: AudioWorkstationTab = AudioWorkstationTab.EDIT,
+    val audioLivePreview: Boolean = true,
+    val audioBypassEnabled: Boolean = false,
+    val loudnessMeterVisible: Boolean = false,
+    val liveMeterData: LoudnessMeterData = LoudnessMeterData(),
+    val selectedGraphParam: AudioAutomationParam = AudioAutomationParam.VOLUME,
+    val selectedAudioKeyframeId: String? = null,
+    val hasCopiedAudioTrack: Boolean = false,
+    val savedAudioPresets: List<SavedAudioPresetItem> = emptyList(),
+    val voiceProfiles: List<VoiceProfileItem> = emptyList(),
+    val musicLibrary: List<SavedMusicLibraryItem> = emptyList(),
+    val audioSyncReport: AudioSyncReport = AudioSyncReport(),
+    val audioExportConfig: AudioExportConfig = AudioExportConfig(),
+    val audioExportState: AudioExportUiState = AudioExportUiState.Idle,
+    val isProcessingAudioJob: Boolean = false,
+    // 10-Module Pro Text Studio Workstation State
+    val textTab: TextWorkstationTab = TextWorkstationTab.BASIC,
+    val customFonts: List<FontCatalogItem> = emptyList(),
+    val favoriteFontIds: Set<String> = emptySet(),
+    val savedTextPresets: List<SavedTextPresetItem> = emptyList(),
+    val savedTextAnimPresets: List<SavedTextAnimPresetItem> = emptyList(),
+    val hasCopiedTextOverlay: Boolean = false,
+    val textEyedropperActive: Boolean = false,
+    val textTrackPickActive: Boolean = false,
+    val textCompareOriginal: Boolean = false,
+    val textBehindCutoutBitmap: Bitmap? = null,
+    val isProcessingTextJob: Boolean = false,
+    val smartTextSuggestions: List<SmartTextSuggestion> = emptyList(),
+    val smartPaletteResult: SmartPaletteResult? = null,
+    // NodeVideo-Style Pro Layer System State
+    val layers: List<LayerNode> = emptyList(),
+    val nestedComps: List<NestedComposition> = listOf(
+        NestedComposition(id = MAIN_COMP_ID, name = "Main", durationMs = 15_000L)
+    ),
+    val activeCompId: String = MAIN_COMP_ID,
+    val selectedLayerId: String? = null,
+    val multiSelectedLayerIds: Set<String> = emptySet(),
+    val layerStudioTab: LayerStudioTab = LayerStudioTab.STACK,
+    val layerSearchQuery: String = "",
+    val layerFilterCategory: LayerFilterCategory = LayerFilterCategory.ALL,
+    val layerSnapEnabled: Boolean = true,
+    val hasCopiedLayerProps: Boolean = false,
+    val savedLayerPresets: List<LayerPresetItem> = emptyList()
 ) {
     val totalDurationMs: Long
         get() {
             val videoSum = clips.sumOf { it.effectiveDurationMs }
             val audioMax = audioTracks.maxOfOrNull { it.startOnTimelineMs + it.durationMs } ?: 0L
-            return maxOf(videoSum, audioMax)
+            val textMax = textOverlays.maxOfOrNull { it.endMs } ?: 0L
+            val layerMax = layers.filter { it.compId == MAIN_COMP_ID }.maxOfOrNull { it.endMs } ?: 0L
+            return maxOf(videoSum, audioMax, textMax, layerMax)
         }
 
     val selectedClip: VideoClipItem?
@@ -581,4 +651,17 @@ data class EditorUiState(
 
     val selectedAudio: AudioTrackItem?
         get() = audioTracks.find { it.id == selectedAudioId } ?: audioTracks.firstOrNull()
+
+    val selectedText: TextOverlayItem?
+        get() = textOverlays.find { it.id == selectedTextId } ?: textOverlays.firstOrNull()
+
+    val activeCompLayers: List<LayerNode>
+        get() = layers.filter { it.compId == activeCompId }.sortedByDescending { it.zOrder }
+
+    val selectedLayer: LayerNode?
+        get() = layers.find { it.id == selectedLayerId && it.compId == activeCompId }
+            ?: activeCompLayers.firstOrNull()
+
+    val activeCompName: String
+        get() = nestedComps.find { it.id == activeCompId }?.name ?: "Main"
 }

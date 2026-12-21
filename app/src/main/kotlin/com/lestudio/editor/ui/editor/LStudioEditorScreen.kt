@@ -55,9 +55,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lestudio.editor.model.AdjustWorkstationTab
 import com.lestudio.editor.model.EditorSheet
 import com.lestudio.editor.model.ExportResolution
+import com.lestudio.editor.model.LutLibraryItem
 import com.lestudio.editor.ui.editor.components.BottomActionToolbar
+import com.lestudio.editor.ui.editor.components.CompactStudioTimeline
 import com.lestudio.editor.ui.editor.components.TimelineSelectionContext
 import com.lestudio.editor.ui.editor.components.DrawSheetBody
 import com.lestudio.editor.ui.editor.components.EditorToolSheetHost
@@ -65,7 +68,12 @@ import com.lestudio.editor.ui.editor.components.ExportStatusDialog
 import com.lestudio.editor.ui.editor.components.MultiTrackTimeline
 import com.lestudio.editor.ui.editor.components.PlaybackControlRow
 import com.lestudio.editor.ui.editor.components.VideoPreviewCanvas
-import com.lestudio.editor.ui.editor.components.VoiceCharacterSheet
+import com.lestudio.editor.ui.editor.components.VoiceStudioDockedConsole
+import com.lestudio.editor.ui.editor.components.adjust.ColorGradingWorkstation
+import com.lestudio.editor.ui.editor.components.audio.ProAudioWorkstation
+import com.lestudio.editor.ui.editor.components.layers.LayersCallbacks
+import com.lestudio.editor.ui.editor.components.layers.LayersWorkstation
+import com.lestudio.editor.ui.editor.components.text.ProTextWorkstation
 import com.lestudio.editor.ui.theme.MidnightPurple
 import com.lestudio.editor.ui.theme.PureBlack
 import com.lestudio.editor.ui.theme.SlateBorder
@@ -80,6 +88,7 @@ import kotlinx.coroutines.delay
 fun LStudioEditorScreen(
     viewModel: EditorViewModel,
     onNavigateHome: () -> Unit = {},
+    onOpenCamera: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -91,9 +100,38 @@ fun LStudioEditorScreen(
     val overlayVideoLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) viewModel.importOverlayMedia(uri, isVideo = true) }
     val overlayPhotoLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) viewModel.importOverlayMedia(uri, isVideo = false) }
     val audioPickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) viewModel.importAudioUri(uri) }
+    var pendingExportLut by remember { mutableStateOf<LutLibraryItem?>(null) }
+    val lutImportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) viewModel.importCubeLutUri(uri)
+    }
+    val lutExportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        val item = pendingExportLut
+        pendingExportLut = null
+        if (uri != null && item != null) viewModel.exportCubeLutToUri(item, uri)
+    }
+    val fontImportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) viewModel.importCustomFontUri(uri)
+    }
+    val textImageFillLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) viewModel.setImageFillForSelectedText(uri)
+    }
+    var pendingLayerType by remember { mutableStateOf<com.lestudio.editor.model.LayerType?>(null) }
+    val layerMediaLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        val t = pendingLayerType
+        pendingLayerType = null
+        if (uri != null && t != null) viewModel.addLayer(t, mediaUriString = uri.toString())
+    }
+    val textVideoFillLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) viewModel.setVideoFillForSelectedText(uri)
+    }
 
     BackHandler(enabled = uiState.isFullscreen || uiState.activeSheet != EditorSheet.NONE) {
         when {
+            uiState.activeSheet == EditorSheet.VOICE_CHARACTER -> {
+                viewModel.stopVoicePreview()
+                viewModel.clearPendingTtsText()
+                viewModel.closeSheet()
+            }
             uiState.activeSheet != EditorSheet.NONE -> viewModel.closeSheet()
             uiState.isFullscreen -> viewModel.toggleFullscreen()
         }
@@ -104,6 +142,12 @@ fun LStudioEditorScreen(
     }
 
     val isDrawMode = uiState.activeSheet == EditorSheet.DRAW
+    val isVoiceStudioMode = uiState.activeSheet == EditorSheet.VOICE_CHARACTER
+    val isAdjustMode = uiState.activeSheet == EditorSheet.ADJUST
+    val isAudioStudioMode = uiState.activeSheet == EditorSheet.AUDIO_STUDIO
+    val isTextStudioMode = uiState.activeSheet == EditorSheet.TEXT_STUDIO
+    val isLayersStudioMode = uiState.activeSheet == EditorSheet.LAYERS_STUDIO
+    val isAnyStudioMode = isVoiceStudioMode || isAdjustMode || isAudioStudioMode || isTextStudioMode || isLayersStudioMode
 
     Box(modifier = modifier.fillMaxSize().background(PureBlack)) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -126,9 +170,306 @@ fun LStudioEditorScreen(
                 onAddDrawStroke = { viewModel.addDrawStroke(it) },
                 onTogglePlay = { viewModel.togglePlayPause() },
                 onImportVideo = { videoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
+                onRecordCamera = onOpenCamera,
                 onExitFullscreen = { viewModel.toggleFullscreen() },
-                modifier = Modifier.fillMaxWidth().weight(1f)
+                onSelectCanvasItem = { viewModel.selectCanvasItem(it) },
+                onBeginGesture = { viewModel.beginGestureUndo() },
+                onUpdateTextTransform = { id, xb, yb, sc, rot -> viewModel.updateTextTransform(id, xb, yb, sc, rot) },
+                onUpdateStickerTransform = { id, xb, yb, sc, rot -> viewModel.updateStickerTransform(id, xb, yb, sc, rot) },
+                onUpdateOverlayTransform = { id, xb, yb, sc, rot -> viewModel.updateOverlayTransform(id, xb, yb, sc, rot) },
+                onUpdateClipPanZoom = { z, px, py -> viewModel.updateClipPanZoom(z, px, py) },
+                onSelectScopeMode = { viewModel.setColorScopeMode(it) },
+                onCloseScopes = { viewModel.toggleColorScopes() },
+                onCloseLoudnessMeter = { viewModel.toggleLoudnessMeter() },
+                onBeforeAfterSplitChange = { viewModel.setBeforeAfterSplit(it) },
+                onEyedropperPick = { xb, yb -> viewModel.pickTextEyedropperColorAt(xb, yb) },
+                onTrackTargetPick = { xb, yb -> viewModel.pickTextTrackTargetAt(xb, yb) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(if (isAnyStudioMode) 0.30f else 1f)
             )
+
+            // Always-visible compact scrubbable timeline strip above every docked Pro Studio
+            if (isAnyStudioMode && !uiState.isFullscreen) {
+                CompactStudioTimeline(
+                    uiState = uiState,
+                    onTogglePlay = { viewModel.togglePlayPause() },
+                    onSeek = { viewModel.seekTimeline(it) },
+                    onSelectClip = { viewModel.selectClip(it) },
+                    onSelectAudio = { viewModel.selectAudio(it) },
+                    onSelectText = { viewModel.selectText(it) },
+                    onAddClip = { videoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
+                    onExpandFullTimeline = {
+                        if (isVoiceStudioMode) {
+                            viewModel.stopVoicePreview()
+                            viewModel.clearPendingTtsText()
+                        }
+                        viewModel.closeSheet()
+                    }
+                )
+            }
+
+            if (isVoiceStudioMode && !uiState.isFullscreen) {
+                val teluguVoices = remember(uiState.ttsLanguages, uiState.ttsReady) { viewModel.getTeluguVoices() }
+                val isTeluguInstalled = remember(uiState.ttsLanguages, uiState.ttsReady) { viewModel.isTeluguPackInstalled() }
+                VoiceStudioDockedConsole(
+                    uiState = uiState,
+                    teluguVoices = teluguVoices,
+                    isTeluguInstalled = isTeluguInstalled,
+                    onDismiss = { viewModel.stopVoicePreview(); viewModel.clearPendingTtsText(); viewModel.closeSheet() },
+                    onSelectStudioTab = { viewModel.setVoiceStudioTab(it) },
+                    onGenerateTeluguTts = { text, model, tune, voiceName, autoCap ->
+                        viewModel.generateTeluguTts(text, model, tune, voiceName, autoCap)
+                    },
+                    onPreviewTeluguTts = { text, model, tune, voiceName ->
+                        viewModel.previewTeluguTts(text, model, tune, voiceName)
+                    },
+                    onGenerateTts = { text, preset, tune, langTag, voiceName, autoCap ->
+                        viewModel.generateTtsCharacter(text, preset, tune, langTag, voiceName, autoCap)
+                    },
+                    onPreviewTts = { text, preset, tune, langTag, voiceName ->
+                        viewModel.previewTtsSample(text, preset, tune, langTag, voiceName)
+                    },
+                    onGenerateDialogue = { lines, autoCap ->
+                        viewModel.generateDialogueSequence(lines, autoCap)
+                    },
+                    onSelectLanguage = { viewModel.selectTtsLanguage(it) },
+                    onSelectVoice = { viewModel.selectTtsVoice(it) },
+                    onRefreshLanguages = { viewModel.refreshTtsLanguages() },
+                    onToggleAutoCaptions = { viewModel.toggleTtsAutoCaptions() },
+                    onStartRecording = { viewModel.startVoiceRecording() },
+                    onStopRecording = { viewModel.stopVoiceRecording() },
+                    onApplyVoiceFilter = { uri, filter, tune -> viewModel.applyVoiceFilterAndAdd(uri, filter, tune) },
+                    onPreviewVoiceFilter = { uri, filter, tune -> viewModel.previewVoiceFilterSample(uri, filter, tune) },
+                    onStopPreview = { viewModel.stopVoicePreview() },
+                    onPreviewAudio = { uri -> viewModel.previewVoiceFilterUri(uri) },
+                    modifier = Modifier.fillMaxWidth().weight(0.70f)
+                )
+            }
+
+            if (isAdjustMode && !uiState.isFullscreen) {
+                ColorGradingWorkstation(
+                    uiState = uiState,
+                    onSelectTab = { viewModel.setAdjustTab(it) },
+                    onUpdateAdjust = { viewModel.setClipAdjust(it) },
+                    onUpdateProfile = { viewModel.setClipColorGrade(it) },
+                    onUpdateHsl = { ch, adj -> viewModel.setClipHsl(ch, adj) },
+                    onResetHslAll = { viewModel.resetHslAll() },
+                    onAutoAdjust = { viewModel.autoAdjustClip() },
+                    onSampleEyedropperWb = { viewModel.sampleAutoWhiteBalance() },
+                    onToggleScopes = { viewModel.toggleColorScopes() },
+                    onSelectScopeMode = { viewModel.setColorScopeMode(it) },
+                    onToggleHighlightClip = { viewModel.toggleHighlightClipping() },
+                    onToggleShadowClip = { viewModel.toggleShadowClipping() },
+                    onToggleSkinIndicator = { viewModel.toggleSkinIndicator() },
+                    onToggleBeforeAfter = { viewModel.toggleBeforeAfter() },
+                    onHoldBeforeOriginal = { viewModel.setHoldBeforeOriginal(it) },
+                    onImportCubeLut = { lutImportLauncher.launch(arrayOf("*/*")) },
+                    onBakeCustomLut = { title -> viewModel.bakeCustomLut(title) },
+                    onExportLut = { item ->
+                        pendingExportLut = item
+                        val safeFile = item.name.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+                        lutExportLauncher.launch("$safeFile.cube")
+                    },
+                    onDeleteCustomLut = { viewModel.deleteCustomLut(it) },
+                    onAddOrUpdateColorKeyframe = { viewModel.addOrUpdateColorKeyframe() },
+                    onRemoveColorKeyframeAtPlayhead = { viewModel.removeColorKeyframeAtPlayhead() },
+                    onSeekTimeline = { viewModel.seekTimeline(it) },
+                    onMatchColorWithClip = { viewModel.matchColorWithClip(it) },
+                    onCopyGrade = { viewModel.copyColorGrade() },
+                    onPasteGrade = { viewModel.pasteColorGrade() },
+                    onSaveCustomPreset = { viewModel.saveCustomColorPreset(it) },
+                    onApplySavedPreset = { viewModel.applySavedColorPreset(it) },
+                    onDeleteSavedPreset = { viewModel.deleteSavedColorPreset(it) },
+                    onApplyToAllClips = { viewModel.applyFullGradeToAllClips() },
+                    onResetAllGrading = { viewModel.resetClipAllGrading() },
+                    onUndo = { viewModel.undo() },
+                    onRedo = { viewModel.redo() },
+                    onDismiss = { viewModel.closeSheet() },
+                    modifier = Modifier.fillMaxWidth().weight(0.70f)
+                )
+            }
+
+            if (isAudioStudioMode && !uiState.isFullscreen) {
+                ProAudioWorkstation(
+                    uiState = uiState,
+                    onSelectTab = { viewModel.setAudioTab(it) },
+                    onSelectAudioTrack = { viewModel.selectAudio(it) },
+                    onImportAudio = { audioPickerLauncher.launch(arrayOf("audio/*")) },
+                    onExtractAudio = { viewModel.extractAudioFromSelectedClip() },
+                    onToggleLivePreview = { viewModel.toggleAudioLivePreview() },
+                    onSetBypass = { viewModel.setAudioBypass(it) },
+                    onToggleMeterHud = { viewModel.toggleLoudnessMeter() },
+                    onUpdateTrackProfile = { profile, pushUndo -> viewModel.updateSelectedAudioProfile(profile, pushUndo) },
+                    onUpdateTrackVolume = { viewModel.updateSelectedAudioVolume(it) },
+                    onSplitTrack = { viewModel.splitSelectedAudioAtPlayhead() },
+                    onCutTrack = { viewModel.cutSelectedAudio() },
+                    onCopyTrack = { viewModel.copySelectedAudio() },
+                    onPasteTrack = { viewModel.pasteCopiedAudio() },
+                    onDuplicateTrack = { viewModel.duplicateSelectedAudio() },
+                    onDeleteTrack = { viewModel.deleteSelectedAudio() },
+                    onNormalizeTrack = { viewModel.normalizeSelectedAudio(it) },
+                    onAddKeyframe = { param, value, ease -> viewModel.addAudioKeyframe(param, value, ease) },
+                    onDeleteKeyframe = { viewModel.deleteAudioKeyframe(it) },
+                    onSelectGraphParam = { viewModel.selectAudioGraphParam(it) },
+                    onUpdateKeyframePoint = { id, timeMs, value, ease -> viewModel.updateAudioKeyframePoint(id, timeMs, value, ease) },
+                    onToggleSoloTrack = { viewModel.toggleSoloAudioTrack(it) },
+                    onToggleMuteTrack = { viewModel.toggleMuteAudioTrack(it) },
+                    onToggleLockTrack = { viewModel.toggleLockAudioTrack(it) },
+                    onSaveAudioPreset = { name, cat -> viewModel.saveAudioPreset(name, cat) },
+                    onApplyAudioPreset = { viewModel.applyAudioPreset(it) },
+                    onOpenVoiceStudioTab = { tab -> viewModel.openVoiceStudio(tab) },
+                    onCloneVoiceFromTrack = { viewModel.cloneVoiceFromSelectedTrack(it) },
+                    onApplyVoiceProfile = { viewModel.applyVoiceProfileToTrack(it) },
+                    onDeleteVoiceProfile = { viewModel.deleteVoiceProfile(it) },
+                    onAddSfxRecipe = { recipe, pitch, darkness, intensity, durScale ->
+                        viewModel.addCinematicSfxRecipe(recipe, pitch, darkness, intensity, durScale)
+                    },
+                    onRenderSfxLayers = { layers, title -> viewModel.renderLayeredSfx(layers, title) },
+                    onDetectBeatsBpm = { viewModel.detectAudioBeatsBpm(it) },
+                    onSyncSubtitlesToSpeech = { viewModel.syncSubtitlesToSpeech() },
+                    onSyncWaveformToTrack = { viewModel.syncWaveformToReference(it) },
+                    onAutoAlignDialogue = { viewModel.autoAlignDialogueTracks() },
+                    onRunLipSyncCue = { viewModel.runLipSyncCue() },
+                    onGenerateMusic = { cfg, title -> viewModel.generateOfflineMusic(cfg, title) },
+                    onAddSavedMusic = { viewModel.addSavedMusicToTimeline(it) },
+                    onDeleteSavedMusic = { viewModel.deleteSavedMusicItem(it) },
+                    onSeparateStems = { viewModel.separateSelectedAudioStems() },
+                    onRemixTrack = { viewModel.remixSelectedAudioTrack() },
+                    onExtendTrack = { viewModel.extendSelectedAudioTrack(it) },
+                    onUpdateExportConfig = { viewModel.updateAudioExportConfig(it) },
+                    onStartAudioExport = { viewModel.startProAudioExport() },
+                    onResetAudioExportState = { viewModel.resetAudioExportState() },
+                    onSeekTimeline = { viewModel.seekTimeline(it) },
+                    onUndo = { viewModel.undo() },
+                    onRedo = { viewModel.redo() },
+                    onDismiss = { viewModel.closeSheet() },
+                    modifier = Modifier.fillMaxWidth().weight(0.70f)
+                )
+            }
+
+            if (isTextStudioMode && !uiState.isFullscreen) {
+                ProTextWorkstation(
+                    uiState = uiState,
+                    onSelectTab = { viewModel.setTextTab(it) },
+                    onSelectText = { viewModel.selectText(it) },
+                    onAddText = { viewModel.addQuickText(it) },
+                    onUpdateTextItem = { item, pushUndo -> viewModel.updateTextItem(item, pushUndo) },
+                    onUpdateTextProfile = { profile, pushUndo -> viewModel.updateSelectedTextProfile(profile, pushUndo) },
+                    onDeleteSelected = { viewModel.deleteSelectedText() },
+                    onDuplicateSelected = { viewModel.duplicateSelectedText() },
+                    onCopySelected = { viewModel.copySelectedText() },
+                    onPasteText = { viewModel.pasteCopiedText() },
+                    onSplitSelected = { viewModel.splitSelectedTextAtPlayhead() },
+                    onReorderLayer = { viewModel.reorderSelectedTextLayer(it) },
+                    onGroupAllActive = { viewModel.groupAllActiveTexts() },
+                    onUngroupSelected = { viewModel.ungroupSelectedText() },
+                    onImportFont = { fontImportLauncher.launch(arrayOf("*/*")) },
+                    onToggleFavoriteFont = { viewModel.toggleFavoriteFont(it) },
+                    onDeleteCustomFont = { viewModel.deleteCustomFont(it) },
+                    onPickImageFill = { textImageFillLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                    onPickVideoFill = { textVideoFillLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
+                    onToggleEyedropper = { viewModel.toggleTextEyedropper() },
+                    onToggleTrackPick = { viewModel.toggleTextTrackPick() },
+                    onRunMotionTrack = { viewModel.runTextMotionTrack() },
+                    onToggleBehindSubject = { viewModel.toggleTextBehindSubject(it) },
+                    onAddTransformKeyframe = { viewModel.addTextKeyframeAtPlayhead() },
+                    onRemoveKeyframeAtPlayhead = { viewModel.removeTextKeyframeAtPlayhead() },
+                    onApplyTitlePreset = { viewModel.applyCinematicTitlePreset(it) },
+                    onSaveCustomTextPreset = { name, cat -> viewModel.saveCustomTextPreset(name, cat) },
+                    onApplySavedTextPreset = { viewModel.applySavedTextPreset(it) },
+                    onDeleteSavedTextPreset = { viewModel.deleteSavedTextPreset(it) },
+                    onGenerateSmartTitles = { viewModel.generateSmartTitles(it) },
+                    onApplySmartScript = { viewModel.applySmartScriptToTitles(it) },
+                    onHighlightKeywords = { viewModel.highlightSelectedTextKeywords() },
+                    onAnalyzeFrameColorMatch = { viewModel.analyzeFrameColorMatch() },
+                    onApplySmartPalette = { viewModel.applySmartPalette() },
+                    onTranslateSelected = { lang, copy -> viewModel.translateSelectedText(lang, copy) },
+                    onAddDictatedText = { viewModel.addDictatedText(it) },
+                    onSaveAnimPreset = { viewModel.saveTextAnimPreset(it) },
+                    onApplyAnimPreset = { viewModel.applyTextAnimPreset(it) },
+                    onDeleteAnimPreset = { viewModel.deleteTextAnimPreset(it) },
+                    onSetCompareOriginal = { viewModel.setTextCompareOriginal(it) },
+                    onTogglePlay = { viewModel.togglePlayPause() },
+                    onSendToTts = { viewModel.sendTextToTts(it) },
+                    onUndo = { viewModel.undo() },
+                    onRedo = { viewModel.redo() },
+                    onDismiss = { viewModel.closeSheet() },
+                    modifier = Modifier.fillMaxWidth().weight(0.70f)
+                )
+            }
+
+            if (isLayersStudioMode && !uiState.isFullscreen) {
+                val layerCallbacks = remember(viewModel) {
+                    LayersCallbacks(
+                        onSelectTab = { viewModel.selectLayerStudioTab(it) },
+                        onAddLayer = { type ->
+                            when (type) {
+                                com.lestudio.editor.model.LayerType.IMAGE -> {
+                                    pendingLayerType = type
+                                    layerMediaLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                                }
+                                com.lestudio.editor.model.LayerType.VIDEO -> {
+                                    pendingLayerType = type
+                                    layerMediaLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly))
+                                }
+                                com.lestudio.editor.model.LayerType.MEDIA, com.lestudio.editor.model.LayerType.THREE_D -> {
+                                    pendingLayerType = type
+                                    layerMediaLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
+                                }
+                                else -> viewModel.addLayer(type)
+                            }
+                        },
+                        onSyncMediaLayers = { viewModel.syncSceneEntitiesToLayers() },
+                        onSelectLayer = { viewModel.selectLayer(it) },
+                        onToggleMultiSelect = { viewModel.toggleLayerMultiSelect(it) },
+                        onClearMultiSelect = { viewModel.clearLayerMultiSelect() },
+                        onToggleVisibility = { viewModel.toggleLayerVisibility(it) },
+                        onToggleLock = { viewModel.toggleLayerLock(it) },
+                        onToggleCollapseGroup = { viewModel.toggleLayerCollapse(it) },
+                        onMoveLayerOrder = { id, d -> viewModel.moveLayerOrder(id, d) },
+                        onDuplicateLayer = { viewModel.duplicateLayer(it) },
+                        onDeleteLayer = { viewModel.deleteLayer(it) },
+                        onSplitLayer = { viewModel.splitLayerAtPlayhead(it) },
+                        onRenameLayer = { id, name -> viewModel.renameLayer(id, name) },
+                        onSetColorLabel = { id, lbl -> viewModel.setLayerColorLabel(id, lbl) },
+                        onSetParent = { id, p -> viewModel.setLayerParent(id, p) },
+                        onGroupSelected = { viewModel.groupSelectedLayers() },
+                        onUngroupLayer = { viewModel.ungroupLayer(it) },
+                        onPrecomposeSelected = { viewModel.precomposeSelectedLayers() },
+                        onOpenComp = { viewModel.openComp(it) },
+                        onCopyProps = { viewModel.copyLayerProperties(it) },
+                        onPasteProps = { viewModel.pasteLayerProperties(it) },
+                        onBatchToggleVisibility = { viewModel.batchToggleLayerVisibility() },
+                        onBatchToggleLock = { viewModel.batchToggleLayerLock() },
+                        onBatchDelete = { viewModel.batchDeleteLayers() },
+                        onBatchSetColor = { viewModel.batchSetLayerColor(it) },
+                        onUpdateLayer = { viewModel.updateLayer(it) },
+                        onAddPropertyLink = { tid, tp, sid, sp, m, o -> viewModel.addLayerPropertyLink(tid, tp, sid, sp, m, o) },
+                        onRemovePropertyLink = { tid, lid -> viewModel.removeLayerPropertyLink(tid, lid) },
+                        onAddOrUpdateKeyframe = { viewModel.addOrUpdateLayerKeyframe(it) },
+                        onRemoveKeyframeAtPlayhead = { viewModel.removeLayerKeyframeAtPlayhead(it) },
+                        onJumpKeyframe = { id, fwd -> viewModel.jumpLayerKeyframe(id, fwd) },
+                        onShiftLayerTime = { id, d, snap -> viewModel.shiftLayerTime(id, d, snap) },
+                        onResizeLayer = { id, l, r -> viewModel.resizeLayerTime(id, l, r) },
+                        onToggleSnap = { viewModel.toggleLayerSnap() },
+                        onSearchChange = { viewModel.setLayerSearchQuery(it) },
+                        onFilterChange = { viewModel.setLayerFilterCategory(it) },
+                        onSavePreset = { name, id -> viewModel.saveLayerPreset(name, id) },
+                        onApplyPreset = { viewModel.applyLayerPreset(it) },
+                        onDeletePreset = { viewModel.deleteLayerPreset(it) },
+                        onSeekTimeline = { viewModel.seekTimeline(it) },
+                        onUndo = { viewModel.undo() },
+                        onRedo = { viewModel.redo() },
+                        onDismiss = { viewModel.closeSheet() }
+                    )
+                }
+                LayersWorkstation(
+                    uiState = uiState,
+                    callbacks = layerCallbacks,
+                    modifier = Modifier.fillMaxWidth().weight(0.70f)
+                )
+            }
 
             if (isDrawMode && !uiState.isFullscreen) {
                 Surface(color = SlateSurface, shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp), border = BorderStroke(1.dp, SlateBorder), modifier = Modifier.fillMaxWidth()) {
@@ -142,7 +483,7 @@ fun LStudioEditorScreen(
                 }
             }
 
-            if (!uiState.isFullscreen && !isDrawMode) {
+            if (!uiState.isFullscreen && !isDrawMode && !isVoiceStudioMode && !isAdjustMode && !isAudioStudioMode && !isTextStudioMode && !isLayersStudioMode) {
                 PlaybackControlRow(
                     playheadMs = uiState.playheadMs,
                     totalDurationMs = uiState.totalDurationMs,
@@ -187,10 +528,14 @@ fun LStudioEditorScreen(
                         viewModel.selectClip(clipId)
                         viewModel.openSheet(EditorSheet.TRANSITION)
                     },
-                    onOpenText = { viewModel.openSheet(EditorSheet.TEXT) },
+                    onOpenText = { viewModel.openSheet(EditorSheet.TEXT_STUDIO) },
                     onOpenOverlay = { viewModel.openSheet(EditorSheet.OVERLAY) },
                     onAddClip = { videoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
-                    onAddAudio = { viewModel.openSheet(EditorSheet.AUDIO) }
+                    onAddAudio = { viewModel.openSheet(EditorSheet.AUDIO) },
+                    onBeginGesture = { viewModel.beginGestureUndo() },
+                    onTrimClip = { id, ts, te, commit -> viewModel.trimClip(id, ts, te, commit) },
+                    onMoveAudioTrack = { id, ms -> viewModel.moveAudioTrack(id, ms) },
+                    onMoveTextOverlay = { id, s, e -> viewModel.moveTextOverlay(id, s, e) }
                 )
 
                 BottomActionToolbar(
@@ -214,7 +559,8 @@ fun LStudioEditorScreen(
                     onAutoAdjust = { viewModel.autoAdjustClip() },
                     onColorMatch = { viewModel.matchColorToFirstClip() },
                     onDelete = { viewModel.deleteSelectedClip() },
-                    onOpenSheet = { viewModel.openSheet(it) }
+                    onOpenSheet = { viewModel.openSheet(it) },
+                    onOpenVoiceTab = { tab -> viewModel.openVoiceStudio(tab) }
                 )
             }
         }
@@ -229,32 +575,6 @@ fun LStudioEditorScreen(
                 Text(uiState.toastMessage ?: "", color = TextPrimary, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             }
         }
-    }
-
-    if (uiState.activeSheet == EditorSheet.VOICE_CHARACTER) {
-        VoiceCharacterSheet(
-            uiState = uiState,
-            onDismiss = { viewModel.stopVoicePreview(); viewModel.clearPendingTtsText(); viewModel.closeSheet() },
-            onGenerateTts = { text, preset, tune, langTag, voiceName, autoCap ->
-                viewModel.generateTtsCharacter(text, preset, tune, langTag, voiceName, autoCap)
-            },
-            onPreviewTts = { text, preset, tune, langTag, voiceName ->
-                viewModel.previewTtsSample(text, preset, tune, langTag, voiceName)
-            },
-            onGenerateDialogue = { lines, autoCap ->
-                viewModel.generateDialogueSequence(lines, autoCap)
-            },
-            onSelectLanguage = { viewModel.selectTtsLanguage(it) },
-            onSelectVoice = { viewModel.selectTtsVoice(it) },
-            onRefreshLanguages = { viewModel.refreshTtsLanguages() },
-            onToggleAutoCaptions = { viewModel.toggleTtsAutoCaptions() },
-            onStartRecording = { viewModel.startVoiceRecording() },
-            onStopRecording = { viewModel.stopVoiceRecording() },
-            onApplyVoiceFilter = { uri, filter, tune -> viewModel.applyVoiceFilterAndAdd(uri, filter, tune) },
-            onPreviewVoiceFilter = { uri, filter, tune -> viewModel.previewVoiceFilterSample(uri, filter, tune) },
-            onStopPreview = { viewModel.stopVoicePreview() },
-            onPreviewAudio = { uri -> viewModel.previewVoiceFilterUri(uri) }
-        )
     }
 
     EditorToolSheetHost(

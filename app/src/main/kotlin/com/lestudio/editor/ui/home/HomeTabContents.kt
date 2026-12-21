@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,7 +18,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -44,6 +47,7 @@ import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -52,6 +56,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -87,28 +92,39 @@ fun TemplatesTabContent(
     onApplyRecipe: (EditTemplateRecipe) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("Style Presets", style = MaterialTheme.typography.headlineSmall, color = TextPrimary, fontWeight = FontWeight.Bold)
-                Text("Apply a curated ratio, filter, effect & speed recipe offline.", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-            }
-        }
-        items(CuratedEditRecipes.chunked(2).size) { rowIdx ->
-            val pair = CuratedEditRecipes.chunked(2)[rowIdx]
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                pair.forEach { recipe ->
-                    TemplateRecipeCard(
-                        recipe = recipe,
-                        onClick = { onApplyRecipe(recipe) },
-                        modifier = Modifier.weight(1f)
-                    )
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val columns = if (maxWidth >= 600.dp) 3 else 2
+        val rows = CuratedEditRecipes.chunked(columns)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            item {
+                Column(
+                    modifier = Modifier.fillMaxWidth().widthIn(max = 760.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text("Style Presets", style = MaterialTheme.typography.headlineSmall, color = TextPrimary, fontWeight = FontWeight.Bold)
+                    Text("Apply a curated ratio, filter, effect & speed recipe offline.", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                 }
-                if (pair.size == 1) Spacer(modifier = Modifier.weight(1f))
+            }
+            items(rows.size) { rowIdx ->
+                val rowItems = rows[rowIdx]
+                Row(
+                    modifier = Modifier.fillMaxWidth().widthIn(max = 760.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    rowItems.forEach { recipe ->
+                        TemplateRecipeCard(
+                            recipe = recipe,
+                            onClick = { onApplyRecipe(recipe) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    repeat(columns - rowItems.size) { Spacer(modifier = Modifier.weight(1f)) }
+                }
             }
         }
     }
@@ -216,17 +232,24 @@ fun ToolsTabContent(
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(
+                modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
                 Text("Studio Tools", style = MaterialTheme.typography.headlineSmall, color = TextPrimary, fontWeight = FontWeight.Bold)
                 Text("Jump straight into any offline editing module.", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
             }
         }
         groups.forEach { (heading, tiles) ->
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     Text(heading, style = MaterialTheme.typography.titleSmall, color = TextSecondary, fontWeight = FontWeight.SemiBold)
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         tiles.chunked(3).forEach { row ->
@@ -235,6 +258,7 @@ fun ToolsTabContent(
                                     Surface(
                                         modifier = Modifier
                                             .weight(1f)
+                                            .minimumInteractiveComponentSize()
                                             .clickable { onOpenTool(tile.sheet) }
                                             .testTag("tool_hub_${tile.label.lowercase().replace(" ", "_")}"),
                                         shape = RoundedCornerShape(14.dp),
@@ -271,24 +295,33 @@ fun ProjectsLibraryTabContent(
     uiState: EditorUiState,
     onContinueEditing: () -> Unit,
     onNewProject: () -> Unit,
+    onOpenCamera: () -> Unit,
     onOpenExportSettings: () -> Unit,
+    onOpenDraft: (String) -> Unit,
+    onStartRenameDraft: (String, String) -> Unit,
+    onDuplicateDraft: (String) -> Unit,
+    onDeleteDraft: (String) -> Unit,
     onClearProject: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(
+                modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
                 Text("Workspace", style = MaterialTheme.typography.headlineSmall, color = TextPrimary, fontWeight = FontWeight.Bold)
-                Text("100% offline Media3 engine · Watermark-free exports.", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                Text("100% offline Media3 engine · Auto-saved Room drafts.", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
             }
         }
 
         item {
-            Surface(shape = RoundedCornerShape(18.dp), color = SlateCard, border = BorderStroke(1.dp, SlateBorder), modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = RoundedCornerShape(18.dp), color = SlateCard, border = BorderStroke(1.dp, SlateBorder), modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp)) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -325,6 +358,13 @@ fun ProjectsLibraryTabContent(
                         ) {
                             Text(if (uiState.clips.isEmpty()) "Start New Cut" else "Open Editor", fontWeight = FontWeight.Bold)
                         }
+                        OutlinedButton(
+                            onClick = onOpenCamera,
+                            border = BorderStroke(1.dp, ElectricViolet.copy(alpha = 0.6f)),
+                            shape = CircleShape
+                        ) {
+                            Icon(Icons.Rounded.Videocam, contentDescription = "Record with camera", tint = SoftLavender, modifier = Modifier.size(18.dp))
+                        }
                         if (uiState.clips.isNotEmpty() || uiState.audioTracks.isNotEmpty()) {
                             OutlinedButton(
                                 onClick = onClearProject,
@@ -339,15 +379,45 @@ fun ProjectsLibraryTabContent(
             }
         }
 
+        if (uiState.savedDrafts.isNotEmpty()) {
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Saved Drafts", style = MaterialTheme.typography.titleSmall, color = TextSecondary, fontWeight = FontWeight.SemiBold)
+                    Text("${uiState.savedDrafts.size} projects", color = TextMuted, fontSize = 11.sp)
+                }
+            }
+            items(uiState.savedDrafts, key = { "ws_${it.id}" }) { draft ->
+                val isCurrent = draft.id == uiState.activeDraftId
+                val activeThumb = if (isCurrent) {
+                    uiState.clips.firstOrNull()?.let { uiState.thumbnailsByClip[it.id]?.firstOrNull() }
+                } else null
+                ProjectDraftCard(
+                    title = draft.name,
+                    subtitle = "${EditorViewModel.formatTimecode(draft.durationMs)} · ${draft.clipCount} clips · ${draft.resolutionLabel} · ${draft.aspectRatioLabel}",
+                    isActive = isCurrent,
+                    fallbackBitmap = activeThumb,
+                    thumbPath = draft.coverThumbPath,
+                    onOpen = { if (isCurrent && uiState.clips.isNotEmpty()) onContinueEditing() else onOpenDraft(draft.id) },
+                    onRename = { onStartRenameDraft(draft.id, draft.name) },
+                    onDuplicate = { onDuplicateDraft(draft.id) },
+                    onDelete = { onDeleteDraft(draft.id) }
+                )
+            }
+        }
+
         item {
             Surface(
                 shape = RoundedCornerShape(16.dp),
                 color = SlateElevated,
                 border = BorderStroke(1.dp, SlateBorder),
-                modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenExportSettings)
+                modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp).minimumInteractiveComponentSize().clickable(onClick = onOpenExportSettings)
             ) {
                 Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                         Text("Default Export Preset", color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                         Text("${uiState.resolution.label} · ${uiState.exportSettings.frameRate.fps}fps · ${uiState.exportSettings.codec.label} · ${uiState.exportSettings.format.label}", color = SoftLavender, fontSize = 12.sp)
                     }

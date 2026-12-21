@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.lestudio.editor.ui.camera.CameraRecorderScreen
 import com.lestudio.editor.ui.editor.EditorViewModel
 import com.lestudio.editor.ui.editor.LStudioEditorScreen
 import com.lestudio.editor.ui.home.AppRoute
@@ -47,6 +48,9 @@ class MainActivity : ComponentActivity() {
                         contract = ActivityResultContracts.PickVisualMedia()
                     ) { uri ->
                         if (uri != null) {
+                            if (uiState.clips.isNotEmpty() || uiState.audioTracks.isNotEmpty()) {
+                                editorViewModel.resetProject(keepDraftId = false)
+                            }
                             editorViewModel.importVideoUri(uri)
                             currentRoute = AppRoute.EDITOR
                         }
@@ -69,6 +73,7 @@ class MainActivity : ComponentActivity() {
                                         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)
                                     )
                                 },
+                                onOpenCamera = { currentRoute = AppRoute.CAMERA },
                                 onOpenEditor = { currentRoute = AppRoute.EDITOR },
                                 onOpenEditorWithTool = { sheet ->
                                     currentRoute = AppRoute.EDITOR
@@ -84,11 +89,29 @@ class MainActivity : ComponentActivity() {
                                     )
                                     currentRoute = AppRoute.EDITOR
                                 },
+                                onOpenDraft = { draftId ->
+                                    editorViewModel.openDraft(draftId) {
+                                        currentRoute = AppRoute.EDITOR
+                                    }
+                                },
+                                onRenameDraft = { id, newName -> editorViewModel.renameDraft(id, newName) },
+                                onDuplicateDraft = { id -> editorViewModel.duplicateDraft(id) },
+                                onDeleteDraft = { id -> editorViewModel.deleteDraft(id) },
                                 onClearProject = { editorViewModel.resetProject() }
                             )
                             AppRoute.EDITOR -> LStudioEditorScreen(
                                 viewModel = editorViewModel,
-                                onNavigateHome = { currentRoute = AppRoute.HOME }
+                                onNavigateHome = { currentRoute = AppRoute.HOME },
+                                onOpenCamera = { currentRoute = AppRoute.CAMERA }
+                            )
+                            AppRoute.CAMERA -> CameraRecorderScreen(
+                                initialScript = uiState.teleprompterScript,
+                                onScriptChanged = { editorViewModel.setTeleprompterScript(it) },
+                                onVideoRecorded = { uri ->
+                                    editorViewModel.importVideoUri(uri)
+                                    currentRoute = AppRoute.EDITOR
+                                },
+                                onClose = { currentRoute = AppRoute.HOME }
                             )
                         }
                     }

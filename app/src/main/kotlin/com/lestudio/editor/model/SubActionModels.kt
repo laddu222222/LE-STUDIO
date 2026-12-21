@@ -227,9 +227,18 @@ data class OverlayMediaItem(
     val blendMode: BlendModeOption = BlendModeOption.NORMAL,
     val scale: Float = 0.45f,
     val rotationDeg: Float = 0f,
+    val xBias: Float = 0.78f,
+    val yBias: Float = 0.16f,
     val mask: MaskShape = MaskShape.RECTANGLE,
     val zIndex: Int = 1
 )
+
+sealed interface CanvasSelection {
+    data object None : CanvasSelection
+    data class Text(val id: String) : CanvasSelection
+    data class Sticker(val id: String) : CanvasSelection
+    data class Overlay(val id: String) : CanvasSelection
+}
 
 data class DrawPoint(val x: Float, val y: Float)
 

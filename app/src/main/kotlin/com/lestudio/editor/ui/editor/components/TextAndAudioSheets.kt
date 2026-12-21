@@ -50,6 +50,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -158,7 +159,7 @@ fun AudioSheetBody(
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             VoiceIsolationMode.entries.forEach { mode ->
                 val sel = mode == clip.voiceIsolation
-                Surface(modifier = Modifier.weight(1f).clickable { onSetVoiceIsolation(mode) }, shape = CircleShape, color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)) {
+                Surface(modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { onSetVoiceIsolation(mode) }, shape = CircleShape, color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)) {
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp)) { Text(mode.label, color = if (sel) Color.White else TextSecondary, fontSize = 11.sp, maxLines = 1) }
                 }
             }
@@ -191,7 +192,7 @@ fun AudioSheetBody(
                     Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         AudioEqPreset.entries.forEach { eq ->
                             val sel = eq == track.eqPreset
-                            Surface(modifier = Modifier.clickable { onSetAudioExtras(track.id, eq, track.channelMode, track.normalizeLoudness, track.pitchSemitones, track.isReversed) }, shape = CircleShape, color = if (sel) MidnightPurple else SlateCard) {
+                            Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { onSetAudioExtras(track.id, eq, track.channelMode, track.normalizeLoudness, track.pitchSemitones, track.isReversed) }, shape = CircleShape, color = if (sel) MidnightPurple else SlateCard) {
                                 Text(eq.label, color = Color.White, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
                             }
                         }
@@ -200,7 +201,7 @@ fun AudioSheetBody(
                     Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         AudioChannelMode.entries.forEach { ch ->
                             val sel = ch == track.channelMode
-                            Surface(modifier = Modifier.clickable { onSetAudioExtras(track.id, track.eqPreset, ch, track.normalizeLoudness, track.pitchSemitones, track.isReversed) }, shape = CircleShape, color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)) {
+                            Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { onSetAudioExtras(track.id, track.eqPreset, ch, track.normalizeLoudness, track.pitchSemitones, track.isReversed) }, shape = CircleShape, color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)) {
                                 Text(ch.label, color = TextSecondary, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
                             }
                         }
@@ -253,7 +254,7 @@ fun TextSheetBody(
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
         listOf("Style", "Templates", "Anim", "Captions").forEachIndexed { i, lbl ->
             val sel = tab == i
-            Surface(modifier = Modifier.weight(1f).clickable { tab = i }, shape = CircleShape, color = if (sel) MidnightPurple else SlateCard, border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)) {
+            Surface(modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { tab = i }, shape = CircleShape, color = if (sel) MidnightPurple else SlateCard, border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 7.dp)) { Text(lbl, color = if (sel) Color.White else TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold) }
             }
         }
@@ -265,7 +266,7 @@ fun TextSheetBody(
             Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextStyleOption.entries.forEach { opt ->
                     val selected = opt == style
-                    Surface(modifier = Modifier.clickable { style = opt }, shape = CircleShape, color = opt.backgroundColor ?: if (selected) DeepPlum else SlateCard, border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) ElectricViolet else SlateBorder)) {
+                    Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { style = opt }, shape = CircleShape, color = opt.backgroundColor ?: if (selected) DeepPlum else SlateCard, border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) ElectricViolet else SlateBorder)) {
                         Text(opt.label, color = opt.textColor, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
                     }
                 }
@@ -274,13 +275,13 @@ fun TextSheetBody(
             Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 TextFontOption.entries.forEach { f ->
                     val sel = f == font
-                    Surface(modifier = Modifier.clickable { font = f }, shape = RoundedCornerShape(8.dp), color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)) {
+                    Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { font = f }, shape = RoundedCornerShape(8.dp), color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)) {
                         Text(f.label, color = if (sel) Color.White else TextSecondary, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
                     }
                 }
                 TextCaseOption.entries.forEach { tc ->
                     val sel = tc == textCase
-                    Surface(modifier = Modifier.clickable { textCase = tc }, shape = RoundedCornerShape(8.dp), color = if (sel) MidnightPurple else SlateCard) {
+                    Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { textCase = tc }, shape = RoundedCornerShape(8.dp), color = if (sel) MidnightPurple else SlateCard) {
                         Text(tc.label, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
                     }
                 }
@@ -308,7 +309,7 @@ fun TextSheetBody(
         1 -> {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 TextTemplatePreset.entries.forEach { tpl ->
-                    Surface(modifier = Modifier.fillMaxWidth().clickable { input = tpl.sampleText; style = tpl.style }, shape = RoundedCornerShape(10.dp), color = SlateCard, border = BorderStroke(1.dp, SlateBorder)) {
+                    Surface(modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().clickable { input = tpl.sampleText; style = tpl.style }, shape = RoundedCornerShape(10.dp), color = SlateCard, border = BorderStroke(1.dp, SlateBorder)) {
                         Row(modifier = Modifier.padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text(tpl.label, color = SoftLavender, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             Text(tpl.sampleText, color = TextPrimary, fontSize = 11.sp)
@@ -439,14 +440,14 @@ fun TextSheetBody(
 
 @Composable
 private fun IconToggleChip(icon: androidx.compose.ui.graphics.vector.ImageVector, desc: String, active: Boolean, onClick: () -> Unit) {
-    Surface(modifier = Modifier.clickable(onClick = onClick), shape = RoundedCornerShape(8.dp), color = if (active) MidnightPurple else SlateCard, border = BorderStroke(1.dp, if (active) ElectricViolet else SlateBorder)) {
+    Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable(onClick = onClick), shape = RoundedCornerShape(8.dp), color = if (active) MidnightPurple else SlateCard, border = BorderStroke(1.dp, if (active) ElectricViolet else SlateBorder)) {
         Box(modifier = Modifier.padding(8.dp)) { Icon(icon, contentDescription = desc, tint = Color.White, modifier = Modifier.size(16.dp)) }
     }
 }
 
 @Composable
 private fun TextToggleChip(label: String, active: Boolean, onClick: () -> Unit) {
-    Surface(modifier = Modifier.clickable(onClick = onClick), shape = CircleShape, color = if (active) MidnightPurple else SlateCard, border = BorderStroke(1.dp, if (active) ElectricViolet else SlateBorder)) {
+    Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable(onClick = onClick), shape = CircleShape, color = if (active) MidnightPurple else SlateCard, border = BorderStroke(1.dp, if (active) ElectricViolet else SlateBorder)) {
         Text(label, color = Color.White, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
     }
 }

@@ -1,5 +1,7 @@
 package com.lestudio.editor.ui.home
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -21,8 +23,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -38,7 +42,9 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.FaceRetouchingNatural
 import androidx.compose.material.icons.rounded.FilterBAndW
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -47,17 +53,23 @@ import androidx.compose.material.icons.rounded.MovieFilter
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Subtitles
+import androidx.compose.material.icons.rounded.Videocam
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -74,6 +86,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lestudio.editor.data.local.ProjectDraftSummary
 import com.lestudio.editor.model.EditorSheet
 import com.lestudio.editor.model.EditorUiState
 import com.lestudio.editor.ui.editor.EditorViewModel
@@ -85,23 +98,35 @@ import com.lestudio.editor.ui.theme.SlateBorder
 import com.lestudio.editor.ui.theme.SlateCard
 import com.lestudio.editor.ui.theme.SlateElevated
 import com.lestudio.editor.ui.theme.SlateHairline
+import com.lestudio.editor.ui.theme.SlateSurface
 import com.lestudio.editor.ui.theme.SoftLavender
+import com.lestudio.editor.ui.theme.StatusEmerald
 import com.lestudio.editor.ui.theme.StatusRose
 import com.lestudio.editor.ui.theme.TextMuted
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
 
 @Composable
 fun LStudioHomeScreen(
     uiState: EditorUiState,
     onNewProjectPickVideo: () -> Unit,
+    onOpenCamera: () -> Unit,
     onOpenEditor: () -> Unit,
     onOpenEditorWithTool: (EditorSheet) -> Unit,
     onApplyRecipe: (EditTemplateRecipe) -> Unit,
+    onOpenDraft: (String) -> Unit,
+    onRenameDraft: (String, String) -> Unit,
+    onDuplicateDraft: (String) -> Unit,
+    onDeleteDraft: (String) -> Unit,
     onClearProject: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var activeTab by rememberSaveable { mutableStateOf(HomeTab.EDIT) }
+    var renameTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var renameText by remember { mutableStateOf("") }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -116,12 +141,14 @@ fun LStudioHomeScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(PureBlack)
-                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .windowInsetsPadding(WindowInsets.navigationBars),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 HorizontalDivider(color = SlateHairline, thickness = 0.8.dp)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .widthIn(max = 640.dp)
                         .height(60.dp)
                         .padding(horizontal = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -172,8 +199,16 @@ fun LStudioHomeScreen(
                 HomeTab.EDIT -> EditHomeTabContent(
                     uiState = uiState,
                     onNewProject = onNewProjectPickVideo,
+                    onOpenCamera = onOpenCamera,
                     onOpenEditor = onOpenEditor,
                     onOpenTool = onOpenEditorWithTool,
+                    onOpenDraft = onOpenDraft,
+                    onStartRenameDraft = { id, curName ->
+                        renameTarget = id to curName
+                        renameText = curName
+                    },
+                    onDuplicateDraft = onDuplicateDraft,
+                    onDeleteDraft = onDeleteDraft,
                     onClearProject = onClearProject
                 )
                 HomeTab.TEMPLATES -> TemplatesTabContent(onApplyRecipe = onApplyRecipe)
@@ -182,45 +217,91 @@ fun LStudioHomeScreen(
                     uiState = uiState,
                     onContinueEditing = onOpenEditor,
                     onNewProject = onNewProjectPickVideo,
+                    onOpenCamera = onOpenCamera,
                     onOpenExportSettings = { onOpenEditorWithTool(EditorSheet.EXPORT_SETTINGS) },
+                    onOpenDraft = onOpenDraft,
+                    onStartRenameDraft = { id, curName ->
+                        renameTarget = id to curName
+                        renameText = curName
+                    },
+                    onDuplicateDraft = onDuplicateDraft,
+                    onDeleteDraft = onDeleteDraft,
                     onClearProject = onClearProject
                 )
             }
         }
     }
+
+    renameTarget?.let { (draftId, _) ->
+        AlertDialog(
+            onDismissRequest = { renameTarget = null },
+            containerColor = SlateSurface,
+            title = { Text("Rename Draft", color = TextPrimary) },
+            text = {
+                OutlinedTextField(
+                    value = renameText,
+                    onValueChange = { renameText = it },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onRenameDraft(draftId, renameText)
+                        renameTarget = null
+                    }
+                ) {
+                    Text("Save", color = SoftLavender, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { renameTarget = null }) {
+                    Text("Cancel", color = TextSecondary)
+                }
+            }
+        )
+    }
 }
 
 @Composable
 private fun CapCutStyleHomeTopBar(onOpenSettings: () -> Unit) {
-    Row(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .background(PureBlack)
-            .statusBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+            .statusBarsPadding(),
+        contentAlignment = Alignment.Center
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(Brush.linearGradient(listOf(MidnightPurple, ElectricViolet))),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(Icons.Rounded.MovieFilter, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 720.dp)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Brush.linearGradient(listOf(MidnightPurple, ElectricViolet))),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Rounded.MovieFilter, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                }
+                Text(
+                    text = "LSTUDIO",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = TextPrimary,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 1.4.sp
+                )
             }
-            Text(
-                text = "LSTUDIO",
-                style = MaterialTheme.typography.titleLarge,
-                color = TextPrimary,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = 1.4.sp
-            )
-        }
-        IconButton(onClick = onOpenSettings, modifier = Modifier.testTag("home_settings_button")) {
-            Icon(Icons.Rounded.Settings, contentDescription = "Export settings", tint = TextPrimary)
+            IconButton(onClick = onOpenSettings, modifier = Modifier.testTag("home_settings_button")) {
+                Icon(Icons.Rounded.Settings, contentDescription = "Export settings", tint = TextPrimary)
+            }
         }
     }
 }
@@ -229,11 +310,17 @@ private fun CapCutStyleHomeTopBar(onOpenSettings: () -> Unit) {
 private fun EditHomeTabContent(
     uiState: EditorUiState,
     onNewProject: () -> Unit,
+    onOpenCamera: () -> Unit,
     onOpenEditor: () -> Unit,
     onOpenTool: (EditorSheet) -> Unit,
+    onOpenDraft: (String) -> Unit,
+    onStartRenameDraft: (String, String) -> Unit,
+    onDuplicateDraft: (String) -> Unit,
+    onDeleteDraft: (String) -> Unit,
     onClearProject: () -> Unit
 ) {
     val quickStrip = listOf(
+        Triple("Camera", Icons.Rounded.Videocam, null),
         Triple("Voice", Icons.Rounded.RecordVoiceOver, EditorSheet.VOICE_CHARACTER),
         Triple("AutoCut", Icons.Rounded.Subtitles, EditorSheet.AUTOCUT),
         Triple("Cutout", Icons.Rounded.FilterBAndW, EditorSheet.CUTOUT_CHROMA),
@@ -242,19 +329,28 @@ private fun EditHomeTabContent(
         Triple("SFX", Icons.Rounded.GraphicEq, EditorSheet.SFX)
     )
 
+    val drafts = uiState.savedDrafts
+    val showUnsavedActive = drafts.none { it.id == uiState.activeDraftId } &&
+        (uiState.clips.isNotEmpty() || uiState.audioTracks.isNotEmpty())
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // 1. CapCut Quick Tool Strip
         item {
             Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp).horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 quickStrip.forEach { (label, icon, sheet) ->
-                    QuickStripTile(label = label, icon = icon, onClick = { onOpenTool(sheet) })
+                    QuickStripTile(
+                        label = label,
+                        icon = icon,
+                        onClick = { if (sheet == null) onOpenCamera() else onOpenTool(sheet) }
+                    )
                 }
             }
         }
@@ -264,7 +360,8 @@ private fun EditHomeTabContent(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(136.dp)
+                    .widthIn(max = 640.dp)
+                    .height(132.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(
                         Brush.linearGradient(
@@ -307,35 +404,49 @@ private fun EditHomeTabContent(
             }
         }
 
-        // 3. Secondary Quick Row (Blank Studio + Voice Studio)
+        // 3. Secondary Quick Row (Open Studio + Camera + Voice AI)
         item {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Surface(
-                    modifier = Modifier.weight(1f).clickable(onClick = onOpenEditor).testTag("home_open_studio_button"),
+                    modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable(onClick = onOpenEditor).testTag("home_open_studio_button"),
                     shape = RoundedCornerShape(14.dp),
                     color = SlateElevated,
                     border = BorderStroke(1.dp, SlateBorder)
                 ) {
-                    Row(modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                        Column {
-                            Text("Open Studio", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                            Text(if (uiState.clips.isEmpty()) "Timeline ready" else "${uiState.clips.size} clips loaded", color = TextSecondary, fontSize = 11.sp)
+                    Row(modifier = Modifier.padding(horizontal = 11.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Studio", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(if (uiState.clips.isEmpty()) "Timeline" else "${uiState.clips.size} clips", color = TextSecondary, fontSize = 10.sp, maxLines = 1)
                         }
-                        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = SoftLavender)
+                        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = SoftLavender, modifier = Modifier.size(18.dp))
                     }
                 }
                 Surface(
-                    modifier = Modifier.weight(1f).clickable { onOpenTool(EditorSheet.VOICE_CHARACTER) }.testTag("home_voice_studio_button"),
+                    modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable(onClick = onOpenCamera).testTag("home_camera_studio_button"),
+                    shape = RoundedCornerShape(14.dp),
+                    color = SlateElevated,
+                    border = BorderStroke(1.dp, ElectricViolet.copy(alpha = 0.45f))
+                ) {
+                    Row(modifier = Modifier.padding(horizontal = 11.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Camera", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("Teleprompter", color = SoftLavender, fontSize = 10.sp, maxLines = 1)
+                        }
+                        Icon(Icons.Rounded.Videocam, contentDescription = null, tint = SoftLavender, modifier = Modifier.size(18.dp))
+                    }
+                }
+                Surface(
+                    modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { onOpenTool(EditorSheet.VOICE_CHARACTER) }.testTag("home_voice_studio_button"),
                     shape = RoundedCornerShape(14.dp),
                     color = DeepPlum.copy(alpha = 0.65f),
                     border = BorderStroke(1.dp, MidnightPurple.copy(alpha = 0.6f))
                 ) {
-                    Row(modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                        Column {
-                            Text("Voice AI", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                            Text("Offline TTS & FX", color = SoftLavender, fontSize = 11.sp)
+                    Row(modifier = Modifier.padding(horizontal = 11.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Voice AI", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("TTS & Captions", color = SoftLavender, fontSize = 10.sp, maxLines = 1)
                         }
-                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = ElectricViolet)
+                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = ElectricViolet, modifier = Modifier.size(18.dp))
                     }
                 }
             }
@@ -344,84 +455,167 @@ private fun EditHomeTabContent(
         // 4. Projects Section
         item {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("Projects", style = MaterialTheme.typography.titleMedium, color = TextPrimary, fontWeight = FontWeight.Bold)
+                val totalDrafts = drafts.size + if (showUnsavedActive) 1 else 0
                 Text(
-                    text = if (uiState.clips.isEmpty()) "0 drafts" else "1 active",
+                    text = if (totalDrafts == 0) "0 drafts" else "$totalDrafts saved",
                     color = TextMuted,
                     fontSize = 12.sp
                 )
             }
         }
 
-        item {
-            if (uiState.clips.isEmpty() && uiState.audioTracks.isEmpty()) {
+        if (drafts.isEmpty() && !showUnsavedActive) {
+            item {
                 Surface(
                     shape = RoundedCornerShape(16.dp),
                     color = SlateCard,
                     border = BorderStroke(1.dp, SlateBorder),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp)
                 ) {
                     Column(
-                        modifier = Modifier.padding(vertical = 28.dp, horizontal = 20.dp),
+                        modifier = Modifier.padding(vertical = 26.dp, horizontal = 20.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(Icons.Rounded.MovieFilter, contentDescription = null, tint = TextMuted, modifier = Modifier.size(34.dp))
-                        Text("Your edits will appear here", color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                        Text("Tap New project above to import real videos from your gallery.", color = TextSecondary, fontSize = 12.sp)
+                        Text("Your edits auto-save here", color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Tap New project or Camera above to start cutting.", color = TextSecondary, fontSize = 12.sp)
                     }
                 }
-            } else {
-                val firstClip = uiState.clips.firstOrNull()
-                val firstThumb = firstClip?.let { uiState.thumbnailsByClip[it.id]?.firstOrNull() }
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = SlateCard,
-                    border = BorderStroke(1.dp, SlateBorder),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(onClick = onOpenEditor)
-                        .testTag("home_active_draft_card")
-                ) {
-                    Row(
-                        modifier = Modifier.padding(10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(width = 64.dp, height = 64.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(DeepPlum),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (firstThumb != null) {
-                                Image(
-                                    bitmap = firstThumb.asImageBitmap(),
-                                    contentDescription = uiState.projectName,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                            } else {
-                                Icon(Icons.Rounded.MovieFilter, contentDescription = null, tint = ElectricViolet, modifier = Modifier.size(26.dp))
-                            }
-                        }
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(uiState.projectName, color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        } else {
+            if (showUnsavedActive) {
+                item(key = "active_unsaved_${uiState.activeDraftId}") {
+                    val firstClip = uiState.clips.firstOrNull()
+                    val firstThumb = firstClip?.let { uiState.thumbnailsByClip[it.id]?.firstOrNull() }
+                    ProjectDraftCard(
+                        title = uiState.projectName,
+                        subtitle = "${EditorViewModel.formatTimecode(uiState.totalDurationMs)} · ${uiState.clips.size} clips · ${uiState.resolution.label} · ${uiState.aspectRatio.label}",
+                        isActive = true,
+                        fallbackBitmap = firstThumb,
+                        thumbPath = null,
+                        onOpen = onOpenEditor,
+                        onRename = { onStartRenameDraft(uiState.activeDraftId, uiState.projectName) },
+                        onDuplicate = { onDuplicateDraft(uiState.activeDraftId) },
+                        onDelete = onClearProject
+                    )
+                }
+            }
+            items(drafts, key = { it.id }) { draft ->
+                val isCurrent = draft.id == uiState.activeDraftId
+                val activeThumb = if (isCurrent) {
+                    uiState.clips.firstOrNull()?.let { uiState.thumbnailsByClip[it.id]?.firstOrNull() }
+                } else null
+                ProjectDraftCard(
+                    title = draft.name,
+                    subtitle = "${EditorViewModel.formatTimecode(draft.durationMs)} · ${draft.clipCount} clips · ${draft.resolutionLabel} · ${draft.aspectRatioLabel}",
+                    isActive = isCurrent,
+                    fallbackBitmap = activeThumb,
+                    thumbPath = draft.coverThumbPath,
+                    onOpen = { if (isCurrent && uiState.clips.isNotEmpty()) onOpenEditor() else onOpenDraft(draft.id) },
+                    onRename = { onStartRenameDraft(draft.id, draft.name) },
+                    onDuplicate = { onDuplicateDraft(draft.id) },
+                    onDelete = { onDeleteDraft(draft.id) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun ProjectDraftCard(
+    title: String,
+    subtitle: String,
+    isActive: Boolean,
+    fallbackBitmap: Bitmap?,
+    thumbPath: String?,
+    onOpen: () -> Unit,
+    onRename: () -> Unit,
+    onDuplicate: () -> Unit,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val loadedThumb by produceState<Bitmap?>(initialValue = fallbackBitmap, key1 = thumbPath, key2 = fallbackBitmap) {
+        value = fallbackBitmap ?: withContext(Dispatchers.IO) {
+            if (!thumbPath.isNullOrBlank() && File(thumbPath).exists()) {
+                BitmapFactory.decodeFile(thumbPath)
+            } else null
+        }
+    }
+
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = SlateCard,
+        border = BorderStroke(1.dp, if (isActive) MidnightPurple.copy(alpha = 0.75f) else SlateBorder),
+        modifier = modifier
+            .fillMaxWidth()
+            .widthIn(max = 640.dp)
+            .clickable(onClick = onOpen)
+            .testTag("home_draft_card")
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 10.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(58.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(DeepPlum),
+                contentAlignment = Alignment.Center
+            ) {
+                val bmp = loadedThumb
+                if (bmp != null) {
+                    Image(
+                        bitmap = bmp.asImageBitmap(),
+                        contentDescription = title,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else {
+                    Icon(Icons.Rounded.MovieFilter, contentDescription = null, tint = ElectricViolet, modifier = Modifier.size(24.dp))
+                }
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = title,
+                        color = TextPrimary,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    if (isActive) {
+                        Surface(shape = CircleShape, color = StatusEmerald.copy(alpha = 0.16f)) {
                             Text(
-                                text = "${EditorViewModel.formatTimecode(uiState.totalDurationMs)} · ${uiState.resolution.label} · ${uiState.aspectRatio.label}",
-                                color = TextSecondary,
-                                fontSize = 11.sp
+                                text = "ACTIVE",
+                                color = StatusEmerald,
+                                fontSize = 8.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
-                        IconButton(onClick = onClearProject) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete draft", tint = StatusRose)
-                        }
                     }
+                }
+                Text(subtitle, color = TextSecondary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onRename) {
+                    Icon(Icons.Rounded.Edit, contentDescription = "Rename draft", tint = TextSecondary, modifier = Modifier.size(18.dp))
+                }
+                IconButton(onClick = onDuplicate) {
+                    Icon(Icons.Rounded.ContentCopy, contentDescription = "Duplicate draft", tint = SoftLavender, modifier = Modifier.size(18.dp))
+                }
+                IconButton(onClick = onDelete) {
+                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete draft", tint = StatusRose, modifier = Modifier.size(19.dp))
                 }
             }
         }
@@ -454,3 +648,4 @@ private fun QuickStripTile(label: String, icon: ImageVector, onClick: () -> Unit
         Text(label, color = TextSecondary, fontSize = 11.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }
+

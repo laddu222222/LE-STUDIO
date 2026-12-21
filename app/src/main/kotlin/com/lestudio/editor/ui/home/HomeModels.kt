@@ -8,7 +8,8 @@ import com.lestudio.editor.model.VideoFilterPreset
 
 enum class AppRoute {
     HOME,
-    EDITOR
+    EDITOR,
+    CAMERA
 }
 
 enum class HomeTab(val label: String) {

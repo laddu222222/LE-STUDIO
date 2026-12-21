@@ -35,6 +35,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -172,7 +173,7 @@ fun RelightSheetBody(
         listOf("Facial", "Ambient", "Creative").forEach { mode ->
             val sel = r.mode == mode
             Surface(
-                modifier = Modifier.weight(1f).clickable { r = r.copy(mode = mode); onUpdate(r) },
+                modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { r = r.copy(mode = mode); onUpdate(r) },
                 shape = CircleShape,
                 color = if (sel) MidnightPurple else SlateCard,
                 border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)
@@ -188,7 +189,7 @@ fun RelightSheetBody(
         RelightPreset.entries.forEach { preset ->
             val sel = r.preset == preset
             Surface(
-                modifier = Modifier.clickable { r = r.copy(preset = preset); onUpdate(r) },
+                modifier = Modifier.minimumInteractiveComponentSize().clickable { r = r.copy(preset = preset); onUpdate(r) },
                 shape = RoundedCornerShape(12.dp),
                 color = if (sel) DeepPlum else SlateCard,
                 border = BorderStroke(if (sel) 1.5.dp else 1.dp, if (sel) MidnightPurple else SlateBorder)
@@ -225,7 +226,7 @@ fun CameraTrackingSheetBody(
         listOf("Face", "Body", "Hand", "Object").forEach { target ->
             val sel = ct.target == target
             Surface(
-                modifier = Modifier.weight(1f).clickable { ct = ct.copy(target = target, enabled = true); onUpdate(ct) },
+                modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { ct = ct.copy(target = target, enabled = true); onUpdate(ct) },
                 shape = RoundedCornerShape(10.dp),
                 color = if (sel) DeepPlum else SlateCard,
                 border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)
@@ -318,7 +319,7 @@ fun CoverSheetBody(
         listOf("Minimal", "Bold", "Neon", "Vlog", "Cinema").forEach { tpl ->
             val sel = tpl == template
             Surface(
-                modifier = Modifier.clickable { template = tpl },
+                modifier = Modifier.minimumInteractiveComponentSize().clickable { template = tpl },
                 shape = CircleShape,
                 color = if (sel) MidnightPurple else SlateCard,
                 border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)
@@ -335,7 +336,7 @@ fun CoverSheetBody(
         TextStyleOption.entries.forEach { st ->
             val sel = st == style
             Surface(
-                modifier = Modifier.clickable { style = st },
+                modifier = Modifier.minimumInteractiveComponentSize().clickable { style = st },
                 shape = CircleShape,
                 color = st.backgroundColor ?: SlateCard,
                 border = BorderStroke(if (sel) 2.dp else 1.dp, if (sel) ElectricViolet else SlateBorder)
@@ -400,7 +401,7 @@ fun SfxSheetBody(
                     pair.forEach { sfx ->
                         val isFav = sfx.name in favs
                         Surface(
-                            modifier = Modifier.weight(1f).clickable { onAddSfx(sfx) },
+                            modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { onAddSfx(sfx) },
                             shape = RoundedCornerShape(12.dp),
                             color = SlateCard,
                             border = BorderStroke(1.dp, if (isFav) BeatMarkerGold.copy(alpha = 0.6f) else SlateBorder)
@@ -417,9 +418,11 @@ fun SfxSheetBody(
                                 }
                                 Box(
                                     modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .size(28.dp)
                                         .clip(CircleShape)
-                                        .clickable { toggleFav(sfx.name) }
-                                        .padding(4.dp)
+                                        .clickable { toggleFav(sfx.name) },
+                                    contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
                                         imageVector = if (isFav) Icons.Rounded.Star else Icons.Rounded.StarBorder,
@@ -500,7 +503,7 @@ private fun OptionRow(options: List<String>, selected: String, onSelect: (String
         options.forEach { opt ->
             val sel = opt == selected
             Surface(
-                modifier = Modifier.weight(1f).clickable { onSelect(opt) },
+                modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { onSelect(opt) },
                 shape = CircleShape,
                 color = if (sel) DeepPlum else SlateCard,
                 border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)

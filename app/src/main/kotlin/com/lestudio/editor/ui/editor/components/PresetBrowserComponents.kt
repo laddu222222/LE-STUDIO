@@ -29,6 +29,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -144,7 +145,7 @@ fun PresetChipStrip(
             val isFav = cat == "Favs"
             val sel = cat == selectedCategory
             Surface(
-                modifier = Modifier.clickable { onSelect(cat) },
+                modifier = Modifier.minimumInteractiveComponentSize().clickable { onSelect(cat) },
                 shape = CircleShape,
                 color = when {
                     sel && isFav -> Color(0xFF422006)
@@ -245,12 +246,14 @@ fun PresetSwatchCard(
                 softWrap = false
             )
 
-            // Corner Favorite Star toggle
+            // Corner Favorite Star toggle (48dp interactive target with compact visual corner alignment)
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .clickable(onClick = onToggleFavorite)
-                    .padding(5.dp),
+                    .minimumInteractiveComponentSize()
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = onToggleFavorite),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(

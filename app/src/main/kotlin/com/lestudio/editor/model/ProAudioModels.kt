@@ -1,0 +1,529 @@
+package com.lestudio.editor.model
+
+import android.net.Uri
+import kotlinx.serialization.Serializable
+
+enum class AudioWorkstationTab(val shortTitle: String, val fullTitle: String) {
+    EDIT("Edit", "Audio Editing"),
+    FX("FX", "Audio Effects"),
+    VOICE("Voice", "Voice Studio"),
+    MIXER("Mixer", "Professional Mixer"),
+    SFX("Sound FX", "Cinematic Sound Design"),
+    SYNC("Sync", "Audio Sync"),
+    MUSIC("Music", "Music Studio"),
+    CONTROLS("Controls", "Automation & Controls"),
+    EXPORT("Export", "Audio Export")
+}
+
+@Serializable
+enum class AudioFadeCurve(val label: String) {
+    LINEAR("Linear"),
+    EXPONENTIAL("Exp"),
+    LOGARITHMIC("Log"),
+    S_CURVE("S-Curve")
+}
+
+@Serializable
+enum class AudioEaseType(val label: String) {
+    LINEAR("Linear"),
+    EASE_IN("Ease In"),
+    EASE_OUT("Ease Out"),
+    BEZIER("Smooth"),
+    STEP("Step")
+}
+
+@Serializable
+enum class AudioAutomationParam(val label: String, val minVal: Float, val maxVal: Float, val defaultVal: Float, val unit: String) {
+    VOLUME("Volume", 0f, 1.5f, 1f, "x"),
+    GAIN_DB("Gain", -24f, 18f, 0f, "dB"),
+    PAN("Pan", -1f, 1f, 0f, ""),
+    PITCH("Pitch", -12f, 12f, 0f, "st"),
+    FILTER_CUTOFF("Filter", 200f, 16000f, 16000f, "Hz"),
+    REVERB_WET("Reverb Mix", 0f, 1f, 0f, "%"),
+    ECHO_WET("Echo Mix", 0f, 1f, 0f, "%"),
+    DISTORTION("Distortion", 0f, 1f, 0f, "%"),
+    STEREO_WIDTH("Stereo Width", 0f, 2f, 1f, "x"),
+    EQ_LOW("EQ Low", -12f, 12f, 0f, "dB"),
+    EQ_HIGH("EQ High", -12f, 12f, 0f, "dB")
+}
+
+@Serializable
+data class AudioKeyframe(
+    val id: String,
+    val param: AudioAutomationParam,
+    val timeMs: Long,
+    val value: Float,
+    val ease: AudioEaseType = AudioEaseType.BEZIER
+)
+
+// ---- Module 1: Audio Editing ----
+
+@Serializable
+data class AudioEditSettings(
+    val trimStartMs: Long = 0L,
+    val trimEndMs: Long = 0L,          // 0 means full track duration
+    val loopEnabled: Boolean = false,
+    val loopCount: Int = 1,
+    val isReversed: Boolean = false,
+    val timeStretchRate: Float = 1.0f, // 0.25..4.0
+    val preservePitch: Boolean = true,
+    val fadeInMs: Long = 0L,
+    val fadeOutMs: Long = 0L,
+    val fadeInCurve: AudioFadeCurve = AudioFadeCurve.S_CURVE,
+    val fadeOutCurve: AudioFadeCurve = AudioFadeCurve.S_CURVE,
+    val normalizeEnabled: Boolean = false,
+    val normalizeTargetLufs: Float = -14f,
+    val normalizedGainDb: Float = 0f
+) {
+    val isDefault: Boolean
+        get() = trimStartMs == 0L && trimEndMs == 0L && !loopEnabled && loopCount <= 1 &&
+            !isReversed && timeStretchRate == 1.0f && fadeInMs == 0L && fadeOutMs == 0L &&
+            !normalizeEnabled && normalizedGainDb == 0f
+}
+
+// ---- Module 2: Audio Effects (11 FX) ----
+
+@Serializable
+data class EchoFxSettings(
+    val enabled: Boolean = false,
+    val delayMs: Float = 260f,
+    val feedback: Float = 0.42f,
+    val wetMix: Float = 0.35f
+)
+
+@Serializable
+data class ReverbFxSettings(
+    val enabled: Boolean = false,
+    val roomSize: Float = 0.55f,
+    val damping: Float = 0.45f,
+    val preDelayMs: Float = 18f,
+    val wetMix: Float = 0.32f
+)
+
+@Serializable
+data class DelayFxSettings(
+    val enabled: Boolean = false,
+    val timeLeftMs: Float = 240f,
+    val timeRightMs: Float = 360f,
+    val pingPong: Boolean = true,
+    val feedback: Float = 0.38f,
+    val wetMix: Float = 0.30f
+)
+
+@Serializable
+data class BassBoostFxSettings(
+    val enabled: Boolean = false,
+    val gainDb: Float = 6f,
+    val frequencyHz: Float = 95f
+)
+
+@Serializable
+data class DistortionFxSettings(
+    val enabled: Boolean = false,
+    val drive: Float = 0.45f,
+    val tone: Float = 0.65f,
+    val wetMix: Float = 0.45f
+)
+
+@Serializable
+data class ChorusFxSettings(
+    val enabled: Boolean = false,
+    val rateHz: Float = 1.4f,
+    val depthMs: Float = 6f,
+    val wetMix: Float = 0.35f
+)
+
+@Serializable
+data class FlangerFxSettings(
+    val enabled: Boolean = false,
+    val rateHz: Float = 0.55f,
+    val depthMs: Float = 3.2f,
+    val feedback: Float = 0.55f,
+    val wetMix: Float = 0.38f
+)
+
+@Serializable
+data class PhaserFxSettings(
+    val enabled: Boolean = false,
+    val rateHz: Float = 0.8f,
+    val depth: Float = 0.7f,
+    val feedback: Float = 0.45f,
+    val wetMix: Float = 0.4f
+)
+
+@Serializable
+data class PitchShiftFxSettings(
+    val enabled: Boolean = false,
+    val semitones: Float = 0f,
+    val cents: Float = 0f
+)
+
+@Serializable
+data class TimeRemapFxSettings(
+    val enabled: Boolean = false,
+    val startSpeed: Float = 1.0f,
+    val midSpeed: Float = 0.65f,
+    val endSpeed: Float = 1.45f
+)
+
+@Serializable
+data class StereoWidthFxSettings(
+    val enabled: Boolean = false,
+    val width: Float = 1.35f // 0 = mono, 1 = normal, 2 = extra wide
+)
+
+@Serializable
+data class AudioFxRack(
+    val echo: EchoFxSettings = EchoFxSettings(),
+    val reverb: ReverbFxSettings = ReverbFxSettings(),
+    val delay: DelayFxSettings = DelayFxSettings(),
+    val bassBoost: BassBoostFxSettings = BassBoostFxSettings(),
+    val distortion: DistortionFxSettings = DistortionFxSettings(),
+    val chorus: ChorusFxSettings = ChorusFxSettings(),
+    val flanger: FlangerFxSettings = FlangerFxSettings(),
+    val phaser: PhaserFxSettings = PhaserFxSettings(),
+    val pitchShift: PitchShiftFxSettings = PitchShiftFxSettings(),
+    val timeRemap: TimeRemapFxSettings = TimeRemapFxSettings(),
+    val stereoWidth: StereoWidthFxSettings = StereoWidthFxSettings()
+) {
+    val isDefault: Boolean
+        get() = !echo.enabled && !reverb.enabled && !delay.enabled && !bassBoost.enabled &&
+            !distortion.enabled && !chorus.enabled && !flanger.enabled && !phaser.enabled &&
+            !pitchShift.enabled && !timeRemap.enabled && !stereoWidth.enabled
+}
+
+enum class AudioFxType(val label: String) {
+    ECHO("Echo"),
+    REVERB("Reverb"),
+    DELAY("Delay"),
+    BASS_BOOST("Bass Boost"),
+    DISTORTION("Distortion"),
+    CHORUS("Chorus"),
+    FLANGER("Flanger"),
+    PHASER("Phaser"),
+    PITCH_SHIFT("Pitch Shift"),
+    TIME_REMAP("Time Remap"),
+    STEREO_WIDTH("Stereo Width")
+}
+
+// ---- Module 3: Voice Studio Extensions ----
+
+@Serializable
+enum class VoiceEmotionPreset(
+    val label: String,
+    val pitchDelta: Float,
+    val speedDelta: Float,
+    val brightnessDb: Float,
+    val warmthDb: Float,
+    val energyGainDb: Float
+) {
+    NEUTRAL("Neutral", 0f, 0f, 0f, 0f, 0f),
+    HAPPY("Happy", 1.8f, 0.08f, 3.2f, 0.5f, 1.5f),
+    SAD("Sad", -1.6f, -0.14f, -2.5f, 2.0f, -2.0f),
+    ANGRY("Angry", 0.8f, 0.12f, 4.0f, 2.5f, 3.0f),
+    CALM("Calm", -0.8f, -0.08f, -1.5f, 2.8f, -0.5f),
+    EXCITED("Excited", 2.6f, 0.18f, 4.5f, 0f, 2.5f),
+    DRAMATIC("Dramatic", -2.2f, -0.12f, 1.2f, 4.2f, 2.0f),
+    WHISPER("Whisper", 0.4f, -0.10f, 3.8f, -4.5f, -5.0f)
+}
+
+@Serializable
+data class VoiceStudioSettings(
+    val activeVoiceProfileId: String? = null,
+    val emotion: VoiceEmotionPreset = VoiceEmotionPreset.NEUTRAL,
+    val emotionIntensity: Float = 0.7f,
+    val formantShift: Float = 0f,       // -6..+6 semitones equivalent
+    val pitchShift: Float = 0f,         // -12..+12 semitones
+    val speedRate: Float = 1.0f,        // 0.5..2.0
+    val enhancementStrength: Float = 0f,
+    val isolationStrength: Float = 0f,
+    val noiseRemovalStrength: Float = 0f
+)
+
+data class VoiceProfileItem(
+    val id: String,
+    val name: String,
+    val fundamentalHz: Float,
+    val brightnessRatio: Float,
+    val warmthRatio: Float,
+    val formantShift: Float,
+    val pitchSemitones: Float,
+    val sourceUriString: String? = null,
+    val createdAtMs: Long = System.currentTimeMillis(),
+    val accentHex: Long = 0xFFA855F7
+)
+
+// ---- Module 4: Professional Mixer ----
+
+@Serializable
+data class EqBandSetting(
+    val frequencyHz: Float,
+    val gainDb: Float = 0f,
+    val q: Float = 1.0f
+)
+
+@Serializable
+data class CompressorSettings(
+    val enabled: Boolean = false,
+    val thresholdDb: Float = -18f,
+    val ratio: Float = 3.5f,
+    val attackMs: Float = 12f,
+    val releaseMs: Float = 120f,
+    val makeupDb: Float = 2f
+)
+
+@Serializable
+data class LimiterSettings(
+    val enabled: Boolean = true,
+    val ceilingDb: Float = -0.3f,
+    val releaseMs: Float = 60f
+)
+
+@Serializable
+data class NoiseGateSettings(
+    val enabled: Boolean = false,
+    val thresholdDb: Float = -42f,
+    val attackMs: Float = 8f,
+    val releaseMs: Float = 140f
+)
+
+@Serializable
+data class DeEsserSettings(
+    val enabled: Boolean = false,
+    val frequencyHz: Float = 6200f,
+    val thresholdDb: Float = -20f,
+    val reductionDb: Float = 6f
+)
+
+@Serializable
+data class AudioDuckingSettings(
+    val enabled: Boolean = false,
+    val amountDb: Float = -11f,
+    val attackMs: Float = 35f,
+    val releaseMs: Float = 320f,
+    val sidechainVoiceOnly: Boolean = true
+)
+
+@Serializable
+data class AudioMixerRack(
+    val gainDb: Float = 0f,
+    val pan: Float = 0f, // -1 (L) .. +1 (R)
+    val eqEnabled: Boolean = false,
+    val eqBands: List<EqBandSetting> = defaultEqBands(),
+    val compressor: CompressorSettings = CompressorSettings(),
+    val limiter: LimiterSettings = LimiterSettings(),
+    val noiseGate: NoiseGateSettings = NoiseGateSettings(),
+    val deEsser: DeEsserSettings = DeEsserSettings(),
+    val ducking: AudioDuckingSettings = AudioDuckingSettings()
+) {
+    companion object {
+        fun defaultEqBands(): List<EqBandSetting> = listOf(
+            EqBandSetting(80f, 0f, 0.8f),
+            EqBandSetting(250f, 0f, 1.0f),
+            EqBandSetting(1000f, 0f, 1.0f),
+            EqBandSetting(4000f, 0f, 1.1f),
+            EqBandSetting(12000f, 0f, 0.9f)
+        )
+    }
+}
+
+// ---- Complete Per-Track Profile ----
+
+@Serializable
+data class ProAudioProfile(
+    val edit: AudioEditSettings = AudioEditSettings(),
+    val fx: AudioFxRack = AudioFxRack(),
+    val voice: VoiceStudioSettings = VoiceStudioSettings(),
+    val mixer: AudioMixerRack = AudioMixerRack(),
+    val isSolo: Boolean = false,
+    val isLocked: Boolean = false,
+    val colorTagHex: Long = 0xFF7C3AED,
+    val keyframes: List<AudioKeyframe> = emptyList()
+) {
+    val hasActiveProcessing: Boolean
+        get() = !edit.isDefault || !fx.isDefault || mixer.gainDb != 0f || mixer.pan != 0f ||
+            mixer.eqEnabled || mixer.compressor.enabled || mixer.noiseGate.enabled ||
+            mixer.deEsser.enabled || mixer.ducking.enabled || keyframes.isNotEmpty() ||
+            voice.enhancementStrength > 0.01f || voice.noiseRemovalStrength > 0.01f ||
+            voice.isolationStrength > 0.01f || voice.formantShift != 0f || voice.pitchShift != 0f
+}
+
+// ---- Module 5: Cinematic Sound Design ----
+
+enum class CinematicSfxCategory(val label: String) {
+    WHOOSH("Whoosh"),
+    IMPACT("Impact"),
+    RISER("Riser"),
+    TRANSITION("Transition"),
+    BASS_DROP("Bass Drop"),
+    AMBIENCE("Ambience"),
+    FOLEY("Foley"),
+    CINEMATIC_HIT("Cinema Hits"),
+    DRONE("Drones")
+}
+
+data class CinematicSfxRecipe(
+    val id: String,
+    val name: String,
+    val category: CinematicSfxCategory,
+    val defaultDurationMs: Long,
+    val defaultPitch: Float = 1.0f,
+    val defaultDarkness: Float = 0.45f,
+    val accentHex: Long = 0xFF7C3AED
+)
+
+data class SoundLayerItem(
+    val id: String,
+    val recipe: CinematicSfxRecipe,
+    val offsetMs: Long = 0L,
+    val gainDb: Float = 0f,
+    val pitch: Float = 1.0f
+)
+
+// ---- Module 6: Audio Sync ----
+
+data class AudioSyncReport(
+    val detectedBpm: Float = 0f,
+    val beatCount: Int = 0,
+    val voiceSegmentsCount: Int = 0,
+    val lastOffsetAppliedMs: Long = 0L,
+    val summary: String = "Ready to analyze audio tracks"
+)
+
+// ---- Module 7: Music Studio ----
+
+enum class MusicGenre(val label: String, val defaultBpm: Int) {
+    CINEMATIC("Cinematic", 92),
+    LOFI("Lo-Fi Chill", 82),
+    TRAP("Trap Beat", 140),
+    EDM("EDM Pulse", 128),
+    AMBIENT("Ambient Pad", 72),
+    EPIC_ORCH("Epic Trailer", 110),
+    ACOUSTIC("Acoustic Pop", 104),
+    CYBERPUNK("Synthwave", 118)
+}
+
+enum class MusicMood(val label: String) {
+    UPLIFTING("Uplifting"),
+    DARK("Dark"),
+    DREAMY("Dreamy"),
+    ENERGETIC("Energetic"),
+    EMOTIONAL("Emotional"),
+    SUSPENSE("Suspense")
+}
+
+enum class MusicKey(val label: String, val rootHz: Float) {
+    C_MIN("C Minor", 130.81f),
+    D_MIN("D Minor", 146.83f),
+    E_MIN("E Minor", 164.81f),
+    F_MAJ("F Major", 174.61f),
+    G_MAJ("G Major", 196.00f),
+    A_MIN("A Minor", 220.00f)
+}
+
+data class MusicGenerationConfig(
+    val genre: MusicGenre = MusicGenre.CINEMATIC,
+    val mood: MusicMood = MusicMood.EMOTIONAL,
+    val key: MusicKey = MusicKey.A_MIN,
+    val bpm: Int = 92,
+    val bars: Int = 8,
+    val includeDrums: Boolean = true,
+    val includeBass: Boolean = true,
+    val includeChords: Boolean = true,
+    val includeMelody: Boolean = true
+)
+
+data class SavedMusicLibraryItem(
+    val id: String,
+    val title: String,
+    val genreLabel: String,
+    val bpm: Int,
+    val durationMs: Long,
+    val filePath: String,
+    val accentHex: Long = 0xFF06B6D4
+)
+
+// ---- Module 8 & 4: Real-Time Loudness Meter Telemetry ----
+
+data class LoudnessMeterData(
+    val momentaryLufs: Float = -60f,
+    val shortTermLufs: Float = -60f,
+    val integratedLufs: Float = -60f,
+    val leftRmsDb: Float = -60f,
+    val rightRmsDb: Float = -60f,
+    val truePeakDb: Float = -60f,
+    val gainReductionDb: Float = 0f,
+    val isClipping: Boolean = false
+)
+
+// ---- Module 9: Audio Export Config ----
+
+@Serializable
+enum class AudioExportCodec(val label: String, val extension: String, val mimeType: String, val supportsBitrate: Boolean) {
+    WAV("WAV", "wav", "audio/wav", false),
+    MP3("MP3", "mp3", "audio/mpeg", true),
+    AAC("AAC (M4A)", "m4a", "audio/mp4", true),
+    FLAC("FLAC", "flac", "audio/flac", false)
+}
+
+@Serializable
+enum class AudioSampleRate(val hz: Int, val label: String) {
+    SR_22050(22050, "22.05 kHz"),
+    SR_44100(44100, "44.1 kHz"),
+    SR_48000(48000, "48 kHz")
+}
+
+@Serializable
+data class AudioExportConfig(
+    val codec: AudioExportCodec = AudioExportCodec.WAV,
+    val sampleRate: AudioSampleRate = AudioSampleRate.SR_44100,
+    val bitrateKbps: Int = 192,
+    val stereo: Boolean = true,
+    val normalizeOutput: Boolean = true,
+    val targetLufs: Float = -14f,
+    val exportIndividualTracks: Boolean = false,
+    val selectedTrackIdsForExport: List<String> = emptyList()
+)
+
+sealed interface AudioExportUiState {
+    data object Idle : AudioExportUiState
+    data class Exporting(val progressPercent: Int, val stage: String) : AudioExportUiState
+    data class Success(
+        val filePaths: List<String>,
+        val savedUris: List<Uri>,
+        val summaryLabel: String,
+        val totalSizeBytes: Long
+    ) : AudioExportUiState
+    data class Error(val message: String) : AudioExportUiState
+}
+
+// ---- Reusable Audio Preset Item ----
+
+data class SavedAudioPresetItem(
+    val id: String,
+    val name: String,
+    val category: String,
+    val payloadJson: String,
+    val createdAtMs: Long,
+    val accentHex: Long = 0xFF7C3AED
+)
+
+@Serializable
+data class AudioClipboardPayload(
+    val title: String,
+    val uriString: String,
+    val durationMs: Long,
+    val volume: Float,
+    val fadeInMs: Long,
+    val fadeOutMs: Long,
+    val speed: Float,
+    val pitchSemitones: Float,
+    val eqPreset: String,
+    val channelMode: String,
+    val normalizeLoudness: Boolean,
+    val isReversed: Boolean,
+    val denoiseStrength: Float,
+    val voiceIsolation: String,
+    val profile: ProAudioProfile,
+    val waveform: List<Float> = emptyList()
+)

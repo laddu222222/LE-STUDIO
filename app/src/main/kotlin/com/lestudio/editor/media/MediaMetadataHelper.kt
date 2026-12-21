@@ -210,49 +210,234 @@ object MediaMetadataHelper {
     }
 
     private fun readExtractorPeaks(context: Context, uri: Uri, bars: Int): List<Float> {
+        val frames = decodePcmRmsEnvelope(context, uri, windowMs = 40, maxDurationSec = 90)
+        if (frames.isEmpty()) return defaultWaveform(bars)
+        val step = max(1f, frames.size.toFloat() / bars)
+        val peaks = ArrayList<Float>(bars)
+        for (i in 0 until bars) {
+            val from = (i * step).toInt().coerceIn(0, frames.lastIndex)
+            val to = ((i + 1) * step).toInt().coerceIn(from + 1, frames.size)
+            var peak = 0f
+            for (j in from until to) {
+                if (frames[j] > peak) peak = frames[j]
+            }
+            peaks.add(peak)
+        }
+        val maxPeak = peaks.maxOrNull()?.coerceAtLeast(0.05f) ?: 1f
+        return peaks.map { (it / maxPeak).coerceIn(0.10f, 1.0f) }
+    }
+
+    /**
+     * Real PCM onset-flux beat detector:
+     * Decodes audio into 25ms RMS windows, computes half-wave rectified spectral/energy flux,
+     * and picks local peaks exceeding an adaptive sliding-window threshold.
+     */
+    suspend fun detectBeatMarkersFromAudio(
+        context: Context,
+        uri: Uri,
+        durationMs: Long,
+        startOffsetMs: Long = 0L,
+        sensitivity: Float = 0.65f,
+        density: Int = 1,
+        fallbackWaveform: List<Float> = emptyList()
+    ): List<Long> = withContext(Dispatchers.IO) {
+        val windowMs = 25
+        val envelope = decodePcmRmsEnvelope(context, uri, windowMs = windowMs, maxDurationSec = 90)
+        if (envelope.size < 10) {
+            return@withContext detectBeatMarkers(fallbackWaveform, durationMs, startOffsetMs, sensitivity)
+        }
+
+        val flux = FloatArray(envelope.size)
+        for (i in 1 until envelope.size) {
+            val diff = envelope[i] - envelope[i - 1]
+            flux[i] = if (diff > 0f) diff else 0f
+        }
+
+        val minGapMs = if (density >= 2) 220L else 360L
+        val mult = (1.95f - sensitivity.coerceIn(0.1f, 1.0f) * 0.95f).coerceIn(1.0f, 1.9f)
+        val halfWin = 12
+        val markers = mutableListOf<Long>()
+        var lastMarker = -minGapMs
+        val effectiveDurationMs = (envelope.size * windowMs.toLong()).coerceAtMost(durationMs.coerceAtLeast(envelope.size * windowMs.toLong()))
+
+        for (i in 2 until flux.lastIndex) {
+            val cur = flux[i]
+            if (cur < 0.012f || cur < flux[i - 1] || cur < flux[i + 1]) continue
+            var sum = 0f
+            var cnt = 0
+            val lo = (i - halfWin).coerceAtLeast(0)
+            val hi = (i + halfWin).coerceAtMost(flux.lastIndex)
+            for (k in lo..hi) {
+                sum += flux[k]
+                cnt++
+            }
+            val localMean = (sum / cnt.coerceAtLeast(1)).coerceAtLeast(0.008f)
+            if (cur >= localMean * mult) {
+                val ts = startOffsetMs + (i.toLong() * windowMs)
+                if (ts <= startOffsetMs + effectiveDurationMs && ts - lastMarker >= minGapMs) {
+                    markers.add(ts)
+                    lastMarker = ts
+                }
+            }
+        }
+        markers.ifEmpty {
+            detectBeatMarkers(fallbackWaveform, durationMs, startOffsetMs, sensitivity)
+        }
+    }
+
+    private fun decodePcmRmsEnvelope(
+        context: Context,
+        uri: Uri,
+        windowMs: Int = 25,
+        maxDurationSec: Int = 90
+    ): List<Float> {
+        if (uri.scheme == "file" && uri.path?.endsWith(".wav", ignoreCase = true) == true) {
+            val file = File(uri.path!!)
+            if (file.exists() && file.length() > 44L) {
+                return readWavRmsEnvelope(file, windowMs, maxDurationSec)
+            }
+        }
+
         val extractor = MediaExtractor()
+        var codec: android.media.MediaCodec? = null
         return try {
             extractor.setDataSource(context, uri, null)
-            var audioTrack = -1
+            var trackIdx = -1
+            var format: MediaFormat? = null
             for (i in 0 until extractor.trackCount) {
-                val mime = extractor.getTrackFormat(i).getString(MediaFormat.KEY_MIME) ?: ""
+                val f = extractor.getTrackFormat(i)
+                val mime = f.getString(MediaFormat.KEY_MIME) ?: continue
                 if (mime.startsWith("audio/")) {
-                    audioTrack = i
+                    trackIdx = i
+                    format = f
                     break
                 }
             }
-            if (audioTrack < 0) return defaultWaveform(bars)
-            extractor.selectTrack(audioTrack)
-            val durationUs = extractor.getTrackFormat(audioTrack)
-                .takeIf { it.containsKey(MediaFormat.KEY_DURATION) }
-                ?.getLong(MediaFormat.KEY_DURATION) ?: 5_000_000L
-            val stepUs = (durationUs / bars).coerceAtLeast(20_000L)
-            val peaks = ArrayList<Float>(bars)
-            val buf = ByteBuffer.allocate(8192)
-            for (i in 0 until bars) {
-                extractor.seekTo(i * stepUs, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
-                val sampleSize = extractor.readSampleData(buf, 0)
-                if (sampleSize > 0) {
-                    var energy = 0f
-                    val limit = minOf(sampleSize, 256)
-                    for (b in 0 until limit) {
-                        energy += abs(buf.get(b).toInt())
+            if (trackIdx < 0 || format == null) return emptyList()
+            extractor.selectTrack(trackIdx)
+            val mime = format.getString(MediaFormat.KEY_MIME) ?: return emptyList()
+            val sampleRate = if (format.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
+                format.getInteger(MediaFormat.KEY_SAMPLE_RATE).coerceAtLeast(8000)
+            } else 44100
+            val channels = if (format.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
+                format.getInteger(MediaFormat.KEY_CHANNEL_COUNT).coerceAtLeast(1)
+            } else 1
+
+            codec = android.media.MediaCodec.createDecoderByType(mime)
+            codec.configure(format, null, null, 0)
+            codec.start()
+
+            val framesPerWindow = ((sampleRate * windowMs) / 1000).coerceAtLeast(128)
+            val maxWindows = (maxDurationSec * 1000) / windowMs
+            val rmsList = ArrayList<Float>(512)
+            var accSq = 0.0
+            var accFrames = 0
+
+            val info = android.media.MediaCodec.BufferInfo()
+            var inputDone = false
+            var outputDone = false
+
+            while (!outputDone && rmsList.size < maxWindows) {
+                if (!inputDone) {
+                    val inIdx = codec.dequeueInputBuffer(8_000)
+                    if (inIdx >= 0) {
+                        val inBuf = codec.getInputBuffer(inIdx) ?: continue
+                        val read = extractor.readSampleData(inBuf, 0)
+                        if (read < 0) {
+                            codec.queueInputBuffer(inIdx, 0, 0, 0L, android.media.MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                            inputDone = true
+                        } else {
+                            codec.queueInputBuffer(inIdx, 0, read, extractor.sampleTime, 0)
+                            extractor.advance()
+                        }
                     }
-                    peaks.add((energy / (limit * 128f)).coerceIn(0.1f, 1f))
-                } else {
-                    peaks.add(0.14f)
                 }
-                buf.clear()
+                val outIdx = codec.dequeueOutputBuffer(info, 8_000)
+                if (outIdx >= 0) {
+                    val outBuf = codec.getOutputBuffer(outIdx)
+                    if (outBuf != null && info.size > 0) {
+                        outBuf.position(info.offset)
+                        outBuf.limit(info.offset + info.size)
+                        val slice = outBuf.slice().order(ByteOrder.LITTLE_ENDIAN)
+                        while (slice.remaining() >= 2 * channels) {
+                            var mono = 0.0
+                            for (c in 0 until channels) {
+                                mono += slice.short / 32768.0
+                            }
+                            mono /= channels
+                            accSq += mono * mono
+                            accFrames++
+                            if (accFrames >= framesPerWindow) {
+                                rmsList.add(sqrt(accSq / accFrames).toFloat().coerceIn(0f, 1f))
+                                accSq = 0.0
+                                accFrames = 0
+                                if (rmsList.size >= maxWindows) break
+                            }
+                        }
+                    }
+                    codec.releaseOutputBuffer(outIdx, false)
+                    if ((info.flags and android.media.MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
+                        outputDone = true
+                    }
+                }
             }
-            val maxPeak = peaks.maxOrNull()?.coerceAtLeast(0.05f) ?: 1f
-            peaks.map { (it / maxPeak).coerceIn(0.12f, 1.0f) }
+            if (accFrames > 0 && rmsList.size < maxWindows) {
+                rmsList.add(sqrt(accSq / accFrames).toFloat().coerceIn(0f, 1f))
+            }
+            rmsList
         } catch (_: Exception) {
-            defaultWaveform(bars)
+            emptyList()
         } finally {
+            try {
+                codec?.stop()
+                codec?.release()
+            } catch (_: Exception) {
+            }
             try {
                 extractor.release()
             } catch (_: Exception) {
             }
+        }
+    }
+
+    private fun readWavRmsEnvelope(file: File, windowMs: Int, maxDurationSec: Int): List<Float> {
+        return try {
+            RandomAccessFile(file, "r").use { raf ->
+                if (raf.length() < 44L) return emptyList()
+                val header = ByteArray(128.coerceAtMost(raf.length().toInt()))
+                raf.readFully(header)
+                val channels = ByteBuffer.wrap(header, 22, 2).order(ByteOrder.LITTLE_ENDIAN).short.toInt().coerceAtLeast(1)
+                val sampleRate = ByteBuffer.wrap(header, 24, 4).order(ByteOrder.LITTLE_ENDIAN).int.coerceAtLeast(8000)
+                val dataOffset = findWavDataOffset(raf)
+                raf.seek(dataOffset)
+
+                val framesPerWindow = ((sampleRate * windowMs) / 1000).coerceAtLeast(128)
+                val bytesPerWindow = framesPerWindow * 2 * channels
+                val maxWindows = (maxDurationSec * 1000) / windowMs
+                val buf = ByteArray(bytesPerWindow)
+                val rmsList = ArrayList<Float>(512)
+
+                while (rmsList.size < maxWindows) {
+                    val read = raf.read(buf)
+                    if (read < 2 * channels) break
+                    val bb = ByteBuffer.wrap(buf, 0, read).order(ByteOrder.LITTLE_ENDIAN)
+                    var sumSq = 0.0
+                    var count = 0
+                    while (bb.remaining() >= 2 * channels) {
+                        var mono = 0.0
+                        for (c in 0 until channels) mono += bb.short / 32768.0
+                        mono /= channels
+                        sumSq += mono * mono
+                        count++
+                    }
+                    if (count > 0) {
+                        rmsList.add(sqrt(sumSq / count).toFloat().coerceIn(0f, 1f))
+                    }
+                }
+                rmsList
+            }
+        } catch (_: Exception) {
+            emptyList()
         }
     }
 

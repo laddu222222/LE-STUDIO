@@ -2,30 +2,80 @@ package com.lestudio.editor.ui.editor
 
 import android.app.Application
 import android.net.Uri
+import androidx.annotation.OptIn
+import android.content.Context
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.exoplayer.audio.DefaultAudioSink
+import com.lestudio.editor.data.local.AudioLibraryRepository
+import com.lestudio.editor.data.local.ColorLibraryRepository
+import com.lestudio.editor.data.local.LStudioDatabase
+import com.lestudio.editor.data.local.LayerLibraryRepository
+import com.lestudio.editor.data.local.ProjectDraftRepository
+import com.lestudio.editor.data.local.ProjectSerializer
+import com.lestudio.editor.data.local.TextLibraryRepository
+import com.lestudio.editor.media.CinematicTitlePresets
+import com.lestudio.editor.media.LayerGraphEvaluator
+import com.lestudio.editor.media.OfflineSmartTextEngine
+import com.lestudio.editor.media.TextMotionTracker
+import com.lestudio.editor.media.AudioPcmIo
+import com.lestudio.editor.media.AudioSyncEngine
+import com.lestudio.editor.media.CinematicSfxEngine
+import com.lestudio.editor.media.ColorGradeEvaluator
+import com.lestudio.editor.media.ColorScopeAnalyzer
+import com.lestudio.editor.media.CubeLutEngine
+import com.lestudio.editor.media.LiveProAudioProcessor
 import com.lestudio.editor.media.Media3ExportEngine
+import com.lestudio.editor.media.Media3VideoEffects
 import com.lestudio.editor.media.MediaMetadataHelper
+import com.lestudio.editor.media.MultiCodecAudioExporter
+import com.lestudio.editor.media.OfflineMusicEngine
 import com.lestudio.editor.media.OfflineSfxEngine
+import com.lestudio.editor.media.ProAudioDspEngine
+import com.lestudio.editor.media.SelfieCutoutProcessor
 import com.lestudio.editor.media.TtsLanguageHelper
+import com.lestudio.editor.media.VocalStemSeparator
 import com.lestudio.editor.media.VoiceCharacterEngine
+import com.lestudio.editor.media.VoiceCloneEngine
 import com.lestudio.editor.model.AdjustSettings
+import com.lestudio.editor.model.AdjustWorkstationTab
 import com.lestudio.editor.model.AnimationCategory
 import com.lestudio.editor.model.AspectRatioOption
+import com.lestudio.editor.model.AudioAutomationParam
 import com.lestudio.editor.model.AudioChannelMode
+import com.lestudio.editor.model.AudioClipboardPayload
+import com.lestudio.editor.model.AudioEaseType
 import com.lestudio.editor.model.AudioEqPreset
+import com.lestudio.editor.model.AudioExportConfig
+import com.lestudio.editor.model.AudioExportUiState
+import com.lestudio.editor.model.AudioKeyframe
+import com.lestudio.editor.model.AudioSyncReport
 import com.lestudio.editor.model.AudioTrackItem
+import com.lestudio.editor.model.AudioWorkstationTab
+import com.lestudio.editor.model.CinematicSfxRecipe
+import com.lestudio.editor.model.MusicGenerationConfig
+import com.lestudio.editor.model.ProAudioProfile
+import com.lestudio.editor.model.SavedMusicLibraryItem
+import com.lestudio.editor.model.SoundLayerItem
+import com.lestudio.editor.model.VoiceProfileItem
 import com.lestudio.editor.model.BlendModeOption
 import com.lestudio.editor.model.CameraTrackingSettings
 import com.lestudio.editor.model.CanvasBackgroundMode
+import com.lestudio.editor.model.CanvasSelection
 import com.lestudio.editor.model.ClipAnimationPreset
 import com.lestudio.editor.model.ClipStylePreset
 import com.lestudio.editor.model.ClipTransition
+import com.lestudio.editor.model.ColorGradeProfile
+import com.lestudio.editor.model.ColorKeyframe
+import com.lestudio.editor.model.ColorScopeMode
 import com.lestudio.editor.model.CoverSettings
 import com.lestudio.editor.model.CurveSettings
 import com.lestudio.editor.model.CutoutMode
@@ -39,11 +89,26 @@ import com.lestudio.editor.model.EnhanceSettings
 import com.lestudio.editor.model.ExportResolution
 import com.lestudio.editor.model.ExportSettings
 import com.lestudio.editor.model.ExportUiState
+import com.lestudio.editor.model.FullColorClipboardPayload
 import com.lestudio.editor.model.HslAdjust
 import com.lestudio.editor.model.HslColorChannel
 import com.lestudio.editor.model.KeyframeEase
 import com.lestudio.editor.model.KeyframePoint
+import com.lestudio.editor.model.LayerClipboardPayload
+import com.lestudio.editor.model.LayerColorLabel
+import com.lestudio.editor.model.LayerFilterCategory
+import com.lestudio.editor.model.LayerKeyframe
+import com.lestudio.editor.model.LayerLinkProperty
+import com.lestudio.editor.model.LayerNode
 import com.lestudio.editor.model.LayerObjectTarget
+import com.lestudio.editor.model.LayerPresetItem
+import com.lestudio.editor.model.LayerPropertyLink
+import com.lestudio.editor.model.LayerStudioTab
+import com.lestudio.editor.model.LayerTransform3D
+import com.lestudio.editor.model.LayerType
+import com.lestudio.editor.model.MAIN_COMP_ID
+import com.lestudio.editor.model.NestedComposition
+import com.lestudio.editor.model.LutLibraryItem
 import com.lestudio.editor.model.MaskShape
 import com.lestudio.editor.model.MotionBlurSettings
 import com.lestudio.editor.model.OverlayMediaItem
@@ -53,11 +118,21 @@ import com.lestudio.editor.model.SfxPreset
 import com.lestudio.editor.model.SpeedCurvePreset
 import com.lestudio.editor.model.StabilizeLevel
 import com.lestudio.editor.model.StickerItem
+import com.lestudio.editor.model.TeluguVoicePreset
+import com.lestudio.editor.model.CinematicTitlePresetItem
+import com.lestudio.editor.model.FontCatalogItem
+import com.lestudio.editor.model.ProTextProfile
+import com.lestudio.editor.model.SmartTextLang
 import com.lestudio.editor.model.TextAlignOption
+import com.lestudio.editor.model.TextAnimationConfig
 import com.lestudio.editor.model.TextCaseOption
+import com.lestudio.editor.model.TextClipboardPayload
+import com.lestudio.editor.model.TextFillMode
 import com.lestudio.editor.model.TextFontOption
+import com.lestudio.editor.model.TextKeyframe
 import com.lestudio.editor.model.TextOverlayItem
 import com.lestudio.editor.model.TextStyleOption
+import com.lestudio.editor.model.TextWorkstationTab
 import com.lestudio.editor.model.VideoClipItem
 import com.lestudio.editor.model.VideoEffectPreset
 import com.lestudio.editor.model.VideoFilterPreset
@@ -65,6 +140,7 @@ import com.lestudio.editor.model.VoiceCharacterPreset
 import com.lestudio.editor.model.VoiceFilterPreset
 import com.lestudio.editor.model.VoiceTuneParams
 import com.lestudio.editor.model.VoiceIsolationMode
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -73,27 +149,132 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 import java.util.UUID
 
+@OptIn(UnstableApi::class)
 class EditorViewModel(application: Application) : AndroidViewModel(application) {
 
     private val context = application.applicationContext
+    private val liveAudioProcessor = LiveProAudioProcessor()
     val videoPlayer: ExoPlayer = ExoPlayer.Builder(context).build()
-    private val audioPlayer: ExoPlayer = ExoPlayer.Builder(context).build()
+    private val audioPlayer: ExoPlayer = ExoPlayer.Builder(
+        context,
+        object : DefaultRenderersFactory(context) {
+            override fun buildAudioSink(
+                context: Context,
+                enableFloatOutput: Boolean,
+                enableAudioTrackPlaybackParams: Boolean
+            ): AudioSink = DefaultAudioSink.Builder(context)
+                .setAudioProcessors(arrayOf(liveAudioProcessor))
+                .build()
+        }
+    ).build()
 
     private val voiceEngine = VoiceCharacterEngine(context)
     private val exportEngine = Media3ExportEngine(context)
+    private val draftRepository = ProjectDraftRepository(
+        context = context,
+        dao = LStudioDatabase.getInstance(context).projectDraftDao()
+    )
+    private val colorLibraryRepository = ColorLibraryRepository(
+        context = context,
+        dao = LStudioDatabase.getInstance(context).colorLibraryDao()
+    )
+    private val audioLibraryRepository = AudioLibraryRepository(
+        dao = LStudioDatabase.getInstance(context).audioLibraryDao()
+    )
+    private val textLibraryRepository = TextLibraryRepository(
+        context = context,
+        dao = LStudioDatabase.getInstance(context).textLibraryDao()
+    )
+    private val layerLibraryRepository = LayerLibraryRepository(
+        dao = LStudioDatabase.getInstance(context).layerLibraryDao()
+    )
 
-    private val _uiState = MutableStateFlow(EditorUiState())
+    private val _uiState = MutableStateFlow(
+        EditorUiState(
+            activeDraftId = "draft_${UUID.randomUUID().toString().take(8)}",
+            lutLibrary = CubeLutEngine.builtInLuts,
+            savedLayerPresets = layerLibraryRepository.builtInPresets()
+        )
+    )
     val uiState: StateFlow<EditorUiState> = _uiState.asStateFlow()
 
     private val undoStack = ArrayDeque<EditorSnapshot>()
     private val redoStack = ArrayDeque<EditorSnapshot>()
+    private var copiedColorPayload: FullColorClipboardPayload? = null
+    private var copiedAudioPayload: AudioClipboardPayload? = null
+    private var copiedTextPayload: TextClipboardPayload? = null
+    private var copiedLayerPayload: LayerClipboardPayload? = null
     private var tickerJob: Job? = null
     private var recordingTimerJob: Job? = null
+    private var autoSaveJob: Job? = null
+    private var previewEffectJob: Job? = null
+    private var scopeJob: Job? = null
+    private var meterJob: Job? = null
+    private var cutoutJob: Job? = null
+    private var lastEffectSignature: String = ""
     private var previewAudioPlayer: ExoPlayer? = null
 
     init {
+        viewModelScope.launch {
+            draftRepository.allDrafts.collect { drafts ->
+                _uiState.update { it.copy(savedDrafts = drafts) }
+            }
+        }
+        viewModelScope.launch {
+            colorLibraryRepository.customLuts.collect { customLuts ->
+                _uiState.update { it.copy(lutLibrary = CubeLutEngine.builtInLuts + customLuts) }
+            }
+        }
+        viewModelScope.launch {
+            colorLibraryRepository.savedPresets.collect { presets ->
+                _uiState.update { it.copy(savedColorPresets = presets) }
+            }
+        }
+        viewModelScope.launch {
+            audioLibraryRepository.savedPresets.collect { presets ->
+                _uiState.update { it.copy(savedAudioPresets = presets) }
+            }
+        }
+        viewModelScope.launch {
+            audioLibraryRepository.voiceProfiles.collect { profiles ->
+                _uiState.update { it.copy(voiceProfiles = profiles) }
+            }
+        }
+        viewModelScope.launch {
+            audioLibraryRepository.musicLibrary.collect { tracks ->
+                _uiState.update { it.copy(musicLibrary = tracks) }
+            }
+        }
+        viewModelScope.launch {
+            textLibraryRepository.customFonts.collect { fonts ->
+                _uiState.update { it.copy(customFonts = fonts) }
+            }
+        }
+        viewModelScope.launch {
+            textLibraryRepository.favoriteFontIds.collect { favs ->
+                _uiState.update { it.copy(favoriteFontIds = favs) }
+            }
+        }
+        viewModelScope.launch {
+            textLibraryRepository.savedPresets.collect { presets ->
+                _uiState.update { it.copy(savedTextPresets = presets) }
+            }
+        }
+        viewModelScope.launch {
+            textLibraryRepository.savedAnimPresets.collect { presets ->
+                _uiState.update { it.copy(savedTextAnimPresets = presets) }
+            }
+        }
+        viewModelScope.launch {
+            layerLibraryRepository.savedPresets.collect { custom ->
+                val builtIns = layerLibraryRepository.builtInPresets()
+                _uiState.update { it.copy(savedLayerPresets = custom + builtIns) }
+            }
+        }
         voiceEngine.initializeTts { ready ->
             val langs = if (ready) voiceEngine.getInstalledLanguages() else TtsLanguageHelper.buildLanguageList(emptySet())
             val voices = if (ready) voiceEngine.getVoicesForLanguage("auto") else emptyList()
@@ -117,6 +298,118 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         })
     }
 
+    private fun scheduleAutoSave() {
+        autoSaveJob?.cancel()
+        autoSaveJob = viewModelScope.launch {
+            delay(850L)
+            val snap = _uiState.value
+            val firstThumb = snap.clips.firstOrNull()?.let { snap.thumbnailsByClip[it.id]?.firstOrNull() }
+            draftRepository.saveProjectState(snap.activeDraftId, snap, firstThumb)
+        }
+    }
+
+    private fun scheduleLiveEffectsSync(immediate: Boolean = false) {
+        previewEffectJob?.cancel()
+        previewEffectJob = viewModelScope.launch {
+            if (!immediate) delay(90L)
+            val state = _uiState.value
+            val clip = state.selectedClip ?: return@launch
+            val sig = buildString {
+                append(clip.id).append('|')
+                append(clip.filter.name).append('|').append(clip.filterIntensity).append('|')
+                append(clip.effect.name).append('|').append(clip.effectIntensity).append('|').append(clip.effectSpeed).append('|')
+                append(clip.stylePreset.name).append('|')
+                append(clip.adjust.hashCode()).append('|')
+                append(clip.hsl.hashCode()).append('|')
+                append(clip.curves.hashCode()).append('|')
+                append(clip.colorGrade.hashCode()).append('|')
+                append(clip.relight.hashCode()).append('|')
+                append(clip.retouch.smooth).append('|').append(clip.retouch.brighten).append('|')
+                append(clip.enhance.clarity).append('|')
+                append(clip.maskShape.name).append('|').append(clip.maskInvert).append('|').append(clip.maskFeather).append('|')
+                append(clip.chromaEnabled).append('|').append(clip.chromaColorHex).append('|').append(clip.chromaIntensity).append('|')
+                append(state.colorAnalysis.highlightClipping).append('|')
+                append(state.colorAnalysis.shadowClipping).append('|')
+                append(state.colorAnalysis.skinToneIndicator).append('|')
+                append(state.colorAnalysis.beforeAfterEnabled).append('|')
+                append(state.colorAnalysis.beforeAfterSplit).append('|')
+                append(state.colorAnalysis.holdBeforeOriginal).append('|')
+                append(state.lutLibrary.size).append('|')
+                append(state.bgColorHex)
+            }
+            if (sig == lastEffectSignature) return@launch
+            lastEffectSignature = sig
+            val idx = state.clips.indexOfFirst { it.id == clip.id }
+            val transIn = if (idx > 0) state.clips[idx - 1].transitionAfter else null
+            val effects = Media3VideoEffects.buildLivePreviewEffects(
+                clip = clip,
+                bgColorHex = state.bgColorHex,
+                transitionIn = transIn,
+                lutLibrary = state.lutLibrary,
+                analysis = state.colorAnalysis
+            )
+            try {
+                videoPlayer.setVideoEffects(effects)
+                if (videoPlayer.mediaItemCount > 0) {
+                    val pos = videoPlayer.currentPosition
+                    val mediaIdx = videoPlayer.currentMediaItemIndex
+                    val wasPlaying = videoPlayer.isPlaying
+                    videoPlayer.prepare()
+                    videoPlayer.seekTo(mediaIdx, pos)
+                    if (wasPlaying) videoPlayer.play()
+                }
+            } catch (_: Exception) {
+            }
+        }
+        scheduleScopeRefresh()
+    }
+
+    private fun scheduleScopeRefresh(immediate: Boolean = false) {
+        val state = _uiState.value
+        val needsScopes = state.colorAnalysis.scopesVisible ||
+            (state.activeSheet == EditorSheet.ADJUST && state.adjustTab == AdjustWorkstationTab.ANALYSIS)
+        if (!needsScopes) return
+        val clip = state.selectedClip ?: return
+        scopeJob?.cancel()
+        scopeJob = viewModelScope.launch {
+            if (!immediate) delay(130L)
+            val snap = _uiState.value
+            val currentClip = snap.selectedClip ?: clip
+            val idx = snap.clips.indexOfFirst { it.id == currentClip.id }.coerceAtLeast(0)
+            var startMs = 0L
+            for (i in 0 until idx) startMs += snap.clips[i].effectiveDurationMs
+            val scopeData = ColorScopeAnalyzer.analyzeClipScopes(
+                context = context,
+                clip = currentClip,
+                playheadMs = snap.playheadMs,
+                clipStartOnTimelineMs = startMs,
+                lutLibrary = snap.lutLibrary
+            )
+            if (scopeData != null) {
+                _uiState.update { it.copy(scopeFrameData = scopeData) }
+            }
+        }
+    }
+
+    private fun refreshCutoutPreview() {
+        val state = _uiState.value
+        val clip = state.selectedClip
+        if (clip == null || clip.cutoutMode != CutoutMode.AUTO) {
+            _uiState.update { it.copy(cutoutPreviewBitmap = null) }
+            return
+        }
+        cutoutJob?.cancel()
+        cutoutJob = viewModelScope.launch {
+            val cut = SelfieCutoutProcessor.previewClipCutoutFrame(
+                context = context,
+                uri = clip.uri,
+                timeMs = state.playheadMs.coerceAtLeast(clip.trimStartMs),
+                stroke = clip.cutoutStroke
+            )
+            _uiState.update { it.copy(cutoutPreviewBitmap = cut) }
+        }
+    }
+
     private fun snapshotOf(s: EditorUiState) = EditorSnapshot(
         clips = s.clips,
         audioTracks = s.audioTracks,
@@ -128,7 +421,9 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         beatMarkersMs = s.beatMarkersMs,
         bgMode = s.bgMode,
         bgColorHex = s.bgColorHex,
-        bgBlurLevel = s.bgBlurLevel
+        bgBlurLevel = s.bgBlurLevel,
+        layers = s.layers,
+        nestedComps = s.nestedComps
     )
 
     private fun pushSnapshot() {
@@ -136,6 +431,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         if (undoStack.size > 40) undoStack.removeFirst()
         redoStack.clear()
         _uiState.update { it.copy(canUndo = undoStack.isNotEmpty(), canRedo = false) }
+        scheduleAutoSave()
     }
 
     private fun restoreSnapshot(snap: EditorSnapshot, msg: String) {
@@ -152,6 +448,10 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 bgMode = snap.bgMode,
                 bgColorHex = snap.bgColorHex,
                 bgBlurLevel = snap.bgBlurLevel,
+                layers = snap.layers,
+                nestedComps = snap.nestedComps.ifEmpty {
+                    listOf(NestedComposition(id = MAIN_COMP_ID, name = "Main", durationMs = 15_000L))
+                },
                 selectedClipId = snap.clips.firstOrNull()?.id,
                 canUndo = undoStack.isNotEmpty(),
                 canRedo = redoStack.isNotEmpty(),
@@ -160,6 +460,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         }
         rebuildExoPlayerPlaylist(_uiState.value.playheadMs)
         rebuildAudioPlayerPlaylist()
+        scheduleAutoSave()
     }
 
     fun undo() {
@@ -178,11 +479,12 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
 
     fun importVideoUri(uri: Uri) {
         viewModelScope.launch {
-            val meta = MediaMetadataHelper.extractVideoMetadata(context, uri)
+            val durableUri = draftRepository.persistMediaUri(uri, "vid")
+            val meta = MediaMetadataHelper.extractVideoMetadata(context, durableUri)
             val clipId = "clip_${UUID.randomUUID().toString().take(8)}"
             val newClip = VideoClipItem(
                 id = clipId,
-                uri = uri,
+                uri = durableUri,
                 displayName = meta.displayName,
                 sourceDurationMs = meta.durationMs,
                 trimStartMs = 0L,
@@ -200,21 +502,23 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 )
             }
             rebuildExoPlayerPlaylist(if (_uiState.value.clips.size == 1) 0L else _uiState.value.playheadMs)
-            val thumbs = MediaMetadataHelper.extractThumbnails(context, uri, meta.durationMs, count = 8)
+            val thumbs = MediaMetadataHelper.extractThumbnails(context, durableUri, meta.durationMs, count = 8)
             _uiState.update { it.copy(thumbnailsByClip = it.thumbnailsByClip + (clipId to thumbs)) }
+            scheduleAutoSave()
         }
     }
 
     fun replaceSelectedClip(uri: Uri) {
         val targetId = _uiState.value.selectedClip?.id ?: return
         viewModelScope.launch {
-            val meta = MediaMetadataHelper.extractVideoMetadata(context, uri)
+            val durableUri = draftRepository.persistMediaUri(uri, "vid")
+            val meta = MediaMetadataHelper.extractVideoMetadata(context, durableUri)
             pushSnapshot()
             _uiState.update { s ->
                 s.copy(
                     clips = s.clips.map {
                         if (it.id == targetId) it.copy(
-                            uri = uri,
+                            uri = durableUri,
                             displayName = meta.displayName,
                             sourceDurationMs = meta.durationMs,
                             trimStartMs = 0L,
@@ -227,33 +531,37 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 )
             }
             rebuildExoPlayerPlaylist(_uiState.value.playheadMs)
-            val thumbs = MediaMetadataHelper.extractThumbnails(context, uri, meta.durationMs, count = 8)
+            val thumbs = MediaMetadataHelper.extractThumbnails(context, durableUri, meta.durationMs, count = 8)
             _uiState.update { it.copy(thumbnailsByClip = it.thumbnailsByClip + (targetId to thumbs)) }
+            scheduleAutoSave()
         }
     }
 
     fun importOverlayMedia(uri: Uri, isVideo: Boolean = true) {
         viewModelScope.launch {
-            val name = MediaMetadataHelper.queryDisplayName(context, uri)?.substringBeforeLast('.') ?: "Overlay"
+            val durableUri = draftRepository.persistMediaUri(uri, if (isVideo) "pip" else "img")
+            val name = MediaMetadataHelper.queryDisplayName(context, durableUri)?.substringBeforeLast('.') ?: "Overlay"
             pushSnapshot()
             val item = OverlayMediaItem(
                 id = "ov_${UUID.randomUUID().toString().take(6)}",
-                uri = uri,
+                uri = durableUri,
                 displayName = name,
                 isVideo = isVideo
             )
             _uiState.update {
                 it.copy(overlays = it.overlays + item, toastMessage = "Added PiP overlay: $name")
             }
+            scheduleAutoSave()
         }
     }
 
     fun importAudioUri(uri: Uri, titleOverride: String? = null) {
         viewModelScope.launch {
-            val duration = MediaMetadataHelper.extractAudioDurationMs(context, uri)
-            val name = titleOverride ?: MediaMetadataHelper.queryDisplayName(context, uri)?.substringBeforeLast('.') ?: "Audio Track"
-            val waveform = MediaMetadataHelper.extractWaveform(context, uri, bars = 64)
-            addAudioTrackItem(uri, name, duration, false, false, null, null, waveform)
+            val durableUri = draftRepository.persistMediaUri(uri, "aud")
+            val duration = MediaMetadataHelper.extractAudioDurationMs(context, durableUri)
+            val name = titleOverride ?: MediaMetadataHelper.queryDisplayName(context, durableUri)?.substringBeforeLast('.') ?: "Audio Track"
+            val waveform = MediaMetadataHelper.extractWaveform(context, durableUri, bars = 64)
+            addAudioTrackItem(durableUri, name, duration, false, false, null, null, waveform)
         }
     }
 
@@ -317,6 +625,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             )
         }
         rebuildAudioPlayerPlaylist()
+        scheduleAutoSave()
     }
 
     // ---- Playback ----
@@ -349,14 +658,19 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private fun rebuildAudioPlayerPlaylist() {
-        val first = _uiState.value.audioTracks.firstOrNull { !it.isMuted && it.volume > 0.01f }
-        if (first == null) {
+        val tracks = _uiState.value.audioTracks
+        val anySolo = tracks.any { it.audioProfile.isSolo }
+        val playable = tracks.filter { !it.isMuted && it.volume > 0.01f && (!anySolo || it.audioProfile.isSolo) }
+        val target = playable.firstOrNull { it.id == _uiState.value.selectedAudioId } ?: playable.firstOrNull()
+        if (target == null) {
             audioPlayer.clearMediaItems()
+            syncLiveAudioDsp()
             return
         }
-        audioPlayer.setMediaItem(MediaItem.fromUri(first.uri))
-        audioPlayer.volume = first.volume.coerceIn(0f, 1f)
+        audioPlayer.setMediaItem(MediaItem.fromUri(target.uri))
+        audioPlayer.volume = target.volume.coerceIn(0f, 1f)
         audioPlayer.prepare()
+        syncLiveAudioDsp()
     }
 
     private fun applyActiveClipPlaybackParams() {
@@ -414,6 +728,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         if (firstAudio != null && audioPlayer.mediaItemCount > 0) {
             audioPlayer.seekTo((clamped - firstAudio.startOnTimelineMs).coerceIn(0L, firstAudio.durationMs))
         }
+        scheduleScopeRefresh()
     }
 
     private fun syncAudioPlayerToPlayhead() {
@@ -461,25 +776,115 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 toastMessage = toast ?: s.toastMessage
             )
         }
+        scheduleLiveEffectsSync()
+        scheduleAutoSave()
+    }
+
+    // ---- Draft Management (Room Multi-Draft) ----
+
+    fun openDraft(draftId: String, onLoaded: () -> Unit = {}) {
+        viewModelScope.launch {
+            val loaded = draftRepository.loadDraft(draftId) ?: return@launch
+            val (entity, payload) = loaded
+            videoPlayer.pause(); audioPlayer.pause()
+            undoStack.clear(); redoStack.clear()
+            lastEffectSignature = ""
+            val restored = ProjectSerializer.toEditorUiState(payload, _uiState.value)
+                .copy(activeDraftId = entity.id, toastMessage = "Loaded ${entity.name}")
+            _uiState.value = restored
+            rebuildExoPlayerPlaylist(0L)
+            rebuildAudioPlayerPlaylist()
+            scheduleLiveEffectsSync(immediate = true)
+            refreshCutoutPreview()
+            onLoaded()
+            // Extract thumbnails asynchronously for restored clips
+            val thumbMap = mutableMapOf<String, List<android.graphics.Bitmap>>()
+            restored.clips.forEach { clip ->
+                val thumbs = MediaMetadataHelper.extractThumbnails(context, clip.uri, clip.sourceDurationMs, count = 8)
+                thumbMap[clip.id] = thumbs
+            }
+            if (thumbMap.isNotEmpty()) {
+                _uiState.update { it.copy(thumbnailsByClip = thumbMap) }
+            }
+        }
+    }
+
+    fun renameDraft(draftId: String, newName: String) {
+        viewModelScope.launch {
+            draftRepository.renameDraft(draftId, newName)
+            if (_uiState.value.activeDraftId == draftId) {
+                _uiState.update { it.copy(projectName = newName.trim().ifBlank { "Untitled Edit" }) }
+            }
+        }
+    }
+
+    fun duplicateDraft(draftId: String) {
+        viewModelScope.launch {
+            draftRepository.duplicateDraft(draftId)
+            showToast("Draft duplicated")
+        }
+    }
+
+    fun deleteDraft(draftId: String) {
+        viewModelScope.launch {
+            draftRepository.deleteDraft(draftId)
+            if (_uiState.value.activeDraftId == draftId) {
+                resetProject(keepDraftId = false)
+            } else {
+                showToast("Draft deleted")
+            }
+        }
     }
 
     // ---- Selection & Navigation ----
 
-    fun selectClip(clipId: String?) = _uiState.update { it.copy(selectedClipId = clipId, selectedAudioId = null, selectedTextId = null) }
-    fun selectAudio(audioId: String?) = _uiState.update { it.copy(selectedAudioId = audioId, selectedTextId = null) }
+    fun selectClip(clipId: String?) {
+        _uiState.update { it.copy(selectedClipId = clipId, selectedAudioId = null, selectedTextId = null) }
+        scheduleLiveEffectsSync(immediate = true)
+        refreshCutoutPreview()
+        scheduleScopeRefresh(immediate = true)
+    }
+    fun selectAudio(audioId: String?) {
+        _uiState.update { it.copy(selectedAudioId = audioId, selectedTextId = null) }
+        rebuildAudioPlayerPlaylist()
+        syncLiveAudioDsp()
+    }
     fun selectText(textId: String?) = _uiState.update { it.copy(selectedTextId = textId, selectedAudioId = null) }
-    fun openSheet(sheet: EditorSheet) = _uiState.update { it.copy(activeSheet = if (it.activeSheet == sheet) EditorSheet.NONE else sheet) }
-    fun closeSheet() = _uiState.update { it.copy(activeSheet = EditorSheet.NONE) }
+    fun selectCanvasItem(selection: CanvasSelection) = _uiState.update { it.copy(activeCanvasSelection = selection) }
+    fun beginGestureUndo() = pushSnapshot()
+    fun openSheet(sheet: EditorSheet) {
+        _uiState.update { it.copy(activeSheet = if (it.activeSheet == sheet) EditorSheet.NONE else sheet) }
+        scheduleScopeRefresh(immediate = true)
+        syncLiveAudioDsp()
+        refreshMeterLoop()
+    }
+    fun openAdjustTab(tab: AdjustWorkstationTab) {
+        _uiState.update { it.copy(activeSheet = EditorSheet.ADJUST, adjustTab = tab) }
+        scheduleScopeRefresh(immediate = true)
+    }
+    fun setAdjustTab(tab: AdjustWorkstationTab) {
+        _uiState.update { it.copy(adjustTab = tab) }
+        scheduleScopeRefresh(immediate = true)
+    }
+    fun openVoiceStudio(tab: Int = 0) = _uiState.update { it.copy(activeSheet = EditorSheet.VOICE_CHARACTER, voiceStudioTab = tab.coerceIn(0, 3)) }
+    fun setVoiceStudioTab(tab: Int) = _uiState.update { it.copy(voiceStudioTab = tab.coerceIn(0, 3)) }
+    fun closeSheet() {
+        _uiState.update { it.copy(activeSheet = EditorSheet.NONE) }
+        syncLiveAudioDsp()
+        refreshMeterLoop()
+    }
     fun toggleFullscreen() = _uiState.update { it.copy(isFullscreen = !it.isFullscreen) }
     fun showToast(msg: String) = _uiState.update { it.copy(toastMessage = msg) }
     fun clearToast() = _uiState.update { it.copy(toastMessage = null) }
     fun setProjectName(name: String) {
         val clean = name.trim().ifBlank { "Untitled Edit" }
         _uiState.update { it.copy(projectName = clean, toastMessage = "Renamed: $clean") }
+        scheduleAutoSave()
     }
     fun toggleProjectMute() {
         _uiState.update { it.copy(isProjectMuted = !it.isProjectMuted, toastMessage = if (!it.isProjectMuted) "Clip audio muted" else "Clip audio unmuted") }
         applyActiveClipPlaybackParams()
+        scheduleAutoSave()
     }
     fun toggleLoopPlayback() {
         val loop = !_uiState.value.isLooping
@@ -487,9 +892,9 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { it.copy(isLooping = loop, toastMessage = if (loop) "Loop playback ON" else "Loop playback OFF") }
     }
     fun stepPlayheadBy(deltaMs: Long) = seekTimeline(_uiState.value.playheadMs + deltaMs)
-    fun setCoverSettings(cover: CoverSettings) = _uiState.update { it.copy(coverSettings = cover, toastMessage = "Cover updated") }
+    fun setCoverSettings(cover: CoverSettings) { _uiState.update { it.copy(coverSettings = cover, toastMessage = "Cover updated") }; scheduleAutoSave() }
     fun toggleTeleprompter() = _uiState.update { it.copy(teleprompterVisible = !it.teleprompterVisible) }
-    fun setTeleprompterScript(script: String) = _uiState.update { it.copy(teleprompterScript = script) }
+    fun setTeleprompterScript(script: String) { _uiState.update { it.copy(teleprompterScript = script) }; scheduleAutoSave() }
     fun clearPendingTtsText() = _uiState.update { it.copy(pendingTtsText = null) }
     fun sendTextToTts(text: String) = _uiState.update { it.copy(pendingTtsText = text.ifBlank { "Welcome to LSTUDIO!" }, activeSheet = EditorSheet.VOICE_CHARACTER) }
     fun applyTemplateRecipe(
@@ -509,16 +914,18 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             )
         }
         applyActiveClipPlaybackParams()
+        scheduleLiveEffectsSync(immediate = true)
     }
 
     // ---- Global Export / Ratio / Background ----
 
-    fun setResolution(resolution: ExportResolution) = _uiState.update { it.copy(resolution = resolution, toastMessage = "Output: ${resolution.label}") }
-    fun setExportSettings(settings: ExportSettings) = _uiState.update { it.copy(exportSettings = settings) }
+    fun setResolution(resolution: ExportResolution) { _uiState.update { it.copy(resolution = resolution, toastMessage = "Output: ${resolution.label}") }; scheduleAutoSave() }
+    fun setExportSettings(settings: ExportSettings) { _uiState.update { it.copy(exportSettings = settings) }; scheduleAutoSave() }
     fun setAspectRatio(ratio: AspectRatioOption) { pushSnapshot(); _uiState.update { it.copy(aspectRatio = ratio, toastMessage = "Ratio: ${ratio.label}") } }
     fun setCanvasBackground(mode: CanvasBackgroundMode, colorHex: Long, blurLevel: Int) {
         pushSnapshot()
         _uiState.update { it.copy(bgMode = mode, bgColorHex = colorHex, bgBlurLevel = blurLevel.coerceIn(1, 4)) }
+        scheduleLiveEffectsSync()
     }
 
     // ---- Core Clip Timeline Sub-Actions ----
@@ -663,10 +1070,12 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     fun setClipMask(shape: MaskShape, invert: Boolean, feather: Float) =
         updateSelectedClip(recordUndo = false) { it.copy(maskShape = shape, maskInvert = invert, maskFeather = feather) }
 
-    fun setClipCutoutAndChroma(mode: CutoutMode, chromaOn: Boolean, colorHex: Long, intensity: Float, shadow: Float) =
+    fun setClipCutoutAndChroma(mode: CutoutMode, chromaOn: Boolean, colorHex: Long, intensity: Float, shadow: Float) {
         updateSelectedClip(recordUndo = false) {
             it.copy(cutoutMode = mode, chromaEnabled = chromaOn, chromaColorHex = colorHex, chromaIntensity = intensity, chromaShadow = shadow)
         }
+        refreshCutoutPreview()
+    }
 
     fun setClipStabilize(level: StabilizeLevel) = updateSelectedClip(toast = "Stabilize: ${level.label}") { it.copy(stabilizeLevel = level) }
     fun setClipOpacityAndBlend(opacity: Float, blend: BlendModeOption) =
@@ -745,9 +1154,9 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
 
     fun removeOverlay(id: String) = _uiState.update { it.copy(overlays = it.overlays.filterNot { o -> o.id == id }) }
 
-    fun addDrawStroke(stroke: DrawStroke) = _uiState.update { it.copy(drawStrokes = it.drawStrokes + stroke) }
-    fun undoDrawStroke() = _uiState.update { it.copy(drawStrokes = it.drawStrokes.dropLast(1)) }
-    fun clearDrawStrokes() = _uiState.update { it.copy(drawStrokes = emptyList(), toastMessage = "Drawing cleared") }
+    fun addDrawStroke(stroke: DrawStroke) { _uiState.update { it.copy(drawStrokes = it.drawStrokes + stroke) }; scheduleAutoSave() }
+    fun undoDrawStroke() { _uiState.update { it.copy(drawStrokes = it.drawStrokes.dropLast(1)) }; scheduleAutoSave() }
+    fun clearDrawStrokes() { _uiState.update { it.copy(drawStrokes = emptyList(), toastMessage = "Drawing cleared") }; scheduleAutoSave() }
     fun setDrawBrush(color: Color, width: Float, neon: Boolean) = _uiState.update { it.copy(activeDrawColor = color, activeDrawWidth = width, activeDrawNeon = neon) }
 
     // ---- Beat Sync ----
@@ -762,10 +1171,22 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
 
     fun runBeatSync(sensitivity: Float = 0.65f) {
         val audio = _uiState.value.selectedAudio ?: _uiState.value.audioTracks.firstOrNull()
-        if (audio == null || audio.waveform.isEmpty()) { showToast("Add an audio track first to detect beats"); return }
-        pushSnapshot()
-        val markers = MediaMetadataHelper.detectBeatMarkers(audio.waveform, audio.durationMs, audio.startOnTimelineMs, sensitivity)
-        _uiState.update { it.copy(beatMarkersMs = markers, toastMessage = "Detected ${markers.size} beat markers") }
+        if (audio == null) { showToast("Add an audio track first to detect beats"); return }
+        val density = _uiState.value.beatDensity
+        viewModelScope.launch {
+            pushSnapshot()
+            val markers = MediaMetadataHelper.detectBeatMarkersFromAudio(
+                context = context,
+                uri = audio.uri,
+                durationMs = audio.durationMs,
+                startOffsetMs = audio.startOnTimelineMs,
+                sensitivity = sensitivity,
+                density = density,
+                fallbackWaveform = audio.waveform
+            )
+            _uiState.update { it.copy(beatMarkersMs = markers, toastMessage = "Detected ${markers.size} PCM beats") }
+            scheduleAutoSave()
+        }
     }
 
     fun clearBeatMarkers() = _uiState.update { it.copy(beatMarkersMs = emptyList(), toastMessage = "Beat markers cleared") }
@@ -785,6 +1206,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 toastMessage = "Transition: ${transition.preset.label}"
             )
         }
+        scheduleLiveEffectsSync()
+        scheduleAutoSave()
     }
 
     fun applyTransitionToAll(transition: ClipTransition) {
@@ -795,6 +1218,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 toastMessage = "Applied ${transition.preset.label} to all cuts"
             )
         }
+        scheduleLiveEffectsSync()
+        scheduleAutoSave()
     }
 
     fun setClipRelight(relight: RelightSettings) = updateSelectedClip(recordUndo = false) { it.copy(relight = relight) }
@@ -802,23 +1227,409 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     fun setClipEnhance(enhance: EnhanceSettings) = updateSelectedClip(recordUndo = false) { it.copy(enhance = enhance) }
     fun setClipEffectTarget(target: LayerObjectTarget) = updateSelectedClip(recordUndo = false, toast = "Effect target: ${target.label}") { it.copy(effectTarget = target) }
     fun setClipLensCorrection(amount: Float) = updateSelectedClip(recordUndo = false) { it.copy(lensCorrection = amount.coerceIn(-0.5f, 0.5f)) }
-    fun setClipCutoutStroke(stroke: CutoutStrokeSettings) = updateSelectedClip(recordUndo = false) { it.copy(cutoutStroke = stroke) }
+    fun setClipCutoutStroke(stroke: CutoutStrokeSettings) {
+        updateSelectedClip(recordUndo = false) { it.copy(cutoutStroke = stroke) }
+        refreshCutoutPreview()
+    }
 
     fun setClipHsl(channel: HslColorChannel, adjust: HslAdjust) = updateSelectedClip(recordUndo = false) {
         it.copy(hsl = it.hsl + (channel to adjust))
     }
 
+    fun resetHslAll() = updateSelectedClip(toast = "HSL Mixer reset") {
+        it.copy(hsl = emptyMap())
+    }
+
+    fun setClipColorGrade(profile: ColorGradeProfile) = updateSelectedClip(recordUndo = false) {
+        it.copy(colorGrade = profile)
+    }
+
     fun setClipCurves(curves: CurveSettings) = updateSelectedClip(recordUndo = false) { it.copy(curves = curves) }
 
-    fun autoAdjustClip() = updateSelectedClip(toast = "Auto Adjust applied") {
-        it.copy(adjust = AdjustSettings(brightness = 0.08f, contrast = 0.14f, saturation = 0.12f, brilliance = 0.10f, sharpen = 0.22f, shadows = 0.06f))
+    fun autoAdjustClip() {
+        val state = _uiState.value
+        val clip = state.selectedClip ?: return
+        viewModelScope.launch {
+            val frame = ColorScopeAnalyzer.extractSampleFrame(
+                context = context,
+                uri = clip.uri,
+                timeMs = state.playheadMs.coerceAtLeast(clip.trimStartMs),
+                targetW = 144,
+                targetH = 84
+            )
+            if (frame == null) {
+                updateSelectedClip(toast = "Auto Grade applied") {
+                    it.copy(adjust = AdjustSettings(brightness = 0.06f, contrast = 0.14f, saturation = 0.12f, brilliance = 0.10f, sharpen = 0.22f, shadows = 0.08f))
+                }
+                return@launch
+            }
+            val pixels = IntArray(frame.width * frame.height)
+            frame.getPixels(pixels, 0, frame.width, 0, 0, frame.width, frame.height)
+            var sumL = 0.0; var sumR = 0.0; var sumG = 0.0; var sumB = 0.0
+            for (c in pixels) {
+                val r = android.graphics.Color.red(c) / 255.0
+                val g = android.graphics.Color.green(c) / 255.0
+                val b = android.graphics.Color.blue(c) / 255.0
+                sumR += r; sumG += g; sumB += b
+                sumL += 0.299 * r + 0.587 * g + 0.114 * b
+            }
+            val n = pixels.size.coerceAtLeast(1)
+            val meanL = (sumL / n).toFloat()
+            val exposureFix = ((0.48f - meanL) * 0.9f).coerceIn(-0.6f, 0.6f)
+            val tempFix = (((sumB / n) - (sumR / n)) * 0.45f).toFloat().coerceIn(-0.22f, 0.22f)
+            updateSelectedClip(toast = "Auto Grade balanced") { c ->
+                c.copy(
+                    adjust = c.adjust.copy(
+                        contrast = 0.14f,
+                        saturation = 0.10f,
+                        shadows = if (meanL < 0.42f) 0.12f else 0.04f,
+                        highlights = if (meanL > 0.60f) -0.14f else -0.04f,
+                        temp = tempFix,
+                        sharpen = 0.18f
+                    ),
+                    colorGrade = c.colorGrade.copy(
+                        exposure = exposureFix,
+                        vibrance = 0.14f
+                    )
+                )
+            }
+        }
+    }
+
+    fun sampleAutoWhiteBalance() {
+        val state = _uiState.value
+        val clip = state.selectedClip ?: return
+        viewModelScope.launch {
+            val frame = ColorScopeAnalyzer.extractSampleFrame(
+                context = context,
+                uri = clip.uri,
+                timeMs = state.playheadMs.coerceAtLeast(clip.trimStartMs),
+                targetW = 128,
+                targetH = 72
+            ) ?: return@launch
+            val px = IntArray(frame.width * frame.height)
+            frame.getPixels(px, 0, frame.width, 0, 0, frame.width, frame.height)
+            var sr = 0.0; var sg = 0.0; var sb = 0.0
+            for (c in px) {
+                sr += android.graphics.Color.red(c) / 255.0
+                sg += android.graphics.Color.green(c) / 255.0
+                sb += android.graphics.Color.blue(c) / 255.0
+            }
+            val n = px.size.coerceAtLeast(1)
+            val avgR = (sr / n).toFloat()
+            val avgG = (sg / n).toFloat()
+            val avgB = (sb / n).toFloat()
+            val tempFix = ((avgB - avgR) * 0.72f).coerceIn(-0.45f, 0.45f)
+            val tintFix = (((avgR + avgB) * 0.5f - avgG) * 0.65f).coerceIn(-0.35f, 0.35f)
+            updateSelectedClip(toast = "Auto White Balance sampled") { c ->
+                c.copy(
+                    adjust = c.adjust.copy(temp = tempFix),
+                    colorGrade = c.colorGrade.copy(tint = tintFix, whiteBalancePreset = com.lestudio.editor.model.WhiteBalancePreset.AUTO)
+                )
+            }
+        }
+    }
+
+    fun toggleColorScopes() {
+        _uiState.update {
+            it.copy(
+                colorAnalysis = it.colorAnalysis.copy(scopesVisible = !it.colorAnalysis.scopesVisible)
+            )
+        }
+        scheduleScopeRefresh(immediate = true)
+    }
+
+    fun setColorScopeMode(mode: ColorScopeMode) {
+        _uiState.update {
+            it.copy(colorAnalysis = it.colorAnalysis.copy(scopeMode = mode, scopesVisible = true))
+        }
+        scheduleScopeRefresh(immediate = true)
+    }
+
+    fun toggleHighlightClipping() {
+        _uiState.update {
+            val next = !it.colorAnalysis.highlightClipping
+            it.copy(
+                colorAnalysis = it.colorAnalysis.copy(highlightClipping = next),
+                toastMessage = if (next) "Highlight Clipping Overlay ON" else "Highlight Clipping Overlay OFF"
+            )
+        }
+        scheduleLiveEffectsSync(immediate = true)
+    }
+
+    fun toggleShadowClipping() {
+        _uiState.update {
+            val next = !it.colorAnalysis.shadowClipping
+            it.copy(
+                colorAnalysis = it.colorAnalysis.copy(shadowClipping = next),
+                toastMessage = if (next) "Shadow Clipping Overlay ON" else "Shadow Clipping Overlay OFF"
+            )
+        }
+        scheduleLiveEffectsSync(immediate = true)
+    }
+
+    fun toggleSkinIndicator() {
+        _uiState.update {
+            val next = !it.colorAnalysis.skinToneIndicator
+            it.copy(
+                colorAnalysis = it.colorAnalysis.copy(skinToneIndicator = next),
+                toastMessage = if (next) "Skin Tone Indicator ON" else "Skin Tone Indicator OFF"
+            )
+        }
+        scheduleLiveEffectsSync(immediate = true)
+    }
+
+    fun toggleBeforeAfter() {
+        _uiState.update {
+            val next = !it.colorAnalysis.beforeAfterEnabled
+            it.copy(
+                colorAnalysis = it.colorAnalysis.copy(beforeAfterEnabled = next),
+                toastMessage = if (next) "Before / After Split ON" else "Before / After Split OFF"
+            )
+        }
+        scheduleLiveEffectsSync(immediate = true)
+    }
+
+    fun setBeforeAfterSplit(split: Float) {
+        _uiState.update {
+            it.copy(colorAnalysis = it.colorAnalysis.copy(beforeAfterSplit = split.coerceIn(0.05f, 0.95f)))
+        }
+        scheduleLiveEffectsSync(immediate = true)
+    }
+
+    fun setHoldBeforeOriginal(hold: Boolean) {
+        _uiState.update {
+            it.copy(colorAnalysis = it.colorAnalysis.copy(holdBeforeOriginal = hold))
+        }
+        scheduleLiveEffectsSync(immediate = true)
+    }
+
+    fun importCubeLutUri(uri: Uri) {
+        viewModelScope.launch {
+            val fallbackName = MediaMetadataHelper.queryDisplayName(context, uri) ?: "Imported.cube"
+            val imported = colorLibraryRepository.importCubeLut(uri, fallbackName)
+            if (imported == null) {
+                showToast("Invalid .cube LUT file (missing LUT_3D_SIZE)")
+                return@launch
+            }
+            updateSelectedClip(toast = "Imported & applied ${imported.name}") { c ->
+                c.copy(colorGrade = c.colorGrade.copy(activeLutId = imported.id, lutIntensity = 1.0f))
+            }
+        }
+    }
+
+    fun bakeCustomLut(title: String) {
+        val state = _uiState.value
+        val clip = state.selectedClip ?: return
+        viewModelScope.launch {
+            val safeName = title.trim().ifBlank { "LSTUDIO Look" }
+            val cubeText = withContext(Dispatchers.Default) {
+                CubeLutEngine.bakeGradeToCubeText(safeName, clip, state.lutLibrary, cubeSize = 33)
+            }
+            val saved = colorLibraryRepository.saveCubeTextToLibrary(
+                title = safeName,
+                category = "Custom",
+                cubeText = cubeText
+            )
+            if (saved != null) {
+                showToast("Saved ${saved.name} (33³ .cube) to LUT Library")
+            } else {
+                showToast("Could not bake custom LUT")
+            }
+        }
+    }
+
+    fun exportCubeLutToUri(item: LutLibraryItem, destinationUri: Uri) {
+        val state = _uiState.value
+        viewModelScope.launch {
+            val text: String? = withContext(Dispatchers.IO) {
+                if (!item.isBuiltIn && item.filePath != null) {
+                    val file = File(item.filePath)
+                    if (file.exists()) file.readText() else null
+                } else {
+                    val parsed = CubeLutEngine.resolveLut(item.id, state.lutLibrary)
+                    if (parsed != null) {
+                        val sb = StringBuilder()
+                        sb.appendLine("# Exported by LSTUDIO")
+                        sb.appendLine("TITLE \"${item.name}\"")
+                        sb.appendLine("LUT_3D_SIZE ${parsed.size}")
+                        sb.appendLine("DOMAIN_MIN 0.0 0.0 0.0")
+                        sb.appendLine("DOMAIN_MAX 1.0 1.0 1.0")
+                        val total = parsed.size * parsed.size * parsed.size
+                        for (i in 0 until total) {
+                            val o = i * 3
+                            sb.appendLine(String.format("%.6f %.6f %.6f", parsed.data[o], parsed.data[o + 1], parsed.data[o + 2]))
+                        }
+                        sb.toString()
+                    } else null
+                }
+            }
+            if (text != null) {
+                val ok = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openOutputStream(destinationUri)?.bufferedWriter()?.use { it.write(text) }
+                    }.isSuccess
+                }
+                showToast(if (ok) "Exported ${item.name}.cube" else "Failed to write .cube file")
+            } else {
+                showToast("Unable to read LUT data")
+            }
+        }
+    }
+
+    fun deleteCustomLut(item: LutLibraryItem) {
+        viewModelScope.launch {
+            colorLibraryRepository.deleteCustomLut(item)
+            _uiState.update { s ->
+                s.copy(
+                    clips = s.clips.map { c ->
+                        if (c.colorGrade.activeLutId == item.id) {
+                            c.copy(colorGrade = c.colorGrade.copy(activeLutId = null))
+                        } else c
+                    },
+                    toastMessage = "Removed ${item.name}"
+                )
+            }
+            scheduleLiveEffectsSync(immediate = true)
+        }
+    }
+
+    fun addOrUpdateColorKeyframe() {
+        val s = _uiState.value
+        val clip = s.selectedClip ?: return
+        val idx = s.clips.indexOfFirst { it.id == clip.id }.coerceAtLeast(0)
+        var clipStartMs = 0L
+        for (i in 0 until idx) clipStartMs += s.clips[i].effectiveDurationMs
+        val relTimeMs = (s.playheadMs - clipStartMs).coerceIn(0L, clip.effectiveDurationMs)
+
+        val g = clip.colorGrade
+        val adj = clip.adjust
+        val newKf = ColorKeyframe(
+            id = "ckf_${UUID.randomUUID().toString().take(6)}",
+            timeMs = relTimeMs,
+            exposure = g.exposure,
+            brightness = adj.brightness,
+            contrast = adj.contrast,
+            saturation = adj.saturation,
+            temperature = adj.temp,
+            tint = g.tint,
+            lutIntensity = g.lutIntensity,
+            filmLookIntensity = g.filmLookIntensity
+        )
+        val filtered = g.colorKeyframes.filterNot { kotlin.math.abs(it.timeMs - relTimeMs) < 120L } + newKf
+        updateSelectedClip(toast = "Color keyframe set at ${formatTimecode(relTimeMs)}") { c ->
+            c.copy(colorGrade = c.colorGrade.copy(colorKeyframes = filtered.sortedBy { it.timeMs }))
+        }
+    }
+
+    fun removeColorKeyframeAtPlayhead() {
+        val s = _uiState.value
+        val clip = s.selectedClip ?: return
+        val idx = s.clips.indexOfFirst { it.id == clip.id }.coerceAtLeast(0)
+        var clipStartMs = 0L
+        for (i in 0 until idx) clipStartMs += s.clips[i].effectiveDurationMs
+        val relTimeMs = (s.playheadMs - clipStartMs).coerceIn(0L, clip.effectiveDurationMs)
+        val remaining = clip.colorGrade.colorKeyframes.filterNot { kotlin.math.abs(it.timeMs - relTimeMs) < 180L }
+        updateSelectedClip(toast = "Color keyframe removed") { c ->
+            c.copy(colorGrade = c.colorGrade.copy(colorKeyframes = remaining))
+        }
+    }
+
+    fun matchColorWithClip(referenceClipId: String) {
+        val state = _uiState.value
+        val ref = state.clips.firstOrNull { it.id == referenceClipId } ?: return
+        val target = state.selectedClip ?: return
+        if (ref.id == target.id) {
+            showToast("Pick a different clip as color reference")
+            return
+        }
+        viewModelScope.launch {
+            val refFrame = ColorScopeAnalyzer.extractSampleFrame(context, ref.uri, ref.trimStartMs + 100L, 128, 72)
+            val tgtFrame = ColorScopeAnalyzer.extractSampleFrame(context, target.uri, target.trimStartMs + 100L, 128, 72)
+            if (refFrame != null && tgtFrame != null) {
+                val matched = withContext(Dispatchers.Default) {
+                    ColorGradeEvaluator.computeMatchColor(refFrame, tgtFrame, target)
+                }
+                updateSelectedClip(toast = "Color matched to ${ref.displayName}") { matched }
+            } else {
+                updateSelectedClip(toast = "Copied grade from ${ref.displayName}") {
+                    it.copy(adjust = ref.adjust, filter = ref.filter, filterIntensity = ref.filterIntensity, hsl = ref.hsl, curves = ref.curves, colorGrade = ref.colorGrade)
+                }
+            }
+        }
     }
 
     fun matchColorToFirstClip() {
         val ref = _uiState.value.clips.firstOrNull() ?: return
-        updateSelectedClip(toast = "Matched color to Clip 1") {
-            it.copy(adjust = ref.adjust, filter = ref.filter, filterIntensity = ref.filterIntensity, hsl = ref.hsl, curves = ref.curves)
+        matchColorWithClip(ref.id)
+    }
+
+    fun copyColorGrade() {
+        val clip = _uiState.value.selectedClip ?: return
+        copiedColorPayload = colorLibraryRepository.toClipboardPayload(clip)
+        _uiState.update { it.copy(hasCopiedColorGrade = true, toastMessage = "Color grade copied") }
+    }
+
+    fun pasteColorGrade() {
+        val payload = copiedColorPayload ?: run {
+            showToast("Copy a color grade first")
+            return
         }
+        updateSelectedClip(toast = "Color grade pasted") { c ->
+            colorLibraryRepository.applyClipboardToClip(c, payload)
+        }
+    }
+
+    fun saveCustomColorPreset(name: String) {
+        val clip = _uiState.value.selectedClip ?: return
+        viewModelScope.launch {
+            colorLibraryRepository.saveCustomPreset(name, clip)
+            showToast("Preset \"$name\" saved")
+        }
+    }
+
+    fun applySavedColorPreset(presetId: String) {
+        val preset = _uiState.value.savedColorPresets.firstOrNull { it.id == presetId } ?: return
+        val payload = colorLibraryRepository.decodeClipGrade(preset.payloadJson) ?: return
+        updateSelectedClip(toast = "Applied preset ${preset.name}") { c ->
+            colorLibraryRepository.applyClipboardToClip(c, payload)
+        }
+    }
+
+    fun deleteSavedColorPreset(presetId: String) {
+        viewModelScope.launch {
+            colorLibraryRepository.deleteCustomPreset(presetId)
+            showToast("Preset deleted")
+        }
+    }
+
+    fun applyFullGradeToAllClips() {
+        val selected = _uiState.value.selectedClip ?: return
+        pushSnapshot()
+        _uiState.update { s ->
+            s.copy(
+                clips = s.clips.map {
+                    it.copy(
+                        adjust = selected.adjust,
+                        hsl = selected.hsl,
+                        curves = selected.curves,
+                        colorGrade = selected.colorGrade
+                    )
+                },
+                toastMessage = "Color grade applied to all ${s.clips.size} clips"
+            )
+        }
+        scheduleLiveEffectsSync(immediate = true)
+        scheduleAutoSave()
+    }
+
+    fun resetClipAllGrading() = updateSelectedClip(toast = "All color grading reset") {
+        it.copy(
+            adjust = AdjustSettings(),
+            hsl = emptyMap(),
+            curves = CurveSettings(),
+            colorGrade = ColorGradeProfile()
+        )
     }
 
     fun applyRetouchToAll(retouch: RetouchSettings) {
@@ -987,6 +1798,104 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    // ---- Interactive Timeline Trim, Track Drag & Canvas Transform Gestures ----
+
+    fun snapMsToBeatIfEnabled(targetMs: Long): Long {
+        val state = _uiState.value
+        if (!state.snapToBeat || state.beatMarkersMs.isEmpty()) return targetMs
+        val nearest = state.beatMarkersMs.minByOrNull { kotlin.math.abs(it - targetMs) } ?: return targetMs
+        return if (kotlin.math.abs(nearest - targetMs) <= 120L) nearest else targetMs
+    }
+
+    fun trimClip(clipId: String, newTrimStartMs: Long, newTrimEndMs: Long, commitPlaylist: Boolean) {
+        val minDur = 250L
+        _uiState.update { s ->
+            s.copy(
+                clips = s.clips.map { c ->
+                    if (c.id != clipId) c
+                    else {
+                        val maxEnd = c.sourceDurationMs.coerceAtLeast(minDur)
+                        val clampedStart = newTrimStartMs.coerceIn(0L, (newTrimEndMs - minDur).coerceAtLeast(0L))
+                        val clampedEnd = newTrimEndMs.coerceIn((clampedStart + minDur).coerceAtMost(maxEnd), maxEnd)
+                        c.copy(trimStartMs = clampedStart, trimEndMs = clampedEnd)
+                    }
+                }
+            )
+        }
+        if (commitPlaylist) {
+            rebuildExoPlayerPlaylist(_uiState.value.playheadMs)
+            scheduleAutoSave()
+        }
+    }
+
+    fun moveAudioTrack(trackId: String, newStartMs: Long) {
+        val snapped = snapMsToBeatIfEnabled(newStartMs.coerceAtLeast(0L))
+        _uiState.update { s ->
+            s.copy(audioTracks = s.audioTracks.map {
+                if (it.id == trackId) it.copy(startOnTimelineMs = snapped) else it
+            })
+        }
+    }
+
+    fun moveTextOverlay(textId: String, newStartMs: Long, newEndMs: Long) {
+        val safeStart = snapMsToBeatIfEnabled(newStartMs.coerceAtLeast(0L))
+        val duration = (newEndMs - newStartMs).coerceAtLeast(400L)
+        _uiState.update { s ->
+            s.copy(textOverlays = s.textOverlays.map {
+                if (it.id == textId) it.copy(startMs = safeStart, endMs = safeStart + duration) else it
+            })
+        }
+    }
+
+    fun updateTextTransform(textId: String, xBias: Float, yBias: Float, scale: Float, rotationDeg: Float) {
+        _uiState.update { s ->
+            s.copy(textOverlays = s.textOverlays.map {
+                if (it.id == textId) it.copy(
+                    xBias = xBias.coerceIn(0.06f, 0.94f),
+                    verticalBias = yBias.coerceIn(0.06f, 0.94f),
+                    scale = scale.coerceIn(0.45f, 3.0f),
+                    rotationDeg = ((rotationDeg + 180f).mod(360f)) - 180f
+                ) else it
+            })
+        }
+    }
+
+    fun updateStickerTransform(stickerId: String, xBias: Float, yBias: Float, scale: Float, rotationDeg: Float) {
+        _uiState.update { s ->
+            s.copy(stickers = s.stickers.map {
+                if (it.id == stickerId) it.copy(
+                    xBias = xBias.coerceIn(0.06f, 0.94f),
+                    yBias = yBias.coerceIn(0.06f, 0.94f),
+                    scale = scale.coerceIn(0.4f, 3.2f),
+                    rotationDeg = ((rotationDeg + 180f).mod(360f)) - 180f
+                ) else it
+            })
+        }
+    }
+
+    fun updateOverlayTransform(overlayId: String, xBias: Float, yBias: Float, scale: Float, rotationDeg: Float) {
+        _uiState.update { s ->
+            s.copy(overlays = s.overlays.map {
+                if (it.id == overlayId) it.copy(
+                    xBias = xBias.coerceIn(0.08f, 0.92f),
+                    yBias = yBias.coerceIn(0.08f, 0.92f),
+                    scale = scale.coerceIn(0.25f, 1.8f),
+                    rotationDeg = ((rotationDeg + 180f).mod(360f)) - 180f
+                ) else it
+            })
+        }
+    }
+
+    fun updateClipPanZoom(zoom: Float, panXBias: Float, panYBias: Float) {
+        updateSelectedClip(recordUndo = false) {
+            it.copy(
+                cropZoom = zoom.coerceIn(1.0f, 3.0f),
+                panXBias = panXBias.coerceIn(-0.45f, 0.45f),
+                panYBias = panYBias.coerceIn(-0.45f, 0.45f)
+            )
+        }
+    }
+
     fun autoCutToBeats() {
         val markers = _uiState.value.beatMarkersMs.sorted()
         if (markers.isEmpty() || _uiState.value.clips.isEmpty()) {
@@ -1033,6 +1942,97 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { it.copy(ttsAutoCaptions = !it.ttsAutoCaptions) }
     }
 
+    fun getTeluguVoices() = voiceEngine.getVoicesForLanguage("te-IN")
+
+    fun isTeluguPackInstalled(): Boolean = voiceEngine.isLanguageInstalled("te-IN")
+
+    fun generateTeluguTts(
+        text: String,
+        model: TeluguVoicePreset,
+        tune: VoiceTuneParams? = null,
+        voiceName: String? = null,
+        autoCaptions: Boolean = _uiState.value.ttsAutoCaptions
+    ) {
+        if (text.isBlank()) { showToast("Type Telugu text first"); return }
+        stopVoicePreview()
+        viewModelScope.launch {
+            _uiState.update { it.copy(isGeneratingVoice = true) }
+            voiceEngine.synthesizeTeluguModel(
+                text = text,
+                model = model,
+                tune = tune,
+                voiceName = voiceName,
+                isPreview = false
+            ).onSuccess { synth ->
+                val uri = Uri.fromFile(synth.file)
+                val duration = MediaMetadataHelper.extractAudioDurationMs(context, uri).coerceAtLeast(400L)
+                val waveform = MediaMetadataHelper.extractWaveform(context, uri, bars = 56)
+                val startMs = _uiState.value.playheadMs.coerceAtLeast(0L)
+                previewVoiceFilterUri(uri)
+                addAudioTrackItem(
+                    uri = uri,
+                    title = "${model.teluguLabel} · ${model.displayName}",
+                    durationMs = duration,
+                    isVoiceover = false,
+                    isTts = true,
+                    characterName = "${model.displayName} (TE)",
+                    filter = model.postFilter,
+                    waveform = waveform,
+                    startOnTimelineMs = startMs
+                )
+                val newCaptions = if (autoCaptions) {
+                    TtsLanguageHelper.buildTimedCaptionChunks(
+                        text = text,
+                        startMs = startMs,
+                        totalDurationMs = duration,
+                        wordTimings = synth.wordTimings,
+                        synthElapsedMs = synth.synthElapsedMs
+                    )
+                } else emptyList()
+                _uiState.update {
+                    it.copy(
+                        isGeneratingVoice = false,
+                        lastRecordedAudioUri = uri,
+                        lastRecordedDurationMs = duration,
+                        textOverlays = if (newCaptions.isNotEmpty()) it.textOverlays + newCaptions else it.textOverlays,
+                        toastMessage = if (newCaptions.isNotEmpty()) {
+                            "Added ${model.displayName} + ${newCaptions.size} Telugu caption${if (newCaptions.size == 1) "" else "s"}"
+                        } else {
+                            "Added ${model.displayName} (Telugu)"
+                        }
+                    )
+                }
+                scheduleAutoSave()
+            }.onFailure { err ->
+                _uiState.update { it.copy(isGeneratingVoice = false, toastMessage = err.message ?: "Telugu TTS unavailable") }
+            }
+        }
+    }
+
+    fun previewTeluguTts(
+        text: String,
+        model: TeluguVoicePreset,
+        tune: VoiceTuneParams,
+        voiceName: String? = null
+    ) {
+        val sampleText = text.trim().ifBlank { "నమస్కారం! LSTUDIO తెలుగు వాయిస్ స్టూడియోకి స్వాగతం!" }
+        stopVoicePreview()
+        viewModelScope.launch {
+            _uiState.update { it.copy(isPreviewingVoice = true) }
+            voiceEngine.synthesizeTeluguModel(
+                text = sampleText,
+                model = model,
+                tune = tune,
+                voiceName = voiceName,
+                isPreview = true
+            ).onSuccess { synth ->
+                previewVoiceFilterUri(Uri.fromFile(synth.file))
+            }.onFailure { err ->
+                _uiState.update { it.copy(isPreviewingVoice = false, toastMessage = err.message ?: "Telugu TTS unavailable") }
+            }
+        }
+    }
+
     fun generateTtsCharacter(
         text: String,
         preset: VoiceCharacterPreset,
@@ -1052,8 +2052,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 localeTag = localeTag,
                 voiceName = voiceName,
                 isPreview = false
-            ).onSuccess { file ->
-                val uri = Uri.fromFile(file)
+            ).onSuccess { synth ->
+                val uri = Uri.fromFile(synth.file)
                 val duration = MediaMetadataHelper.extractAudioDurationMs(context, uri).coerceAtLeast(400L)
                 val waveform = MediaMetadataHelper.extractWaveform(context, uri, bars = 56)
                 val startMs = _uiState.value.playheadMs.coerceAtLeast(0L)
@@ -1070,10 +2070,12 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     startOnTimelineMs = startMs
                 )
                 val newCaptions = if (autoCaptions) {
-                    TtsLanguageHelper.splitIntoCaptionChunks(
+                    TtsLanguageHelper.buildTimedCaptionChunks(
                         text = text,
                         startMs = startMs,
-                        totalDurationMs = duration
+                        totalDurationMs = duration,
+                        wordTimings = synth.wordTimings,
+                        synthElapsedMs = synth.synthElapsedMs
                     )
                 } else emptyList()
                 _uiState.update {
@@ -1089,6 +2091,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                         }
                     )
                 }
+                scheduleAutoSave()
             }.onFailure { err ->
                 _uiState.update { it.copy(isGeneratingVoice = false, toastMessage = err.message ?: "Offline TTS unavailable") }
             }
@@ -1113,8 +2116,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 localeTag = localeTag,
                 voiceName = voiceName,
                 isPreview = true
-            ).onSuccess { file ->
-                previewVoiceFilterUri(Uri.fromFile(file))
+            ).onSuccess { synth ->
+                previewVoiceFilterUri(Uri.fromFile(synth.file))
             }.onFailure { err ->
                 _uiState.update { it.copy(isPreviewingVoice = false, toastMessage = err.message ?: "Offline TTS unavailable") }
             }
@@ -1158,7 +2161,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     voiceName = null,
                     isPreview = false
                 )
-                val file = result.getOrElse { err ->
+                val synth = result.getOrElse { err ->
                     _uiState.update {
                         it.copy(
                             isGeneratingVoice = false,
@@ -1168,7 +2171,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     }
                     return@launch
                 }
-                val uri = Uri.fromFile(file)
+                val uri = Uri.fromFile(synth.file)
                 val dur = MediaMetadataHelper.extractAudioDurationMs(context, uri).coerceAtLeast(400L)
                 val wf = MediaMetadataHelper.extractWaveform(context, uri, bars = 48)
                 addAudioTrackItem(
@@ -1185,10 +2188,12 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     showAddedToast = false
                 )
                 if (autoCaptions) {
-                    val chunks = TtsLanguageHelper.splitIntoCaptionChunks(
+                    val chunks = TtsLanguageHelper.buildTimedCaptionChunks(
                         text = line.text,
                         startMs = cursorMs,
                         totalDurationMs = dur,
+                        wordTimings = synth.wordTimings,
+                        synthElapsedMs = synth.synthElapsedMs,
                         speakerPrefix = line.preset.displayName
                     )
                     createdCaptions.addAll(chunks)
@@ -1214,6 +2219,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     }
                 )
             }
+            scheduleAutoSave()
         }
     }
 
@@ -1307,13 +2313,1391 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    // =====================================================================
+    // 9-MODULE PRO AUDIO PRODUCTION WORKSTATION (100% Offline DSP Engine)
+    // =====================================================================
+
+    private fun syncLiveAudioDsp() {
+        val s = _uiState.value
+        val track = s.selectedAudio
+        val wantMeter = s.loudnessMeterVisible ||
+            (s.activeSheet == EditorSheet.AUDIO_STUDIO && s.audioTab == AudioWorkstationTab.MIXER)
+        if (track == null) {
+            liveAudioProcessor.updateConfig(bypass = true, publishMeter = wantMeter)
+            return
+        }
+        val vProfile = s.voiceProfiles.firstOrNull { it.id == track.audioProfile.voice.activeVoiceProfileId }
+        val bypass = !s.audioLivePreview || s.audioBypassEnabled
+        liveAudioProcessor.updateConfig(
+            volume = track.volume,
+            fadeInMs = if (track.audioProfile.edit.fadeInMs > 0L) track.audioProfile.edit.fadeInMs else track.fadeInMs,
+            fadeOutMs = if (track.audioProfile.edit.fadeOutMs > 0L) track.audioProfile.edit.fadeOutMs else track.fadeOutMs,
+            totalDurationMs = track.durationMs,
+            eqPreset = track.eqPreset,
+            channelMode = track.channelMode,
+            voiceIsolation = track.voiceIsolation,
+            denoiseStrength = track.denoiseStrength,
+            normalizeLoudness = track.normalizeLoudness || track.audioProfile.edit.normalizeEnabled,
+            profile = track.audioProfile,
+            voiceProfile = vProfile,
+            bypass = bypass,
+            publishMeter = wantMeter
+        )
+        val effSpeed = (track.speed * track.audioProfile.edit.timeStretchRate).coerceIn(0.25f, 4.0f)
+        val totalPitch = (track.pitchSemitones + track.audioProfile.fx.pitchShift.semitones + track.audioProfile.voice.pitchShift).coerceIn(-12f, 12f)
+        val pitchFactor = Math.pow(2.0, (totalPitch / 12f).toDouble()).toFloat().coerceIn(0.5f, 2.0f)
+        try {
+            audioPlayer.playbackParameters = PlaybackParameters(effSpeed, pitchFactor)
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun refreshMeterLoop() {
+        val s = _uiState.value
+        val needed = s.loudnessMeterVisible ||
+            (s.activeSheet == EditorSheet.AUDIO_STUDIO && s.audioTab == AudioWorkstationTab.MIXER)
+        if (!needed) {
+            meterJob?.cancel()
+            meterJob = null
+            return
+        }
+        if (meterJob?.isActive == true) return
+        meterJob = viewModelScope.launch {
+            while (isActive) {
+                val meter = ProAudioDspEngine.latestMeterData.get()
+                _uiState.update { it.copy(liveMeterData = meter) }
+                delay(85L)
+            }
+        }
+    }
+
+    fun setAudioTab(tab: AudioWorkstationTab) {
+        _uiState.update { it.copy(audioTab = tab) }
+        syncLiveAudioDsp()
+        refreshMeterLoop()
+    }
+
+    fun toggleAudioLivePreview() {
+        _uiState.update { it.copy(audioLivePreview = !it.audioLivePreview) }
+        syncLiveAudioDsp()
+    }
+
+    fun setAudioBypass(bypass: Boolean) {
+        _uiState.update { it.copy(audioBypassEnabled = bypass) }
+        syncLiveAudioDsp()
+    }
+
+    fun toggleLoudnessMeter() {
+        _uiState.update { it.copy(loudnessMeterVisible = !it.loudnessMeterVisible) }
+        syncLiveAudioDsp()
+        refreshMeterLoop()
+    }
+
+    fun updateSelectedAudioProfile(profile: ProAudioProfile, pushUndo: Boolean = false) {
+        val target = _uiState.value.selectedAudio ?: return
+        if (pushUndo) pushSnapshot()
+        _uiState.update { s ->
+            s.copy(
+                audioTracks = s.audioTracks.map {
+                    if (it.id == target.id) {
+                        it.copy(
+                            fadeInMs = profile.edit.fadeInMs,
+                            fadeOutMs = profile.edit.fadeOutMs,
+                            isReversed = profile.edit.isReversed,
+                            normalizeLoudness = profile.edit.normalizeEnabled,
+                            audioProfile = profile
+                        )
+                    } else it
+                }
+            )
+        }
+        syncLiveAudioDsp()
+        if (pushUndo) scheduleAutoSave()
+    }
+
+    fun updateSelectedAudioVolume(volume: Float) {
+        val target = _uiState.value.selectedAudio ?: return
+        val clamped = volume.coerceIn(0f, 1.5f)
+        _uiState.update { s ->
+            s.copy(
+                audioTracks = s.audioTracks.map {
+                    if (it.id == target.id) it.copy(volume = clamped) else it
+                }
+            )
+        }
+        try {
+            audioPlayer.volume = clamped.coerceIn(0f, 1f)
+        } catch (_: Exception) {
+        }
+        syncLiveAudioDsp()
+    }
+
+    // ---- Module 1: Audio Editing ----
+
+    fun splitSelectedAudioAtPlayhead() {
+        val id = _uiState.value.selectedAudio?.id ?: return
+        splitAudioAtPlayhead(id)
+    }
+
+    fun cutSelectedAudio() {
+        val target = _uiState.value.selectedAudio ?: return
+        copySelectedAudio()
+        deleteAudioTrack(target.id)
+        showToast("Cut \"${target.title}\" to clipboard")
+    }
+
+    fun copySelectedAudio() {
+        val t = _uiState.value.selectedAudio ?: return
+        copiedAudioPayload = AudioClipboardPayload(
+            title = t.title,
+            uriString = t.uri.toString(),
+            durationMs = t.durationMs,
+            volume = t.volume,
+            fadeInMs = t.fadeInMs,
+            fadeOutMs = t.fadeOutMs,
+            speed = t.speed,
+            pitchSemitones = t.pitchSemitones,
+            eqPreset = t.eqPreset.name,
+            channelMode = t.channelMode.name,
+            normalizeLoudness = t.normalizeLoudness,
+            isReversed = t.isReversed,
+            denoiseStrength = t.denoiseStrength,
+            voiceIsolation = t.voiceIsolation.name,
+            profile = t.audioProfile,
+            waveform = t.waveform
+        )
+        _uiState.update { it.copy(hasCopiedAudioTrack = true, toastMessage = "Copied \"${t.title}\"") }
+    }
+
+    fun pasteCopiedAudio() {
+        val p = copiedAudioPayload ?: run {
+            showToast("Copy an audio track first")
+            return
+        }
+        pushSnapshot()
+        val id = "aud_${UUID.randomUUID().toString().take(8)}"
+        val startMs = _uiState.value.playheadMs.coerceAtLeast(0L)
+        val newTrack = AudioTrackItem(
+            id = id,
+            uri = Uri.parse(p.uriString),
+            title = "${p.title} (Paste)",
+            durationMs = p.durationMs,
+            startOnTimelineMs = startMs,
+            volume = p.volume,
+            fadeInMs = p.fadeInMs,
+            fadeOutMs = p.fadeOutMs,
+            speed = p.speed,
+            pitchSemitones = p.pitchSemitones,
+            eqPreset = runCatching { AudioEqPreset.valueOf(p.eqPreset) }.getOrDefault(AudioEqPreset.NONE),
+            channelMode = runCatching { AudioChannelMode.valueOf(p.channelMode) }.getOrDefault(AudioChannelMode.STEREO),
+            normalizeLoudness = p.normalizeLoudness,
+            isReversed = p.isReversed,
+            denoiseStrength = p.denoiseStrength,
+            voiceIsolation = runCatching { VoiceIsolationMode.valueOf(p.voiceIsolation) }.getOrDefault(VoiceIsolationMode.OFF),
+            waveform = p.waveform,
+            audioProfile = p.profile
+        )
+        _uiState.update { it.copy(audioTracks = it.audioTracks + newTrack, selectedAudioId = id, toastMessage = "Pasted audio at playhead") }
+        rebuildAudioPlayerPlaylist()
+        scheduleAutoSave()
+    }
+
+    fun duplicateSelectedAudio() {
+        val id = _uiState.value.selectedAudio?.id ?: return
+        duplicateAudioTrack(id)
+    }
+
+    fun deleteSelectedAudio() {
+        val id = _uiState.value.selectedAudio?.id ?: return
+        deleteAudioTrack(id)
+    }
+
+    fun normalizeSelectedAudio(targetLufs: Float) {
+        val target = _uiState.value.selectedAudio ?: return
+        _uiState.update { it.copy(isProcessingAudioJob = true) }
+        viewModelScope.launch {
+            val pcm = AudioPcmIo.decodeUriToStereoPcm(context, target.uri, targetSampleRate = 44100, maxDurationMs = 90_000L)
+            if (pcm == null) {
+                _uiState.update { it.copy(isProcessingAudioJob = false, toastMessage = "Unable to decode audio") }
+                return@launch
+            }
+            val measured = AudioPcmIo.measureIntegratedLufs(pcm)
+            val gainDb = (targetLufs - measured).coerceIn(-18f, 18f)
+            pushSnapshot()
+            _uiState.update { s ->
+                s.copy(
+                    isProcessingAudioJob = false,
+                    audioTracks = s.audioTracks.map { t ->
+                        if (t.id == target.id) {
+                            t.copy(
+                                normalizeLoudness = true,
+                                audioProfile = t.audioProfile.copy(
+                                    edit = t.audioProfile.edit.copy(
+                                        normalizeEnabled = true,
+                                        normalizeTargetLufs = targetLufs,
+                                        normalizedGainDb = gainDb
+                                    )
+                                )
+                            )
+                        } else t
+                    },
+                    toastMessage = String.format("Normalized to %.0f LUFS (%+.1f dB)", targetLufs, gainDb)
+                )
+            }
+            syncLiveAudioDsp()
+            scheduleAutoSave()
+        }
+    }
+
+    // ---- Module 8: Keyframes, Automation, Solo / Mute / Lock ----
+
+    fun selectAudioGraphParam(param: AudioAutomationParam) {
+        _uiState.update { it.copy(selectedGraphParam = param) }
+    }
+
+    fun addAudioKeyframe(param: AudioAutomationParam, value: Float, ease: AudioEaseType) {
+        val target = _uiState.value.selectedAudio ?: return
+        val relMs = (_uiState.value.playheadMs - target.startOnTimelineMs).coerceIn(0L, target.durationMs.coerceAtLeast(1L))
+        pushSnapshot()
+        val kf = AudioKeyframe(
+            id = "akf_${UUID.randomUUID().toString().take(8)}",
+            param = param,
+            timeMs = relMs,
+            value = value.coerceIn(param.minVal, param.maxVal),
+            ease = ease
+        )
+        val filtered = target.audioProfile.keyframes.filterNot { it.param == param && kotlin.math.abs(it.timeMs - relMs) < 120L }
+        val updated = target.audioProfile.copy(keyframes = (filtered + kf).sortedBy { it.timeMs })
+        updateSelectedAudioProfile(updated, pushUndo = false)
+        _uiState.update { it.copy(selectedAudioKeyframeId = kf.id, toastMessage = "Keyframe added (${param.label})") }
+        scheduleAutoSave()
+    }
+
+    fun deleteAudioKeyframe(keyframeId: String) {
+        val target = _uiState.value.selectedAudio ?: return
+        pushSnapshot()
+        val updated = target.audioProfile.copy(keyframes = target.audioProfile.keyframes.filterNot { it.id == keyframeId })
+        updateSelectedAudioProfile(updated, pushUndo = false)
+        _uiState.update { it.copy(selectedAudioKeyframeId = null, toastMessage = "Keyframe removed") }
+        scheduleAutoSave()
+    }
+
+    fun updateAudioKeyframePoint(keyframeId: String, timeMs: Long, value: Float, ease: AudioEaseType) {
+        val target = _uiState.value.selectedAudio ?: return
+        val updated = target.audioProfile.copy(
+            keyframes = target.audioProfile.keyframes.map { kf ->
+                if (kf.id == keyframeId) {
+                    kf.copy(
+                        timeMs = timeMs.coerceIn(0L, target.durationMs.coerceAtLeast(1L)),
+                        value = value.coerceIn(kf.param.minVal, kf.param.maxVal),
+                        ease = ease
+                    )
+                } else kf
+            }.sortedBy { it.timeMs }
+        )
+        updateSelectedAudioProfile(updated, pushUndo = false)
+    }
+
+    fun toggleSoloAudioTrack(trackId: String) {
+        _uiState.update { s ->
+            s.copy(
+                audioTracks = s.audioTracks.map {
+                    if (it.id == trackId) it.copy(audioProfile = it.audioProfile.copy(isSolo = !it.audioProfile.isSolo)) else it
+                }
+            )
+        }
+        rebuildAudioPlayerPlaylist()
+        syncLiveAudioDsp()
+    }
+
+    fun toggleMuteAudioTrack(trackId: String) {
+        _uiState.update { s ->
+            s.copy(audioTracks = s.audioTracks.map { if (it.id == trackId) it.copy(isMuted = !it.isMuted) else it })
+        }
+        rebuildAudioPlayerPlaylist()
+        syncLiveAudioDsp()
+    }
+
+    fun toggleLockAudioTrack(trackId: String) {
+        _uiState.update { s ->
+            s.copy(
+                audioTracks = s.audioTracks.map {
+                    if (it.id == trackId) it.copy(audioProfile = it.audioProfile.copy(isLocked = !it.audioProfile.isLocked)) else it
+                }
+            )
+        }
+        scheduleAutoSave()
+    }
+
+    // ---- Presets ----
+
+    fun saveAudioPreset(name: String, category: String) {
+        val target = _uiState.value.selectedAudio ?: run {
+            showToast("Select an audio track first")
+            return
+        }
+        viewModelScope.launch {
+            audioLibraryRepository.saveAudioPreset(name, category, target.audioProfile)
+            showToast("Saved preset \"$name\"")
+        }
+    }
+
+    fun applyAudioPreset(presetId: String) {
+        val preset = _uiState.value.savedAudioPresets.firstOrNull { it.id == presetId } ?: return
+        val decoded = audioLibraryRepository.decodeProfile(preset.payloadJson) ?: return
+        updateSelectedAudioProfile(decoded, pushUndo = true)
+        showToast("Applied \"${preset.name}\"")
+    }
+
+    // ---- Module 3: Offline Voice Cloning & Profiles ----
+
+    fun cloneVoiceFromSelectedTrack(profileName: String) {
+        val target = _uiState.value.selectedAudio ?: run {
+            showToast("Select or record a voice track first")
+            return
+        }
+        _uiState.update { it.copy(isProcessingAudioJob = true) }
+        viewModelScope.launch {
+            VoiceCloneEngine.extractVoiceProfile(context, target.uri, profileName).onSuccess { profile ->
+                audioLibraryRepository.saveVoiceProfile(profile)
+                _uiState.update { it.copy(isProcessingAudioJob = false, toastMessage = "Cloned voice \"${profile.name}\" (${profile.fundamentalHz.toInt()} Hz)") }
+            }.onFailure { err ->
+                _uiState.update { it.copy(isProcessingAudioJob = false, toastMessage = err.message ?: "Voice clone failed") }
+            }
+        }
+    }
+
+    fun applyVoiceProfileToTrack(profile: VoiceProfileItem) {
+        val target = _uiState.value.selectedAudio ?: run {
+            showToast("Select an audio track first")
+            return
+        }
+        val next = target.audioProfile.copy(
+            voice = target.audioProfile.voice.copy(
+                activeVoiceProfileId = profile.id,
+                pitchShift = profile.pitchSemitones,
+                formantShift = profile.formantShift
+            )
+        )
+        updateSelectedAudioProfile(next, pushUndo = true)
+        showToast("Voice converted to \"${profile.name}\"")
+    }
+
+    fun deleteVoiceProfile(profileId: String) {
+        viewModelScope.launch {
+            audioLibraryRepository.deleteVoiceProfile(profileId)
+            showToast("Deleted voice profile")
+        }
+    }
+
+    // ---- Module 5: Cinematic Sound Design ----
+
+    fun addCinematicSfxRecipe(recipe: CinematicSfxRecipe, pitch: Float, darkness: Float, intensity: Float, durScale: Float) {
+        _uiState.update { it.copy(isProcessingAudioJob = true) }
+        viewModelScope.launch {
+            CinematicSfxEngine.generateSingleSfxFile(context, recipe, pitch, darkness, intensity, durScale).onSuccess { file ->
+                val uri = Uri.fromFile(file)
+                val dur = MediaMetadataHelper.extractAudioDurationMs(context, uri).coerceAtLeast(recipe.defaultDurationMs)
+                val wf = MediaMetadataHelper.extractWaveform(context, uri, bars = 48)
+                previewVoiceFilterUri(uri)
+                addAudioTrackItem(uri, "SFX • ${recipe.name}", dur, false, false, null, null, wf)
+                _uiState.update { it.copy(isProcessingAudioJob = false) }
+            }.onFailure { err ->
+                _uiState.update { it.copy(isProcessingAudioJob = false, toastMessage = err.message ?: "SFX render failed") }
+            }
+        }
+    }
+
+    fun renderLayeredSfx(layers: List<SoundLayerItem>, title: String) {
+        _uiState.update { it.copy(isProcessingAudioJob = true) }
+        viewModelScope.launch {
+            CinematicSfxEngine.renderLayeredSfxFile(context, layers, title).onSuccess { (file, pcm) ->
+                val uri = Uri.fromFile(file)
+                val wf = AudioPcmIo.extractWaveformPeaks(pcm, 56)
+                previewVoiceFilterUri(uri)
+                addAudioTrackItem(uri, "Layer • $title", pcm.durationMs, false, false, null, null, wf)
+                _uiState.update { it.copy(isProcessingAudioJob = false, toastMessage = "Rendered ${layers.size}-layer SFX") }
+            }.onFailure { err ->
+                _uiState.update { it.copy(isProcessingAudioJob = false, toastMessage = err.message ?: "Layer bounce failed") }
+            }
+        }
+    }
+
+    // ---- Module 6: Audio Sync ----
+
+    fun detectAudioBeatsBpm(sensitivity: Float) {
+        val target = _uiState.value.selectedAudio ?: run {
+            showToast("Select an audio track to analyze")
+            return
+        }
+        _uiState.update { it.copy(isProcessingAudioJob = true) }
+        viewModelScope.launch {
+            val pcm = AudioPcmIo.decodeUriToStereoPcm(context, target.uri, 22050, maxDurationMs = 90_000L)
+            if (pcm == null) {
+                _uiState.update { it.copy(isProcessingAudioJob = false, toastMessage = "Unable to decode audio") }
+                return@launch
+            }
+            val result = AudioSyncEngine.detectBpmAndBeats(pcm, startOffsetMs = target.startOnTimelineMs, sensitivity = sensitivity)
+            _uiState.update {
+                it.copy(
+                    isProcessingAudioJob = false,
+                    beatMarkersMs = result.beatMarkersMs,
+                    audioSyncReport = it.audioSyncReport.copy(
+                        detectedBpm = result.bpm,
+                        beatCount = result.beatMarkersMs.size,
+                        summary = String.format("Detected %.1f BPM · %d beats placed on timeline", result.bpm, result.beatMarkersMs.size)
+                    ),
+                    toastMessage = String.format("Detected %.1f BPM (%d beats)", result.bpm, result.beatMarkersMs.size)
+                )
+            }
+            scheduleAutoSave()
+        }
+    }
+
+    fun syncSubtitlesToSpeech() {
+        val target = _uiState.value.selectedAudio ?: run {
+            showToast("Select a voice/dialogue track")
+            return
+        }
+        if (_uiState.value.textOverlays.isEmpty()) {
+            showToast("Add subtitles or text overlays first")
+            return
+        }
+        _uiState.update { it.copy(isProcessingAudioJob = true) }
+        viewModelScope.launch {
+            val pcm = AudioPcmIo.decodeUriToStereoPcm(context, target.uri, 16000, maxDurationMs = 90_000L)
+            if (pcm == null) {
+                _uiState.update { it.copy(isProcessingAudioJob = false, toastMessage = "Unable to read audio") }
+                return@launch
+            }
+            val segs = AudioSyncEngine.detectSpeechSegments(pcm, startOffsetMs = target.startOnTimelineMs)
+            val aligned = AudioSyncEngine.alignSubtitlesToSpeech(_uiState.value.textOverlays, segs)
+            pushSnapshot()
+            _uiState.update {
+                it.copy(
+                    isProcessingAudioJob = false,
+                    textOverlays = aligned,
+                    audioSyncReport = it.audioSyncReport.copy(
+                        voiceSegmentsCount = segs.size,
+                        summary = "Synced ${aligned.size} captions to ${segs.size} speech segments"
+                    ),
+                    toastMessage = "Aligned captions to speech"
+                )
+            }
+            scheduleAutoSave()
+        }
+    }
+
+    fun syncWaveformToReference(referenceTrackId: String) {
+        val target = _uiState.value.selectedAudio ?: return
+        val ref = _uiState.value.audioTracks.firstOrNull { it.id == referenceTrackId } ?: return
+        if (target.id == ref.id) return
+        _uiState.update { it.copy(isProcessingAudioJob = true) }
+        viewModelScope.launch {
+            val refPcm = AudioPcmIo.decodeUriToStereoPcm(context, ref.uri, 16000, maxDurationMs = 30_000L)
+            val tgtPcm = AudioPcmIo.decodeUriToStereoPcm(context, target.uri, 16000, maxDurationMs = 30_000L)
+            if (refPcm == null || tgtPcm == null) {
+                _uiState.update { it.copy(isProcessingAudioJob = false, toastMessage = "Unable to decode tracks") }
+                return@launch
+            }
+            val offsetMs = AudioSyncEngine.computeWaveformSyncOffsetMs(refPcm, tgtPcm)
+            val nextStart = (ref.startOnTimelineMs + offsetMs).coerceAtLeast(0L)
+            pushSnapshot()
+            _uiState.update { s ->
+                s.copy(
+                    isProcessingAudioJob = false,
+                    audioTracks = s.audioTracks.map { if (it.id == target.id) it.copy(startOnTimelineMs = nextStart) else it },
+                    audioSyncReport = s.audioSyncReport.copy(
+                        lastOffsetAppliedMs = offsetMs,
+                        summary = "Waveform aligned \"${target.title}\" (${offsetMs}ms shift)"
+                    ),
+                    toastMessage = "Synced waveform (${offsetMs}ms)"
+                )
+            }
+            scheduleAutoSave()
+        }
+    }
+
+    fun autoAlignDialogueTracks() {
+        val voiceTracks = _uiState.value.audioTracks.filter { it.isVoiceover || it.isTts }.sortedBy { it.startOnTimelineMs }
+        if (voiceTracks.size < 2) {
+            showToast("Need at least 2 voice/TTS tracks to auto-align")
+            return
+        }
+        pushSnapshot()
+        var cursor = voiceTracks.first().startOnTimelineMs
+        val newStarts = mutableMapOf<String, Long>()
+        voiceTracks.forEach { t ->
+            newStarts[t.id] = cursor
+            cursor += t.durationMs + 220L
+        }
+        _uiState.update { s ->
+            s.copy(
+                audioTracks = s.audioTracks.map { t -> newStarts[t.id]?.let { t.copy(startOnTimelineMs = it) } ?: t },
+                audioSyncReport = s.audioSyncReport.copy(summary = "Auto-aligned ${voiceTracks.size} dialogue tracks sequentially"),
+                toastMessage = "Aligned ${voiceTracks.size} dialogue tracks"
+            )
+        }
+        scheduleAutoSave()
+    }
+
+    fun runLipSyncCue() {
+        val target = _uiState.value.selectedAudio ?: run {
+            showToast("Select a voice track for lip-sync cues")
+            return
+        }
+        _uiState.update { it.copy(isProcessingAudioJob = true) }
+        viewModelScope.launch {
+            val pcm = AudioPcmIo.decodeUriToStereoPcm(context, target.uri, 16000, maxDurationMs = 60_000L)
+            if (pcm == null) {
+                _uiState.update { it.copy(isProcessingAudioJob = false, toastMessage = "Unable to analyze voice track") }
+                return@launch
+            }
+            val segs = AudioSyncEngine.detectSpeechSegments(pcm, startOffsetMs = target.startOnTimelineMs)
+            val cueMarkers = segs.map { it.startMs }
+            _uiState.update {
+                it.copy(
+                    isProcessingAudioJob = false,
+                    beatMarkersMs = (it.beatMarkersMs + cueMarkers).distinct().sorted(),
+                    audioSyncReport = it.audioSyncReport.copy(
+                        voiceSegmentsCount = segs.size,
+                        summary = "Placed ${cueMarkers.size} lip-sync cut cues on timeline"
+                    ),
+                    toastMessage = "Added ${cueMarkers.size} lip-sync markers"
+                )
+            }
+            scheduleAutoSave()
+        }
+    }
+
+    // ---- Module 7: Music Studio ----
+
+    fun generateOfflineMusic(config: MusicGenerationConfig, title: String?) {
+        _uiState.update { it.copy(isProcessingAudioJob = true) }
+        viewModelScope.launch {
+            OfflineMusicEngine.generateTrack(context, config, title).onSuccess { item ->
+                audioLibraryRepository.saveMusicTrack(item)
+                val uri = Uri.fromFile(File(item.filePath))
+                val wf = MediaMetadataHelper.extractWaveform(context, uri, bars = 56)
+                previewVoiceFilterUri(uri)
+                addAudioTrackItem(uri, item.title, item.durationMs, false, false, null, null, wf)
+                _uiState.update { it.copy(isProcessingAudioJob = false, toastMessage = "Generated \"${item.title}\"") }
+            }.onFailure { err ->
+                _uiState.update { it.copy(isProcessingAudioJob = false, toastMessage = err.message ?: "Music generation failed") }
+            }
+        }
+    }
+
+    fun addSavedMusicToTimeline(item: SavedMusicLibraryItem) {
+        val file = File(item.filePath)
+        if (!file.exists()) {
+            showToast("Audio file missing on disk")
+            return
+        }
+        viewModelScope.launch {
+            val uri = Uri.fromFile(file)
+            val wf = MediaMetadataHelper.extractWaveform(context, uri, bars = 56)
+            addAudioTrackItem(uri, item.title, item.durationMs, false, false, null, null, wf)
+        }
+    }
+
+    fun deleteSavedMusicItem(item: SavedMusicLibraryItem) {
+        viewModelScope.launch {
+            audioLibraryRepository.deleteMusicTrack(item)
+            showToast("Removed from music library")
+        }
+    }
+
+    fun separateSelectedAudioStems() {
+        val target = _uiState.value.selectedAudio ?: run {
+            showToast("Select a music track to separate")
+            return
+        }
+        _uiState.update { it.copy(isProcessingAudioJob = true) }
+        viewModelScope.launch {
+            val pcm = AudioPcmIo.decodeUriToStereoPcm(context, target.uri, 44100, maxDurationMs = 90_000L)
+            if (pcm == null) {
+                _uiState.update { it.copy(isProcessingAudioJob = false, toastMessage = "Unable to decode track") }
+                return@launch
+            }
+            VocalStemSeparator.separateStems(context, pcm, target.title).onSuccess { res ->
+                addAudioTrackItem(Uri.fromFile(res.vocalFile), "${target.title} · Vocals", res.durationMs, true, false, null, null, res.vocalWaveform, startOnTimelineMs = target.startOnTimelineMs, showAddedToast = false)
+                addAudioTrackItem(Uri.fromFile(res.instrumentalFile), "${target.title} · Instrumental", res.durationMs, false, false, null, null, res.instrumentalWaveform, startOnTimelineMs = target.startOnTimelineMs, recordUndo = false, showAddedToast = false)
+                _uiState.update { it.copy(isProcessingAudioJob = false, toastMessage = "Separated Vocals & Instrumental stems") }
+            }.onFailure { err ->
+                _uiState.update { it.copy(isProcessingAudioJob = false, toastMessage = err.message ?: "Stem separation failed") }
+            }
+        }
+    }
+
+    fun remixSelectedAudioTrack() {
+        val target = _uiState.value.selectedAudio ?: return
+        _uiState.update { it.copy(isProcessingAudioJob = true) }
+        viewModelScope.launch {
+            val pcm = AudioPcmIo.decodeUriToStereoPcm(context, target.uri, 44100, maxDurationMs = 60_000L) ?: run {
+                _uiState.update { it.copy(isProcessingAudioJob = false, toastMessage = "Unable to decode track") }
+                return@launch
+            }
+            OfflineMusicEngine.remixPcmToFile(context, pcm, target.title).onSuccess { file ->
+                val uri = Uri.fromFile(file)
+                val dur = MediaMetadataHelper.extractAudioDurationMs(context, uri)
+                val wf = MediaMetadataHelper.extractWaveform(context, uri, bars = 56)
+                previewVoiceFilterUri(uri)
+                addAudioTrackItem(uri, "${target.title} · Remix", dur, false, false, null, null, wf)
+                _uiState.update { it.copy(isProcessingAudioJob = false) }
+            }.onFailure { err ->
+                _uiState.update { it.copy(isProcessingAudioJob = false, toastMessage = err.message ?: "Remix failed") }
+            }
+        }
+    }
+
+    fun extendSelectedAudioTrack(multiplier: Int) {
+        val target = _uiState.value.selectedAudio ?: return
+        _uiState.update { it.copy(isProcessingAudioJob = true) }
+        viewModelScope.launch {
+            val pcm = AudioPcmIo.decodeUriToStereoPcm(context, target.uri, 44100, maxDurationMs = 45_000L) ?: run {
+                _uiState.update { it.copy(isProcessingAudioJob = false, toastMessage = "Unable to decode track") }
+                return@launch
+            }
+            OfflineMusicEngine.extendPcmToFile(context, pcm, multiplier).onSuccess { file ->
+                val uri = Uri.fromFile(file)
+                val dur = MediaMetadataHelper.extractAudioDurationMs(context, uri)
+                val wf = MediaMetadataHelper.extractWaveform(context, uri, bars = 56)
+                addAudioTrackItem(uri, "${target.title} · ${multiplier}x Loop", dur, false, false, null, null, wf)
+                _uiState.update { it.copy(isProcessingAudioJob = false) }
+            }.onFailure { err ->
+                _uiState.update { it.copy(isProcessingAudioJob = false, toastMessage = err.message ?: "Extend failed") }
+            }
+        }
+    }
+
+    // ---- Module 9: Multi-Codec Audio Export ----
+
+    fun updateAudioExportConfig(config: AudioExportConfig) {
+        _uiState.update { it.copy(audioExportConfig = config) }
+    }
+
+    fun resetAudioExportState() {
+        _uiState.update { it.copy(audioExportState = AudioExportUiState.Idle) }
+    }
+
+    fun startProAudioExport() {
+        videoPlayer.pause()
+        audioPlayer.pause()
+        val s = _uiState.value
+        viewModelScope.launch {
+            _uiState.update { it.copy(audioExportState = AudioExportUiState.Exporting(5, "Preparing audio mix…")) }
+            val result = MultiCodecAudioExporter.exportAudio(
+                context = context,
+                tracks = s.audioTracks,
+                voiceProfiles = s.voiceProfiles,
+                config = s.audioExportConfig,
+                totalDurationMs = s.totalDurationMs
+            ) { progressState ->
+                _uiState.update { it.copy(audioExportState = progressState) }
+            }
+            _uiState.update { it.copy(audioExportState = result) }
+        }
+    }
+
+    // ---- 10-Module Offline Pro Text Studio Workstation ----
+
+    fun setTextTab(tab: TextWorkstationTab) = _uiState.update {
+        it.copy(
+            textTab = tab,
+            textEyedropperActive = if (tab != TextWorkstationTab.STYLE) false else it.textEyedropperActive,
+            textTrackPickActive = if (tab != TextWorkstationTab.EFFECTS) false else it.textTrackPickActive
+        )
+    }
+
+    fun setTextCompareOriginal(compare: Boolean) = _uiState.update { it.copy(textCompareOriginal = compare) }
+
+    fun addQuickText(text: String = "Your Title") {
+        val s = _uiState.value
+        pushSnapshot()
+        val start = s.playheadMs.coerceAtLeast(0L)
+        val total = s.totalDurationMs.coerceAtLeast(start + 3000L)
+        val end = (start + 3000L).coerceAtMost(total)
+        val nextZ = (s.textOverlays.maxOfOrNull { it.proText.zOrder } ?: -1) + 1
+        val item = TextOverlayItem(
+            id = "txt_${UUID.randomUUID().toString().take(8)}",
+            text = text.ifBlank { "Your Title" },
+            startMs = start,
+            endMs = end,
+            style = TextStyleOption.CLASSIC,
+            proText = ProTextProfile(zOrder = nextZ)
+        )
+        _uiState.update {
+            it.copy(
+                textOverlays = it.textOverlays + item,
+                selectedTextId = item.id,
+                activeCanvasSelection = CanvasSelection.Text(item.id),
+                toastMessage = "Text layer added"
+            )
+        }
+        scheduleAutoSave()
+    }
+
+    fun updateTextItem(item: TextOverlayItem, pushUndo: Boolean = false) {
+        if (pushUndo) pushSnapshot()
+        _uiState.update { st ->
+            st.copy(textOverlays = st.textOverlays.map { if (it.id == item.id) item else it })
+        }
+        scheduleAutoSave()
+    }
+
+    fun updateSelectedTextProfile(profile: ProTextProfile, pushUndo: Boolean = false) {
+        val target = _uiState.value.selectedText ?: return
+        if (pushUndo) pushSnapshot()
+        val updated = target.copy(proText = profile)
+        _uiState.update { st ->
+            st.copy(textOverlays = st.textOverlays.map { if (it.id == updated.id) updated else it })
+        }
+        scheduleAutoSave()
+    }
+
+    fun deleteSelectedText() {
+        val target = _uiState.value.selectedText ?: return
+        pushSnapshot()
+        _uiState.update { st ->
+            val rem = st.textOverlays.filterNot { it.id == target.id }
+            st.copy(
+                textOverlays = rem,
+                selectedTextId = rem.lastOrNull()?.id,
+                activeCanvasSelection = CanvasSelection.None,
+                toastMessage = "Text deleted"
+            )
+        }
+        scheduleAutoSave()
+    }
+
+    fun duplicateSelectedText() {
+        val target = _uiState.value.selectedText ?: return
+        pushSnapshot()
+        val nextZ = (_uiState.value.textOverlays.maxOfOrNull { it.proText.zOrder } ?: 0) + 1
+        val copy = target.copy(
+            id = "txt_${UUID.randomUUID().toString().take(8)}",
+            verticalBias = (target.verticalBias - 0.08f).coerceIn(0.1f, 0.9f),
+            proText = target.proText.copy(zOrder = nextZ, isLocked = false)
+        )
+        _uiState.update { st ->
+            st.copy(
+                textOverlays = st.textOverlays + copy,
+                selectedTextId = copy.id,
+                activeCanvasSelection = CanvasSelection.Text(copy.id),
+                toastMessage = "Text duplicated"
+            )
+        }
+        scheduleAutoSave()
+    }
+
+    fun copySelectedText() {
+        val target = _uiState.value.selectedText ?: return
+        copiedTextPayload = TextClipboardPayload(
+            text = target.text,
+            durationMs = (target.endMs - target.startMs).coerceAtLeast(1000L),
+            xBias = target.xBias,
+            verticalBias = target.verticalBias,
+            scale = target.scale,
+            rotationDeg = target.rotationDeg,
+            opacity = target.opacity,
+            isBold = target.isBold,
+            isItalic = target.isItalic,
+            isUnderline = target.isUnderline,
+            isStrikethrough = target.isStrikethrough,
+            letterSpacingSp = target.letterSpacingSp,
+            lineSpacingScale = target.lineSpacingScale,
+            proText = target.proText
+        )
+        _uiState.update { it.copy(hasCopiedTextOverlay = true, toastMessage = "Text copied") }
+    }
+
+    fun pasteCopiedText() {
+        val clip = copiedTextPayload ?: run { showToast("Copy a text layer first"); return }
+        val s = _uiState.value
+        pushSnapshot()
+        val start = s.playheadMs.coerceAtLeast(0L)
+        val total = s.totalDurationMs.coerceAtLeast(start + clip.durationMs)
+        val nextZ = (s.textOverlays.maxOfOrNull { it.proText.zOrder } ?: -1) + 1
+        val pasted = TextOverlayItem(
+            id = "txt_${UUID.randomUUID().toString().take(8)}",
+            text = clip.text,
+            startMs = start,
+            endMs = (start + clip.durationMs).coerceAtMost(total),
+            style = TextStyleOption.CLASSIC,
+            xBias = clip.xBias,
+            verticalBias = clip.verticalBias,
+            isBold = clip.isBold,
+            isItalic = clip.isItalic,
+            isUnderline = clip.isUnderline,
+            isStrikethrough = clip.isStrikethrough,
+            letterSpacingSp = clip.letterSpacingSp,
+            lineSpacingScale = clip.lineSpacingScale,
+            scale = clip.scale,
+            rotationDeg = clip.rotationDeg,
+            opacity = clip.opacity,
+            proText = clip.proText.copy(zOrder = nextZ, isLocked = false)
+        )
+        _uiState.update { st ->
+            st.copy(
+                textOverlays = st.textOverlays + pasted,
+                selectedTextId = pasted.id,
+                activeCanvasSelection = CanvasSelection.Text(pasted.id),
+                toastMessage = "Text pasted"
+            )
+        }
+        scheduleAutoSave()
+    }
+
+    fun splitSelectedTextAtPlayhead() {
+        val s = _uiState.value
+        val target = s.selectedText ?: return
+        val splitMs = s.playheadMs
+        if (splitMs <= target.startMs + 250L || splitMs >= target.endMs - 250L) {
+            showToast("Move playhead inside the text layer to split")
+            return
+        }
+        pushSnapshot()
+        val left = target.copy(endMs = splitMs)
+        val right = target.copy(
+            id = "txt_${UUID.randomUUID().toString().take(8)}",
+            startMs = splitMs,
+            endMs = target.endMs
+        )
+        _uiState.update { st ->
+            st.copy(
+                textOverlays = st.textOverlays.flatMap { if (it.id == target.id) listOf(left, right) else listOf(it) },
+                selectedTextId = right.id,
+                toastMessage = "Text split"
+            )
+        }
+        scheduleAutoSave()
+    }
+
+    fun reorderSelectedTextLayer(bringForward: Boolean) {
+        val target = _uiState.value.selectedText ?: return
+        pushSnapshot()
+        val nextZ = (target.proText.zOrder + if (bringForward) 1 else -1).coerceIn(-10, 50)
+        updateSelectedTextProfile(target.proText.copy(zOrder = nextZ), pushUndo = false)
+        showToast(if (bringForward) "Brought forward (Z=$nextZ)" else "Sent backward (Z=$nextZ)")
+    }
+
+    fun groupAllActiveTexts() {
+        val s = _uiState.value
+        val active = s.textOverlays.filter { s.playheadMs in it.startMs..it.endMs }
+        if (active.size < 2) { showToast("Need 2+ active text layers to group"); return }
+        pushSnapshot()
+        val gid = "grp_${UUID.randomUUID().toString().take(6)}"
+        val activeIds = active.map { it.id }.toSet()
+        _uiState.update { st ->
+            st.copy(
+                textOverlays = st.textOverlays.map {
+                    if (it.id in activeIds) it.copy(proText = it.proText.copy(groupId = gid)) else it
+                },
+                toastMessage = "Grouped ${active.size} text layers"
+            )
+        }
+        scheduleAutoSave()
+    }
+
+    fun ungroupSelectedText() {
+        val target = _uiState.value.selectedText ?: return
+        val gid = target.proText.groupId ?: return
+        pushSnapshot()
+        _uiState.update { st ->
+            st.copy(
+                textOverlays = st.textOverlays.map {
+                    if (it.proText.groupId == gid) it.copy(proText = it.proText.copy(groupId = null)) else it
+                },
+                toastMessage = "Group removed"
+            )
+        }
+        scheduleAutoSave()
+    }
+
+    fun importCustomFontUri(uri: Uri) {
+        viewModelScope.launch {
+            val nameHint = MediaMetadataHelper.queryDisplayName(context, uri) ?: "ImportedFont.ttf"
+            val result = textLibraryRepository.importFontFromUri(uri, nameHint)
+            result.onSuccess { font ->
+                _uiState.value.selectedText?.let { txt ->
+                    updateSelectedTextProfile(txt.proText.copy(fontId = font.id), pushUndo = true)
+                }
+                showToast("Font imported: ${font.displayName}")
+            }.onFailure { err ->
+                showToast(err.localizedMessage ?: "Unsupported font file (.ttf/.otf)")
+            }
+        }
+    }
+
+    fun toggleFavoriteFont(fontId: String) {
+        val isFav = fontId in _uiState.value.favoriteFontIds
+        viewModelScope.launch {
+            textLibraryRepository.toggleFavoriteFont(fontId, isFav)
+        }
+    }
+
+    fun deleteCustomFont(item: FontCatalogItem) {
+        viewModelScope.launch {
+            textLibraryRepository.deleteCustomFont(item)
+            showToast("Deleted font ${item.displayName}")
+        }
+    }
+
+    fun setImageFillForSelectedText(uri: Uri) {
+        val target = _uiState.value.selectedText ?: return
+        pushSnapshot()
+        updateSelectedTextProfile(
+            target.proText.copy(
+                style = target.proText.style.copy(
+                    fillMode = TextFillMode.IMAGE,
+                    fillMediaUriString = uri.toString()
+                )
+            ),
+            pushUndo = false
+        )
+        showToast("Image fill applied")
+    }
+
+    fun setVideoFillForSelectedText(uri: Uri) {
+        val target = _uiState.value.selectedText ?: return
+        pushSnapshot()
+        updateSelectedTextProfile(
+            target.proText.copy(
+                style = target.proText.style.copy(
+                    fillMode = TextFillMode.VIDEO,
+                    fillMediaUriString = uri.toString()
+                )
+            ),
+            pushUndo = false
+        )
+        showToast("Video fill applied")
+    }
+
+    private fun findClipAndLocalTimeMs(timelineMs: Long): Pair<VideoClipItem, Long>? {
+        val clips = _uiState.value.clips
+        if (clips.isEmpty()) return null
+        var acc = 0L
+        clips.forEach { clip ->
+            val dur = clip.effectiveDurationMs
+            if (timelineMs in acc..(acc + dur)) {
+                val local = clip.trimStartMs + (timelineMs - acc).coerceAtLeast(0L)
+                return clip to local
+            }
+            acc += dur
+        }
+        val first = clips.first()
+        return first to first.trimStartMs
+    }
+
+    fun toggleTextEyedropper() {
+        _uiState.update {
+            it.copy(
+                textEyedropperActive = !it.textEyedropperActive,
+                textTrackPickActive = false
+            )
+        }
+    }
+
+    fun pickTextEyedropperColorAt(xBias: Float, yBias: Float) {
+        val s = _uiState.value
+        val target = s.selectedText ?: run {
+            _uiState.update { it.copy(textEyedropperActive = false) }
+            return
+        }
+        val hit = findClipAndLocalTimeMs(s.playheadMs) ?: run {
+            _uiState.update { it.copy(textEyedropperActive = false, toastMessage = "Import a video clip first") }
+            return
+        }
+        _uiState.update { it.copy(textEyedropperActive = false, isProcessingTextJob = true) }
+        viewModelScope.launch {
+            val hex = TextMotionTracker.sampleFramePixelHex(context, hit.first.uri, hit.second, xBias, yBias)
+            if (hex != null) {
+                pushSnapshot()
+                updateSelectedTextProfile(
+                    target.proText.copy(
+                        style = target.proText.style.copy(
+                            fillMode = TextFillMode.SOLID,
+                            solidColorHex = hex
+                        )
+                    ),
+                    pushUndo = false
+                )
+                _uiState.update {
+                    it.copy(
+                        isProcessingTextJob = false,
+                        toastMessage = "Picked #${"%06X".format(hex and 0xFFFFFFL)}"
+                    )
+                }
+            } else {
+                _uiState.update { it.copy(isProcessingTextJob = false, toastMessage = "Unable to sample frame") }
+            }
+        }
+    }
+
+    fun toggleTextTrackPick() {
+        _uiState.update {
+            it.copy(
+                textTrackPickActive = !it.textTrackPickActive,
+                textEyedropperActive = false
+            )
+        }
+    }
+
+    fun pickTextTrackTargetAt(xBias: Float, yBias: Float) {
+        val target = _uiState.value.selectedText ?: run {
+            _uiState.update { it.copy(textTrackPickActive = false) }
+            return
+        }
+        pushSnapshot()
+        updateSelectedTextProfile(
+            target.proText.copy(
+                effects = target.proText.effects.copy(
+                    trackingTargetX = xBias,
+                    trackingTargetY = yBias
+                )
+            ),
+            pushUndo = false
+        )
+        _uiState.update { it.copy(textTrackPickActive = false, toastMessage = "Track target set — tap Run Track") }
+    }
+
+    fun runTextMotionTrack() {
+        val s = _uiState.value
+        val target = s.selectedText ?: return
+        val hit = findClipAndLocalTimeMs(target.startMs) ?: run {
+            showToast("Import a video clip to run motion tracking")
+            return
+        }
+        _uiState.update { it.copy(isProcessingTextJob = true, toastMessage = "Tracking frames offline…") }
+        viewModelScope.launch {
+            val clipStartOnTimeline = (hit.second - hit.first.trimStartMs)
+            val samples = TextMotionTracker.trackRegion(
+                context = context,
+                uri = hit.first.uri,
+                startMs = target.startMs,
+                endMs = target.endMs,
+                anchorX = target.proText.effects.trackingTargetX,
+                anchorY = target.proText.effects.trackingTargetY,
+                clipStartOffsetMs = (hit.first.trimStartMs - clipStartOnTimeline).coerceAtLeast(0L)
+            )
+            if (samples.isNotEmpty()) {
+                pushSnapshot()
+                updateSelectedTextProfile(
+                    target.proText.copy(
+                        effects = target.proText.effects.copy(
+                            trackingEnabled = true,
+                            trackingSamples = samples
+                        )
+                    ),
+                    pushUndo = false
+                )
+                _uiState.update {
+                    it.copy(
+                        isProcessingTextJob = false,
+                        toastMessage = "Tracked ${samples.size} frames"
+                    )
+                }
+            } else {
+                _uiState.update {
+                    it.copy(
+                        isProcessingTextJob = false,
+                        toastMessage = "No track samples generated"
+                    )
+                }
+            }
+        }
+    }
+
+    fun toggleTextBehindSubject(enabled: Boolean) {
+        val s = _uiState.value
+        val target = s.selectedText ?: return
+        pushSnapshot()
+        updateSelectedTextProfile(
+            target.proText.copy(
+                effects = target.proText.effects.copy(behindSubjectEnabled = enabled)
+            ),
+            pushUndo = false
+        )
+        if (!enabled) {
+            val anyLeft = _uiState.value.textOverlays.any { it.proText.effects.behindSubjectEnabled }
+            if (!anyLeft) _uiState.update { it.copy(textBehindCutoutBitmap = null) }
+            showToast("Text moved in front of subject")
+            return
+        }
+        val hit = findClipAndLocalTimeMs(s.playheadMs) ?: run {
+            showToast("Add a video clip to generate subject cutout")
+            return
+        }
+        _uiState.update { it.copy(isProcessingTextJob = true, toastMessage = "Extracting ML Kit subject cutout…") }
+        viewModelScope.launch {
+            val bmp = SelfieCutoutProcessor.previewClipCutoutFrame(
+                context = context,
+                uri = hit.first.uri,
+                timeMs = hit.second,
+                stroke = CutoutStrokeSettings()
+            )
+            _uiState.update {
+                it.copy(
+                    textBehindCutoutBitmap = bmp,
+                    isProcessingTextJob = false,
+                    toastMessage = if (bmp != null) "Text placed behind subject" else "No subject detected on current frame"
+                )
+            }
+        }
+    }
+
+    fun addTextKeyframeAtPlayhead() {
+        val s = _uiState.value
+        val target = s.selectedText ?: return
+        pushSnapshot()
+        val p = target.proText
+        val t = s.playheadMs.coerceIn(target.startMs, target.endMs)
+        val kf = TextKeyframe(
+            id = "tkf_${UUID.randomUUID().toString().take(6)}",
+            timeMs = t,
+            xBias = target.xBias,
+            yBias = target.verticalBias,
+            zDepth = p.transform.zDepth,
+            scale = target.scale,
+            rotationDeg = target.rotationDeg,
+            rot3dX = p.transform.rot3dX,
+            rot3dY = p.transform.rot3dY,
+            depth3d = p.studio3d.depth,
+            opacity = target.opacity
+        )
+        val next = (p.keyframes.filterNot { kotlin.math.abs(it.timeMs - t) < 120L } + kf).sortedBy { it.timeMs }
+        updateSelectedTextProfile(p.copy(keyframes = next), pushUndo = false)
+        showToast("Keyframe saved at ${formatTimecode(t)}")
+    }
+
+    fun removeTextKeyframeAtPlayhead() {
+        val s = _uiState.value
+        val target = s.selectedText ?: return
+        val p = target.proText
+        val next = p.keyframes.filterNot { kotlin.math.abs(it.timeMs - s.playheadMs) < 220L }
+        if (next.size == p.keyframes.size) {
+            showToast("Move playhead near a keyframe to remove")
+            return
+        }
+        pushSnapshot()
+        updateSelectedTextProfile(p.copy(keyframes = next), pushUndo = false)
+        showToast("Keyframe removed")
+    }
+
+    fun applyCinematicTitlePreset(preset: CinematicTitlePresetItem) {
+        val s = _uiState.value
+        val target = s.selectedText
+        pushSnapshot()
+        if (target != null) {
+            updateSelectedTextProfile(
+                preset.profile.copy(
+                    zOrder = target.proText.zOrder,
+                    groupId = target.proText.groupId,
+                    appliedPresetId = preset.id
+                ),
+                pushUndo = false
+            )
+            showToast("Applied ${preset.name}")
+        } else {
+            val start = s.playheadMs.coerceAtLeast(0L)
+            val total = s.totalDurationMs.coerceAtLeast(start + 3200L)
+            val item = TextOverlayItem(
+                id = "txt_${UUID.randomUUID().toString().take(8)}",
+                text = preset.sampleText,
+                startMs = start,
+                endMs = (start + 3200L).coerceAtMost(total),
+                style = TextStyleOption.CLASSIC,
+                proText = preset.profile.copy(appliedPresetId = preset.id)
+            )
+            _uiState.update {
+                it.copy(
+                    textOverlays = it.textOverlays + item,
+                    selectedTextId = item.id,
+                    activeCanvasSelection = CanvasSelection.Text(item.id),
+                    toastMessage = "Added ${preset.name}"
+                )
+            }
+            scheduleAutoSave()
+        }
+    }
+
+    fun saveCustomTextPreset(name: String, category: String) {
+        val target = _uiState.value.selectedText ?: return
+        val accent = target.proText.style.solidColorHex
+        viewModelScope.launch {
+            textLibraryRepository.saveTextPreset(name, category, target.proText, accent)
+            showToast("Saved preset: $name")
+        }
+    }
+
+    fun applySavedTextPreset(presetId: String) {
+        val row = _uiState.value.savedTextPresets.firstOrNull { it.id == presetId } ?: return
+        val decoded = textLibraryRepository.decodeProfile(row.payloadJson) ?: return
+        val target = _uiState.value.selectedText
+        pushSnapshot()
+        if (target != null) {
+            updateSelectedTextProfile(decoded.copy(zOrder = target.proText.zOrder), pushUndo = false)
+        } else {
+            addQuickText(row.name)
+            _uiState.value.selectedText?.let { updateSelectedTextProfile(decoded, pushUndo = false) }
+        }
+        showToast("Applied ${row.name}")
+    }
+
+    fun deleteSavedTextPreset(presetId: String) {
+        viewModelScope.launch {
+            textLibraryRepository.deleteTextPreset(presetId)
+            showToast("Preset deleted")
+        }
+    }
+
+    fun generateSmartTitles(topic: String) {
+        val ideas = OfflineSmartTextEngine.generateTitles(topic)
+        _uiState.update { it.copy(smartTextSuggestions = ideas, toastMessage = "Generated ${ideas.size} title ideas") }
+    }
+
+    fun applySmartScriptToTitles(script: String) {
+        val s = _uiState.value
+        val items = OfflineSmartTextEngine.scriptToTimedTitles(script, s.playheadMs, s.selectedText)
+        if (items.isEmpty()) { showToast("Enter at least one line of script"); return }
+        pushSnapshot()
+        _uiState.update {
+            it.copy(
+                textOverlays = it.textOverlays + items,
+                selectedTextId = items.first().id,
+                toastMessage = "Created ${items.size} timed title cards"
+            )
+        }
+        scheduleAutoSave()
+    }
+
+    fun highlightSelectedTextKeywords() {
+        val target = _uiState.value.selectedText ?: return
+        val words = OfflineSmartTextEngine.extractKeywords(target.text)
+        if (words.isEmpty()) { showToast("No long keywords found to highlight"); return }
+        pushSnapshot()
+        updateSelectedTextProfile(
+            target.proText.copy(
+                style = target.proText.style.copy(highlightWords = words)
+            ),
+            pushUndo = false
+        )
+        showToast("Highlighted: ${words.joinToString(", ")}")
+    }
+
+    fun analyzeFrameColorMatch() {
+        val s = _uiState.value
+        val hit = findClipAndLocalTimeMs(s.playheadMs) ?: run {
+            showToast("Add a video clip first")
+            return
+        }
+        _uiState.update { it.copy(isProcessingTextJob = true) }
+        viewModelScope.launch {
+            val palette = OfflineSmartTextEngine.analyzeFrameColorMatch(context, hit.first.uri, hit.second)
+            _uiState.update {
+                it.copy(
+                    smartPaletteResult = palette,
+                    isProcessingTextJob = false,
+                    toastMessage = if (palette != null) "Matched frame: ${palette.recommendedMood}" else "Could not analyze frame"
+                )
+            }
+        }
+    }
+
+    fun applySmartPalette() {
+        val s = _uiState.value
+        val palette = s.smartPaletteResult ?: return
+        val target = s.selectedText ?: return
+        pushSnapshot()
+        updateSelectedTextProfile(
+            target.proText.copy(
+                fontId = palette.recommendedFontId,
+                style = target.proText.style.copy(
+                    fillMode = TextFillMode.SOLID,
+                    solidColorHex = palette.primaryHex,
+                    highlightColorHex = palette.secondaryHex,
+                    background = target.proText.style.background.copy(colorHex = palette.bgHex)
+                )
+            ),
+            pushUndo = false
+        )
+        showToast("Smart palette & font applied")
+    }
+
+    fun translateSelectedText(lang: SmartTextLang, createCopy: Boolean) {
+        val target = _uiState.value.selectedText ?: return
+        val translated = OfflineSmartTextEngine.translateOffline(target.text, lang)
+        pushSnapshot()
+        if (createCopy) {
+            val copy = target.copy(
+                id = "txt_${UUID.randomUUID().toString().take(8)}",
+                text = translated,
+                verticalBias = (target.verticalBias + 0.08f).coerceIn(0.1f, 0.9f)
+            )
+            _uiState.update {
+                it.copy(
+                    textOverlays = it.textOverlays + copy,
+                    selectedTextId = copy.id,
+                    toastMessage = "Added ${lang.label} translation"
+                )
+            }
+            scheduleAutoSave()
+        } else {
+            updateTextItem(target.copy(text = translated), pushUndo = false)
+            showToast("Translated to ${lang.label}")
+        }
+    }
+
+    fun addDictatedText(text: String) {
+        if (text.isBlank()) return
+        addQuickText(text.trim())
+    }
+
+    fun saveTextAnimPreset(name: String) {
+        val target = _uiState.value.selectedText ?: return
+        viewModelScope.launch {
+            textLibraryRepository.saveAnimPreset(name, target.proText.anim)
+            showToast("Saved motion preset: $name")
+        }
+    }
+
+    fun applyTextAnimPreset(anim: TextAnimationConfig) {
+        val target = _uiState.value.selectedText ?: return
+        updateSelectedTextProfile(target.proText.copy(anim = anim), pushUndo = true)
+        showToast("Applied animation preset")
+    }
+
+    fun deleteTextAnimPreset(id: String) {
+        viewModelScope.launch {
+            textLibraryRepository.deleteAnimPreset(id)
+            showToast("Animation preset deleted")
+        }
+    }
+
     // ---- Export ----
 
     fun startExport() {
         videoPlayer.pause()
         audioPlayer.pause()
         val s = _uiState.value
-        exportEngine.exportProject(s.clips, s.audioTracks, s.resolution, s.exportSettings, s.aspectRatio, s.totalDurationMs) { state ->
+        exportEngine.exportProject(
+            clips = s.clips,
+            audioTracks = s.audioTracks,
+            textOverlays = s.textOverlays,
+            stickers = s.stickers,
+            overlays = s.overlays,
+            drawStrokes = s.drawStrokes,
+            bgColorHex = s.bgColorHex,
+            resolution = s.resolution,
+            exportSettings = s.exportSettings,
+            aspectRatio = s.aspectRatio,
+            totalDurationMs = s.totalDurationMs,
+            lutLibrary = s.lutLibrary,
+            voiceProfiles = s.voiceProfiles,
+            customFonts = s.customFonts,
+            layers = s.layers
+        ) { state ->
             _uiState.update { it.copy(exportState = state) }
         }
     }
@@ -1321,16 +3705,719 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     fun cancelExport() { exportEngine.cancelExport(); _uiState.update { it.copy(exportState = ExportUiState.Idle) } }
     fun dismissExport() = _uiState.update { it.copy(exportState = ExportUiState.Idle) }
 
-    fun resetProject() {
+    fun resetProject(keepDraftId: Boolean = false) {
         videoPlayer.pause(); audioPlayer.pause()
         videoPlayer.clearMediaItems(); audioPlayer.clearMediaItems()
         undoStack.clear(); redoStack.clear()
-        _uiState.update { EditorUiState(ttsReady = it.ttsReady, toastMessage = "New project ready") }
+        lastEffectSignature = ""
+        val nextDraftId = if (keepDraftId) _uiState.value.activeDraftId else "draft_${UUID.randomUUID().toString().take(8)}"
+        _uiState.update {
+            EditorUiState(
+                activeDraftId = nextDraftId,
+                savedDrafts = it.savedDrafts,
+                lutLibrary = it.lutLibrary,
+                savedColorPresets = it.savedColorPresets,
+                savedAudioPresets = it.savedAudioPresets,
+                voiceProfiles = it.voiceProfiles,
+                musicLibrary = it.musicLibrary,
+                customFonts = it.customFonts,
+                favoriteFontIds = it.favoriteFontIds,
+                savedTextPresets = it.savedTextPresets,
+                savedTextAnimPresets = it.savedTextAnimPresets,
+                savedLayerPresets = it.savedLayerPresets,
+                ttsReady = it.ttsReady,
+                ttsLanguages = it.ttsLanguages,
+                ttsVoices = it.ttsVoices,
+                toastMessage = "New project ready"
+            )
+        }
+    }
+
+    // ---- NodeVideo-Style Pro Layer System Actions ----
+
+    fun selectLayerStudioTab(tab: LayerStudioTab) {
+        _uiState.update { it.copy(layerStudioTab = tab) }
+    }
+
+    fun setLayerSearchQuery(q: String) {
+        _uiState.update { it.copy(layerSearchQuery = q) }
+    }
+
+    fun setLayerFilterCategory(cat: LayerFilterCategory) {
+        _uiState.update { it.copy(layerFilterCategory = cat) }
+    }
+
+    fun toggleLayerSnap() {
+        _uiState.update { it.copy(layerSnapEnabled = !it.layerSnapEnabled) }
+    }
+
+    fun selectLayer(id: String) {
+        _uiState.update { it.copy(selectedLayerId = id) }
+    }
+
+    fun toggleLayerMultiSelect(id: String) {
+        _uiState.update { s ->
+            val next = s.multiSelectedLayerIds.toMutableSet()
+            if (!next.add(id)) next.remove(id)
+            s.copy(multiSelectedLayerIds = next, selectedLayerId = id)
+        }
+    }
+
+    fun clearLayerMultiSelect() {
+        _uiState.update { it.copy(multiSelectedLayerIds = emptySet()) }
+    }
+
+    fun addLayer(type: LayerType, mediaUriString: String? = null, customName: String? = null) {
+        if (type == LayerType.FREEZE_FRAME && mediaUriString == null) {
+            createFreezeFrameLayer()
+            return
+        }
+        val s = _uiState.value
+        val compLayers = s.layers.filter { it.compId == s.activeCompId }
+        val maxZ = compLayers.maxOfOrNull { it.zOrder } ?: 0
+        val countSame = compLayers.count { it.type == type } + 1
+        val startMs = s.playheadMs.coerceAtLeast(0L)
+        val defaultDur = maxOf(minOf(s.totalDurationMs.takeIf { it > 1000L } ?: 5000L, 5000L), 3000L)
+        val endMs = startMs + defaultDur
+        val newId = "lyr_${UUID.randomUUID().toString().take(8)}"
+
+        val newCompId = if (type == LayerType.NESTED_COMP) "comp_${UUID.randomUUID().toString().take(6)}" else null
+        val nextComps = if (newCompId != null) {
+            s.nestedComps + NestedComposition(id = newCompId, name = customName ?: "Comp ${s.nestedComps.size}", durationMs = defaultDur)
+        } else s.nestedComps
+
+        val node = LayerNode(
+            id = newId,
+            name = customName ?: "${type.displayName} ${countSame.toString().padStart(2, '0')}",
+            type = type,
+            compId = s.activeCompId,
+            zOrder = maxZ + 1,
+            startMs = startMs,
+            endMs = endMs,
+            is3DEnabled = type == LayerType.THREE_D || type == LayerType.MODEL_3D,
+            colorLabel = when (type) {
+                LayerType.TEXT -> LayerColorLabel.ROSE
+                LayerType.ADJUSTMENT -> LayerColorLabel.VIOLET
+                LayerType.NULL_OBJECT -> LayerColorLabel.AMBER
+                LayerType.CAMERA, LayerType.LIGHT -> LayerColorLabel.AMBER
+                LayerType.MODEL_3D, LayerType.THREE_D -> LayerColorLabel.VIOLET
+                LayerType.PARTICLE -> LayerColorLabel.CYAN
+                LayerType.AUDIO -> LayerColorLabel.EMERALD
+                else -> LayerColorLabel.BLUE
+            },
+            mediaUriString = mediaUriString,
+            preCompId = newCompId,
+            referenceSourceId = if (type == LayerType.REFERENCE) compLayers.maxByOrNull { it.zOrder }?.id else null,
+            textContent = if (type == LayerType.TEXT) "Layer Title" else ""
+        )
+
+        pushSnapshot()
+        _uiState.update {
+            it.copy(
+                layers = it.layers + node,
+                nestedComps = nextComps,
+                selectedLayerId = newId,
+                toastMessage = "Added ${node.name}"
+            )
+        }
+    }
+
+    private fun createFreezeFrameLayer() {
+        val s = _uiState.value
+        val hit = findClipAndLocalTimeMs(s.playheadMs)
+        if (hit == null) {
+            addLayer(LayerType.FREEZE_FRAME, mediaUriString = null, customName = "Freeze Frame")
+            return
+        }
+        viewModelScope.launch {
+            val savedUri = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    val retriever = android.media.MediaMetadataRetriever()
+                    retriever.setDataSource(getApplication<Application>(), hit.first.uri)
+                    val bmp = retriever.getFrameAtTime(hit.second * 1000L, android.media.MediaMetadataRetriever.OPTION_CLOSEST)
+                    retriever.release()
+                    if (bmp != null) {
+                        val dir = java.io.File(getApplication<Application>().filesDir, "freeze_frames").apply { mkdirs() }
+                        val outFile = java.io.File(dir, "frz_${System.currentTimeMillis()}.jpg")
+                        outFile.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 92, it) }
+                        bmp.recycle()
+                        Uri.fromFile(outFile).toString()
+                    } else null
+                }.getOrNull()
+            }
+            addLayer(LayerType.FREEZE_FRAME, mediaUriString = savedUri, customName = "Freeze Frame")
+        }
+    }
+
+    fun syncSceneEntitiesToLayers() {
+        val s = _uiState.value
+        val existingLinked = s.layers.mapNotNull { it.linkedEntityId }.toSet()
+        var z = (s.layers.filter { it.compId == MAIN_COMP_ID }.maxOfOrNull { it.zOrder } ?: 0) + 1
+        val added = mutableListOf<LayerNode>()
+
+        var cursorMs = 0L
+        for (clip in s.clips) {
+            if (clip.id !in existingLinked) {
+                added.add(
+                    LayerNode(
+                        id = "lyr_clip_${clip.id.take(8)}",
+                        name = clip.displayName.substringBeforeLast('.').ifBlank { "Video Layer" },
+                        type = LayerType.VIDEO,
+                        compId = MAIN_COMP_ID,
+                        zOrder = z++,
+                        startMs = cursorMs,
+                        endMs = cursorMs + clip.effectiveDurationMs,
+                        linkedEntityId = clip.id,
+                        mediaUriString = clip.uri.toString(),
+                        colorLabel = LayerColorLabel.BLUE
+                    )
+                )
+            }
+            cursorMs += clip.effectiveDurationMs
+        }
+        for (audio in s.audioTracks) {
+            if (audio.id !in existingLinked) {
+                added.add(
+                    LayerNode(
+                        id = "lyr_aud_${audio.id.take(8)}",
+                        name = audio.title.ifBlank { "Audio Layer" },
+                        type = LayerType.AUDIO,
+                        compId = MAIN_COMP_ID,
+                        zOrder = z++,
+                        startMs = audio.startOnTimelineMs,
+                        endMs = audio.startOnTimelineMs + audio.durationMs,
+                        linkedEntityId = audio.id,
+                        mediaUriString = audio.uri.toString(),
+                        colorLabel = LayerColorLabel.EMERALD
+                    )
+                )
+            }
+        }
+        for (txt in s.textOverlays) {
+            if (txt.id !in existingLinked) {
+                added.add(
+                    LayerNode(
+                        id = "lyr_txt_${txt.id.take(8)}",
+                        name = txt.text.take(22).ifBlank { "Text Layer" },
+                        type = LayerType.TEXT,
+                        compId = MAIN_COMP_ID,
+                        zOrder = z++,
+                        startMs = txt.startMs,
+                        endMs = txt.endMs,
+                        linkedEntityId = txt.id,
+                        textContent = txt.text,
+                        colorLabel = LayerColorLabel.ROSE
+                    )
+                )
+            }
+        }
+
+        if (added.isEmpty()) {
+            showToast("All clips, audio & text already synced")
+            return
+        }
+        pushSnapshot()
+        _uiState.update {
+            it.copy(
+                layers = it.layers + added,
+                selectedLayerId = added.last().id,
+                toastMessage = "Synced ${added.size} layers from timeline"
+            )
+        }
+    }
+
+    fun updateLayer(updated: LayerNode) {
+        _uiState.update { s ->
+            s.copy(layers = s.layers.map { if (it.id == updated.id) updated else it })
+        }
+        scheduleAutoSave()
+    }
+
+    fun toggleLayerVisibility(id: String) {
+        pushSnapshot()
+        _uiState.update { s ->
+            s.copy(layers = s.layers.map { if (it.id == id) it.copy(isVisible = !it.isVisible) else it })
+        }
+    }
+
+    fun toggleLayerLock(id: String) {
+        pushSnapshot()
+        _uiState.update { s ->
+            s.copy(layers = s.layers.map { if (it.id == id) it.copy(isLocked = !it.isLocked) else it })
+        }
+    }
+
+    fun toggleLayerCollapse(id: String) {
+        _uiState.update { s ->
+            s.copy(layers = s.layers.map { if (it.id == id) it.copy(isCollapsed = !it.isCollapsed) else it })
+        }
+    }
+
+    fun renameLayer(id: String, newName: String) {
+        pushSnapshot()
+        _uiState.update { s ->
+            s.copy(layers = s.layers.map { if (it.id == id) it.copy(name = newName) else it })
+        }
+    }
+
+    fun setLayerColorLabel(id: String, label: LayerColorLabel) {
+        pushSnapshot()
+        _uiState.update { s ->
+            s.copy(layers = s.layers.map { if (it.id == id) it.copy(colorLabel = label) else it })
+        }
+    }
+
+    fun moveLayerOrder(id: String, delta: Int) {
+        val s = _uiState.value
+        val compSorted = s.layers.filter { it.compId == s.activeCompId }.sortedBy { it.zOrder }.toMutableList()
+        val idx = compSorted.indexOfFirst { it.id == id }
+        val target = (idx + delta).coerceIn(0, compSorted.lastIndex)
+        if (idx < 0 || target == idx) return
+        val item = compSorted.removeAt(idx)
+        compSorted.add(target, item)
+        val newOrders = compSorted.mapIndexed { i, n -> n.id to i }.toMap()
+        pushSnapshot()
+        _uiState.update { st ->
+            st.copy(layers = st.layers.map { n -> newOrders[n.id]?.let { n.copy(zOrder = it) } ?: n })
+        }
+    }
+
+    fun duplicateLayer(id: String) {
+        val s = _uiState.value
+        val src = s.layers.find { it.id == id } ?: return
+        val maxZ = s.layers.filter { it.compId == src.compId }.maxOfOrNull { it.zOrder } ?: 0
+        val copy = src.copy(
+            id = "lyr_${UUID.randomUUID().toString().take(8)}",
+            name = "${src.name} Copy",
+            zOrder = maxZ + 1,
+            linkedEntityId = null
+        )
+        pushSnapshot()
+        _uiState.update { it.copy(layers = it.layers + copy, selectedLayerId = copy.id, toastMessage = "Duplicated ${src.name}") }
+    }
+
+    fun deleteLayer(id: String) {
+        pushSnapshot()
+        _uiState.update { s ->
+            val remaining = s.layers
+                .filterNot { it.id == id }
+                .map { n ->
+                    n.copy(
+                        parentId = if (n.parentId == id) null else n.parentId,
+                        groupId = if (n.groupId == id) null else n.groupId,
+                        trackMatteSourceId = if (n.trackMatteSourceId == id) null else n.trackMatteSourceId,
+                        referenceSourceId = if (n.referenceSourceId == id) null else n.referenceSourceId,
+                        propertyLinks = n.propertyLinks.filterNot { it.sourceLayerId == id }
+                    )
+                }
+            s.copy(
+                layers = remaining,
+                multiSelectedLayerIds = s.multiSelectedLayerIds - id,
+                selectedLayerId = if (s.selectedLayerId == id) remaining.firstOrNull { it.compId == s.activeCompId }?.id else s.selectedLayerId,
+                toastMessage = "Layer deleted"
+            )
+        }
+    }
+
+    fun splitLayerAtPlayhead(id: String) {
+        val s = _uiState.value
+        val src = s.layers.find { it.id == id } ?: return
+        val t = s.playheadMs
+        if (t <= src.startMs + 150L || t >= src.endMs - 150L) {
+            showToast("Move playhead inside the layer to split")
+            return
+        }
+        val first = src.copy(endMs = t)
+        val second = src.copy(
+            id = "lyr_${UUID.randomUUID().toString().take(8)}",
+            name = "${src.name} (2)",
+            startMs = t,
+            zOrder = src.zOrder + 1
+        )
+        pushSnapshot()
+        _uiState.update { st ->
+            st.copy(
+                layers = st.layers.map { if (it.id == id) first else it } + second,
+                selectedLayerId = second.id,
+                toastMessage = "Split layer at ${formatTimecode(t)}"
+            )
+        }
+    }
+
+    fun setLayerParent(childId: String, parentId: String?) {
+        val s = _uiState.value
+        if (LayerGraphEvaluator.wouldCreateParentCycle(childId, parentId, s.layers)) {
+            showToast("Cannot create parent cycle")
+            return
+        }
+        pushSnapshot()
+        _uiState.update { st ->
+            st.copy(layers = st.layers.map { if (it.id == childId) it.copy(parentId = parentId) else it })
+        }
+    }
+
+    fun groupSelectedLayers() {
+        val s = _uiState.value
+        val targets = s.multiSelectedLayerIds.ifEmpty { setOfNotNull(s.selectedLayerId) }
+        if (targets.isEmpty()) return
+        val compLayers = s.layers.filter { it.compId == s.activeCompId }
+        val maxZ = compLayers.maxOfOrNull { it.zOrder } ?: 0
+        val groupId = "grp_${UUID.randomUUID().toString().take(6)}"
+        val grpCount = compLayers.count { it.type == LayerType.GROUP } + 1
+        val startMs = compLayers.filter { it.id in targets }.minOfOrNull { it.startMs } ?: 0L
+        val endMs = compLayers.filter { it.id in targets }.maxOfOrNull { it.endMs } ?: 5000L
+        val groupNode = LayerNode(
+            id = groupId,
+            name = "Group ${grpCount.toString().padStart(2, '0')}",
+            type = LayerType.GROUP,
+            compId = s.activeCompId,
+            zOrder = maxZ + 1,
+            startMs = startMs,
+            endMs = endMs,
+            colorLabel = LayerColorLabel.VIOLET
+        )
+        pushSnapshot()
+        _uiState.update { st ->
+            st.copy(
+                layers = st.layers.map { n -> if (n.id in targets) n.copy(groupId = groupId) else n } + groupNode,
+                multiSelectedLayerIds = emptySet(),
+                selectedLayerId = groupId,
+                toastMessage = "Grouped ${targets.size} layers"
+            )
+        }
+    }
+
+    fun ungroupLayer(groupId: String) {
+        pushSnapshot()
+        _uiState.update { st ->
+            st.copy(
+                layers = st.layers
+                    .filterNot { it.id == groupId }
+                    .map { if (it.groupId == groupId) it.copy(groupId = null) else it },
+                toastMessage = "Ungrouped layers"
+            )
+        }
+    }
+
+    fun precomposeSelectedLayers() {
+        val s = _uiState.value
+        val targets = s.multiSelectedLayerIds.ifEmpty { setOfNotNull(s.selectedLayerId) }
+        if (targets.isEmpty()) return
+        val chosen = s.layers.filter { it.id in targets && it.compId == s.activeCompId }
+        if (chosen.isEmpty()) return
+
+        val compId = "comp_${UUID.randomUUID().toString().take(6)}"
+        val compName = "Comp ${s.nestedComps.size.toString().padStart(2, '0')}"
+        val startMs = chosen.minOf { it.startMs }
+        val endMs = chosen.maxOf { it.endMs }
+        val maxZ = s.layers.filter { it.compId == s.activeCompId }.maxOfOrNull { it.zOrder } ?: 0
+
+        val newComp = NestedComposition(id = compId, name = compName, durationMs = (endMs - startMs).coerceAtLeast(1000L))
+        val preNode = LayerNode(
+            id = "pre_${UUID.randomUUID().toString().take(6)}",
+            name = compName,
+            type = LayerType.NESTED_COMP,
+            compId = s.activeCompId,
+            preCompId = compId,
+            zOrder = maxZ + 1,
+            startMs = startMs,
+            endMs = endMs,
+            colorLabel = LayerColorLabel.CYAN
+        )
+        pushSnapshot()
+        _uiState.update { st ->
+            st.copy(
+                nestedComps = st.nestedComps + newComp,
+                layers = st.layers.map { n ->
+                    if (n.id in targets) n.copy(compId = compId, startMs = (n.startMs - startMs).coerceAtLeast(0L), endMs = (n.endMs - startMs).coerceAtLeast(500L))
+                    else n
+                } + preNode,
+                multiSelectedLayerIds = emptySet(),
+                selectedLayerId = preNode.id,
+                toastMessage = "Pre-composed into $compName"
+            )
+        }
+    }
+
+    fun openComp(compId: String) {
+        _uiState.update { s ->
+            s.copy(
+                activeCompId = compId,
+                multiSelectedLayerIds = emptySet(),
+                selectedLayerId = s.layers.firstOrNull { it.compId == compId }?.id
+            )
+        }
+    }
+
+    fun copyLayerProperties(id: String) {
+        val node = _uiState.value.layers.find { it.id == id } ?: return
+        copiedLayerPayload = LayerClipboardPayload(
+            transform = node.transform,
+            blendMode = node.blendMode,
+            mask = node.mask,
+            effects = node.effects,
+            motionBlurEnabled = node.motionBlurEnabled,
+            motionBlurStrength = node.motionBlurStrength,
+            is3DEnabled = node.is3DEnabled,
+            colorLabel = node.colorLabel,
+            shape = node.shape,
+            gradient = node.gradient,
+            particle = node.particle,
+            model3D = node.model3D,
+            camera = node.camera,
+            light = node.light
+        )
+        _uiState.update { it.copy(hasCopiedLayerProps = true, toastMessage = "Copied ${node.name} properties") }
+    }
+
+    fun pasteLayerProperties(id: String) {
+        val clip = copiedLayerPayload ?: return
+        pushSnapshot()
+        _uiState.update { s ->
+            s.copy(
+                layers = s.layers.map { n ->
+                    if (n.id == id) n.copy(
+                        transform = clip.transform,
+                        blendMode = clip.blendMode,
+                        mask = clip.mask,
+                        effects = clip.effects,
+                        motionBlurEnabled = clip.motionBlurEnabled,
+                        motionBlurStrength = clip.motionBlurStrength,
+                        is3DEnabled = clip.is3DEnabled,
+                        colorLabel = clip.colorLabel,
+                        shape = clip.shape,
+                        gradient = clip.gradient,
+                        particle = clip.particle,
+                        model3D = clip.model3D,
+                        camera = clip.camera,
+                        light = clip.light
+                    ) else n
+                },
+                toastMessage = "Pasted layer properties"
+            )
+        }
+    }
+
+    fun batchToggleLayerVisibility() {
+        val ids = _uiState.value.multiSelectedLayerIds
+        if (ids.isEmpty()) return
+        pushSnapshot()
+        _uiState.update { s ->
+            val anyVisible = s.layers.any { it.id in ids && it.isVisible }
+            s.copy(layers = s.layers.map { if (it.id in ids) it.copy(isVisible = !anyVisible) else it })
+        }
+    }
+
+    fun batchToggleLayerLock() {
+        val ids = _uiState.value.multiSelectedLayerIds
+        if (ids.isEmpty()) return
+        pushSnapshot()
+        _uiState.update { s ->
+            val anyUnlocked = s.layers.any { it.id in ids && !it.isLocked }
+            s.copy(layers = s.layers.map { if (it.id in ids) it.copy(isLocked = anyUnlocked) else it })
+        }
+    }
+
+    fun batchDeleteLayers() {
+        val ids = _uiState.value.multiSelectedLayerIds
+        if (ids.isEmpty()) return
+        pushSnapshot()
+        _uiState.update { s ->
+            s.copy(
+                layers = s.layers.filterNot { it.id in ids },
+                multiSelectedLayerIds = emptySet(),
+                toastMessage = "Deleted ${ids.size} layers"
+            )
+        }
+    }
+
+    fun batchSetLayerColor(label: LayerColorLabel) {
+        val ids = _uiState.value.multiSelectedLayerIds
+        if (ids.isEmpty()) return
+        pushSnapshot()
+        _uiState.update { s ->
+            s.copy(layers = s.layers.map { if (it.id in ids) it.copy(colorLabel = label) else it })
+        }
+    }
+
+    fun addLayerPropertyLink(
+        targetLayerId: String,
+        targetProp: LayerLinkProperty,
+        sourceLayerId: String,
+        sourceProp: LayerLinkProperty,
+        multiplier: Float,
+        offset: Float
+    ) {
+        val s = _uiState.value
+        if (LayerGraphEvaluator.wouldCreateLinkCycle(targetLayerId, sourceLayerId, s.layers)) {
+            showToast("Cannot create circular property link")
+            return
+        }
+        val link = LayerPropertyLink(
+            id = "lnk_${UUID.randomUUID().toString().take(6)}",
+            targetProperty = targetProp,
+            sourceLayerId = sourceLayerId,
+            sourceProperty = sourceProp,
+            multiplier = multiplier,
+            offset = offset
+        )
+        pushSnapshot()
+        _uiState.update { st ->
+            st.copy(
+                layers = st.layers.map { n ->
+                    if (n.id == targetLayerId) n.copy(propertyLinks = n.propertyLinks.filterNot { it.targetProperty == targetProp } + link)
+                    else n
+                },
+                toastMessage = "Property linked"
+            )
+        }
+    }
+
+    fun removeLayerPropertyLink(targetLayerId: String, linkId: String) {
+        pushSnapshot()
+        _uiState.update { st ->
+            st.copy(
+                layers = st.layers.map { n ->
+                    if (n.id == targetLayerId) n.copy(propertyLinks = n.propertyLinks.filterNot { it.id == linkId })
+                    else n
+                }
+            )
+        }
+    }
+
+    fun addOrUpdateLayerKeyframe(id: String) {
+        val s = _uiState.value
+        val node = s.layers.find { it.id == id } ?: return
+        val t = s.playheadMs.coerceIn(node.startMs, node.endMs)
+        val tr = LayerGraphEvaluator.resolveLocalTransform(node, t)
+        val kf = LayerKeyframe(
+            id = "kf_${UUID.randomUUID().toString().take(6)}",
+            timeMs = t,
+            posX = tr.posX, posY = tr.posY, posZ = tr.posZ,
+            scaleX = tr.scaleX, scaleY = tr.scaleY,
+            rotXDeg = tr.rotXDeg, rotYDeg = tr.rotYDeg, rotZDeg = tr.rotZDeg,
+            opacity = tr.opacity
+        )
+        pushSnapshot()
+        _uiState.update { st ->
+            st.copy(
+                layers = st.layers.map { n ->
+                    if (n.id == id) {
+                        val cleaned = n.keyframes.filterNot { kotlin.math.abs(it.timeMs - t) < 120L }
+                        n.copy(keyframes = (cleaned + kf).sortedBy { it.timeMs })
+                    } else n
+                },
+                toastMessage = "Keyframe set at ${formatTimecode(t)}"
+            )
+        }
+    }
+
+    fun removeLayerKeyframeAtPlayhead(id: String) {
+        val t = _uiState.value.playheadMs
+        pushSnapshot()
+        _uiState.update { st ->
+            st.copy(
+                layers = st.layers.map { n ->
+                    if (n.id == id) n.copy(keyframes = n.keyframes.filterNot { kotlin.math.abs(it.timeMs - t) < 200L })
+                    else n
+                }
+            )
+        }
+    }
+
+    fun jumpLayerKeyframe(id: String, forward: Boolean) {
+        val s = _uiState.value
+        val node = s.layers.find { it.id == id } ?: return
+        if (node.keyframes.isEmpty()) return
+        val t = s.playheadMs
+        val target = if (forward) {
+            node.keyframes.map { it.timeMs }.filter { it > t + 50L }.minOrNull()
+        } else {
+            node.keyframes.map { it.timeMs }.filter { it < t - 50L }.maxOrNull()
+        }
+        if (target != null) seekTimeline(target)
+    }
+
+    fun shiftLayerTime(id: String, deltaMs: Long, snap: Boolean) {
+        _uiState.update { s ->
+            val others = s.layers.filter { it.compId == s.activeCompId && it.id != id }
+            s.copy(
+                layers = s.layers.map { n ->
+                    if (n.id == id && !n.isLocked) {
+                        val dur = n.durationMs
+                        var nextStart = (n.startMs + deltaMs).coerceAtLeast(0L)
+                        if (snap) {
+                            val snapPoints = buildList {
+                                add(0L)
+                                add(s.playheadMs)
+                                others.forEach { add(it.startMs); add(it.endMs) }
+                            }
+                            snapPoints.firstOrNull { kotlin.math.abs(it - nextStart) < 180L }?.let { nextStart = it }
+                            snapPoints.firstOrNull { kotlin.math.abs(it - (nextStart + dur)) < 180L }?.let { nextStart = (it - dur).coerceAtLeast(0L) }
+                        }
+                        n.copy(startMs = nextStart, endMs = nextStart + dur)
+                    } else n
+                }
+            )
+        }
+        scheduleAutoSave()
+    }
+
+    fun resizeLayerTime(id: String, leftDeltaMs: Long, rightDeltaMs: Long) {
+        _uiState.update { s ->
+            s.copy(
+                layers = s.layers.map { n ->
+                    if (n.id == id && !n.isLocked) {
+                        val nextStart = (n.startMs + leftDeltaMs).coerceIn(0L, n.endMs - 250L)
+                        val nextEnd = (n.endMs + rightDeltaMs).coerceAtLeast(nextStart + 250L)
+                        n.copy(startMs = nextStart, endMs = nextEnd)
+                    } else n
+                }
+            )
+        }
+        scheduleAutoSave()
+    }
+
+    fun saveLayerPreset(name: String, layerId: String) {
+        val node = _uiState.value.layers.find { it.id == layerId } ?: return
+        viewModelScope.launch {
+            layerLibraryRepository.saveCustomPreset(name, node)
+            showToast("Saved layer preset \"$name\"")
+        }
+    }
+
+    fun applyLayerPreset(preset: LayerPresetItem) {
+        val tpl = layerLibraryRepository.decodeLayer(preset.payloadJson) ?: return
+        val s = _uiState.value
+        val maxZ = s.layers.filter { it.compId == s.activeCompId }.maxOfOrNull { it.zOrder } ?: 0
+        val newNode = tpl.copy(
+            id = "lyr_${UUID.randomUUID().toString().take(8)}",
+            compId = s.activeCompId,
+            zOrder = maxZ + 1,
+            startMs = s.playheadMs,
+            endMs = s.playheadMs + 5000L,
+            linkedEntityId = null
+        )
+        pushSnapshot()
+        _uiState.update {
+            it.copy(
+                layers = it.layers + newNode,
+                selectedLayerId = newNode.id,
+                toastMessage = "Added preset \"${preset.name}\""
+            )
+        }
+    }
+
+    fun deleteLayerPreset(presetId: String) {
+        viewModelScope.launch {
+            layerLibraryRepository.deleteCustomPreset(presetId)
+            showToast("Deleted layer preset")
+        }
     }
 
     override fun onCleared() {
         super.onCleared()
-        tickerJob?.cancel(); recordingTimerJob?.cancel()
+        tickerJob?.cancel(); recordingTimerJob?.cancel(); autoSaveJob?.cancel(); previewEffectJob?.cancel(); scopeJob?.cancel(); meterJob?.cancel(); cutoutJob?.cancel()
         exportEngine.cancelExport(); voiceEngine.release()
         videoPlayer.release(); audioPlayer.release(); previewAudioPlayer?.release()
     }

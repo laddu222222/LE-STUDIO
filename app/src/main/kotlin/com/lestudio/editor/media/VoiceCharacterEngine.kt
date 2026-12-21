@@ -10,8 +10,10 @@ import android.media.MediaFormat
 import android.media.MediaRecorder
 import android.net.Uri
 import android.os.Bundle
+import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import com.lestudio.editor.model.TeluguVoicePreset
 import com.lestudio.editor.model.TtsLanguageOption
 import com.lestudio.editor.model.TtsVoiceOption
 import com.lestudio.editor.model.VoiceCharacterPreset
@@ -37,6 +39,12 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.tanh
 import kotlin.random.Random
+
+data class TtsSynthesisResult(
+    val file: File,
+    val wordTimings: List<TtsLanguageHelper.TtsWordTiming> = emptyList(),
+    val synthElapsedMs: Long = 0L
+)
 
 /**
  * Fully offline Voice Studio engine:
@@ -102,7 +110,18 @@ class VoiceCharacterEngine(private val context: Context) {
                 ?.mapIndexed { idx, v ->
                     val shortTag = v.locale.toLanguageTag()
                     val mode = if (v.isNetworkConnectionRequired) "Online" else "Offline"
-                    val clean = v.name.substringAfterLast('-').ifBlank { "Voice ${idx + 1}" }
+                    val langUpper = v.locale.language.uppercase(Locale.ROOT).ifBlank { "TTS" }
+                    val tokens = v.name.split('-', '_').filter {
+                        it.isNotBlank() &&
+                            !it.equals("local", true) &&
+                            !it.equals("network", true) &&
+                            !it.equals("language", true) &&
+                            !it.equals(v.locale.language, true) &&
+                            !it.equals(v.locale.country, true) &&
+                            !it.equals("x", true)
+                    }
+                    val code = tokens.lastOrNull()?.uppercase(Locale.ROOT)?.take(5)
+                    val clean = if (!code.isNullOrBlank()) "$langUpper ${idx + 1} ($code)" else "$langUpper Voice ${idx + 1}"
                     TtsVoiceOption(
                         name = v.name,
                         label = "$clean · $mode",
@@ -138,7 +157,50 @@ class VoiceCharacterEngine(private val context: Context) {
         localeTag: String = "auto",
         voiceName: String? = null,
         isPreview: Boolean = false
-    ): Result<File> = withContext(Dispatchers.IO) {
+    ): Result<TtsSynthesisResult> = synthesizeWithParams(
+        text = text,
+        slug = character.name.lowercase(),
+        defaultPitch = character.pitch,
+        defaultRate = character.speechRate,
+        defaultEcho = character.defaultEcho,
+        postFilter = character.postFilter,
+        tune = tune,
+        localeTag = localeTag,
+        voiceName = voiceName,
+        isPreview = isPreview
+    )
+
+    suspend fun synthesizeTeluguModel(
+        text: String,
+        model: TeluguVoicePreset,
+        tune: VoiceTuneParams? = null,
+        voiceName: String? = null,
+        isPreview: Boolean = false
+    ): Result<TtsSynthesisResult> = synthesizeWithParams(
+        text = text,
+        slug = "te_${model.name.lowercase()}",
+        defaultPitch = model.pitch,
+        defaultRate = model.speechRate,
+        defaultEcho = model.defaultEcho,
+        postFilter = model.postFilter,
+        tune = tune,
+        localeTag = "te-IN",
+        voiceName = voiceName,
+        isPreview = isPreview
+    )
+
+    private suspend fun synthesizeWithParams(
+        text: String,
+        slug: String,
+        defaultPitch: Float,
+        defaultRate: Float,
+        defaultEcho: Float,
+        postFilter: VoiceFilterPreset?,
+        tune: VoiceTuneParams?,
+        localeTag: String,
+        voiceName: String?,
+        isPreview: Boolean
+    ): Result<TtsSynthesisResult> = withContext(Dispatchers.IO) {
         val engine = tts
         if (engine == null || !isTtsReady) {
             return@withContext Result.failure(
@@ -157,7 +219,6 @@ class VoiceCharacterEngine(private val context: Context) {
         val targetLocale = Locale.forLanguageTag(resolvedTag)
         val langRes = try { engine.setLanguage(targetLocale) } catch (_: Exception) { TextToSpeech.LANG_NOT_SUPPORTED }
         if (langRes == TextToSpeech.LANG_MISSING_DATA || langRes == TextToSpeech.LANG_NOT_SUPPORTED) {
-            // Fall back cleanly to English if device lacks this pack during preview, otherwise report clearly
             if (resolvedTag.startsWith("en", ignoreCase = true)) {
                 engine.setLanguage(Locale.US)
             } else {
@@ -173,23 +234,41 @@ class VoiceCharacterEngine(private val context: Context) {
             }
         }
 
-        val targetPitch = (tune?.pitch ?: character.pitch).coerceIn(0.4f, 2.0f)
-        val targetRate = (tune?.speed ?: character.speechRate).coerceIn(0.5f, 2.0f)
-        val targetEcho = (tune?.echo ?: character.defaultEcho).coerceIn(0f, 0.85f)
+        val targetPitch = (tune?.pitch ?: defaultPitch).coerceIn(0.4f, 2.0f)
+        val targetRate = (tune?.speed ?: defaultRate).coerceIn(0.5f, 2.0f)
+        val targetEcho = (tune?.echo ?: defaultEcho).coerceIn(0f, 0.85f)
 
         val fileName = if (isPreview) "preview_tts.wav"
-        else "tts_${character.name.lowercase()}_${UUID.randomUUID().toString().take(8)}.wav"
+        else "tts_${slug}_${UUID.randomUUID().toString().take(8)}.wav"
         val rawFile = File(audioDir, fileName)
         if (isPreview && rawFile.exists()) rawFile.delete()
         val utteranceId = "lstudio_${UUID.randomUUID()}"
+        val capturedRanges = mutableListOf<TtsLanguageHelper.TtsWordTiming>()
+        var synthStartMs = 0L
+        var synthTotalMs = 0L
 
         val synthesisOk = suspendCancellableCoroutine<Boolean> { cont ->
             engine.setPitch(targetPitch)
             engine.setSpeechRate(targetRate)
             engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                override fun onStart(id: String?) = Unit
+                override fun onStart(id: String?) {
+                    if (id == utteranceId) synthStartMs = SystemClock.elapsedRealtime()
+                }
+                override fun onRangeStart(id: String?, start: Int, end: Int, frame: Int) {
+                    if (id == utteranceId && synthStartMs > 0L) {
+                        val elapsed = (SystemClock.elapsedRealtime() - synthStartMs).coerceAtLeast(0L)
+                        synchronized(capturedRanges) {
+                            capturedRanges.add(TtsLanguageHelper.TtsWordTiming(start, end, elapsed))
+                        }
+                    }
+                }
                 override fun onDone(id: String?) {
-                    if (id == utteranceId && cont.isActive) cont.resume(true)
+                    if (id == utteranceId) {
+                        if (synthStartMs > 0L) {
+                            synthTotalMs = (SystemClock.elapsedRealtime() - synthStartMs).coerceAtLeast(1L)
+                        }
+                        if (cont.isActive) cont.resume(true)
+                    }
                 }
                 @Deprecated("Deprecated in Java")
                 override fun onError(id: String?) {
@@ -216,14 +295,15 @@ class VoiceCharacterEngine(private val context: Context) {
             )
         }
 
+        val finalTimings = synchronized(capturedRanges) { capturedRanges.toList() }
+
         // Apply optional character post-FX or custom echo override
-        val postFilter = character.postFilter
         if (postFilter != null) {
             val overrideEcho = if (tune != null) VoiceTuneParams(pitch = 1f, speed = 1f, echo = targetEcho) else null
             val fxResult = applyVoiceFilter(Uri.fromFile(rawFile), postFilter, overrideEcho, isPreview = isPreview)
             if (fxResult.isSuccess) {
                 rawFile.delete()
-                return@withContext fxResult
+                return@withContext Result.success(TtsSynthesisResult(fxResult.getOrThrow(), finalTimings, synthTotalMs))
             }
         } else if (targetEcho > 0.04f) {
             val fxResult = applyVoiceFilter(
@@ -234,10 +314,10 @@ class VoiceCharacterEngine(private val context: Context) {
             )
             if (fxResult.isSuccess) {
                 rawFile.delete()
-                return@withContext fxResult
+                return@withContext Result.success(TtsSynthesisResult(fxResult.getOrThrow(), finalTimings, synthTotalMs))
             }
         }
-        Result.success(rawFile)
+        Result.success(TtsSynthesisResult(rawFile, finalTimings, synthTotalMs))
     }
 
     fun stopTts() {

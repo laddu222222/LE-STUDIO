@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -46,6 +47,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -276,17 +278,18 @@ fun TtsLanguageVoicePicker(
                             l.tag.contains(q, ignoreCase = true)
                     }
                 }
-                Column(
+                LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 170.dp),
+                        .heightIn(max = 190.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    filteredLangs.take(18).forEach { lang ->
+                    items(filteredLangs, key = { it.tag }) { lang ->
                         val isSelected = selectedLanguageTag.equals(lang.tag, ignoreCase = true)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .heightIn(min = 48.dp)
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(if (isSelected) MidnightPurple.copy(alpha = 0.24f) else SlateCard)
                                 .clickable {
@@ -318,14 +321,6 @@ fun TtsLanguageVoicePicker(
                                 Text("Get Pack", color = BeatMarkerGold, fontSize = 10.sp, fontWeight = FontWeight.Medium)
                             }
                         }
-                    }
-                    if (filteredLangs.size > 18) {
-                        Text(
-                            text = "Showing top 18 of ${filteredLangs.size}. Keep typing to filter.",
-                            color = TextMuted,
-                            fontSize = 10.sp,
-                            modifier = Modifier.padding(top = 2.dp, start = 4.dp)
-                        )
                     }
                 }
             }
@@ -372,6 +367,7 @@ private fun LanguageChip(
         color = if (isSelected) MidnightPurple else SlateCard,
         border = BorderStroke(1.dp, if (isSelected) ElectricViolet else SlateBorder),
         modifier = modifier
+            .minimumInteractiveComponentSize()
             .heightIn(min = 34.dp)
             .clip(CircleShape)
             .clickable(onClick = onClick)
@@ -410,6 +406,7 @@ private fun VoiceVariantChip(
         color = if (isSelected) ElectricViolet.copy(alpha = 0.25f) else SlateCard,
         border = BorderStroke(1.dp, if (isSelected) ElectricViolet else SlateBorder),
         modifier = Modifier
+            .minimumInteractiveComponentSize()
             .clip(RoundedCornerShape(8.dp))
             .clickable(onClick = onClick)
     ) {
@@ -504,6 +501,7 @@ fun DialogueBuilderSection(
                             border = BorderStroke(1.dp, line.preset.badgeColor.copy(alpha = 0.65f)),
                             modifier = Modifier
                                 .weight(1f, fill = false)
+                                .minimumInteractiveComponentSize()
                                 .clip(CircleShape)
                                 .clickable { pickingPresetForId = line.id }
                                 .testTag("dialogue_speaker_picker_$index")
@@ -703,17 +701,18 @@ private fun DialogueVoicePickerDialog(
                 }
                 PresetSearchBar(query = query, onQueryChange = { query = it }, placeholder = "Search 56 voice models…")
                 PresetChipStrip(categories = cats, selectedCategory = selectedCat, favCount = 0, onSelect = { selectedCat = it })
-                Column(
+                LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 280.dp),
+                        .heightIn(max = 300.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    filtered.take(15).forEach { p ->
+                    items(filtered, key = { it.name }) { p ->
                         val active = p == selectedPreset
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .heightIn(min = 48.dp)
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(if (active) MidnightPurple.copy(alpha = 0.25f) else SlateElevated)
                                 .clickable { onSelect(p) }
@@ -734,14 +733,6 @@ private fun DialogueVoicePickerDialog(
                             }
                             if (active) Icon(Icons.Rounded.Check, contentDescription = "Selected", tint = ElectricViolet, modifier = Modifier.size(16.dp))
                         }
-                    }
-                    if (filtered.size > 15) {
-                        Text(
-                            text = "Showing 15 of ${filtered.size} — filter by category or search.",
-                            color = TextMuted,
-                            fontSize = 10.sp,
-                            modifier = Modifier.padding(start = 4.dp)
-                        )
                     }
                 }
             }

@@ -11,10 +11,17 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateRotation
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -27,6 +34,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -44,12 +52,16 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -65,11 +77,20 @@ import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -86,11 +107,14 @@ import androidx.media3.ui.PlayerView
 import com.lestudio.editor.model.AdjustSettings
 import com.lestudio.editor.model.AspectRatioOption
 import com.lestudio.editor.model.CanvasBackgroundMode
+import com.lestudio.editor.model.CanvasSelection
 import com.lestudio.editor.model.ClipAnimationPreset
 import com.lestudio.editor.model.ClipStylePreset
+import com.lestudio.editor.model.ColorScopeMode
 import com.lestudio.editor.model.CutoutMode
 import com.lestudio.editor.model.DrawPoint
 import com.lestudio.editor.model.DrawStroke
+import com.lestudio.editor.model.EditorSheet
 import com.lestudio.editor.model.EditorUiState
 import com.lestudio.editor.model.MaskShape
 import com.lestudio.editor.model.OverlayMediaItem
@@ -102,11 +126,16 @@ import com.lestudio.editor.model.TextFontOption
 import com.lestudio.editor.model.TextOverlayItem
 import com.lestudio.editor.model.VideoEffectPreset
 import com.lestudio.editor.model.VideoFilterPreset
+import com.lestudio.editor.media.LayerSceneCompositor
+import com.lestudio.editor.media.ProTextCanvasRenderer
+import com.lestudio.editor.ui.editor.components.adjust.FloatingColorScopesHud
+import com.lestudio.editor.ui.editor.components.audio.FloatingLoudnessMeterHud
 import com.lestudio.editor.ui.theme.DeepPlum
 import com.lestudio.editor.ui.theme.ElectricViolet
 import com.lestudio.editor.ui.theme.MidnightPurple
 import com.lestudio.editor.ui.theme.PureBlack
 import com.lestudio.editor.ui.theme.SlateBorder
+import com.lestudio.editor.ui.theme.SlateCard
 import com.lestudio.editor.ui.theme.SlateElevated
 import com.lestudio.editor.ui.theme.SlateSurface
 import com.lestudio.editor.ui.theme.SoftLavender
@@ -114,7 +143,9 @@ import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
 import java.util.UUID
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -127,9 +158,23 @@ fun VideoPreviewCanvas(
     onAddDrawStroke: (DrawStroke) -> Unit,
     onTogglePlay: () -> Unit,
     onImportVideo: () -> Unit,
+    onRecordCamera: () -> Unit = {},
     onExitFullscreen: () -> Unit,
+    onSelectCanvasItem: (CanvasSelection) -> Unit = {},
+    onBeginGesture: () -> Unit = {},
+    onUpdateTextTransform: (id: String, xBias: Float, yBias: Float, scale: Float, rotDeg: Float) -> Unit = { _, _, _, _, _ -> },
+    onUpdateStickerTransform: (id: String, xBias: Float, yBias: Float, scale: Float, rotDeg: Float) -> Unit = { _, _, _, _, _ -> },
+    onUpdateOverlayTransform: (id: String, xBias: Float, yBias: Float, scale: Float, rotDeg: Float) -> Unit = { _, _, _, _, _ -> },
+    onUpdateClipPanZoom: (zoom: Float, panXBias: Float, panYBias: Float) -> Unit = { _, _, _ -> },
+    onSelectScopeMode: (ColorScopeMode) -> Unit = {},
+    onCloseScopes: () -> Unit = {},
+    onCloseLoudnessMeter: () -> Unit = {},
+    onBeforeAfterSplitChange: (Float) -> Unit = {},
+    onEyedropperPick: (xBias: Float, yBias: Float) -> Unit = { _, _ -> },
+    onTrackTargetPick: (xBias: Float, yBias: Float) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val activeClip = uiState.selectedClip
     val activeFilter = activeClip?.filter ?: VideoFilterPreset.NONE
     val activeFilterIntensity = activeClip?.filterIntensity ?: 1.0f
@@ -139,7 +184,11 @@ fun VideoPreviewCanvas(
     val activeAdjust = activeClip?.adjust ?: AdjustSettings()
     val activeStyle = activeClip?.stylePreset ?: ClipStylePreset.NONE
     val activeMask = activeClip?.maskShape ?: MaskShape.NONE
-    val activeTexts = uiState.textOverlays.filter { uiState.playheadMs in it.startMs..it.endMs }
+    val activeTexts = uiState.textOverlays
+        .filter { it.proText.isVisible && uiState.playheadMs in it.startMs..it.endMs }
+        .sortedBy { it.proText.zOrder }
+    val behindTexts = activeTexts.filter { it.proText.effects.behindSubjectEnabled }
+    val frontTexts = activeTexts.filterNot { it.proText.effects.behindSubjectEnabled }
     val activeStickers = uiState.stickers.filter { uiState.playheadMs in it.startMs..it.endMs }
 
     val frameRatio = if (uiState.aspectRatio == AspectRatioOption.ORIGINAL && activeClip != null) {
@@ -170,7 +219,7 @@ fun VideoPreviewCanvas(
         contentAlignment = Alignment.Center
     ) {
         if (uiState.clips.isEmpty()) {
-            EmptyCanvasState(onImportVideo = onImportVideo)
+            EmptyCanvasState(onImportVideo = onImportVideo, onRecordCamera = onRecordCamera)
         } else {
             val p = if (uiState.isPlaying) pulseProgress else 0.5f
             val centered = p - 0.5f
@@ -242,7 +291,13 @@ fun VideoPreviewCanvas(
                 CanvasBackgroundMode.NONE -> Modifier.background(SlateSurface)
             }
 
-            Box(
+            val density = LocalDensity.current
+            var showSnapX by remember { mutableStateOf(false) }
+            var showSnapY by remember { mutableStateOf(false) }
+            val latestClip by rememberUpdatedState(activeClip)
+            val latestSelection by rememberUpdatedState(uiState.activeCanvasSelection)
+
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxHeight()
                     .aspectRatio(frameRatio, matchHeightConstraintsFirst = true)
@@ -297,13 +352,16 @@ fun VideoPreviewCanvas(
                                 )
                             }
                         } else {
-                            Modifier.clickable(onClick = onTogglePlay)
+                            Modifier
                         }
                     )
                     .testTag("video_preview_canvas"),
                 contentAlignment = Alignment.Center
             ) {
-                // Real Media3 ExoPlayer surface
+                val canvasWPx = with(density) { maxWidth.toPx().coerceAtLeast(1f) }
+                val canvasHPx = with(density) { maxHeight.toPx().coerceAtLeast(1f) }
+
+                // Real Media3 ExoPlayer surface with pinch-zoom/pan support
                 AndroidView(
                     factory = { ctx ->
                         PlayerView(ctx).apply {
@@ -321,13 +379,116 @@ fun VideoPreviewCanvas(
                         .graphicsLayer {
                             scaleX = baseZoom * flipX
                             scaleY = baseZoom * flipY
-                            translationX = animTransX
-                            translationY = animTransY
+                            translationX = (activeClip?.panXBias ?: 0f) * size.width + animTransX
+                            translationY = (activeClip?.panYBias ?: 0f) * size.height + animTransY
                             rotationZ = rotation + animRotZ
                             rotationY = animRotY
                             alpha = clipAlpha
                         }
                 )
+
+                // Behind-Subject Pro Text Layers (rendered below ML Kit person cutout)
+                if (behindTexts.isNotEmpty()) {
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        drawIntoCanvas { c ->
+                            behindTexts.forEach { txt ->
+                                ProTextCanvasRenderer.drawTextItem(
+                                    context = context,
+                                    canvas = c.nativeCanvas,
+                                    canvasW = size.width.roundToInt().coerceAtLeast(1),
+                                    canvasH = size.height.roundToInt().coerceAtLeast(1),
+                                    item = txt,
+                                    timeMs = uiState.playheadMs,
+                                    customFonts = uiState.customFonts,
+                                    compareOriginal = uiState.textCompareOriginal
+                                )
+                            }
+                        }
+                    }
+                    val behindCutout = uiState.textBehindCutoutBitmap
+                    if (behindCutout != null && !behindCutout.isRecycled) {
+                        Image(
+                            bitmap = behindCutout.asImageBitmap(),
+                            contentDescription = "Subject cutout foreground for behind-subject text",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .graphicsLayer {
+                                    scaleX = baseZoom * flipX
+                                    scaleY = baseZoom * flipY
+                                    translationX = (activeClip?.panXBias ?: 0f) * size.width + animTransX
+                                    translationY = (activeClip?.panYBias ?: 0f) * size.height + animTransY
+                                    rotationZ = rotation + animRotZ
+                                    alpha = clipAlpha
+                                }
+                        )
+                    }
+                }
+
+                // ML Kit On-Device AI Subject Cutout Preview Layer (over Canvas background)
+                if (activeClip?.cutoutMode == CutoutMode.AUTO && uiState.cutoutPreviewBitmap != null && !uiState.isPlaying) {
+                    Box(modifier = Modifier.fillMaxSize().then(canvasBgModifier)) {
+                        Image(
+                            bitmap = uiState.cutoutPreviewBitmap.asImageBitmap(),
+                            contentDescription = "AI cutout subject preview",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .graphicsLayer {
+                                    scaleX = baseZoom * flipX
+                                    scaleY = baseZoom * flipY
+                                    translationX = (activeClip.panXBias) * size.width + animTransX
+                                    translationY = (activeClip.panYBias) * size.height + animTransY
+                                    rotationZ = rotation + animRotZ
+                                    alpha = clipAlpha
+                                }
+                        )
+                    }
+                }
+
+                // Canvas tap-to-play/deselect + 2-finger video pinch/pan backdrop
+                if (!isDrawMode) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .pointerInput(Unit) {
+                                detectTapGestures(
+                                    onTap = {
+                                        if (latestSelection != CanvasSelection.None) {
+                                            onSelectCanvasItem(CanvasSelection.None)
+                                        } else {
+                                            onTogglePlay()
+                                        }
+                                    }
+                                )
+                            }
+                            .pointerInput(activeClip?.id, canvasWPx, canvasHPx) {
+                                awaitEachGesture {
+                                    awaitFirstDown(requireUnconsumed = false)
+                                    var started = false
+                                    do {
+                                        val event = awaitPointerEvent()
+                                        if (event.changes.count { it.pressed } >= 2) {
+                                            val clipNow = latestClip ?: continue
+                                            val zoomChange = event.calculateZoom()
+                                            val panChange = event.calculatePan()
+                                            if (abs(zoomChange - 1f) > 0.004f || panChange.getDistance() > 0.5f) {
+                                                if (!started) {
+                                                    onBeginGesture()
+                                                    started = true
+                                                }
+                                                val newZoom = (clipNow.cropZoom * zoomChange).coerceIn(1.0f, 3.0f)
+                                                val newPanX = (clipNow.panXBias + panChange.x / canvasWPx).coerceIn(-0.45f, 0.45f)
+                                                val newPanY = (clipNow.panYBias + panChange.y / canvasHPx).coerceIn(-0.45f, 0.45f)
+                                                onUpdateClipPanZoom(newZoom, newPanX, newPanY)
+                                                event.changes.forEach { it.consume() }
+                                            }
+                                        }
+                                    } while (event.changes.any { it.pressed })
+                                }
+                            }
+                    )
+                }
 
                 // Style preset tint overlay
                 if (activeStyle != ClipStylePreset.NONE) {
@@ -355,10 +516,7 @@ fun VideoPreviewCanvas(
                     }
                 }
 
-                // Adjust settings preview layer
-                if (!activeAdjust.isDefault) {
-                    AdjustPreviewLayer(adjust = activeAdjust)
-                }
+                // Grading, LUTs, Curves & Basic Adjust render natively in GPU via ExoPlayer VideoEffects
 
                 // Relight radial studio lighting overlay
                 if (activeClip != null && activeClip.relight.preset != RelightPreset.NONE) {
@@ -430,19 +588,77 @@ fun VideoPreviewCanvas(
                     )
                 }
 
-                // Overlay PiP media preview badges
+                // Center-snap alignment crosshairs during layer drags
+                if (showSnapX || showSnapY) {
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        if (showSnapX) {
+                            drawLine(
+                                color = ElectricViolet.copy(alpha = 0.85f),
+                                start = Offset(size.width / 2f, 0f),
+                                end = Offset(size.width / 2f, size.height),
+                                strokeWidth = 2f
+                            )
+                        }
+                        if (showSnapY) {
+                            drawLine(
+                                color = ElectricViolet.copy(alpha = 0.85f),
+                                start = Offset(0f, size.height / 2f),
+                                end = Offset(size.width, size.height / 2f),
+                                strokeWidth = 2f
+                            )
+                        }
+                    }
+                }
+
+                // Overlay PiP media preview badges (draggable, pinchable, rotatable)
                 if (uiState.overlays.isNotEmpty()) {
-                    uiState.overlays.sortedBy { it.zIndex }.forEachIndexed { idx, ov ->
+                    uiState.overlays.sortedBy { it.zIndex }.forEach { ov ->
+                        val isSelected = uiState.activeCanvasSelection == CanvasSelection.Overlay(ov.id)
+                        val latestOv by rememberUpdatedState(ov)
+                        var itemSize by remember { mutableStateOf(IntSize.Zero) }
+                        val xPx = (ov.xBias * canvasWPx - itemSize.width / 2f).roundToInt()
+                        val yPx = (ov.yBias * canvasHPx - itemSize.height / 2f).roundToInt()
+
                         OverlayPiPBadge(
                             item = ov,
+                            isSelected = isSelected,
                             modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .padding(top = (10 + idx * 54).dp, end = 10.dp)
+                                .align(Alignment.TopStart)
+                                .offset { IntOffset(xPx, yPx) }
+                                .onSizeChanged { itemSize = it }
                                 .graphicsLayer {
-                                    scaleX = ov.scale.coerceIn(0.6f, 1.4f)
-                                    scaleY = ov.scale.coerceIn(0.6f, 1.4f)
+                                    val sc = ov.scale.coerceIn(0.4f, 1.8f)
+                                    scaleX = sc
+                                    scaleY = sc
                                     rotationZ = ov.rotationDeg
                                 }
+                                .interactiveCanvasLayer(
+                                    layerKey = ov.id,
+                                    enabled = !isDrawMode,
+                                    currentRotationDeg = { latestOv.rotationDeg },
+                                    currentScale = { latestOv.scale.coerceIn(0.4f, 1.8f) },
+                                    onSelect = { onSelectCanvasItem(CanvasSelection.Overlay(latestOv.id)) },
+                                    onBeginGesture = {
+                                        onSelectCanvasItem(CanvasSelection.Overlay(latestOv.id))
+                                        onBeginGesture()
+                                    },
+                                    onTransformDelta = { dxPx, dyPx, zoomFactor, rotDelta ->
+                                        val rawX = (latestOv.xBias + dxPx / canvasWPx).coerceIn(0.08f, 0.92f)
+                                        val rawY = (latestOv.yBias + dyPx / canvasHPx).coerceIn(0.08f, 0.92f)
+                                        val snappedX = if (abs(rawX - 0.5f) < 0.025f) 0.5f else rawX
+                                        val snappedY = if (abs(rawY - 0.5f) < 0.025f) 0.5f else rawY
+                                        showSnapX = snappedX == 0.5f
+                                        showSnapY = snappedY == 0.5f
+                                        onUpdateOverlayTransform(
+                                            latestOv.id,
+                                            snappedX,
+                                            snappedY,
+                                            (latestOv.scale * zoomFactor).coerceIn(0.35f, 1.8f),
+                                            latestOv.rotationDeg + rotDelta
+                                        )
+                                    },
+                                    onGestureEnd = { showSnapX = false; showSnapY = false }
+                                )
                         )
                     }
                 }
@@ -467,17 +683,151 @@ fun VideoPreviewCanvas(
                     }
                 }
 
-                // Active Stickers
-                activeStickers.forEachIndexed { idx, sticker ->
+                // Active Stickers (draggable, pinchable, rotatable)
+                activeStickers.forEach { sticker ->
+                    val isSelected = uiState.activeCanvasSelection == CanvasSelection.Sticker(sticker.id)
+                    val latestSticker by rememberUpdatedState(sticker)
+                    var itemSize by remember { mutableStateOf(IntSize.Zero) }
+                    val xPx = (sticker.xBias * canvasWPx - itemSize.width / 2f).roundToInt()
+                    val yPx = (sticker.yBias * canvasHPx - itemSize.height / 2f).roundToInt()
+
                     PreviewStickerBadge(
                         sticker = sticker,
-                        offsetIndex = idx
+                        isSelected = isSelected,
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .offset { IntOffset(xPx, yPx) }
+                            .onSizeChanged { itemSize = it }
+                            .graphicsLayer {
+                                scaleX = sticker.scale * (if (sticker.mirrorH) -1f else 1f)
+                                scaleY = sticker.scale
+                                rotationZ = sticker.rotationDeg
+                                alpha = sticker.opacity.coerceIn(0.2f, 1f)
+                            }
+                            .interactiveCanvasLayer(
+                                layerKey = sticker.id,
+                                enabled = !isDrawMode,
+                                currentRotationDeg = { latestSticker.rotationDeg },
+                                currentScale = { latestSticker.scale },
+                                onSelect = { onSelectCanvasItem(CanvasSelection.Sticker(latestSticker.id)) },
+                                onBeginGesture = {
+                                    onSelectCanvasItem(CanvasSelection.Sticker(latestSticker.id))
+                                    onBeginGesture()
+                                },
+                                onTransformDelta = { dxPx, dyPx, zoomFactor, rotDelta ->
+                                    val rawX = (latestSticker.xBias + dxPx / canvasWPx).coerceIn(0.06f, 0.94f)
+                                    val rawY = (latestSticker.yBias + dyPx / canvasHPx).coerceIn(0.06f, 0.94f)
+                                    val snappedX = if (abs(rawX - 0.5f) < 0.025f) 0.5f else rawX
+                                    val snappedY = if (abs(rawY - 0.5f) < 0.025f) 0.5f else rawY
+                                    showSnapX = snappedX == 0.5f
+                                    showSnapY = snappedY == 0.5f
+                                    onUpdateStickerTransform(
+                                        latestSticker.id,
+                                        snappedX,
+                                        snappedY,
+                                        (latestSticker.scale * zoomFactor).coerceIn(0.4f, 3.2f),
+                                        latestSticker.rotationDeg + rotDelta
+                                    )
+                                },
+                                onGestureEnd = { showSnapX = false; showSnapY = false }
+                            )
                     )
                 }
 
-                // Live Text Overlays
+                // Live Front Text Overlays rendered via shared ProTextCanvasRenderer (WYSIWYG with MP4 export)
+                if (frontTexts.isNotEmpty()) {
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        drawIntoCanvas { c ->
+                            frontTexts.forEach { txt ->
+                                ProTextCanvasRenderer.drawTextItem(
+                                    context = context,
+                                    canvas = c.nativeCanvas,
+                                    canvasW = size.width.roundToInt().coerceAtLeast(1),
+                                    canvasH = size.height.roundToInt().coerceAtLeast(1),
+                                    item = txt,
+                                    timeMs = uiState.playheadMs,
+                                    customFonts = uiState.customFonts,
+                                    compareOriginal = uiState.textCompareOriginal
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Interactive selection & gesture hit-boxes for active text layers (honors isLocked)
                 activeTexts.forEach { textItem ->
-                    PreviewTextOverlay(item = textItem)
+                    val isSelected = uiState.activeCanvasSelection == CanvasSelection.Text(textItem.id) ||
+                        (uiState.activeSheet == EditorSheet.TEXT_STUDIO && uiState.selectedTextId == textItem.id)
+                    val latestText by rememberUpdatedState(textItem)
+                    val boxW = (canvasWPx * 0.56f * textItem.scale.coerceIn(0.45f, 2.2f)).coerceIn(88f, canvasWPx * 0.92f)
+                    val boxH = (canvasHPx * 0.14f * textItem.scale.coerceIn(0.45f, 2.2f)).coerceIn(52f, canvasHPx * 0.45f)
+                    val xPx = (textItem.xBias * canvasWPx - boxW / 2f).roundToInt()
+                    val yPx = (textItem.verticalBias * canvasHPx - boxH / 2f).roundToInt()
+
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .offset { IntOffset(xPx, yPx) }
+                            .size(
+                                width = with(density) { boxW.toDp() },
+                                height = with(density) { boxH.toDp() }
+                            )
+                            .then(
+                                if (isSelected) {
+                                    Modifier.border(
+                                        width = 1.5.dp,
+                                        color = if (textItem.proText.isLocked) Color(0xFFF59E0B) else ElectricViolet,
+                                        shape = RoundedCornerShape(8.dp)
+                                    )
+                                } else Modifier
+                            )
+                            .interactiveCanvasLayer(
+                                layerKey = textItem.id,
+                                enabled = !isDrawMode && !uiState.textEyedropperActive && !uiState.textTrackPickActive && !textItem.proText.isLocked,
+                                currentRotationDeg = { latestText.rotationDeg + latestText.curveBend * 0.45f },
+                                currentScale = { latestText.scale },
+                                onSelect = { onSelectCanvasItem(CanvasSelection.Text(latestText.id)) },
+                                onBeginGesture = {
+                                    onSelectCanvasItem(CanvasSelection.Text(latestText.id))
+                                    onBeginGesture()
+                                },
+                                onTransformDelta = { dxPx, dyPx, zoomFactor, rotDelta ->
+                                    val rawX = (latestText.xBias + dxPx / canvasWPx).coerceIn(0.06f, 0.94f)
+                                    val rawY = (latestText.verticalBias + dyPx / canvasHPx).coerceIn(0.06f, 0.94f)
+                                    val snappedX = if (abs(rawX - 0.5f) < 0.025f) 0.5f else rawX
+                                    val snappedY = if (abs(rawY - 0.5f) < 0.025f) 0.5f else rawY
+                                    showSnapX = snappedX == 0.5f
+                                    showSnapY = snappedY == 0.5f
+                                    onUpdateTextTransform(
+                                        latestText.id,
+                                        snappedX,
+                                        snappedY,
+                                        (latestText.scale * zoomFactor).coerceIn(0.45f, 3.0f),
+                                        latestText.rotationDeg + rotDelta
+                                    )
+                                },
+                                onGestureEnd = { showSnapX = false; showSnapY = false }
+                            )
+                    )
+                }
+
+                // Pro Layer System live 2.5D/3D compositor (shared WYSIWYG engine with MP4 export)
+                if (uiState.activeCompLayers.isNotEmpty()) {
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        drawIntoCanvas { c ->
+                            LayerSceneCompositor.drawScene(
+                                context = context,
+                                canvas = c.nativeCanvas,
+                                width = size.width.roundToInt().coerceAtLeast(1),
+                                height = size.height.roundToInt().coerceAtLeast(1),
+                                layers = uiState.layers,
+                                compId = uiState.activeCompId,
+                                timeMs = uiState.playheadMs,
+                                selectedLayerId = uiState.selectedLayer?.id,
+                                showGizmos = uiState.activeSheet == EditorSheet.LAYERS_STUDIO
+                            )
+                        }
+                    }
                 }
 
                 // Freehand drawing strokes + live drag stroke
@@ -526,9 +876,122 @@ fun VideoPreviewCanvas(
                     }
                 }
 
-                // Paused center indicator (hidden in draw mode)
+                // Interactive Before / After Split Wipe Handle
+                if (uiState.colorAnalysis.beforeAfterEnabled) {
+                    val splitFrac = uiState.colorAnalysis.beforeAfterSplit.coerceIn(0.05f, 0.95f)
+                    val splitOffsetPx = (splitFrac * canvasWPx).roundToInt()
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .offset { IntOffset(splitOffsetPx - 24, 0) }
+                            .width(48.dp)
+                            .fillMaxHeight()
+                            .pointerInput(canvasWPx) {
+                                detectDragGestures { change, dragAmount ->
+                                    change.consume()
+                                    val updated = (uiState.colorAnalysis.beforeAfterSplit + dragAmount.x / canvasWPx)
+                                        .coerceIn(0.05f, 0.95f)
+                                    onBeforeAfterSplitChange(updated)
+                                }
+                            }
+                            .testTag("before_after_split_handle"),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .width(2.dp)
+                                .fillMaxHeight()
+                                .background(Color.White.copy(alpha = 0.92f))
+                        )
+                        Surface(
+                            shape = CircleShape,
+                            color = MidnightPurple,
+                            border = BorderStroke(1.5.dp, Color.White),
+                            modifier = Modifier.size(28.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text("⇄", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                    Row(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Surface(shape = CircleShape, color = Color.Black.copy(alpha = 0.72f)) {
+                            Text("BEFORE", color = TextSecondary, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
+                        }
+                        Surface(shape = CircleShape, color = MidnightPurple.copy(alpha = 0.88f)) {
+                            Text("AFTER", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
+                        }
+                    }
+                }
+
+                // Floating Real-Time Pixel Color Scopes HUD
+                if (uiState.colorAnalysis.scopesVisible && !isDrawMode) {
+                    FloatingColorScopesHud(
+                        analysis = uiState.colorAnalysis,
+                        scopeData = uiState.scopeFrameData,
+                        onSelectMode = onSelectScopeMode,
+                        onClose = onCloseScopes,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(8.dp)
+                    )
+                }
+
+                // Floating Real-Time Loudness Meter HUD (TopStart so it never collides with Color Scopes at TopEnd)
+                if (uiState.loudnessMeterVisible && !isDrawMode) {
+                    FloatingLoudnessMeterHud(
+                        meter = uiState.liveMeterData,
+                        onClose = onCloseLoudnessMeter,
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(8.dp)
+                    )
+                }
+
+                // Eyedropper / Motion Track target picker overlay
+                if (uiState.textEyedropperActive || uiState.textTrackPickActive) {
+                    val isEyedropper = uiState.textEyedropperActive
+                    val accent = if (isEyedropper) Color(0xFF38BDF8) else Color(0xFF10B981)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.Black.copy(alpha = 0.16f))
+                            .pointerInput(isEyedropper, canvasWPx, canvasHPx) {
+                                detectTapGestures { offset ->
+                                    val xb = (offset.x / canvasWPx).coerceIn(0.02f, 0.98f)
+                                    val yb = (offset.y / canvasHPx).coerceIn(0.02f, 0.98f)
+                                    if (isEyedropper) onEyedropperPick(xb, yb)
+                                    else onTrackTargetPick(xb, yb)
+                                }
+                            }
+                            .testTag(if (isEyedropper) "text_eyedropper_overlay" else "text_track_pick_overlay"),
+                        contentAlignment = Alignment.TopCenter
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = Color.Black.copy(alpha = 0.8f),
+                            border = BorderStroke(1.dp, accent),
+                            modifier = Modifier.padding(top = 10.dp)
+                        ) {
+                            Text(
+                                text = if (isEyedropper) "TAP FRAME TO SAMPLE COLOR" else "TAP SUBJECT TO TRACK",
+                                color = accent,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                            )
+                        }
+                    }
+                }
+
+                // Paused center indicator (hidden in draw mode or any docked Pro Studio to keep canvas clean)
                 AnimatedVisibility(
-                    visible = !uiState.isPlaying && !isDrawMode,
+                    visible = !uiState.isPlaying && !isDrawMode && uiState.activeSheet != EditorSheet.ADJUST && uiState.activeSheet != EditorSheet.AUDIO_STUDIO && uiState.activeSheet != EditorSheet.TEXT_STUDIO && uiState.activeSheet != EditorSheet.LAYERS_STUDIO && !uiState.textEyedropperActive && !uiState.textTrackPickActive,
                     enter = fadeIn(),
                     exit = fadeOut()
                 ) {
@@ -599,7 +1062,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawUserStroke(
 }
 
 @Composable
-private fun EmptyCanvasState(onImportVideo: () -> Unit) {
+private fun EmptyCanvasState(onImportVideo: () -> Unit, onRecordCamera: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -638,32 +1101,54 @@ private fun EmptyCanvasState(onImportVideo: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "Import real videos from your gallery to edit & export offline in 480P–4K.",
+            text = "Import real videos from your gallery or shoot with the teleprompter camera offline.",
             style = MaterialTheme.typography.bodyMedium,
             color = TextSecondary,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(20.dp))
-        Button(
-            onClick = onImportVideo,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MidnightPurple,
-                contentColor = Color.White
-            ),
-            shape = CircleShape,
-            contentPadding = PaddingValues(horizontal = 22.dp, vertical = 12.dp),
-            modifier = Modifier.testTag("empty_import_video_button")
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Add,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = "Import Video",
-                style = MaterialTheme.typography.labelLarge
-            )
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Button(
+                onClick = onImportVideo,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MidnightPurple,
+                    contentColor = Color.White
+                ),
+                shape = CircleShape,
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+                modifier = Modifier.testTag("empty_import_video_button")
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Add,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "Import Video",
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+            OutlinedButton(
+                onClick = onRecordCamera,
+                border = BorderStroke(1.dp, ElectricViolet.copy(alpha = 0.65f)),
+                shape = CircleShape,
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                modifier = Modifier.testTag("empty_record_camera_button")
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Videocam,
+                    contentDescription = null,
+                    tint = SoftLavender,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "Camera",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = SoftLavender
+                )
+            }
         }
     }
 }
@@ -764,14 +1249,18 @@ private fun MaskPreviewOverlay(maskShape: MaskShape, invert: Boolean) {
 @Composable
 private fun OverlayPiPBadge(
     item: OverlayMediaItem,
+    isSelected: Boolean,
     modifier: Modifier = Modifier
 ) {
     Surface(
         modifier = modifier
-            .graphicsLayer { alpha = item.opacity.coerceIn(0.25f, 1f) },
+            .graphicsLayer { alpha = item.opacity.coerceIn(0.25f, 1f) }
+            .then(
+                if (isSelected) Modifier.border(1.5.dp, ElectricViolet, RoundedCornerShape(10.dp)) else Modifier
+            ),
         shape = RoundedCornerShape(10.dp),
         color = SlateElevated.copy(alpha = 0.9f),
-        border = BorderStroke(1.dp, MidnightPurple)
+        border = BorderStroke(1.dp, if (isSelected) ElectricViolet else MidnightPurple)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
@@ -798,42 +1287,38 @@ private fun OverlayPiPBadge(
 @Composable
 private fun PreviewStickerBadge(
     sticker: StickerItem,
-    offsetIndex: Int
+    isSelected: Boolean,
+    modifier: Modifier = Modifier
 ) {
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val topPad = (18f + (offsetIndex % 3) * 14f).dp
-        val startPad = (20f + (offsetIndex % 4) * 32f).dp
-        Box(
-            modifier = Modifier
-                .padding(top = topPad, start = startPad)
-                .align(Alignment.TopStart)
-                .graphicsLayer {
-                    scaleX = sticker.scale * (if (sticker.mirrorH) -1f else 1f)
-                    scaleY = sticker.scale
-                    rotationZ = sticker.rotationDeg
-                    alpha = sticker.opacity.coerceIn(0.2f, 1f)
-                }
-        ) {
-            if (sticker.category == "Badges") {
-                Surface(
-                    shape = CircleShape,
-                    color = MidnightPurple,
-                    border = BorderStroke(1.dp, ElectricViolet)
-                ) {
-                    Text(
-                        text = sticker.label,
-                        color = Color.White,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                    )
-                }
-            } else {
+    Box(
+        modifier = modifier
+            .then(
+                if (isSelected) {
+                    Modifier
+                        .border(1.5.dp, ElectricViolet, RoundedCornerShape(10.dp))
+                        .padding(4.dp)
+                } else Modifier
+            )
+    ) {
+        if (sticker.category == "Badges") {
+            Surface(
+                shape = CircleShape,
+                color = MidnightPurple,
+                border = BorderStroke(1.dp, ElectricViolet)
+            ) {
                 Text(
                     text = sticker.label,
-                    fontSize = 30.sp
+                    color = Color.White,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                 )
             }
+        } else {
+            Text(
+                text = sticker.label,
+                fontSize = 30.sp
+            )
         }
     }
 }
@@ -974,7 +1459,11 @@ private fun EffectPreviewLayer(
 }
 
 @Composable
-private fun PreviewTextOverlay(item: TextOverlayItem) {
+private fun PreviewTextOverlay(
+    item: TextOverlayItem,
+    isSelected: Boolean,
+    modifier: Modifier = Modifier
+) {
     val renderedText = when (item.textCase) {
         TextCaseOption.UPPER -> item.text.uppercase()
         TextCaseOption.LOWER -> item.text.lowercase()
@@ -997,42 +1486,37 @@ private fun PreviewTextOverlay(item: TextOverlayItem) {
         else -> TextDecoration.None
     }
 
+    val bg = item.style.backgroundColor
+    val weight = if (item.isBold) FontWeight.ExtraBold else FontWeight.Medium
+    val styleFont = if (item.isItalic) FontStyle.Italic else FontStyle.Normal
+    val glowShadow = if (item.glowEnabled || item.style.name == "NEON") {
+        Shadow(color = MidnightPurple, blurRadius = 18f)
+    } else if (item.strokeEnabled) {
+        Shadow(color = Color.Black, blurRadius = 4f)
+    } else if (item.shadowEnabled) {
+        Shadow(color = Color.Black.copy(alpha = 0.85f), blurRadius = 12f)
+    } else null
+
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 24.dp),
-        contentAlignment = if (item.verticalBias < 0.4f) Alignment.TopCenter
-        else if (item.verticalBias < 0.65f) Alignment.Center
-        else Alignment.BottomCenter
+        modifier = modifier.then(
+            if (isSelected) {
+                Modifier
+                    .border(1.5.dp, ElectricViolet, RoundedCornerShape(10.dp))
+                    .padding(horizontal = 6.dp, vertical = 4.dp)
+            } else Modifier
+        )
     ) {
-        val bg = item.style.backgroundColor
-        val weight = if (item.isBold) FontWeight.ExtraBold else FontWeight.Medium
-        val styleFont = if (item.isItalic) FontStyle.Italic else FontStyle.Normal
-        val glowShadow = if (item.glowEnabled || item.style.name == "NEON") {
-            Shadow(color = MidnightPurple, blurRadius = 18f)
-        } else if (item.strokeEnabled) {
-            Shadow(color = Color.Black, blurRadius = 4f)
-        } else if (item.shadowEnabled) {
-            Shadow(color = Color.Black.copy(alpha = 0.85f), blurRadius = 12f)
-        } else null
-
-        val fxModifier = Modifier.graphicsLayer {
-            alpha = item.opacity.coerceIn(0.2f, 1f)
-            rotationZ = item.curveBend * 0.45f
-        }
-
         if (bg != null) {
             Surface(
                 color = bg,
                 shape = RoundedCornerShape(10.dp),
-                border = if (item.strokeEnabled) BorderStroke(1.5.dp, Color.Black) else null,
-                modifier = fxModifier
+                border = if (item.strokeEnabled) BorderStroke(1.5.dp, Color.Black) else null
             ) {
                 Text(
                     text = renderedText,
                     color = item.style.textColor,
                     fontFamily = fontFamily,
-                    fontSize = (16f * item.scale).sp,
+                    fontSize = 16.sp,
                     fontWeight = weight,
                     fontStyle = styleFont,
                     textDecoration = decoration,
@@ -1046,15 +1530,70 @@ private fun PreviewTextOverlay(item: TextOverlayItem) {
                 text = renderedText,
                 color = item.style.textColor,
                 fontFamily = fontFamily,
-                fontSize = (20f * item.scale).sp,
+                fontSize = 20.sp,
                 fontWeight = weight,
                 fontStyle = styleFont,
                 textDecoration = decoration,
                 letterSpacing = item.letterSpacingSp.sp,
                 textAlign = textAlign,
-                style = MaterialTheme.typography.titleLarge.copy(shadow = glowShadow),
-                modifier = fxModifier
+                style = MaterialTheme.typography.titleLarge.copy(shadow = glowShadow)
             )
+        }
+    }
+}
+
+private fun Modifier.interactiveCanvasLayer(
+    layerKey: String,
+    enabled: Boolean,
+    currentRotationDeg: () -> Float,
+    currentScale: () -> Float,
+    onSelect: () -> Unit,
+    onBeginGesture: () -> Unit,
+    onTransformDelta: (dxPx: Float, dyPx: Float, zoomFactor: Float, rotDeltaDeg: Float) -> Unit,
+    onGestureEnd: () -> Unit
+): Modifier = this.pointerInput(layerKey, enabled) {
+    if (!enabled) return@pointerInput
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false)
+        var started = false
+        var panAccum = 0f
+        var zoomAccum = 1f
+        var rotAccum = 0f
+        val touchSlop = viewConfiguration.touchSlop
+        do {
+            val event = awaitPointerEvent()
+            val pressedCount = event.changes.count { it.pressed }
+            if (pressedCount == 0) break
+
+            val zoomChange = event.calculateZoom()
+            val rotChange = event.calculateRotation()
+            val panChange = event.calculatePan()
+
+            if (!started) {
+                zoomAccum *= zoomChange
+                rotAccum += rotChange
+                panAccum += panChange.getDistance()
+                if (abs(1f - zoomAccum) > 0.03f || abs(rotAccum) > 2.5f || panAccum > touchSlop) {
+                    started = true
+                    onBeginGesture()
+                }
+            }
+            if (started) {
+                val rad = currentRotationDeg() * (PI.toFloat() / 180f)
+                val cosA = cos(rad)
+                val sinA = sin(rad)
+                val sc = currentScale()
+                val dxCanvas = (panChange.x * cosA - panChange.y * sinA) * sc
+                val dyCanvas = (panChange.x * sinA + panChange.y * cosA) * sc
+                onTransformDelta(dxCanvas, dyCanvas, zoomChange, rotChange)
+                event.changes.forEach { if (it.positionChanged()) it.consume() }
+            }
+        } while (event.changes.any { it.pressed })
+
+        if (started) {
+            onGestureEnd()
+        } else {
+            onSelect()
         }
     }
 }

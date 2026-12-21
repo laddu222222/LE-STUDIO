@@ -1,0 +1,437 @@
+package com.lestudio.editor.ui.editor.components.text
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.BookmarkAdd
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import com.lestudio.editor.model.EditorUiState
+import com.lestudio.editor.model.ProTextProfile
+import com.lestudio.editor.model.SmartTextLang
+import com.lestudio.editor.model.TextAnimUnit
+import com.lestudio.editor.model.TextAnimationConfig
+import com.lestudio.editor.model.TextEaseType
+import com.lestudio.editor.model.TextOverlayItem
+import com.lestudio.editor.ui.theme.BeatMarkerGold
+import com.lestudio.editor.ui.theme.ElectricViolet
+import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
+import com.lestudio.editor.ui.theme.MidnightPurple
+import com.lestudio.editor.ui.theme.SlateBorder
+import com.lestudio.editor.ui.theme.SlateElevated
+import com.lestudio.editor.ui.theme.SoftLavender
+import com.lestudio.editor.ui.theme.StatusEmerald
+import com.lestudio.editor.ui.theme.StatusRose
+import com.lestudio.editor.ui.theme.TextPrimary
+import com.lestudio.editor.ui.theme.TextSecondary
+
+// ---- Tab 9: Offline Smart Text ("AI Text Tools") ----
+@Composable
+fun TextSmartTab(
+    uiState: EditorUiState,
+    active: TextOverlayItem?,
+    onGenerateTitles: (String) -> Unit,
+    onApplySuggestion: (String, String?) -> Unit,
+    onApplyScript: (String) -> Unit,
+    onHighlightKeywords: () -> Unit,
+    onAnalyzeFrameColor: () -> Unit,
+    onApplySmartPalette: () -> Unit,
+    onTranslate: (SmartTextLang, Boolean) -> Unit,
+    onToggleBehindSubject: (Boolean) -> Unit,
+    onRunMotionTrack: () -> Unit,
+    onAddDictatedText: (String) -> Unit
+) {
+    val context = LocalContext.current
+    var topic by remember { mutableStateOf("") }
+    var scriptInput by remember { mutableStateOf("Welcome to LSTUDIO\nEvery frame tells a story\nSubscribe for more edits") }
+    var targetLang by remember { mutableStateOf(SmartTextLang.TE) }
+    var isListening by remember { mutableStateOf(false) }
+    var speechStatus by remember { mutableStateOf<String?>(null) }
+
+    val recognizer = remember(context) {
+        if (SpeechRecognizer.isRecognitionAvailable(context)) SpeechRecognizer.createSpeechRecognizer(context) else null
+    }
+    DisposableEffect(recognizer) {
+        onDispose { runCatching { recognizer?.destroy() } }
+    }
+
+    fun startDictation() {
+        val sr = recognizer ?: run {
+            speechStatus = "Speech recognition unavailable on this device."
+            return
+        }
+        sr.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) { isListening = true; speechStatus = "Listening…" }
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(rmsdB: Float) {}
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() { isListening = false }
+            override fun onError(error: Int) { isListening = false; speechStatus = "Mic stopped (code $error). Try again or install offline speech pack." }
+            override fun onResults(results: Bundle?) {
+                isListening = false
+                val spoken = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+                if (!spoken.isNullOrBlank()) {
+                    onAddDictatedText(spoken)
+                    speechStatus = "Added: \"$spoken\""
+                } else speechStatus = "No speech detected."
+            }
+            override fun onPartialResults(partialResults: Bundle?) {}
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+        })
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+        }
+        runCatching { sr.startListening(intent) }.onFailure { speechStatus = "Unable to start mic." }
+    }
+
+    val micPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) startDictation() else speechStatus = "Microphone permission required for Speech to Text."
+    }
+
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        TxtSectionCard("Title, Typography & Style Generator (Offline)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = topic,
+                    onValueChange = { topic = it },
+                    placeholder = { Text("Enter topic (e.g. Travel Reel)…", color = TextSecondary, fontSize = 11.sp) },
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = ElectricViolet, unfocusedBorderColor = SlateBorder, focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary),
+                    modifier = Modifier.weight(1f)
+                )
+                Button(
+                    onClick = { onGenerateTitles(topic) },
+                    colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
+                    shape = CircleShape
+                ) {
+                    Icon(Icons.Rounded.AutoAwesome, null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Generate", fontSize = 11.sp)
+                }
+            }
+            uiState.smartTextSuggestions.forEach { sug ->
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = SlateElevated,
+                    border = BorderStroke(1.dp, SlateBorder),
+                    modifier = Modifier.fillMaxWidth().clickable { onApplySuggestion(sug.title, sug.presetId) }
+                ) {
+                    Row(Modifier.padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(sug.title, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(sug.subtitle, color = SoftLavender, fontSize = 10.sp)
+                        }
+                        Text("Apply", color = ElectricViolet, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+
+        TxtSectionCard("Smart Font Recommendation & Color Match") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = onAnalyzeFrameColor,
+                    enabled = uiState.clips.isNotEmpty(),
+                    colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
+                    shape = CircleShape
+                ) {
+                    Icon(Icons.Rounded.Palette, null, modifier = Modifier.size(15.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Match Frame Colors", fontSize = 11.sp)
+                }
+                if (uiState.smartPaletteResult != null) {
+                    TxtPill("Apply Palette", true, onApplySmartPalette)
+                }
+            }
+            uiState.smartPaletteResult?.let { pal ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.size(20.dp).clip(CircleShape).background(Color(pal.primaryHex)))
+                    Box(Modifier.size(20.dp).clip(CircleShape).background(Color(pal.secondaryHex)))
+                    Box(Modifier.size(20.dp).clip(CircleShape).background(Color(pal.bgHex)))
+                    Text("${pal.recommendedMood} · Font: ${pal.recommendedFontId}", color = TextSecondary, fontSize = 10.sp)
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
+                TxtPill("Keyword Highlight", false, onHighlightKeywords)
+                TxtPill("Text Behind Person", active?.proText?.effects?.behindSubjectEnabled == true, {
+                    onToggleBehindSubject(!(active?.proText?.effects?.behindSubjectEnabled ?: false))
+                })
+                TxtPill("Track Text", false, onRunMotionTrack)
+            }
+        }
+
+        TxtSectionCard("Script to Timed Titles") {
+            OutlinedTextField(
+                value = scriptInput,
+                onValueChange = { scriptInput = it },
+                label = { Text("One title per line", color = TextSecondary, fontSize = 11.sp) },
+                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = ElectricViolet, unfocusedBorderColor = SlateBorder, focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary),
+                modifier = Modifier.fillMaxWidth().height(92.dp)
+            )
+            Button(
+                onClick = { onApplyScript(scriptInput) },
+                colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
+                shape = CircleShape
+            ) { Text("Build Timed Title Cards", fontSize = 11.sp) }
+        }
+
+        TxtSectionCard("Offline Speech-to-Text & Translation") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Button(
+                    onClick = {
+                        if (isListening) {
+                            runCatching { recognizer?.stopListening() }
+                            isListening = false
+                        } else {
+                            val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+                            if (granted) startDictation() else micPermLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = if (isListening) StatusRose else MidnightPurple),
+                    shape = CircleShape
+                ) {
+                    Icon(if (isListening) Icons.Rounded.Stop else Icons.Rounded.Mic, null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(if (isListening) "Stop Mic" else "Dictate Caption", fontSize = 11.sp)
+                }
+                speechStatus?.let { Text(it, color = SoftLavender, fontSize = 10.sp, modifier = Modifier.weight(1f)) }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
+                SmartTextLang.entries.forEach { lang ->
+                    TxtPill(lang.label, targetLang == lang, { targetLang = lang })
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { onTranslate(targetLang, false) }, colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple), shape = CircleShape) {
+                    Icon(Icons.Rounded.Translate, null, modifier = Modifier.size(15.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Replace Text", fontSize = 11.sp)
+                }
+                TxtPill("Add Translated Copy", false, { onTranslate(targetLang, true) })
+            }
+        }
+    }
+}
+
+// ---- Tab 10: Text Animation Controls & Interactive Bezier Graph Editor ----
+@Composable
+fun TextAnimControlsTab(
+    uiState: EditorUiState,
+    active: TextOverlayItem?,
+    onUpdateProfile: (ProTextProfile, Boolean) -> Unit,
+    onSaveAnimPreset: (String) -> Unit,
+    onApplyAnimPreset: (TextAnimationConfig) -> Unit,
+    onDeleteAnimPreset: (String) -> Unit
+) {
+    if (active == null) {
+        EmptyTextPrompt {}
+        return
+    }
+    val p = active.proText
+    val anim = p.anim
+    var animPresetName by remember { mutableStateOf("") }
+
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        TxtSectionCard("Duration, Delay & Speed") {
+            TxtSliderRow("Duration", anim.durationMs.toFloat(), 150f..3000f, "${anim.durationMs} ms", {
+                onUpdateProfile(p.copy(anim = anim.copy(durationMs = it.toLong())), false)
+            })
+            TxtSliderRow("Start Delay", anim.startDelayMs.toFloat(), 0f..2500f, "${anim.startDelayMs} ms", {
+                onUpdateProfile(p.copy(anim = anim.copy(startDelayMs = it.toLong())), false)
+            })
+            TxtSliderRow("Speed Multiplier", anim.speed, 0.25f..3.0f, String.format("%.2fx", anim.speed), {
+                onUpdateProfile(p.copy(anim = anim.copy(speed = it)), false)
+            })
+        }
+
+        TxtSectionCard("Easing, Velocity Curve & Bezier Graph Editor") {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
+                TextEaseType.entries.forEach { e ->
+                    TxtPill(e.label, anim.easing == e, { onUpdateProfile(p.copy(anim = anim.copy(easing = e)), true) })
+                }
+            }
+            // Interactive Draggable Bezier Curve Canvas
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = SlateElevated,
+                border = BorderStroke(1.dp, SlateBorder),
+                modifier = Modifier.fillMaxWidth().height(150.dp)
+            ) {
+                Canvas(
+                    modifier = Modifier.fillMaxSize().padding(16.dp).pointerInput(anim.bezierX1, anim.bezierY1, anim.bezierX2, anim.bezierY2) {
+                        detectDragGestures { change, _ ->
+                            val nx = (change.position.x / size.width.coerceAtLeast(1)).coerceIn(0.05f, 0.95f)
+                            val ny = (1f - change.position.y / size.height.coerceAtLeast(1)).coerceIn(0f, 1f)
+                            val d1 = kotlin.math.hypot(nx - anim.bezierX1, ny - anim.bezierY1)
+                            val d2 = kotlin.math.hypot(nx - anim.bezierX2, ny - anim.bezierY2)
+                            val nextAnim = if (d1 <= d2) {
+                                anim.copy(easing = TextEaseType.BEZIER, bezierX1 = nx, bezierY1 = ny)
+                            } else {
+                                anim.copy(easing = TextEaseType.BEZIER, bezierX2 = nx, bezierY2 = ny)
+                            }
+                            onUpdateProfile(p.copy(anim = nextAnim), false)
+                        }
+                    }
+                ) {
+                    val w = size.width
+                    val h = size.height
+                    // Grid
+                    for (i in 1..3) {
+                        val f = i / 4f
+                        drawLine(Color.White.copy(alpha = 0.08f), Offset(0f, h * f), Offset(w, h * f), 1f)
+                        drawLine(Color.White.copy(alpha = 0.08f), Offset(w * f, 0f), Offset(w * f, h), 1f)
+                    }
+                    val p0 = Offset(0f, h)
+                    val p1 = Offset(anim.bezierX1 * w, (1f - anim.bezierY1) * h)
+                    val p2 = Offset(anim.bezierX2 * w, (1f - anim.bezierY2) * h)
+                    val p3 = Offset(w, 0f)
+                    // Tangent handles
+                    drawLine(BeatMarkerGold.copy(alpha = 0.6f), p0, p1, 2f)
+                    drawLine(StatusEmerald.copy(alpha = 0.6f), p3, p2, 2f)
+                    // Velocity curve
+                    val path = Path().apply {
+                        moveTo(p0.x, p0.y)
+                        cubicTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y)
+                    }
+                    drawPath(path, color = ElectricViolet, style = Stroke(width = 4.5f))
+                    drawCircle(BeatMarkerGold, radius = 9f, center = p1)
+                    drawCircle(StatusEmerald, radius = 9f, center = p2)
+                }
+            }
+            Text(
+                String.format("Cubic-Bezier(%.2f, %.2f, %.2f, %.2f) — drag handles", anim.bezierX1, anim.bezierY1, anim.bezierX2, anim.bezierY2),
+                color = SoftLavender, fontSize = 10.sp, fontFamily = JetBrainsMonoFamily
+            )
+            if (anim.easing == TextEaseType.OVERSHOOT) {
+                TxtSliderRow("Overshoot Tension", anim.overshoot, 0.3f..3.2f, String.format("%.2f", anim.overshoot), {
+                    onUpdateProfile(p.copy(anim = anim.copy(overshoot = it)), false)
+                })
+            }
+            if (anim.easing == TextEaseType.SPRING) {
+                TxtSliderRow("Spring Stiffness", anim.springStiffness, 80f..400f, "${anim.springStiffness.toInt()}", {
+                    onUpdateProfile(p.copy(anim = anim.copy(springStiffness = it)), false)
+                })
+                TxtSliderRow("Spring Damping", anim.springDamping, 4f..26f, "${anim.springDamping.toInt()}", {
+                    onUpdateProfile(p.copy(anim = anim.copy(springDamping = it)), false)
+                })
+            }
+        }
+
+        TxtSectionCard("Unit Granularity (Character / Word / Line / Random)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
+                TextAnimUnit.entries.forEach { u ->
+                    TxtPill(u.label, anim.unit == u, { onUpdateProfile(p.copy(anim = anim.copy(unit = u)), true) })
+                }
+            }
+            if (anim.unit == TextAnimUnit.RANDOM) {
+                TxtSliderRow("Random Seed", anim.randomSeed.toFloat(), 1f..99f, "#${anim.randomSeed}", {
+                    onUpdateProfile(p.copy(anim = anim.copy(randomSeed = it.toInt())), false)
+                })
+            }
+        }
+
+        TxtSectionCard("Saved Animation Presets") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = animPresetName,
+                    onValueChange = { animPresetName = it },
+                    placeholder = { Text("Motion preset name…", color = TextSecondary, fontSize = 11.sp) },
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = ElectricViolet, unfocusedBorderColor = SlateBorder, focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary),
+                    modifier = Modifier.weight(1f)
+                )
+                Button(
+                    onClick = {
+                        onSaveAnimPreset(animPresetName.ifBlank { "Custom Motion" })
+                        animPresetName = ""
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
+                    shape = CircleShape
+                ) {
+                    Icon(Icons.Rounded.BookmarkAdd, null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Save", fontSize = 11.sp)
+                }
+            }
+            uiState.savedTextAnimPresets.forEach { ap ->
+                Row(Modifier.fillMaxWidth().clickable {
+                    // Decode handled in VM via preset ID or pass config directly
+                    runCatching {
+                        kotlinx.serialization.json.Json { ignoreUnknownKeys = true }.decodeFromString<TextAnimationConfig>(ap.payloadJson)
+                    }.getOrNull()?.let { onApplyAnimPreset(it) }
+                }.padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(ap.name, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                    IconButton(onClick = { onDeleteAnimPreset(ap.id) }) {
+                        Icon(Icons.Rounded.DeleteOutline, "Delete animation preset", tint = StatusRose, modifier = Modifier.size(16.dp))
+                    }
+                }
+            }
+        }
+    }
+}

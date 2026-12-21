@@ -2,6 +2,7 @@ plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.kotlin.serialization)
+  alias(libs.plugins.ksp)
 }
 
 android {
@@ -86,6 +87,21 @@ dependencies {
   implementation(libs.androidx.media3.transformer)
   implementation(libs.androidx.media3.effect)
   implementation(libs.androidx.media3.common)
+
+  // Local Room persistence
+  implementation(libs.androidx.room.runtime)
+  implementation(libs.androidx.room.ktx)
+  ksp(libs.androidx.room.compiler)
+
+  // CameraX (In-App Camera Recorder + Teleprompter)
+  implementation(libs.androidx.camera.core)
+  implementation(libs.androidx.camera.camera2)
+  implementation(libs.androidx.camera.lifecycle)
+  implementation(libs.androidx.camera.video)
+  implementation(libs.androidx.camera.view)
+
+  // On-Device ML Kit Selfie Segmentation (AI Background Cutout)
+  implementation(libs.mlkit.segmentation.selfie)
 
   testImplementation(libs.junit)
   testImplementation(libs.kotlinx.coroutines.test)

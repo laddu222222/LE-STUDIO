@@ -1,0 +1,612 @@
+package com.lestudio.editor.ui.editor.components.layers
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Redo
+import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SelectAll
+import androidx.compose.material.icons.rounded.Sync
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import com.lestudio.editor.model.EditorUiState
+import com.lestudio.editor.model.LayerColorLabel
+import com.lestudio.editor.model.LayerFilterCategory
+import com.lestudio.editor.model.LayerLinkProperty
+import com.lestudio.editor.model.LayerNode
+import com.lestudio.editor.model.LayerPresetItem
+import com.lestudio.editor.model.LayerStudioTab
+import com.lestudio.editor.model.LayerType
+import com.lestudio.editor.model.MAIN_COMP_ID
+import com.lestudio.editor.ui.theme.ElectricViolet
+import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
+import com.lestudio.editor.ui.theme.SlateBorder
+import com.lestudio.editor.ui.theme.SlateCard
+import com.lestudio.editor.ui.theme.SlateElevated
+import com.lestudio.editor.ui.theme.SlateSurface
+import com.lestudio.editor.ui.theme.SoftLavender
+import com.lestudio.editor.ui.theme.StatusEmerald
+import com.lestudio.editor.ui.theme.TextPrimary
+import com.lestudio.editor.ui.theme.TextSecondary
+
+data class LayersCallbacks(
+    val onSelectTab: (LayerStudioTab) -> Unit,
+    val onAddLayer: (LayerType) -> Unit,
+    val onSyncMediaLayers: () -> Unit,
+    val onSelectLayer: (String) -> Unit,
+    val onToggleMultiSelect: (String) -> Unit,
+    val onClearMultiSelect: () -> Unit,
+    val onToggleVisibility: (String) -> Unit,
+    val onToggleLock: (String) -> Unit,
+    val onToggleCollapseGroup: (String) -> Unit,
+    val onMoveLayerOrder: (String, Int) -> Unit,
+    val onDuplicateLayer: (String) -> Unit,
+    val onDeleteLayer: (String) -> Unit,
+    val onSplitLayer: (String) -> Unit,
+    val onRenameLayer: (String, String) -> Unit,
+    val onSetColorLabel: (String, LayerColorLabel) -> Unit,
+    val onSetParent: (String, String?) -> Unit,
+    val onGroupSelected: () -> Unit,
+    val onUngroupLayer: (String) -> Unit,
+    val onPrecomposeSelected: () -> Unit,
+    val onOpenComp: (String) -> Unit,
+    val onCopyProps: (String) -> Unit,
+    val onPasteProps: (String) -> Unit,
+    val onBatchToggleVisibility: () -> Unit,
+    val onBatchToggleLock: () -> Unit,
+    val onBatchDelete: () -> Unit,
+    val onBatchSetColor: (LayerColorLabel) -> Unit,
+    val onUpdateLayer: (LayerNode) -> Unit,
+    val onAddPropertyLink: (String, LayerLinkProperty, String, LayerLinkProperty, Float, Float) -> Unit,
+    val onRemovePropertyLink: (String, String) -> Unit,
+    val onAddOrUpdateKeyframe: (String) -> Unit,
+    val onRemoveKeyframeAtPlayhead: (String) -> Unit,
+    val onJumpKeyframe: (String, Boolean) -> Unit,
+    val onShiftLayerTime: (String, Long, Boolean) -> Unit,
+    val onResizeLayer: (String, Long, Long) -> Unit,
+    val onToggleSnap: () -> Unit,
+    val onSearchChange: (String) -> Unit,
+    val onFilterChange: (LayerFilterCategory) -> Unit,
+    val onSavePreset: (String, String) -> Unit,
+    val onApplyPreset: (LayerPresetItem) -> Unit,
+    val onDeletePreset: (String) -> Unit,
+    val onSeekTimeline: (Long) -> Unit,
+    val onUndo: () -> Unit,
+    val onRedo: () -> Unit,
+    val onDismiss: () -> Unit
+)
+
+@Composable
+fun LayersWorkstation(
+    uiState: EditorUiState,
+    callbacks: LayersCallbacks,
+    modifier: Modifier = Modifier
+) {
+    var showAddDialog by remember { mutableStateOf(false) }
+    var renameTarget by remember { mutableStateOf<LayerNode?>(null) }
+    var showSearch by remember { mutableStateOf(false) }
+
+    Surface(
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+        color = SlateSurface,
+        border = BorderStroke(1.dp, SlateBorder),
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("layers_workstation")
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .navigationBarsPadding()
+        ) {
+            // Single-line header with scrollable left controls and pinned Done button
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+                    .padding(start = 6.dp, end = 8.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .horizontalScroll(rememberScrollState())
+                ) {
+                    IconButton(
+                        onClick = callbacks.onUndo,
+                        enabled = uiState.canUndo,
+                        modifier = Modifier.testTag("layers_undo_btn")
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Rounded.Undo,
+                            contentDescription = "Undo",
+                            tint = if (uiState.canUndo) TextPrimary else TextSecondary.copy(alpha = 0.4f),
+                            modifier = Modifier.size(19.dp)
+                        )
+                    }
+                    IconButton(
+                        onClick = callbacks.onRedo,
+                        enabled = uiState.canRedo,
+                        modifier = Modifier.testTag("layers_redo_btn")
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Rounded.Redo,
+                            contentDescription = "Redo",
+                            tint = if (uiState.canRedo) TextPrimary else TextSecondary.copy(alpha = 0.4f),
+                            modifier = Modifier.size(19.dp)
+                        )
+                    }
+
+                    // Breadcrumb navigation for Nested Comps
+                    if (uiState.activeCompId != MAIN_COMP_ID) {
+                        Surface(
+                            color = SlateElevated,
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, SlateBorder),
+                            onClick = { callbacks.onOpenComp(MAIN_COMP_ID) },
+                            modifier = Modifier.testTag("layers_comp_back_main")
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                            ) {
+                                Text("Main", color = SoftLavender, fontSize = 11.sp, maxLines = 1)
+                                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(14.dp))
+                                Text(uiState.activeCompName, color = TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            }
+                        }
+                    } else {
+                        Icon(Icons.Rounded.Layers, contentDescription = null, tint = SoftLavender, modifier = Modifier.size(17.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = "Layers (${uiState.activeCompLayers.size})",
+                            color = TextPrimary,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+
+                    Spacer(Modifier.width(4.dp))
+
+                    IconButton(
+                        onClick = { showSearch = !showSearch },
+                        modifier = Modifier.testTag("layers_search_toggle")
+                    ) {
+                        Icon(
+                            Icons.Rounded.Search,
+                            contentDescription = "Search layers",
+                            tint = if (showSearch || uiState.layerSearchQuery.isNotBlank()) ElectricViolet else TextSecondary,
+                            modifier = Modifier.size(19.dp)
+                        )
+                    }
+                    IconButton(
+                        onClick = callbacks.onSyncMediaLayers,
+                        modifier = Modifier.testTag("layers_sync_media_btn")
+                    ) {
+                        Icon(
+                            Icons.Rounded.Sync,
+                            contentDescription = "Sync scene clips to layers",
+                            tint = TextSecondary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    if (uiState.multiSelectedLayerIds.isNotEmpty()) {
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = ElectricViolet.copy(alpha = 0.22f),
+                            onClick = callbacks.onClearMultiSelect,
+                            modifier = Modifier.testTag("layers_clear_multiselect")
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                            ) {
+                                Icon(Icons.Rounded.SelectAll, contentDescription = null, tint = SoftLavender, modifier = Modifier.size(14.dp))
+                                Spacer(Modifier.width(3.dp))
+                                Text("${uiState.multiSelectedLayerIds.size}", color = SoftLavender, fontSize = 11.sp, fontFamily = JetBrainsMonoFamily)
+                            }
+                        }
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = ElectricViolet,
+                        onClick = { showAddDialog = true },
+                        modifier = Modifier.testTag("layers_add_btn")
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
+                        ) {
+                            Icon(Icons.Rounded.Add, contentDescription = "Add layer", tint = Color.White, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(2.dp))
+                            Text("Add", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                        }
+                    }
+                }
+
+                Spacer(Modifier.width(4.dp))
+
+                TextButton(
+                    onClick = callbacks.onDismiss,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                    colors = ButtonDefaults.textButtonColors(contentColor = StatusEmerald),
+                    modifier = Modifier.testTag("layers_done_btn")
+                ) {
+                    Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(3.dp))
+                    Text(
+                        text = "Done",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            }
+
+            // 4-Tab Bar
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 4.dp)
+            ) {
+                LayerStudioTab.entries.forEach { tab ->
+                    val selected = uiState.layerStudioTab == tab
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (selected) ElectricViolet else SlateCard,
+                        border = BorderStroke(1.dp, if (selected) SoftLavender.copy(alpha = 0.7f) else SlateBorder),
+                        onClick = { callbacks.onSelectTab(tab) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(40.dp)
+                            .testTag("layers_tab_${tab.name.lowercase()}")
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = tab.label,
+                                color = if (selected) Color.White else TextSecondary,
+                                fontSize = 12.sp,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Collapsible Search + Filters Row (visible on Stack & Timeline tabs)
+            if ((showSearch || uiState.layerSearchQuery.isNotBlank()) &&
+                (uiState.layerStudioTab == LayerStudioTab.STACK || uiState.layerStudioTab == LayerStudioTab.TIMELINE)
+            ) {
+                OutlinedTextField(
+                    value = uiState.layerSearchQuery,
+                    onValueChange = callbacks.onSearchChange,
+                    placeholder = { Text("Search layers…", fontSize = 12.sp, color = TextSecondary) },
+                    singleLine = true,
+                    trailingIcon = {
+                        if (uiState.layerSearchQuery.isNotEmpty()) {
+                            IconButton(onClick = { callbacks.onSearchChange("") }) {
+                                Icon(Icons.Rounded.Close, contentDescription = "Clear search", tint = TextSecondary, modifier = Modifier.size(16.dp))
+                            }
+                        }
+                    },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = ElectricViolet,
+                        unfocusedBorderColor = SlateBorder,
+                        focusedTextColor = TextPrimary,
+                        unfocusedTextColor = TextPrimary,
+                        focusedContainerColor = SlateCard,
+                        unfocusedContainerColor = SlateCard
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                        .testTag("layers_search_input")
+                )
+            }
+
+            if (uiState.layerStudioTab == LayerStudioTab.STACK || uiState.layerStudioTab == LayerStudioTab.TIMELINE) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                ) {
+                    LayerFilterCategory.entries.forEach { cat ->
+                        val active = uiState.layerFilterCategory == cat
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = if (active) ElectricViolet.copy(alpha = 0.28f) else SlateCard,
+                            border = BorderStroke(1.dp, if (active) SoftLavender else SlateBorder),
+                            onClick = { callbacks.onFilterChange(cat) },
+                            modifier = Modifier.testTag("layers_filter_${cat.name.lowercase()}")
+                        ) {
+                            Text(
+                                text = cat.label,
+                                color = if (active) SoftLavender else TextSecondary,
+                                fontSize = 11.sp,
+                                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+                                maxLines = 1,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Tab Body
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+            ) {
+                when (uiState.layerStudioTab) {
+                    LayerStudioTab.STACK -> LayersStackTab(
+                        uiState = uiState,
+                        callbacks = callbacks,
+                        onRequestAddLayer = { showAddDialog = true },
+                        onRequestRename = { renameTarget = it }
+                    )
+                    LayerStudioTab.PROPERTIES -> LayersPropertiesTab(
+                        uiState = uiState,
+                        callbacks = callbacks
+                    )
+                    LayerStudioTab.TIMELINE -> LayersTimelineTab(
+                        uiState = uiState,
+                        callbacks = callbacks
+                    )
+                    LayerStudioTab.PRESETS -> LayersPresetsTab(
+                        uiState = uiState,
+                        callbacks = callbacks
+                    )
+                }
+            }
+        }
+    }
+
+    if (showAddDialog) {
+        AddLayerPickerDialog(
+            onSelect = { type ->
+                showAddDialog = false
+                callbacks.onAddLayer(type)
+            },
+            onDismiss = { showAddDialog = false }
+        )
+    }
+
+    renameTarget?.let { target ->
+        var text by remember(target.id) { mutableStateOf(target.name) }
+        AlertDialog(
+            onDismissRequest = { renameTarget = null },
+            containerColor = SlateElevated,
+            title = { Text("Rename Layer", color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
+            text = {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = ElectricViolet,
+                        unfocusedBorderColor = SlateBorder,
+                        focusedTextColor = TextPrimary,
+                        unfocusedTextColor = TextPrimary
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("layer_rename_input")
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        callbacks.onRenameLayer(target.id, text.trim().ifBlank { target.name })
+                        renameTarget = null
+                    },
+                    modifier = Modifier.testTag("layer_rename_confirm")
+                ) { Text("Save", color = StatusEmerald) }
+            },
+            dismissButton = {
+                TextButton(onClick = { renameTarget = null }) { Text("Cancel", color = TextSecondary) }
+            }
+        )
+    }
+}
+
+@Composable
+private fun AddLayerPickerDialog(
+    onSelect: (LayerType) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var category by remember { mutableStateOf(LayerFilterCategory.ALL) }
+    val filtered = remember(category) {
+        when (category) {
+            LayerFilterCategory.ALL, LayerFilterCategory.SELECTED -> LayerType.entries
+            else -> LayerType.entries.filter { it.category == category }
+        }
+    }
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = SlateSurface,
+            border = BorderStroke(1.dp, SlateBorder),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(480.dp)
+                .testTag("add_layer_dialog")
+        ) {
+            Column(modifier = Modifier.padding(14.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "Add Layer (${LayerType.entries.size} types)",
+                        color = TextPrimary,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(onClick = onDismiss) {
+                        Icon(Icons.Rounded.Close, contentDescription = "Close", tint = TextSecondary)
+                    }
+                }
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(vertical = 6.dp)
+                ) {
+                    listOf(
+                        LayerFilterCategory.ALL,
+                        LayerFilterCategory.MEDIA,
+                        LayerFilterCategory.TEXT,
+                        LayerFilterCategory.FX_ADJ,
+                        LayerFilterCategory.THREE_D,
+                        LayerFilterCategory.CONTROL,
+                        LayerFilterCategory.COMPS
+                    ).forEach { cat ->
+                        val active = category == cat
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = if (active) ElectricViolet else SlateCard,
+                            onClick = { category = cat }
+                        ) {
+                            Text(
+                                text = cat.label,
+                                color = if (active) Color.White else TextSecondary,
+                                fontSize = 11.sp,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+                }
+
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(top = 6.dp)
+                ) {
+                    items(filtered, key = { it.name }) { type ->
+                        val accent = Color(type.defaultAccentHex)
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = SlateCard,
+                            border = BorderStroke(1.dp, accent.copy(alpha = 0.45f)),
+                            onClick = { onSelect(type) },
+                            modifier = Modifier.testTag("add_layer_type_${type.name.lowercase()}")
+                        ) {
+                            Column(modifier = Modifier.padding(10.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(6.dp))
+                                            .background(accent.copy(alpha = 0.2f))
+                                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                                    ) {
+                                        Text(
+                                            text = type.badge,
+                                            color = accent,
+                                            fontSize = 10.sp,
+                                            fontFamily = JetBrainsMonoFamily,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                    Spacer(Modifier.width(6.dp))
+                                    Box(
+                                        modifier = Modifier
+                                            .size(8.dp)
+                                            .clip(CircleShape)
+                                            .background(accent)
+                                    )
+                                }
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    text = type.displayName,
+                                    color = TextPrimary,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = type.description,
+                                    color = TextSecondary,
+                                    fontSize = 10.sp,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    lineHeight = 12.sp
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

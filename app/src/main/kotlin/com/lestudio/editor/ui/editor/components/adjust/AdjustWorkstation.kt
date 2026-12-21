@@ -1,0 +1,461 @@
+package com.lestudio.editor.ui.editor.components.adjust
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Redo
+import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material.icons.rounded.Analytics
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Compare
+import androidx.compose.material.icons.rounded.DoneAll
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.lestudio.editor.model.AdjustSettings
+import com.lestudio.editor.model.AdjustWorkstationTab
+import com.lestudio.editor.model.ColorGradeProfile
+import com.lestudio.editor.model.ColorScopeMode
+import com.lestudio.editor.model.EditorUiState
+import com.lestudio.editor.model.HslAdjust
+import com.lestudio.editor.model.HslColorChannel
+import com.lestudio.editor.model.LutLibraryItem
+import com.lestudio.editor.model.VideoClipItem
+import com.lestudio.editor.ui.theme.ElectricViolet
+import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
+import com.lestudio.editor.ui.theme.MidnightPurple
+import com.lestudio.editor.ui.theme.SlateBorder
+import com.lestudio.editor.ui.theme.SlateCard
+import com.lestudio.editor.ui.theme.SlateElevated
+import com.lestudio.editor.ui.theme.SlateSurface
+import com.lestudio.editor.ui.theme.SoftLavender
+import com.lestudio.editor.ui.theme.StatusEmerald
+import com.lestudio.editor.ui.theme.TextPrimary
+import com.lestudio.editor.ui.theme.TextSecondary
+import kotlin.math.roundToInt
+
+@Composable
+fun ColorGradingWorkstation(
+    uiState: EditorUiState,
+    onSelectTab: (AdjustWorkstationTab) -> Unit,
+    onUpdateAdjust: (AdjustSettings) -> Unit,
+    onUpdateProfile: (ColorGradeProfile) -> Unit,
+    onUpdateHsl: (HslColorChannel, HslAdjust) -> Unit,
+    onResetHslAll: () -> Unit,
+    onAutoAdjust: () -> Unit,
+    onSampleEyedropperWb: () -> Unit,
+    onToggleScopes: () -> Unit,
+    onSelectScopeMode: (ColorScopeMode) -> Unit,
+    onToggleHighlightClip: () -> Unit,
+    onToggleShadowClip: () -> Unit,
+    onToggleSkinIndicator: () -> Unit,
+    onToggleBeforeAfter: () -> Unit,
+    onHoldBeforeOriginal: (Boolean) -> Unit,
+    onImportCubeLut: () -> Unit,
+    onBakeCustomLut: (String) -> Unit,
+    onExportLut: (LutLibraryItem) -> Unit,
+    onDeleteCustomLut: (LutLibraryItem) -> Unit,
+    onAddOrUpdateColorKeyframe: () -> Unit,
+    onRemoveColorKeyframeAtPlayhead: () -> Unit,
+    onSeekTimeline: (Long) -> Unit,
+    onMatchColorWithClip: (String) -> Unit,
+    onCopyGrade: () -> Unit,
+    onPasteGrade: () -> Unit,
+    onSaveCustomPreset: (String) -> Unit,
+    onApplySavedPreset: (String) -> Unit,
+    onDeleteSavedPreset: (String) -> Unit,
+    onApplyToAllClips: () -> Unit,
+    onResetAllGrading: () -> Unit,
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val clip = uiState.selectedClip
+
+    Surface(
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+        color = SlateSurface,
+        border = BorderStroke(1.dp, SlateBorder),
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("color_grading_workstation")
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .navigationBarsPadding()
+        ) {
+            // Top Workstation Bar: Scrollable Controls + Pinned Single-Line Done
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(SlateElevated)
+                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .horizontalScroll(rememberScrollState()),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(
+                        onClick = onUndo,
+                        enabled = uiState.canUndo,
+                        modifier = Modifier.testTag("adjust_undo_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.Undo,
+                            contentDescription = "Undo grade",
+                            tint = if (uiState.canUndo) TextPrimary else TextSecondary.copy(alpha = 0.35f),
+                            modifier = Modifier.size(19.dp)
+                        )
+                    }
+                    IconButton(
+                        onClick = onRedo,
+                        enabled = uiState.canRedo,
+                        modifier = Modifier.testTag("adjust_redo_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.Redo,
+                            contentDescription = "Redo grade",
+                            tint = if (uiState.canRedo) TextPrimary else TextSecondary.copy(alpha = 0.35f),
+                            modifier = Modifier.size(19.dp)
+                        )
+                    }
+                    Text(
+                        text = uiState.adjustTab.fullTitle,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = TextPrimary,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(horizontal = 4.dp)
+                    )
+                    IconButton(
+                        onClick = onToggleScopes,
+                        modifier = Modifier.testTag("workstation_toggle_scopes")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Analytics,
+                            contentDescription = "Toggle floating scopes",
+                            tint = if (uiState.colorAnalysis.scopesVisible) ElectricViolet else TextSecondary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    IconButton(
+                        onClick = onToggleBeforeAfter,
+                        modifier = Modifier
+                            .pointerInput(Unit) {
+                                detectTapGestures(
+                                    onPress = {
+                                        onHoldBeforeOriginal(true)
+                                        tryAwaitRelease()
+                                        onHoldBeforeOriginal(false)
+                                    },
+                                    onTap = { onToggleBeforeAfter() }
+                                )
+                            }
+                            .testTag("workstation_before_after")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Compare,
+                            contentDescription = "Before/After split or hold",
+                            tint = if (uiState.colorAnalysis.beforeAfterEnabled) ElectricViolet else TextSecondary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    IconButton(
+                        onClick = onApplyToAllClips,
+                        modifier = Modifier.testTag("workstation_apply_all")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.DoneAll,
+                            contentDescription = "Apply grade to all clips",
+                            tint = SoftLavender,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(4.dp))
+                TextButton(
+                    onClick = onDismiss,
+                    colors = ButtonDefaults.textButtonColors(contentColor = StatusEmerald),
+                    contentPadding = PaddingValues(horizontal = 10.dp),
+                    modifier = Modifier.testTag("workstation_done_button")
+                ) {
+                    Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(3.dp))
+                    Text(
+                        text = "Done",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            }
+
+            // 11 Category Tabs Strip
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(SlateSurface)
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                AdjustWorkstationTab.entries.forEach { tab ->
+                    val active = tab == uiState.adjustTab
+                    Surface(
+                        shape = CircleShape,
+                        color = if (active) MidnightPurple else SlateCard,
+                        border = BorderStroke(1.dp, if (active) ElectricViolet else SlateBorder),
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .clickable { onSelectTab(tab) }
+                            .testTag("adjust_tab_${tab.name.lowercase()}")
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = tab.shortTitle,
+                                color = if (active) Color.White else TextSecondary,
+                                fontSize = 11.sp,
+                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Scrollable Tab Content Area
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp)
+            ) {
+                if (clip == null) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text("Import or select a video clip to start color grading.", color = TextSecondary)
+                    }
+                } else {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(bottom = 18.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        when (uiState.adjustTab) {
+                            AdjustWorkstationTab.BASIC -> BasicColorCorrectionTab(
+                                clip = clip,
+                                onUpdateAdjust = onUpdateAdjust,
+                                onUpdateProfile = onUpdateProfile,
+                                onAutoAdjust = onAutoAdjust,
+                                onSampleEyedropperWb = onSampleEyedropperWb
+                            )
+                            AdjustWorkstationTab.WHEELS -> ColorWheelsTab(
+                                profile = clip.colorGrade,
+                                onUpdateProfile = onUpdateProfile
+                            )
+                            AdjustWorkstationTab.RGB_CURVES -> RgbCurvesTab(
+                                profile = clip.colorGrade,
+                                onUpdateProfile = onUpdateProfile
+                            )
+                            AdjustWorkstationTab.HSL_MIXER -> HslMixerTab(
+                                hsl = clip.hsl,
+                                onUpdateHsl = onUpdateHsl,
+                                onResetAll = onResetHslAll
+                            )
+                            AdjustWorkstationTab.HSL_CURVES -> HslCurvesTab(
+                                profile = clip.colorGrade,
+                                onUpdateProfile = onUpdateProfile
+                            )
+                            AdjustWorkstationTab.ADVANCED_TOOLS -> AdvancedColorToolsTab(
+                                profile = clip.colorGrade,
+                                onUpdateProfile = onUpdateProfile
+                            )
+                            AdjustWorkstationTab.LUT_STUDIO -> LutStudioTab(
+                                clip = clip,
+                                lutLibrary = uiState.lutLibrary,
+                                analysis = uiState.colorAnalysis,
+                                onUpdateProfile = onUpdateProfile,
+                                onImportCubeLut = onImportCubeLut,
+                                onBakeCustomLut = onBakeCustomLut,
+                                onExportLut = onExportLut,
+                                onDeleteCustomLut = onDeleteCustomLut,
+                                onToggleBeforeAfter = onToggleBeforeAfter,
+                                onHoldBeforeOriginal = onHoldBeforeOriginal
+                            )
+                            AdjustWorkstationTab.FILM_LOOKS -> CinematicFilmLooksTab(
+                                profile = clip.colorGrade,
+                                onUpdateProfile = onUpdateProfile
+                            )
+                            AdjustWorkstationTab.FINISHING -> CinematicFinishingTab(
+                                profile = clip.colorGrade,
+                                onUpdateProfile = onUpdateProfile
+                            )
+                            AdjustWorkstationTab.ANALYSIS -> ColorAnalysisTab(
+                                analysis = uiState.colorAnalysis,
+                                scopeData = uiState.scopeFrameData,
+                                onToggleScopes = onToggleScopes,
+                                onSelectScopeMode = onSelectScopeMode,
+                                onToggleHighlightClip = onToggleHighlightClip,
+                                onToggleShadowClip = onToggleShadowClip,
+                                onToggleSkinIndicator = onToggleSkinIndicator
+                            )
+                            AdjustWorkstationTab.CONTROLS -> AdvancedGradingControlsTab(
+                                uiState = uiState,
+                                clip = clip,
+                                onUpdateProfile = onUpdateProfile,
+                                onAddOrUpdateColorKeyframe = onAddOrUpdateColorKeyframe,
+                                onRemoveColorKeyframeAtPlayhead = onRemoveColorKeyframeAtPlayhead,
+                                onSeekTimeline = onSeekTimeline,
+                                onMatchColorWithClip = onMatchColorWithClip,
+                                onCopyGrade = onCopyGrade,
+                                onPasteGrade = onPasteGrade,
+                                onSaveCustomPreset = onSaveCustomPreset,
+                                onApplySavedPreset = onApplySavedPreset,
+                                onDeleteSavedPreset = onDeleteSavedPreset,
+                                onApplyToAllClips = onApplyToAllClips,
+                                onResetAllGrading = onResetAllGrading,
+                                onUndo = onUndo,
+                                onRedo = onRedo
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ProSliderRow(
+    label: String,
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    defaultValue: Float = 0f,
+    valueFormatter: (Float) -> String = { v ->
+        val norm = if (range.start < 0f && range.endInclusive <= 1f) (v * 100f).roundToInt() else (v * 100f).roundToInt()
+        if (norm > 0) "+$norm" else "$norm"
+    },
+    onChange: (Float) -> Unit
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextPrimary,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .pointerInput(defaultValue) {
+                        detectTapGestures(onDoubleTap = { onChange(defaultValue) })
+                    }
+                    .padding(vertical = 2.dp)
+            )
+            Text(
+                text = valueFormatter(value),
+                fontFamily = JetBrainsMonoFamily,
+                fontSize = 11.sp,
+                color = if (kotlin.math.abs(value - defaultValue) > 0.005f) SoftLavender else TextSecondary
+            )
+        }
+        Slider(
+            value = value.coerceIn(range.start, range.endInclusive),
+            onValueChange = onChange,
+            valueRange = range,
+            colors = SliderDefaults.colors(
+                thumbColor = ElectricViolet,
+                activeTrackColor = MidnightPurple,
+                inactiveTrackColor = SlateCard
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(34.dp)
+        )
+    }
+}
+
+@Composable
+fun ProChoiceChip(
+    label: String,
+    selected: Boolean,
+    accent: Color = ElectricViolet,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        shape = CircleShape,
+        color = if (selected) MidnightPurple else SlateCard,
+        border = BorderStroke(1.dp, if (selected) accent else SlateBorder),
+        modifier = modifier
+            .minimumInteractiveComponentSize()
+            .clip(CircleShape)
+            .clickable(onClick = onClick)
+    ) {
+        Box(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = label,
+                color = if (selected) Color.White else TextSecondary,
+                fontSize = 11.sp,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 1,
+                softWrap = false
+            )
+        }
+    }
+}

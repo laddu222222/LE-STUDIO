@@ -120,6 +120,87 @@ object TtsLanguageHelper {
         }
     }
 
+    data class TtsWordTiming(
+        val startChar: Int,
+        val endChar: Int,
+        val offsetMs: Long
+    )
+
+    /**
+     * Builds timed caption phrases using actual Android TTS onRangeStart timings when present,
+     * falling back cleanly to proportional chunking if the device TTS engine omits range events.
+     */
+    fun buildTimedCaptionChunks(
+        text: String,
+        startMs: Long,
+        totalDurationMs: Long,
+        wordTimings: List<TtsWordTiming>,
+        synthElapsedMs: Long,
+        speakerPrefix: String? = null
+    ): List<TextOverlayItem> {
+        val cleaned = text.trim()
+        if (cleaned.isEmpty() || totalDurationMs <= 0L) return emptyList()
+        if (wordTimings.size < 2 || synthElapsedMs <= 20L) {
+            return splitIntoCaptionChunks(cleaned, startMs, totalDurationMs, speakerPrefix)
+        }
+
+        val scale = totalDurationMs.toFloat() / synthElapsedMs.toFloat().coerceAtLeast(1f)
+        val sorted = wordTimings.sortedBy { it.startChar }
+        val result = mutableListOf<TextOverlayItem>()
+
+        var phraseStartChar = sorted.first().startChar.coerceIn(0, cleaned.length)
+        var phraseStartOffsetMs = (sorted.first().offsetMs * scale).toLong().coerceIn(0L, totalDurationMs)
+        var prevEndChar = sorted.first().endChar.coerceIn(phraseStartChar, cleaned.length)
+
+        for (i in 1 until sorted.size) {
+            val wt = sorted[i]
+            val candidateLen = (wt.endChar.coerceAtMost(cleaned.length) - phraseStartChar).coerceAtLeast(0)
+            val snippet = cleaned.substring(phraseStartChar, prevEndChar.coerceIn(phraseStartChar, cleaned.length))
+            val endsSentence = snippet.endsWith('.') || snippet.endsWith('!') || snippet.endsWith('?') || snippet.endsWith('।')
+            if (candidateLen > 34 || endsSentence) {
+                val endOffset = (wt.offsetMs * scale).toLong().coerceIn(phraseStartOffsetMs + 250L, totalDurationMs)
+                val chunkText = cleaned.substring(phraseStartChar, prevEndChar.coerceIn(phraseStartChar, cleaned.length)).trim()
+                if (chunkText.isNotEmpty()) {
+                    val label = if (!speakerPrefix.isNullOrBlank()) "$speakerPrefix: $chunkText" else chunkText
+                    result.add(
+                        TextOverlayItem(
+                            id = "cap_${UUID.randomUUID().toString().take(6)}",
+                            text = label,
+                            startMs = startMs + phraseStartOffsetMs,
+                            endMs = startMs + endOffset,
+                            style = TextStyleOption.DARK_BOX,
+                            verticalBias = 0.84f
+                        )
+                    )
+                }
+                phraseStartChar = wt.startChar.coerceIn(0, cleaned.length)
+                phraseStartOffsetMs = endOffset
+            }
+            prevEndChar = wt.endChar.coerceIn(phraseStartChar, cleaned.length)
+        }
+
+        if (phraseStartChar < cleaned.length) {
+            val tail = cleaned.substring(phraseStartChar).trim()
+            if (tail.isNotEmpty()) {
+                val label = if (!speakerPrefix.isNullOrBlank()) "$speakerPrefix: $tail" else tail
+                result.add(
+                    TextOverlayItem(
+                        id = "cap_${UUID.randomUUID().toString().take(6)}",
+                        text = label,
+                        startMs = startMs + phraseStartOffsetMs.coerceAtMost((totalDurationMs - 250L).coerceAtLeast(0L)),
+                        endMs = startMs + totalDurationMs,
+                        style = TextStyleOption.DARK_BOX,
+                        verticalBias = 0.84f
+                    )
+                )
+            }
+        }
+
+        return result.ifEmpty {
+            splitIntoCaptionChunks(cleaned, startMs, totalDurationMs, speakerPrefix)
+        }
+    }
+
     /**
      * Splits a script into clean readable caption segments distributed proportionally
      * across the synthesized audio clip's actual measured duration.

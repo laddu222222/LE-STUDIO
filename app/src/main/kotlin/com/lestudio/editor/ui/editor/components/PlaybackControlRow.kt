@@ -1,7 +1,7 @@
 package com.lestudio.editor.ui.editor.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -51,16 +51,17 @@ fun PlaybackControlRow(
     modifier: Modifier = Modifier
 ) {
     // True 3-zone CapCut row: Timecode left | Centered Play/Pause | Undo, Redo, Fullscreen right
-    Box(
+    Row(
         modifier = modifier
             .fillMaxWidth()
             .background(PureBlack)
             .padding(start = 12.dp, end = 2.dp)
-            .height(48.dp)
+            .height(48.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
         // Left: Crisp tabular mono timecode
         Row(
-            modifier = Modifier.align(Alignment.CenterStart),
+            modifier = Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
@@ -86,12 +87,10 @@ fun PlaybackControlRow(
             )
         }
 
-        // Exact horizontal center: Play / Pause
+        // Exact center: Play / Pause
         IconButton(
             onClick = onPlayPause,
-            modifier = Modifier
-                .align(Alignment.Center)
-                .testTag("play_pause_button")
+            modifier = Modifier.testTag("play_pause_button")
         ) {
             Icon(
                 imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
@@ -101,10 +100,11 @@ fun PlaybackControlRow(
             )
         }
 
-        // Right: Undo, Redo, Fullscreen (Loop lives cleanly in Export/Settings)
+        // Right: Undo, Redo, Fullscreen
         Row(
-            modifier = Modifier.align(Alignment.CenterEnd),
-            verticalAlignment = Alignment.CenterVertically
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.End
         ) {
             IconButton(
                 onClick = onUndo,

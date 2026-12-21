@@ -33,6 +33,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -93,7 +94,7 @@ fun StickersSheetBody(
             Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items.forEach { label ->
                     Surface(
-                        modifier = Modifier.clickable { onAddSticker(label, cat) },
+                        modifier = Modifier.minimumInteractiveComponentSize().clickable { onAddSticker(label, cat) },
                         shape = RoundedCornerShape(12.dp),
                         color = SlateCard,
                         border = BorderStroke(1.dp, SlateBorder)
@@ -172,7 +173,7 @@ fun OverlaySheetBody(
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                         Text(ov.displayName, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                         if (ov.isVideo) {
-                            Surface(modifier = Modifier.clickable { onPromoteToMain(ov.id) }, shape = CircleShape, color = SlateCard, border = BorderStroke(1.dp, SlateBorder)) {
+                            Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { onPromoteToMain(ov.id) }, shape = CircleShape, color = SlateCard, border = BorderStroke(1.dp, SlateBorder)) {
                                 Text("To Main", color = SoftLavender, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
                             }
                         }
@@ -192,7 +193,7 @@ fun OverlaySheetBody(
                     Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         BlendModeOption.entries.forEach { bm ->
                             val sel = bm == ov.blendMode
-                            Surface(modifier = Modifier.clickable { onUpdateOverlayFull(ov.id, ov.opacity, bm, ov.mask, ov.scale, ov.rotationDeg, ov.zIndex) }, shape = CircleShape, color = if (sel) MidnightPurple else SlateCard) {
+                            Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { onUpdateOverlayFull(ov.id, ov.opacity, bm, ov.mask, ov.scale, ov.rotationDeg, ov.zIndex) }, shape = CircleShape, color = if (sel) MidnightPurple else SlateCard) {
                                 Text(bm.label, color = Color.White, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
                             }
                         }
@@ -201,7 +202,7 @@ fun OverlaySheetBody(
                     Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         MaskShape.entries.forEach { ms ->
                             val sel = ms == ov.mask
-                            Surface(modifier = Modifier.clickable { onUpdateOverlayFull(ov.id, ov.opacity, ov.blendMode, ms, ov.scale, ov.rotationDeg, ov.zIndex) }, shape = CircleShape, color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)) {
+                            Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { onUpdateOverlayFull(ov.id, ov.opacity, ov.blendMode, ms, ov.scale, ov.rotationDeg, ov.zIndex) }, shape = CircleShape, color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)) {
                                 Text(ms.label, color = TextSecondary, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
                             }
                         }
@@ -225,10 +226,18 @@ fun DrawSheetBody(
     val swatches = listOf(Color(0xFFA855F7), Color(0xFFFFFFFF), Color(0xFF00F2FE), Color(0xFFEC4899), Color(0xFFFBBF24), Color(0xFF10B981), Color(0xFFEF4444))
     Text("Draw directly on the preview canvas above while this panel is open.", color = TextSecondary, fontSize = 12.sp)
     Spacer(modifier = Modifier.height(8.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         swatches.forEach { swatch ->
-            Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(swatch).clickable { onSetBrush(swatch, strokeWidth, isNeon) }) {
-                if (color == swatch) Surface(shape = CircleShape, color = Color.Transparent, border = BorderStroke(2.5.dp, Color.White), modifier = Modifier.matchParentSize()) {}
+            Box(
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .clip(CircleShape)
+                    .clickable { onSetBrush(swatch, strokeWidth, isNeon) },
+                contentAlignment = Alignment.Center
+            ) {
+                Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(swatch)) {
+                    if (color == swatch) Surface(shape = CircleShape, color = Color.Transparent, border = BorderStroke(2.5.dp, Color.White), modifier = Modifier.matchParentSize()) {}
+                }
             }
         }
     }
@@ -264,7 +273,7 @@ fun BackgroundSheetBody(
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
         CanvasBackgroundMode.entries.forEach { option ->
             val sel = option == m
-            Surface(modifier = Modifier.weight(1f).clickable { m = option; onUpdate(m, hex, blur) }, shape = CircleShape, color = if (sel) MidnightPurple else SlateCard, border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)) {
+            Surface(modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { m = option; onUpdate(m, hex, blur) }, shape = CircleShape, color = if (sel) MidnightPurple else SlateCard, border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 9.dp)) {
                     Text(option.label, color = if (sel) Color.White else TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 }
@@ -272,14 +281,22 @@ fun BackgroundSheetBody(
         }
     }
     if (m == CanvasBackgroundMode.COLOR || m == CanvasBackgroundMode.GRADIENT) {
-        Spacer(modifier = Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Spacer(modifier = Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             listOf(0xFF000000L, 0xFF1E1B4BL, 0xFF2E1065L, 0xFF0F172AL, 0xFF4C1D95L, 0xFF831843L, 0xFF064E3BL).forEach { c ->
                 val bgModifier = if (m == CanvasBackgroundMode.GRADIENT) {
                     Modifier.background(Brush.linearGradient(listOf(Color(c), Color(0xFF7C3AED))))
                 } else Modifier.background(Color(c))
-                Box(modifier = Modifier.size(34.dp).clip(CircleShape).then(bgModifier).clickable { hex = c; onUpdate(m, hex, blur) }) {
-                    if (hex == c) Surface(shape = CircleShape, color = Color.Transparent, border = BorderStroke(2.dp, Color.White), modifier = Modifier.matchParentSize()) {}
+                Box(
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .clip(CircleShape)
+                        .clickable { hex = c; onUpdate(m, hex, blur) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(modifier = Modifier.size(34.dp).clip(CircleShape).then(bgModifier)) {
+                        if (hex == c) Surface(shape = CircleShape, color = Color.Transparent, border = BorderStroke(2.dp, Color.White), modifier = Modifier.matchParentSize()) {}
+                    }
                 }
             }
         }
@@ -288,7 +305,7 @@ fun BackgroundSheetBody(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             (1..4).forEach { lvl ->
                 val sel = lvl == blur
-                Surface(modifier = Modifier.weight(1f).clickable { blur = lvl; onUpdate(m, hex, blur) }, shape = RoundedCornerShape(10.dp), color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)) {
+                Surface(modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { blur = lvl; onUpdate(m, hex, blur) }, shape = RoundedCornerShape(10.dp), color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)) {
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 10.dp)) {
                         Text("Blur $lvl", color = TextPrimary, fontSize = 12.sp)
                     }
@@ -316,7 +333,7 @@ fun ExportSettingsSheetBody(
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
         ExportResolution.entries.forEach { res ->
             val sel = res == resolution
-            Surface(modifier = Modifier.weight(1f).clickable { onSelectRes(res) }, shape = RoundedCornerShape(10.dp), color = if (sel) MidnightPurple else SlateCard, border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)) {
+            Surface(modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { onSelectRes(res) }, shape = RoundedCornerShape(10.dp), color = if (sel) MidnightPurple else SlateCard, border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 10.dp)) {
                     Text(res.label, color = if (sel) Color.White else TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
@@ -329,7 +346,7 @@ fun ExportSettingsSheetBody(
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
         ExportFrameRate.entries.forEach { fr ->
             val sel = fr == settings.frameRate
-            Surface(modifier = Modifier.weight(1f).clickable { onUpdateSettings(settings.copy(frameRate = fr)) }, shape = RoundedCornerShape(10.dp), color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)) {
+            Surface(modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { onUpdateSettings(settings.copy(frameRate = fr)) }, shape = RoundedCornerShape(10.dp), color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp)) {
                     Text("${fr.fps}", color = if (sel) Color.White else TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
@@ -342,7 +359,7 @@ fun ExportSettingsSheetBody(
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
         ExportCodeRate.entries.forEach { cr ->
             val sel = cr == settings.codeRate
-            Surface(modifier = Modifier.weight(1f).clickable { onUpdateSettings(settings.copy(codeRate = cr)) }, shape = CircleShape, color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)) {
+            Surface(modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { onUpdateSettings(settings.copy(codeRate = cr)) }, shape = CircleShape, color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp)) {
                     Text(cr.label, color = if (sel) Color.White else TextSecondary, fontSize = 11.sp)
                 }
@@ -357,7 +374,7 @@ fun ExportSettingsSheetBody(
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 ExportCodec.entries.forEach { c ->
                     val sel = c == settings.codec
-                    Surface(modifier = Modifier.weight(1f).clickable { onUpdateSettings(settings.copy(codec = c)) }, shape = CircleShape, color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)) {
+                    Surface(modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { onUpdateSettings(settings.copy(codec = c)) }, shape = CircleShape, color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)) {
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 7.dp)) { Text(c.label, color = Color.White, fontSize = 11.sp) }
                     }
                 }
@@ -369,7 +386,7 @@ fun ExportSettingsSheetBody(
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 ExportFormat.entries.forEach { f ->
                     val sel = f == settings.format
-                    Surface(modifier = Modifier.weight(1f).clickable { onUpdateSettings(settings.copy(format = f)) }, shape = CircleShape, color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)) {
+                    Surface(modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { onUpdateSettings(settings.copy(format = f)) }, shape = CircleShape, color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)) {
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 7.dp)) { Text(f.label, color = Color.White, fontSize = 11.sp) }
                     }
                 }

@@ -10,12 +10,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,6 +47,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -198,7 +204,7 @@ fun EditorToolSheetHost(
     onExportNow: () -> Unit
 ) {
     val sheet = uiState.activeSheet
-    if (sheet == EditorSheet.NONE || sheet == EditorSheet.VOICE_CHARACTER || sheet == EditorSheet.DRAW) return
+    if (sheet == EditorSheet.NONE || sheet == EditorSheet.VOICE_CHARACTER || sheet == EditorSheet.DRAW || sheet == EditorSheet.ADJUST || sheet == EditorSheet.AUDIO_STUDIO || sheet == EditorSheet.TEXT_STUDIO || sheet == EditorSheet.LAYERS_STUDIO) return
 
     val title = when (sheet) {
         EditorSheet.SPEED -> "Speed & Curve"
@@ -243,21 +249,46 @@ fun EditorToolSheetHost(
             Box(modifier = Modifier.padding(top = 10.dp, bottom = 4.dp).size(width = 36.dp, height = 4.dp).clip(CircleShape).background(SlateBorder))
         }
     ) {
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = 420.dp)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 24.dp)
+                .imePadding()
+                .windowInsetsPadding(WindowInsets.navigationBars),
+            contentAlignment = Alignment.TopCenter
         ) {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(title, style = MaterialTheme.typography.titleMedium, color = TextPrimary, fontWeight = FontWeight.Bold)
-                IconButton(onClick = onDismiss, modifier = Modifier.testTag("sheet_done_check")) {
-                    Icon(Icons.Rounded.Check, contentDescription = "Done", tint = ElectricViolet, modifier = Modifier.size(22.dp))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 600.dp)
+            ) {
+                // Non-scrolling fixed header so dragging down on handle/header cleanly dismisses sheet
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .padding(top = 2.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = TextPrimary,
+                        fontWeight = FontWeight.Bold
+                    )
+                    IconButton(onClick = onDismiss, modifier = Modifier.testTag("sheet_done_check")) {
+                        Icon(Icons.Rounded.Check, contentDescription = "Done", tint = ElectricViolet, modifier = Modifier.size(22.dp))
+                    }
                 }
-            }
-            Spacer(modifier = Modifier.height(8.dp))
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 420.dp)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp)
+                        .padding(bottom = 18.dp)
+                ) {
 
             val clip = uiState.selectedClip
             when (sheet) {
@@ -306,6 +337,8 @@ fun EditorToolSheetHost(
                 }
                 else -> Unit
             }
+                }
+            }
         }
     }
 }
@@ -322,7 +355,7 @@ private fun SpeedSheetBody(
     Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         presets.forEach { spd ->
             val sel = abs(currentSpeed - spd) < 0.04f && currentCurve == SpeedCurvePreset.NONE
-            Surface(modifier = Modifier.clickable { sliderSpeed = spd; onSelect(spd) }.testTag("speed_preset_$spd"), shape = CircleShape, color = if (sel) MidnightPurple else SlateCard, border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)) {
+            Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { sliderSpeed = spd; onSelect(spd) }.testTag("speed_preset_$spd"), shape = CircleShape, color = if (sel) MidnightPurple else SlateCard, border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)) {
                 Text("${spd}×", color = if (sel) Color.White else TextPrimary, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp))
             }
         }
@@ -338,7 +371,7 @@ private fun SpeedSheetBody(
     Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         SpeedCurvePreset.entries.forEach { curve ->
             val sel = curve == currentCurve
-            Surface(modifier = Modifier.clickable { onSelectCurve(curve) }, shape = RoundedCornerShape(12.dp), color = if (sel) DeepPlum else SlateCard, border = BorderStroke(if (sel) 1.5.dp else 1.dp, if (sel) MidnightPurple else SlateBorder)) {
+            Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { onSelectCurve(curve) }, shape = RoundedCornerShape(12.dp), color = if (sel) DeepPlum else SlateCard, border = BorderStroke(if (sel) 1.5.dp else 1.dp, if (sel) MidnightPurple else SlateBorder)) {
                 Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(curve.label, color = if (sel) Color.White else TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Text("${curve.avgSpeed}× avg", color = SoftLavender, fontSize = 10.sp)
@@ -461,7 +494,7 @@ private fun EffectsSheetBody(
             subTags.forEach { tag ->
                 val sel = tag == selectedSubTag
                 Surface(
-                    modifier = Modifier.clickable { selectedSubTag = tag },
+                    modifier = Modifier.minimumInteractiveComponentSize().clickable { selectedSubTag = tag },
                     shape = CircleShape,
                     color = if (sel) DeepPlum else SlateCard,
                     border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)
@@ -529,7 +562,7 @@ private fun EffectsSheetBody(
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
         LayerObjectTarget.entries.forEach { obj ->
             val sel = obj == target
-            Surface(modifier = Modifier.weight(1f).clickable { onSelectTarget(obj) }, shape = CircleShape, color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)) {
+            Surface(modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { onSelectTarget(obj) }, shape = CircleShape, color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 7.dp)) { Text(obj.label, color = if (sel) Color.White else TextSecondary, fontSize = 10.sp) }
             }
         }
@@ -561,7 +594,7 @@ private fun BeatSyncSheetBody(
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(1 to "Beat 1 (Normal)", 2 to "Beat 2 (Dense)").forEach { (d, lbl) ->
             val sel = density == d
-            Surface(modifier = Modifier.weight(1f).clickable { onSetDensity(d) }, shape = CircleShape, color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) BeatMarkerGold else SlateBorder)) {
+            Surface(modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { onSetDensity(d) }, shape = CircleShape, color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) BeatMarkerGold else SlateBorder)) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp)) { Text(lbl, color = if (sel) BeatMarkerGold else TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold) }
             }
         }
@@ -593,7 +626,7 @@ private fun RatioSheetBody(active: AspectRatioOption, onSelect: (AspectRatioOpti
     Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         AspectRatioOption.entries.forEach { ratio ->
             val selected = ratio == active
-            Surface(modifier = Modifier.clickable { onSelect(ratio) }.testTag("ratio_${ratio.name.lowercase()}"), shape = RoundedCornerShape(12.dp), color = if (selected) DeepPlum else SlateCard, border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) MidnightPurple else SlateBorder)) {
+            Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { onSelect(ratio) }.testTag("ratio_${ratio.name.lowercase()}"), shape = RoundedCornerShape(12.dp), color = if (selected) DeepPlum else SlateCard, border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) MidnightPurple else SlateBorder)) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 14.dp, horizontal = 14.dp)) {
                     Text(ratio.label, color = if (selected) Color.White else TextSecondary, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
                 }
