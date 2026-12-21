@@ -19,6 +19,7 @@ import androidx.media3.effect.Contrast
 import androidx.media3.effect.Presentation
 import androidx.media3.effect.RgbAdjustment
 import androidx.media3.effect.RgbFilter
+import androidx.media3.effect.ScaleAndRotateTransformation
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.EditedMediaItemSequence
@@ -29,17 +30,20 @@ import androidx.media3.transformer.ProgressHolder
 import androidx.media3.transformer.Transformer
 import com.lestudio.editor.model.AspectRatioOption
 import com.lestudio.editor.model.AudioTrackItem
+import com.lestudio.editor.model.ClipStylePreset
 import com.lestudio.editor.model.ExportResolution
+import com.lestudio.editor.model.ExportSettings
 import com.lestudio.editor.model.ExportUiState
 import com.lestudio.editor.model.VideoClipItem
+import com.lestudio.editor.model.VideoEffectPreset
 import com.lestudio.editor.model.VideoFilterPreset
 import java.io.File
 import java.io.FileInputStream
 
 /**
  * Real offline AndroidX Media3 Transformer export engine.
- * Combines trimmed/speed-adjusted video clips, color filters, target aspect ratio + 1080P/4K scaling,
- * and overlaid TTS / music / voiceover audio tracks into a real H.264/AAC MP4 file.
+ * Supports 480P–4K resolutions, HDR mode toggle, rotation/mirror/crop transforms,
+ * color filters + adjust grading, clip speed/trim/mute, and audio track mixing.
  */
 @OptIn(UnstableApi::class)
 class Media3ExportEngine(private val context: Context) {
@@ -52,6 +56,7 @@ class Media3ExportEngine(private val context: Context) {
         clips: List<VideoClipItem>,
         audioTracks: List<AudioTrackItem>,
         resolution: ExportResolution,
+        exportSettings: ExportSettings,
         aspectRatio: AspectRatioOption,
         totalDurationMs: Long,
         onState: (ExportUiState) -> Unit
@@ -65,7 +70,11 @@ class Media3ExportEngine(private val context: Context) {
         val outputFile = File(exportDir, "LSTUDIO_${System.currentTimeMillis()}.mp4")
         if (outputFile.exists()) outputFile.delete()
 
-        val (targetW, targetH) = computeOutputSize(resolution, aspectRatio, clips.first())
+        val effectiveRes = if (exportSettings.ultraHd && resolution != ExportResolution.RES_4K) {
+            ExportResolution.RES_4K
+        } else resolution
+
+        val (targetW, targetH) = computeOutputSize(effectiveRes, aspectRatio, clips.first())
 
         val editedVideoItems = clips.map { clip ->
             val clipping = MediaItem.ClippingConfiguration.Builder()
@@ -79,6 +88,20 @@ class Media3ExportEngine(private val context: Context) {
                 .build()
 
             val videoEffects = mutableListOf<Effect>()
+
+            // Transform: rotation, mirror, crop zoom & stabilize crop
+            val sx = (if (clip.mirrorHorizontal) -1f else 1f) * clip.cropZoom * clip.stabilizeLevel.cropFactor
+            val sy = (if (clip.mirrorVertical) -1f else 1f) * clip.cropZoom * clip.stabilizeLevel.cropFactor
+            if (clip.rotationDegrees != 0f || sx != 1f || sy != 1f) {
+                videoEffects.add(
+                    ScaleAndRotateTransformation.Builder()
+                        .setRotationDegrees(clip.rotationDegrees)
+                        .setScale(sx, sy)
+                        .build()
+                )
+            }
+
+            // Target ratio + resolution
             videoEffects.add(
                 Presentation.createForWidthAndHeight(
                     targetW,
@@ -86,15 +109,19 @@ class Media3ExportEngine(private val context: Context) {
                     Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP
                 )
             )
-            buildFilterEffects(clip.filter).forEach { videoEffects.add(it) }
+
+            // Filter + Adjust grading
+            buildFilterAndAdjustEffects(clip).forEach { videoEffects.add(it) }
 
             val audioProcessors = mutableListOf<AudioProcessor>()
-            if (kotlin.math.abs(clip.speed - 1.0f) > 0.02f) {
-                val sonic = SonicAudioProcessor().apply {
-                    setSpeed(clip.speed.coerceIn(0.25f, 4.0f))
-                    setPitch(1.0f)
-                }
-                audioProcessors.add(sonic)
+            val speed = clip.speed.coerceIn(0.25f, 4.0f)
+            if (kotlin.math.abs(speed - 1.0f) > 0.02f) {
+                audioProcessors.add(
+                    SonicAudioProcessor().apply {
+                        setSpeed(speed)
+                        setPitch(1.0f)
+                    }
+                )
             }
 
             EditedMediaItem.Builder(mediaItem)
@@ -106,18 +133,22 @@ class Media3ExportEngine(private val context: Context) {
         val videoSequence = EditedMediaItemSequence.withAudioAndVideoFrom(editedVideoItems)
         val sequences = mutableListOf(videoSequence)
 
-        // Include first audible audio track (TTS voice character, voiceover, or imported music)
         val audibleAudio = audioTracks.filter { !it.isMuted && it.volume > 0.01f }
         if (audibleAudio.isNotEmpty()) {
             val audioItems = audibleAudio.map { track ->
                 EditedMediaItem.Builder(MediaItem.fromUri(track.uri)).build()
             }
-            val audioSequence = EditedMediaItemSequence.withAudioFrom(audioItems)
-            sequences.add(audioSequence)
+            sequences.add(EditedMediaItemSequence.withAudioFrom(audioItems))
+        }
+
+        val hdrMode = if (exportSettings.smartHdr && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            Composition.HDR_MODE_KEEP_HDR
+        } else {
+            Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL
         }
 
         val composition = Composition.Builder(sequences)
-            .setHdrMode(Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL)
+            .setHdrMode(hdrMode)
             .build()
 
         val transformer = Transformer.Builder(context)
@@ -132,7 +163,7 @@ class Media3ExportEngine(private val context: Context) {
                         ExportUiState.Success(
                             outputPath = outputFile.absolutePath,
                             contentUri = galleryUri ?: Uri.fromFile(outputFile),
-                            resolutionLabel = "${resolution.label} (${targetW}×${targetH})",
+                            resolutionLabel = "${effectiveRes.label} (${targetW}×${targetH}) · ${exportSettings.frameRate.fps}fps",
                             sizeBytes = fileSize,
                             durationMs = totalDurationMs
                         )
@@ -169,10 +200,58 @@ class Media3ExportEngine(private val context: Context) {
         }
     }
 
-    private fun startProgressPolling(
-        transformer: Transformer,
-        onState: (ExportUiState) -> Unit
-    ) {
+    private fun buildFilterAndAdjustEffects(clip: VideoClipItem): List<Effect> = buildList {
+        val f = clip.filter
+        val fi = clip.filterIntensity.coerceIn(0f, 1f)
+        val adj = clip.adjust
+        val style = clip.stylePreset
+        val eff = clip.effect
+        val ei = clip.effectIntensity.coerceIn(0f, 1f)
+
+        if (f.grayscale) {
+            add(RgbFilter.createGrayscaleFilter())
+        }
+
+        val styleR = if (style != ClipStylePreset.NONE) (style.tint.red - 0.5f) * style.alpha * 0.9f else 0f
+        val styleG = if (style != ClipStylePreset.NONE) (style.tint.green - 0.5f) * style.alpha * 0.9f else 0f
+        val styleB = if (style != ClipStylePreset.NONE) (style.tint.blue - 0.5f) * style.alpha * 0.9f else 0f
+
+        val effWarmR = if (eff.warmLeak) 0.14f * ei else 0f
+        val effWarmB = if (eff.warmLeak) -0.08f * ei else 0f
+        val effContrast = when {
+            eff.vignetteStrength > 0.3f -> 0.12f * ei
+            eff.glitchOverlay -> 0.16f * ei
+            eff.flashOverlay -> 0.10f * ei
+            else -> 0f
+        }
+        val styleContrast = when (style) {
+            ClipStylePreset.COMIC, ClipStylePreset.ANIME_CEL, ClipStylePreset.HALFTONE -> 0.22f
+            ClipStylePreset.THERMAL, ClipStylePreset.CYBERPUNK, ClipStylePreset.CYBER_PORTRAIT -> 0.20f
+            ClipStylePreset.SKETCH -> 0.28f
+            ClipStylePreset.NONE -> 0f
+            else -> 0.10f
+        }
+
+        val rGain = (1f + (f.rScale - 1f) * fi + adj.brightness * 0.6f + adj.temp * 0.25f + styleR + effWarmR).coerceIn(0.4f, 1.8f)
+        val gGain = (1f + (f.gScale - 1f) * fi + adj.brightness * 0.6f + styleG).coerceIn(0.4f, 1.8f)
+        val bGain = (1f + (f.bScale - 1f) * fi + adj.brightness * 0.6f - adj.temp * 0.25f + styleB + effWarmB).coerceIn(0.4f, 1.8f)
+        if (kotlin.math.abs(rGain - 1f) > 0.01f || kotlin.math.abs(gGain - 1f) > 0.01f || kotlin.math.abs(bGain - 1f) > 0.01f) {
+            add(
+                RgbAdjustment.Builder()
+                    .setRedScale(rGain)
+                    .setGreenScale(gGain)
+                    .setBlueScale(bGain)
+                    .build()
+            )
+        }
+
+        val totalContrast = (f.contrast * fi + adj.contrast + styleContrast + effContrast).coerceIn(-0.85f, 0.85f)
+        if (kotlin.math.abs(totalContrast) > 0.02f) {
+            add(Contrast(totalContrast))
+        }
+    }
+
+    private fun startProgressPolling(transformer: Transformer, onState: (ExportUiState) -> Unit) {
         val holder = ProgressHolder()
         val runnable = object : Runnable {
             override fun run() {
@@ -181,8 +260,8 @@ class Media3ExportEngine(private val context: Context) {
                 if (state == Transformer.PROGRESS_STATE_AVAILABLE) {
                     val pct = holder.progress.coerceIn(0, 99)
                     val stage = when {
-                        pct < 25 -> "Decoding clips & audio…"
-                        pct < 75 -> "Rendering frames & effects…"
+                        pct < 25 -> "Decoding clips & transforms…"
+                        pct < 75 -> "Rendering filters, effects & audio…"
                         else -> "Muxing MP4 output…"
                     }
                     onState(ExportUiState.Exporting(pct, stage))
@@ -208,28 +287,6 @@ class Media3ExportEngine(private val context: Context) {
         activeTransformer = null
     }
 
-    private fun buildFilterEffects(filter: VideoFilterPreset): List<Effect> {
-        return when (filter) {
-            VideoFilterPreset.NONE -> emptyList()
-            VideoFilterPreset.MONO -> listOf(
-                RgbFilter.createGrayscaleFilter(),
-                Contrast(filter.contrast)
-            )
-            else -> buildList {
-                add(
-                    RgbAdjustment.Builder()
-                        .setRedScale(filter.rScale)
-                        .setGreenScale(filter.gScale)
-                        .setBlueScale(filter.bScale)
-                        .build()
-                )
-                if (filter.contrast != 0f) {
-                    add(Contrast(filter.contrast.coerceIn(-1f, 1f)))
-                }
-            }
-        }
-    }
-
     private fun computeOutputSize(
         resolution: ExportResolution,
         ratio: AspectRatioOption,
@@ -249,7 +306,6 @@ class Media3ExportEngine(private val context: Context) {
             val outH = (outW / baseRatio).toInt()
             outW to outH
         }
-        // Round to even dimensions required by H.264 encoders
         return (w - (w % 2)).coerceAtLeast(2) to (h - (h % 2)).coerceAtLeast(2)
     }
 
@@ -260,18 +316,13 @@ class Media3ExportEngine(private val context: Context) {
                 put(MediaStore.Video.Media.DISPLAY_NAME, sourceFile.name)
                 put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    put(
-                        MediaStore.Video.Media.RELATIVE_PATH,
-                        "${Environment.DIRECTORY_MOVIES}/LSTUDIO"
-                    )
+                    put(MediaStore.Video.Media.RELATIVE_PATH, "${Environment.DIRECTORY_MOVIES}/LSTUDIO")
                     put(MediaStore.Video.Media.IS_PENDING, 1)
                 }
             }
             val uri = resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values) ?: return null
             resolver.openOutputStream(uri)?.use { out ->
-                FileInputStream(sourceFile).use { input ->
-                    input.copyTo(out)
-                }
+                FileInputStream(sourceFile).use { input -> input.copyTo(out) }
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 values.clear()

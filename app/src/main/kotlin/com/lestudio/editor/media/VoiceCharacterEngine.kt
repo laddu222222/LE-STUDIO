@@ -12,8 +12,11 @@ import android.net.Uri
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import com.lestudio.editor.model.TtsLanguageOption
+import com.lestudio.editor.model.TtsVoiceOption
 import com.lestudio.editor.model.VoiceCharacterPreset
 import com.lestudio.editor.model.VoiceFilterPreset
+import com.lestudio.editor.model.VoiceTuneParams
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -28,14 +31,18 @@ import java.util.UUID
 import kotlin.coroutines.resume
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.exp
+import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.tanh
+import kotlin.random.Random
 
 /**
- * Fully offline Voice Character engine:
- * 1) Android TextToSpeech synthesis to WAV with tuned character presets.
+ * Fully offline Voice Studio engine:
+ * 1) Android TextToSpeech synthesis to WAV with 24 tuned character presets & live sample preview.
  * 2) Offline AudioRecord PCM WAV voice recorder.
- * 3) Pure-Kotlin PCM WAV DSP voice changer (Chipmunk, Deep Giant, Robot, Studio Soft, Echo).
+ * 3) Pure-Kotlin multi-stage PCM WAV DSP processor for 18 Voice Filters & 12 Space FX.
  */
 class VoiceCharacterEngine(private val context: Context) {
 
@@ -72,12 +79,65 @@ class VoiceCharacterEngine(private val context: Context) {
         }
     }
 
+    fun getInstalledLanguages(): List<TtsLanguageOption> {
+        val engine = tts ?: return TtsLanguageHelper.buildLanguageList(emptySet())
+        val tags = try {
+            engine.availableLanguages?.map { it.toLanguageTag() }?.toSet() ?: emptySet()
+        } catch (_: Exception) {
+            emptySet()
+        }
+        return TtsLanguageHelper.buildLanguageList(tags)
+    }
+
+    fun getVoicesForLanguage(localeTag: String): List<TtsVoiceOption> {
+        val engine = tts ?: return emptyList()
+        val targetLang = localeTag.replace('_', '-').substringBefore('-').lowercase(Locale.ROOT)
+        return try {
+            engine.voices
+                ?.filter { v ->
+                    localeTag == "auto" || v.locale.language.lowercase(Locale.ROOT) == targetLang
+                }
+                ?.sortedBy { it.isNetworkConnectionRequired }
+                ?.take(24)
+                ?.mapIndexed { idx, v ->
+                    val shortTag = v.locale.toLanguageTag()
+                    val mode = if (v.isNetworkConnectionRequired) "Online" else "Offline"
+                    val clean = v.name.substringAfterLast('-').ifBlank { "Voice ${idx + 1}" }
+                    TtsVoiceOption(
+                        name = v.name,
+                        label = "$clean · $mode",
+                        localeTag = shortTag,
+                        isNetwork = v.isNetworkConnectionRequired
+                    )
+                }
+                ?: emptyList()
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    fun isLanguageInstalled(localeTag: String): Boolean {
+        val engine = tts ?: return false
+        return try {
+            val loc = Locale.forLanguageTag(localeTag)
+            val res = engine.isLanguageAvailable(loc)
+            res >= TextToSpeech.LANG_AVAILABLE
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     /**
-     * Synthesizes spoken text offline into a WAV file using the chosen character preset.
+     * Synthesizes spoken text offline into a WAV file using the chosen character preset,
+     * dynamic language/locale, optional system voice, and fine-tune overrides.
      */
     suspend fun synthesizeCharacter(
         text: String,
-        character: VoiceCharacterPreset
+        character: VoiceCharacterPreset,
+        tune: VoiceTuneParams? = null,
+        localeTag: String = "auto",
+        voiceName: String? = null,
+        isPreview: Boolean = false
     ): Result<File> = withContext(Dispatchers.IO) {
         val engine = tts
         if (engine == null || !isTtsReady) {
@@ -85,17 +145,47 @@ class VoiceCharacterEngine(private val context: Context) {
                 IllegalStateException("Offline Text-to-Speech voice pack is unavailable on this device.")
             )
         }
-        val cleanText = text.trim()
+        val cleanText = text.trim().let { if (isPreview && it.length > 110) it.take(110) else it }
         if (cleanText.isEmpty()) {
             return@withContext Result.failure(IllegalArgumentException("Enter text to generate voice."))
         }
 
-        val rawFile = File(audioDir, "tts_${character.name.lowercase()}_${UUID.randomUUID().toString().take(8)}.wav")
+        // Dynamic locale resolution + optional exact Voice binding
+        val resolvedTag = if (localeTag == "auto" || localeTag.isBlank()) {
+            TtsLanguageHelper.detectLanguageTag(cleanText)
+        } else localeTag
+        val targetLocale = Locale.forLanguageTag(resolvedTag)
+        val langRes = try { engine.setLanguage(targetLocale) } catch (_: Exception) { TextToSpeech.LANG_NOT_SUPPORTED }
+        if (langRes == TextToSpeech.LANG_MISSING_DATA || langRes == TextToSpeech.LANG_NOT_SUPPORTED) {
+            // Fall back cleanly to English if device lacks this pack during preview, otherwise report clearly
+            if (resolvedTag.startsWith("en", ignoreCase = true)) {
+                engine.setLanguage(Locale.US)
+            } else {
+                return@withContext Result.failure(
+                    IllegalStateException("Language pack for ${TtsLanguageHelper.labelForTag(resolvedTag)} isn't installed yet. Tap Install Pack.")
+                )
+            }
+        }
+        if (!voiceName.isNullOrBlank()) {
+            try {
+                engine.voices?.firstOrNull { it.name == voiceName }?.let { engine.voice = it }
+            } catch (_: Exception) {
+            }
+        }
+
+        val targetPitch = (tune?.pitch ?: character.pitch).coerceIn(0.4f, 2.0f)
+        val targetRate = (tune?.speed ?: character.speechRate).coerceIn(0.5f, 2.0f)
+        val targetEcho = (tune?.echo ?: character.defaultEcho).coerceIn(0f, 0.85f)
+
+        val fileName = if (isPreview) "preview_tts.wav"
+        else "tts_${character.name.lowercase()}_${UUID.randomUUID().toString().take(8)}.wav"
+        val rawFile = File(audioDir, fileName)
+        if (isPreview && rawFile.exists()) rawFile.delete()
         val utteranceId = "lstudio_${UUID.randomUUID()}"
 
         val synthesisOk = suspendCancellableCoroutine<Boolean> { cont ->
-            engine.setPitch(character.pitch.coerceIn(0.4f, 2.0f))
-            engine.setSpeechRate(character.speechRate.coerceIn(0.5f, 2.0f))
+            engine.setPitch(targetPitch)
+            engine.setSpeechRate(targetRate)
             engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(id: String?) = Unit
                 override fun onDone(id: String?) {
@@ -126,16 +216,35 @@ class VoiceCharacterEngine(private val context: Context) {
             )
         }
 
-        // Apply optional character post-FX (e.g., Horror adds eerie echo)
+        // Apply optional character post-FX or custom echo override
         val postFilter = character.postFilter
         if (postFilter != null) {
-            val fxResult = applyVoiceFilter(Uri.fromFile(rawFile), postFilter)
+            val overrideEcho = if (tune != null) VoiceTuneParams(pitch = 1f, speed = 1f, echo = targetEcho) else null
+            val fxResult = applyVoiceFilter(Uri.fromFile(rawFile), postFilter, overrideEcho, isPreview = isPreview)
+            if (fxResult.isSuccess) {
+                rawFile.delete()
+                return@withContext fxResult
+            }
+        } else if (targetEcho > 0.04f) {
+            val fxResult = applyVoiceFilter(
+                Uri.fromFile(rawFile),
+                VoiceFilterPreset.ECHO,
+                VoiceTuneParams(pitch = 1f, speed = 1f, echo = targetEcho),
+                isPreview = isPreview
+            )
             if (fxResult.isSuccess) {
                 rawFile.delete()
                 return@withContext fxResult
             }
         }
         Result.success(rawFile)
+    }
+
+    fun stopTts() {
+        try {
+            tts?.stop()
+        } catch (_: Exception) {
+        }
     }
 
     /**
@@ -218,84 +327,172 @@ class VoiceCharacterEngine(private val context: Context) {
     }
 
     /**
-     * Applies an offline pitch/tempo/modulation voice filter to any WAV or compressed audio URI
-     * and writes a new processed WAV file.
+     * Applies a multi-stage offline DSP voice filter or Space FX preset to any audio URI
+     * and writes a processed WAV file. Supports fast capped previews (`isPreview = true`).
      */
     suspend fun applyVoiceFilter(
         sourceUri: Uri,
-        filter: VoiceFilterPreset
+        filter: VoiceFilterPreset,
+        tune: VoiceTuneParams? = null,
+        maxDurationSec: Int = 60,
+        isPreview: Boolean = false
     ): Result<File> = withContext(Dispatchers.IO) {
         try {
-            val pcm = decodeToMonoPcm16(sourceUri)
+            val capSec = if (isPreview) 6 else maxDurationSec
+            val pcm = decodeToMonoPcm16(sourceUri, capSec)
                 ?: return@withContext Result.failure(IllegalStateException("Unable to decode audio source."))
 
             val inputSamples = pcm.samples
             val sampleRate = pcm.sampleRate
 
-            // 1. Pitch / tempo resampling (Chipmunk, Deep Giant, Studio Soft)
-            val resampled = if (filter.pitchFactor != 1.0f) {
-                resampleLinear(inputSamples, filter.pitchFactor)
+            val effectivePitch = (tune?.pitch ?: filter.pitchFactor).coerceIn(0.45f, 2.2f)
+            val effectiveSpeed = (tune?.speed ?: filter.speedFactor).coerceIn(0.55f, 2.0f)
+            val effectiveEcho = (tune?.echo ?: filter.echoDecay).coerceIn(0f, 0.85f)
+
+            // 1. Pitch & gentle tempo resampling
+            val rateBlend = if (abs(effectiveSpeed - effectivePitch) > 0.05f && tune != null) {
+                (effectivePitch * 0.72f + effectiveSpeed * 0.28f).coerceIn(0.45f, 2.2f)
+            } else {
+                effectivePitch
+            }
+            val resampled = if (abs(rateBlend - 1.0f) > 0.01f) {
+                resampleLinear(inputSamples, rateBlend)
             } else {
                 inputSamples.copyOf()
             }
 
-            // 2. Filter-specific DSP passes
-            val processed = FloatArray(resampled.size)
-            val delaySamples = if (filter.echoDelayMs > 0) {
-                (sampleRate * filter.echoDelayMs) / 1000
-            } else 0
+            // 2. Biquad Bandpass coefficients (Telephone / Megaphone / Old Radio / Rain Radio)
+            val useBandpass = filter.bandpassHz > 0f && filter.bandpassQ > 0f
+            var bpB0 = 1f; var bpB1 = 0f; var bpB2 = 0f; var bpA1 = 0f; var bpA2 = 0f
+            var bpX1 = 0f; var bpX2 = 0f; var bpY1 = 0f; var bpY2 = 0f
+            if (useBandpass) {
+                val w0 = 2.0 * PI * filter.bandpassHz.coerceIn(200f, sampleRate * 0.42f) / sampleRate
+                val alpha = sin(w0) / (2.0 * filter.bandpassQ.coerceAtLeast(0.4f))
+                val a0 = 1.0 + alpha
+                bpB0 = (alpha / a0).toFloat()
+                bpB1 = 0f
+                bpB2 = (-alpha / a0).toFloat()
+                bpA1 = ((-2.0 * cos(w0)) / a0).toFloat()
+                bpA2 = ((1.0 - alpha) / a0).toFloat()
+            }
+
+            // 3. One-pole lowpass state (Deep Giant / Baritone / Underwater / Vinyl / Lo-Fi / Cave)
+            val lpAlpha = when {
+                filter.lowpassHz > 0f -> (1.0 - exp(-2.0 * PI * filter.lowpassHz / sampleRate)).toFloat().coerceIn(0.05f, 0.95f)
+                effectivePitch < 0.8f -> 0.35f
+                else -> 0.85f
+            }
+            val applyLp = filter.lowpassHz > 0f || effectivePitch < 0.8f || filter.softCompress
+            var lpState = 0f
+
+            // 4. Multi-tap echo + simple room reverb buffers
+            val baseDelayMs = if (filter.echoDelayMs > 0) filter.echoDelayMs else if (effectiveEcho > 0.04f) 240 else 0
+            val delaySamples = if (baseDelayMs > 0 && effectiveEcho > 0.02f) (sampleRate * baseDelayMs) / 1000 else 0
             val delayBuf = if (delaySamples > 0) FloatArray(delaySamples) else FloatArray(0)
             var delayIdx = 0
 
-            // Simple one-pole low-pass state for Deep Giant / Studio warmth
-            var lpState = 0f
-            val lpAlpha = if (filter.pitchFactor < 0.8f) 0.35f else 0.78f
+            val revTap1 = (sampleRate * 0.037f).toInt().coerceAtLeast(16)
+            val revTap2 = (sampleRate * 0.071f).toInt().coerceAtLeast(32)
+            val revBuf1 = if (filter.reverbMix > 0f) FloatArray(revTap1) else FloatArray(0)
+            val revBuf2 = if (filter.reverbMix > 0f) FloatArray(revTap2) else FloatArray(0)
+            var revIdx1 = 0
+            var revIdx2 = 0
+
+            // 5. Chorus short modulated delay buffer
+            val maxChorus = (sampleRate * 0.030f).toInt().coerceAtLeast(32)
+            val chorusBuf = if (filter.chorusMix > 0f) FloatArray(maxChorus) else FloatArray(0)
+            var chorusWrite = 0
+
+            val rng = Random(1337)
+            val processed = FloatArray(resampled.size)
+            val crushSteps = if (filter.bitcrushBits in 2..10) 2.0.pow(filter.bitcrushBits).toFloat() else 0f
 
             for (i in resampled.indices) {
                 var s = resampled[i]
 
+                if (useBandpass) {
+                    val y = bpB0 * s + bpB1 * bpX1 + bpB2 * bpX2 - bpA1 * bpY1 - bpA2 * bpY2
+                    bpX2 = bpX1; bpX1 = s
+                    bpY2 = bpY1; bpY1 = y
+                    s = y * 1.45f
+                }
+
                 if (filter.robotRingModHz > 0f) {
                     val carrier = sin(2.0 * PI * filter.robotRingModHz * i / sampleRate).toFloat()
-                    s = (s * 0.7f * carrier) + (s * 0.3f)
-                    // Subtle metallic quantization
-                    s = (s * 12f).toInt() / 12f
+                    s = (s * 0.68f * carrier) + (s * 0.32f)
+                }
+
+                if (crushSteps > 0f) {
+                    s = (s * crushSteps).toInt() / crushSteps
+                }
+
+                if (filter.drive > 1.0f) {
+                    s = tanh((s * filter.drive).toDouble()).toFloat()
                 }
 
                 if (filter.softCompress) {
-                    // Warm soft-knee broadcast compression
-                    lpState += lpAlpha * (s - lpState)
-                    s = tanh((lpState * 1.45f).toDouble()).toFloat()
+                    s = tanh((s * 1.45f).toDouble()).toFloat()
                 }
 
-                if (filter.pitchFactor < 0.8f) {
+                if (applyLp) {
                     lpState += lpAlpha * (s - lpState)
-                    s = lpState * 1.2f
+                    s = if (effectivePitch < 0.8f) lpState * 1.18f else lpState
+                }
+
+                if (filter.tremoloHz > 0f && filter.tremoloDepth > 0f) {
+                    val lfo = 0.5f + 0.5f * sin(2.0 * PI * filter.tremoloHz * i / sampleRate).toFloat()
+                    val gain = (1f - filter.tremoloDepth) + filter.tremoloDepth * lfo
+                    s *= gain
+                }
+
+                if (filter.chorusMix > 0f) {
+                    chorusBuf[chorusWrite] = s
+                    val modDelay = ((0.015f + 0.008f * sin(2.0 * PI * 1.8 * i / sampleRate).toFloat()) * sampleRate).toInt()
+                        .coerceIn(4, maxChorus - 1)
+                    val readIdx = (chorusWrite - modDelay + maxChorus) % maxChorus
+                    s = s * (1f - filter.chorusMix * 0.4f) + chorusBuf[readIdx] * (filter.chorusMix * 0.6f)
+                    chorusWrite = (chorusWrite + 1) % maxChorus
+                }
+
+                if (filter.reverbMix > 0f) {
+                    val r1 = revBuf1[revIdx1]
+                    val r2 = revBuf2[revIdx2]
+                    val revOut = (r1 * 0.6f + r2 * 0.4f)
+                    revBuf1[revIdx1] = (s + r2 * 0.48f).coerceIn(-1f, 1f)
+                    revBuf2[revIdx2] = (s + r1 * 0.44f).coerceIn(-1f, 1f)
+                    revIdx1 = (revIdx1 + 1) % revTap1
+                    revIdx2 = (revIdx2 + 1) % revTap2
+                    s = s * (1f - filter.reverbMix * 0.35f) + revOut * filter.reverbMix
                 }
 
                 if (delaySamples > 0) {
                     val delayed = delayBuf[delayIdx]
-                    val out = (s + delayed * filter.echoDecay).coerceIn(-1f, 1f)
+                    val out = (s + delayed * effectiveEcho).coerceIn(-1f, 1f)
                     delayBuf[delayIdx] = out
                     delayIdx = (delayIdx + 1) % delaySamples
                     s = out
                 }
 
+                if (filter.noiseFloor > 0f) {
+                    s += (rng.nextFloat() * 2f - 1f) * filter.noiseFloor
+                }
+
                 processed[i] = s.coerceIn(-1f, 1f)
             }
 
-            // Normalize peak gently so filtered output stays crisp and audible
+            // Gentle peak normalization
             val maxAmp = processed.maxOfOrNull { abs(it) } ?: 0f
             if (maxAmp > 0.01f && maxAmp < 0.85f) {
-                val gain = (0.9f / maxAmp).coerceAtMost(2.4f)
+                val gain = (0.9f / maxAmp).coerceAtMost(2.5f)
                 for (i in processed.indices) {
                     processed[i] = (processed[i] * gain).coerceIn(-1f, 1f)
                 }
             }
 
-            val outFile = File(
-                audioDir,
-                "fx_${filter.name.lowercase()}_${UUID.randomUUID().toString().take(8)}.wav"
-            )
+            val fileName = if (isPreview) "preview_fx.wav"
+            else "fx_${filter.name.lowercase()}_${UUID.randomUUID().toString().take(8)}.wav"
+            val outFile = File(audioDir, fileName)
+            if (isPreview && outFile.exists()) outFile.delete()
             writeWavFromFloats(outFile, processed, sampleRate)
             Result.success(outFile)
         } catch (e: Exception) {
@@ -319,10 +516,16 @@ class VoiceCharacterEngine(private val context: Context) {
 
     private class PcmData(val samples: FloatArray, val sampleRate: Int)
 
-    private fun decodeToMonoPcm16(uri: Uri): PcmData? {
+    private fun decodeToMonoPcm16(uri: Uri, maxDurationSec: Int = 60): PcmData? {
         if (uri.scheme == "file" && uri.path?.endsWith(".wav", ignoreCase = true) == true) {
             val file = File(uri.path!!)
-            if (file.exists()) return readWavToFloats(file)
+            if (file.exists()) {
+                val full = readWavToFloats(file) ?: return null
+                val maxFrames = full.sampleRate * maxDurationSec
+                return if (full.samples.size > maxFrames) {
+                    PcmData(full.samples.copyOf(maxFrames), full.sampleRate)
+                } else full
+            }
         }
         // Generic MediaExtractor + MediaCodec decode for gallery MP3/M4A/AAC/OGG/WAV
         val extractor = MediaExtractor()
@@ -358,7 +561,7 @@ class VoiceCharacterEngine(private val context: Context) {
             val info = MediaCodec.BufferInfo()
             var inputDone = false
             var outputDone = false
-            val maxBytes = sampleRate * 2 * channels * 60 // cap at 60s for fast mobile DSP
+            val maxBytes = sampleRate * 2 * channels * maxDurationSec
 
             while (!outputDone && pcmOut.size() < maxBytes) {
                 if (!inputDone) {

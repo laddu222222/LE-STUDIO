@@ -12,20 +12,21 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContentCut
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.VolumeOff
-import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,11 +35,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -54,61 +55,181 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lestudio.editor.model.AdjustSettings
+import com.lestudio.editor.model.AnimationCategory
 import com.lestudio.editor.model.AspectRatioOption
+import com.lestudio.editor.model.AudioChannelMode
+import com.lestudio.editor.model.AudioEqPreset
+import com.lestudio.editor.model.BlendModeOption
+import com.lestudio.editor.model.CameraTrackingSettings
+import com.lestudio.editor.model.CanvasBackgroundMode
+import com.lestudio.editor.model.ClipAnimationPreset
+import com.lestudio.editor.model.ClipStylePreset
+import com.lestudio.editor.model.ClipTransition
+import com.lestudio.editor.model.CoverSettings
+import com.lestudio.editor.model.CurveSettings
+import com.lestudio.editor.model.CutoutMode
+import com.lestudio.editor.model.CutoutStrokeSettings
 import com.lestudio.editor.model.EditorSheet
 import com.lestudio.editor.model.EditorUiState
-import com.lestudio.editor.model.TextStyleOption
+import com.lestudio.editor.model.EffectCategory
+import com.lestudio.editor.model.EnhanceSettings
+import com.lestudio.editor.model.ExportResolution
+import com.lestudio.editor.model.ExportSettings
+import com.lestudio.editor.model.HslAdjust
+import com.lestudio.editor.model.HslColorChannel
+import com.lestudio.editor.model.KeyframeEase
+import com.lestudio.editor.model.LayerObjectTarget
+import com.lestudio.editor.model.MaskShape
+import com.lestudio.editor.model.MotionBlurSettings
+import com.lestudio.editor.model.RelightSettings
+import com.lestudio.editor.model.RetouchSettings
+import com.lestudio.editor.model.SfxPreset
+import com.lestudio.editor.model.SpeedCurvePreset
+import com.lestudio.editor.model.StabilizeLevel
+import com.lestudio.editor.model.TextOverlayItem
 import com.lestudio.editor.model.VideoEffectPreset
 import com.lestudio.editor.model.VideoFilterPreset
+import com.lestudio.editor.model.VoiceIsolationMode
 import com.lestudio.editor.ui.theme.BeatMarkerGold
 import com.lestudio.editor.ui.theme.DeepPlum
 import com.lestudio.editor.ui.theme.ElectricViolet
 import com.lestudio.editor.ui.theme.MidnightPurple
 import com.lestudio.editor.ui.theme.SlateBorder
 import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
 import com.lestudio.editor.ui.theme.SlateSurface
 import com.lestudio.editor.ui.theme.SoftLavender
 import com.lestudio.editor.ui.theme.StatusRose
-import com.lestudio.editor.ui.theme.TextMuted
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
+import kotlin.math.abs
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditorToolSheetHost(
     uiState: EditorUiState,
     onDismiss: () -> Unit,
+    onOpenSheet: (EditorSheet) -> Unit,
     onImportAudio: () -> Unit,
+    onExtractAudio: () -> Unit,
+    onReplaceClip: () -> Unit,
+    onAddOverlayVideo: () -> Unit,
+    onAddOverlayPhoto: () -> Unit,
     onSetSpeed: (Float) -> Unit,
-    onSetFilter: (VideoFilterPreset) -> Unit,
-    onSetEffect: (VideoEffectPreset) -> Unit,
+    onSetSpeedCurve: (SpeedCurvePreset) -> Unit,
+    onSetSmoothSlowMo: (Boolean) -> Unit,
+    onSetAnimation: (AnimationCategory, ClipAnimationPreset, Long) -> Unit,
+    onRotateClip: () -> Unit,
+    onMirrorH: () -> Unit,
+    onMirrorV: () -> Unit,
+    onSetCropZoom: (Float) -> Unit,
+    onSetLensCorrection: (Float) -> Unit,
+    onDuplicateClip: () -> Unit,
+    onFreezeClip: () -> Unit,
+    onReverseClip: () -> Unit,
+    onToggleKeyframe: () -> Unit,
+    onSetKeyframeEase: (KeyframeEase) -> Unit,
+    onPrevKeyframe: () -> Unit,
+    onNextKeyframe: () -> Unit,
+    onReorderLeft: () -> Unit,
+    onReorderRight: () -> Unit,
+    onSendClipToOverlay: () -> Unit,
+    onDeleteSelectedClip: () -> Unit,
+    onSetStyle: (ClipStylePreset) -> Unit,
+    onSetFilter: (VideoFilterPreset, Float) -> Unit,
+    onSetEffect: (VideoEffectPreset, Float, Float) -> Unit,
+    onSetEffectTarget: (LayerObjectTarget) -> Unit,
+    onSetAdjust: (AdjustSettings) -> Unit,
+    onSetHsl: (HslColorChannel, HslAdjust) -> Unit,
+    onSetCurves: (CurveSettings) -> Unit,
+    onAutoAdjust: () -> Unit,
+    onMatchColor: () -> Unit,
+    onApplyAdjustAll: (AdjustSettings) -> Unit,
+    onSetCutoutAndChroma: (CutoutMode, Boolean, Long, Float, Float) -> Unit,
+    onSetCutoutStroke: (CutoutStrokeSettings) -> Unit,
+    onSetMask: (MaskShape, Boolean, Float) -> Unit,
+    onSetRetouch: (RetouchSettings) -> Unit,
+    onApplyRetouchAll: (RetouchSettings) -> Unit,
+    onSetStabilize: (StabilizeLevel) -> Unit,
+    onSetOpacityBlend: (Float, BlendModeOption) -> Unit,
+    onSetMotionBlur: (MotionBlurSettings) -> Unit,
     onSetDenoise: (Float) -> Unit,
+    onSetVoiceIsolation: (VoiceIsolationMode) -> Unit,
+    onSetEnhanceVoice: (Float) -> Unit,
     onSetRatio: (AspectRatioOption) -> Unit,
     onSetClipAudio: (Float, Boolean) -> Unit,
-    onSetAudioTrackVolume: (String, Float, Boolean) -> Unit,
+    onSetAudioTrackProps: (String, Float, Boolean, Long, Long, Float) -> Unit,
+    onSetAudioExtras: (String, AudioEqPreset, AudioChannelMode, Boolean, Float, Boolean) -> Unit,
+    onSplitAudio: (String) -> Unit,
+    onDuplicateAudio: (String) -> Unit,
     onDeleteAudioTrack: (String) -> Unit,
-    onDeleteSelectedClip: () -> Unit,
-    onAddText: (String, TextStyleOption) -> Unit,
+    onAddTextFull: (TextOverlayItem) -> Unit,
+    onDuplicateText: (String) -> Unit,
     onRemoveText: (String) -> Unit,
+    onSendTextToTts: (String) -> Unit,
+    onAddSticker: (String, String) -> Unit,
+    onUpdateSticker: (String, Float, Float, Float, Boolean, ClipAnimationPreset) -> Unit,
+    onDuplicateSticker: (String) -> Unit,
+    onRemoveSticker: (String) -> Unit,
+    onUpdateOverlayFull: (String, Float, BlendModeOption, MaskShape, Float, Float, Int) -> Unit,
+    onPromoteOverlayToMain: (String) -> Unit,
+    onRemoveOverlay: (String) -> Unit,
     onRunBeatSync: (Float) -> Unit,
-    onClearBeatMarkers: () -> Unit
+    onAddBeatAtPlayhead: () -> Unit,
+    onToggleSnapToBeat: () -> Unit,
+    onSetBeatDensity: (Int) -> Unit,
+    onAutoCutToBeats: () -> Unit,
+    onClearBeatMarkers: () -> Unit,
+    onSetBackground: (CanvasBackgroundMode, Long, Int) -> Unit,
+    onSetTransition: (String, ClipTransition) -> Unit,
+    onApplyTransitionAll: (ClipTransition) -> Unit,
+    onSetRelight: (RelightSettings) -> Unit,
+    onSetCameraTracking: (CameraTrackingSettings) -> Unit,
+    onSetEnhance: (EnhanceSettings) -> Unit,
+    onSaveCover: (CoverSettings) -> Unit,
+    onAddSfx: (SfxPreset) -> Unit,
+    onToggleTeleprompter: () -> Unit,
+    onUpdateTeleprompterScript: (String) -> Unit,
+    onSelectResolution: (ExportResolution) -> Unit,
+    onUpdateExportSettings: (ExportSettings) -> Unit,
+    onToggleLoop: () -> Unit,
+    onExportNow: () -> Unit
 ) {
     val sheet = uiState.activeSheet
-    if (sheet == EditorSheet.NONE || sheet == EditorSheet.VOICE_CHARACTER) return
+    if (sheet == EditorSheet.NONE || sheet == EditorSheet.VOICE_CHARACTER || sheet == EditorSheet.DRAW) return
 
     val title = when (sheet) {
-        EditorSheet.SPEED -> "Speed"
-        EditorSheet.AUDIO -> "Audio & Volume"
-        EditorSheet.TEXT -> "Text Overlay"
+        EditorSheet.SPEED -> "Speed & Curve"
+        EditorSheet.ANIMATION -> "Animation"
+        EditorSheet.EDIT_TRANSFORM -> "Edit & Transform"
+        EditorSheet.STYLE -> "Style"
+        EditorSheet.AUDIO -> "Audio & Sound"
+        EditorSheet.TEXT -> "Text & Captions"
+        EditorSheet.STICKERS -> "Stickers"
+        EditorSheet.OVERLAY -> "Overlay (PiP)"
         EditorSheet.FILTERS -> "Filters"
+        EditorSheet.ADJUST -> "Adjust · HSL · Curves"
         EditorSheet.EFFECTS -> "Effects"
+        EditorSheet.CUTOUT_CHROMA -> "Cutout, Stroke & Chroma"
+        EditorSheet.MASK -> "Mask"
+        EditorSheet.RETOUCH -> "Retouch · Makeup · Body"
+        EditorSheet.STABILIZE -> "Stabilize"
+        EditorSheet.OPACITY_BLEND -> "Opacity & Blend"
+        EditorSheet.MOTION_BLUR -> "Motion Blur"
         EditorSheet.DENOISE -> "Denoise"
         EditorSheet.BEAT_SYNC -> "Beat Sync"
+        EditorSheet.BACKGROUND -> "Background"
         EditorSheet.RATIO -> "Aspect Ratio"
+        EditorSheet.TRANSITION -> "Transitions"
+        EditorSheet.RELIGHT -> "Relight"
+        EditorSheet.CAMERA_TRACKING -> "Camera Tracking"
+        EditorSheet.ENHANCE -> "Enhance & De-Flicker"
+        EditorSheet.COVER -> "Cover & Thumbnail"
+        EditorSheet.SFX -> "Sound Effects (SFX)"
+        EditorSheet.AUTOCUT -> "AutoCut & Teleprompter"
+        EditorSheet.EXPORT_SETTINGS -> "Export Settings"
         else -> ""
     }
 
@@ -117,74 +238,72 @@ fun EditorToolSheetHost(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = SlateSurface,
         contentColor = TextPrimary,
+        scrimColor = Color.Black.copy(alpha = 0.22f),
         dragHandle = {
-            Box(
-                modifier = Modifier
-                    .padding(top = 10.dp, bottom = 4.dp)
-                    .size(width = 36.dp, height = 4.dp)
-                    .clip(CircleShape)
-                    .background(SlateBorder)
-            )
+            Box(modifier = Modifier.padding(top = 10.dp, bottom = 4.dp).size(width = 36.dp, height = 4.dp).clip(CircleShape).background(SlateBorder))
         }
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .heightIn(max = 420.dp)
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
-                .padding(bottom = 26.dp)
+                .padding(bottom = 24.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(title, style = MaterialTheme.typography.titleMedium, color = TextPrimary)
-                IconButton(onClick = onDismiss) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Close", tint = TextSecondary)
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = TextPrimary, fontWeight = FontWeight.Bold)
+                IconButton(onClick = onDismiss, modifier = Modifier.testTag("sheet_done_check")) {
+                    Icon(Icons.Rounded.Check, contentDescription = "Done", tint = ElectricViolet, modifier = Modifier.size(22.dp))
                 }
             }
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
+            val clip = uiState.selectedClip
             when (sheet) {
-                EditorSheet.SPEED -> SpeedSheetBody(
-                    currentSpeed = uiState.selectedClip?.speed ?: 1.0f,
-                    onSelect = onSetSpeed,
-                    onDeleteClip = if (uiState.clips.isNotEmpty()) onDeleteSelectedClip else null
-                )
-                EditorSheet.AUDIO -> AudioSheetBody(
-                    uiState = uiState,
-                    onImportAudio = onImportAudio,
-                    onSetClipAudio = onSetClipAudio,
-                    onSetAudioTrackVolume = onSetAudioTrackVolume,
-                    onDeleteAudioTrack = onDeleteAudioTrack
-                )
-                EditorSheet.TEXT -> TextSheetBody(
-                    uiState = uiState,
-                    onAddText = onAddText,
-                    onRemoveText = onRemoveText
-                )
-                EditorSheet.FILTERS -> FiltersSheetBody(
-                    active = uiState.selectedClip?.filter ?: VideoFilterPreset.NONE,
-                    onSelect = onSetFilter
-                )
-                EditorSheet.EFFECTS -> EffectsSheetBody(
-                    active = uiState.selectedClip?.effect ?: VideoEffectPreset.NONE,
-                    onSelect = onSetEffect
-                )
-                EditorSheet.DENOISE -> DenoiseSheetBody(
-                    strength = uiState.selectedClip?.denoiseStrength ?: 0f,
-                    onApply = onSetDenoise
-                )
-                EditorSheet.BEAT_SYNC -> BeatSyncSheetBody(
-                    markerCount = uiState.beatMarkersMs.size,
-                    hasAudio = uiState.audioTracks.isNotEmpty(),
-                    onRunBeatSync = onRunBeatSync,
-                    onClear = onClearBeatMarkers
-                )
-                EditorSheet.RATIO -> RatioSheetBody(
-                    active = uiState.aspectRatio,
-                    onSelect = onSetRatio
-                )
+                EditorSheet.SPEED -> SpeedSheetBody(clip?.speed ?: 1f, clip?.speedCurve ?: SpeedCurvePreset.NONE, clip?.smoothSlowMo ?: false, onSetSpeed, onSetSpeedCurve, onSetSmoothSlowMo, if (uiState.clips.isNotEmpty()) onDeleteSelectedClip else null)
+                EditorSheet.ANIMATION -> AnimationSheetBody(clip, onSetAnimation)
+                EditorSheet.EDIT_TRANSFORM -> EditTransformSheetBody(clip, onRotateClip, onMirrorH, onMirrorV, onSetCropZoom, onSetLensCorrection, onReplaceClip, onDuplicateClip, onFreezeClip, onReverseClip, onToggleKeyframe, onSetKeyframeEase, onPrevKeyframe, onNextKeyframe, onReorderLeft, onReorderRight, onSendClipToOverlay, onDeleteSelectedClip)
+                EditorSheet.STYLE -> StyleSheetBody(clip?.stylePreset ?: ClipStylePreset.NONE, onSetStyle)
+                EditorSheet.AUDIO -> AudioSheetBody(uiState, onImportAudio, onExtractAudio, { onOpenSheet(EditorSheet.SFX) }, { onOpenSheet(EditorSheet.VOICE_CHARACTER) }, onSetClipAudio, onSetVoiceIsolation, onSetEnhanceVoice, onSetAudioTrackProps, onSetAudioExtras, onSplitAudio, onDuplicateAudio, onDeleteAudioTrack)
+                EditorSheet.TEXT -> TextSheetBody(uiState, onAddTextFull, onDuplicateText, onRemoveText, onSendTextToTts)
+                EditorSheet.STICKERS -> StickersSheetBody(uiState, onAddSticker, onUpdateSticker, onDuplicateSticker, onRemoveSticker)
+                EditorSheet.OVERLAY -> OverlaySheetBody(uiState, onAddOverlayVideo, onAddOverlayPhoto, onUpdateOverlayFull, onPromoteOverlayToMain, onRemoveOverlay)
+                EditorSheet.FILTERS -> FiltersSheetBody(clip?.filter ?: VideoFilterPreset.NONE, clip?.filterIntensity ?: 1f, onSetFilter)
+                EditorSheet.ADJUST -> AdjustSheetBody(clip, onSetAdjust, onSetHsl, onSetCurves, onAutoAdjust, onMatchColor, onApplyAdjustAll)
+                EditorSheet.EFFECTS -> EffectsSheetBody(clip?.effect ?: VideoEffectPreset.NONE, clip?.effectIntensity ?: 0.8f, clip?.effectSpeed ?: 1f, clip?.effectTarget ?: LayerObjectTarget.MAIN_VIDEO, onSetEffect, onSetEffectTarget)
+                EditorSheet.CUTOUT_CHROMA -> CutoutAndChromaSheetBody(clip, onSetCutoutAndChroma, onSetCutoutStroke)
+                EditorSheet.MASK -> MaskSheetBody(clip, onSetMask)
+                EditorSheet.RETOUCH -> RetouchSheetBody(clip?.retouch ?: RetouchSettings(), onSetRetouch, onApplyRetouchAll)
+                EditorSheet.STABILIZE -> StabilizeSheetBody(clip?.stabilizeLevel ?: StabilizeLevel.NONE, onSetStabilize)
+                EditorSheet.OPACITY_BLEND -> OpacityBlendSheetBody(clip?.opacity ?: 1f, clip?.blendMode ?: BlendModeOption.NORMAL, onSetOpacityBlend)
+                EditorSheet.MOTION_BLUR -> MotionBlurSheetBody(clip?.motionBlur ?: MotionBlurSettings(), onSetMotionBlur)
+                EditorSheet.DENOISE -> DenoiseSheetBody(clip?.denoiseStrength ?: 0f, onSetDenoise)
+                EditorSheet.BEAT_SYNC -> BeatSyncSheetBody(uiState.beatMarkersMs.size, uiState.audioTracks.isNotEmpty(), uiState.snapToBeat, uiState.beatDensity, onAddBeatAtPlayhead, onRunBeatSync, onToggleSnapToBeat, onSetBeatDensity, onAutoCutToBeats, onClearBeatMarkers)
+                EditorSheet.BACKGROUND -> BackgroundSheetBody(uiState.bgMode, uiState.bgColorHex, uiState.bgBlurLevel, onSetBackground)
+                EditorSheet.RATIO -> RatioSheetBody(uiState.aspectRatio, onSetRatio)
+                EditorSheet.TRANSITION -> TransitionSheetBody(clip, onSetTransition, onApplyTransitionAll)
+                EditorSheet.RELIGHT -> RelightSheetBody(clip?.relight ?: RelightSettings(), onSetRelight)
+                EditorSheet.CAMERA_TRACKING -> CameraTrackingSheetBody(clip?.cameraTracking ?: CameraTrackingSettings(), onSetCameraTracking)
+                EditorSheet.ENHANCE -> EnhanceSheetBody(clip?.enhance ?: EnhanceSettings(), onSetEnhance, onAutoAdjust)
+                EditorSheet.COVER -> CoverSheetBody(uiState.coverSettings, uiState.totalDurationMs, onSaveCover)
+                EditorSheet.SFX -> SfxSheetBody(onAddSfx)
+                EditorSheet.AUTOCUT -> AutoCutSheetBody(uiState.beatMarkersMs.size, uiState.teleprompterVisible, uiState.teleprompterScript, onAutoCutToBeats, { onRunBeatSync(0.6f) }, onToggleTeleprompter, onUpdateTeleprompterScript)
+                EditorSheet.EXPORT_SETTINGS -> {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Loop Playback Preview", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                        Switch(
+                            checked = uiState.isLooping,
+                            onCheckedChange = { onToggleLoop() },
+                            colors = SwitchDefaults.colors(checkedTrackColor = MidnightPurple)
+                        )
+                    }
+                    ExportSettingsSheetBody(uiState.resolution, uiState.exportSettings, uiState.totalDurationMs, onSelectResolution, onUpdateExportSettings) { onDismiss(); onExportNow() }
+                }
                 else -> Unit
             }
         }
@@ -193,39 +312,42 @@ fun EditorToolSheetHost(
 
 @Composable
 private fun SpeedSheetBody(
-    currentSpeed: Float,
-    onSelect: (Float) -> Unit,
-    onDeleteClip: (() -> Unit)?
+    currentSpeed: Float, currentCurve: SpeedCurvePreset, smoothSlowMo: Boolean,
+    onSelect: (Float) -> Unit, onSelectCurve: (SpeedCurvePreset) -> Unit,
+    onToggleSmooth: (Boolean) -> Unit, onDeleteClip: (() -> Unit)?
 ) {
-    val presets = listOf(0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f, 3.0f)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
+    val presets = listOf(0.1f, 0.25f, 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f, 3.0f, 4.0f)
+    var sliderSpeed by remember(currentSpeed) { mutableFloatStateOf(currentSpeed) }
+    LabeledSlider("Speed", "${String.format("%.2f", sliderSpeed)}×", sliderSpeed, 0.1f..4.0f) { sliderSpeed = it; onSelect(it) }
+    Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         presets.forEach { spd ->
-            val selected = kotlin.math.abs(currentSpeed - spd) < 0.05f
-            Surface(
-                modifier = Modifier
-                    .clickable { onSelect(spd) }
-                    .testTag("speed_preset_$spd"),
-                shape = CircleShape,
-                color = if (selected) MidnightPurple else SlateCard,
-                border = BorderStroke(1.dp, if (selected) ElectricViolet else SlateBorder)
-            ) {
-                Text(
-                    text = "${spd}×",
-                    color = if (selected) Color.White else TextPrimary,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
-                )
+            val sel = abs(currentSpeed - spd) < 0.04f && currentCurve == SpeedCurvePreset.NONE
+            Surface(modifier = Modifier.clickable { sliderSpeed = spd; onSelect(spd) }.testTag("speed_preset_$spd"), shape = CircleShape, color = if (sel) MidnightPurple else SlateCard, border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)) {
+                Text("${spd}×", color = if (sel) Color.White else TextPrimary, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp))
+            }
+        }
+    }
+    Spacer(modifier = Modifier.height(10.dp))
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        Text("Smooth Slow-Mo (Optical Flow)", color = TextPrimary, fontSize = 13.sp)
+        Switch(checked = smoothSlowMo, onCheckedChange = onToggleSmooth, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = MidnightPurple))
+    }
+    Spacer(modifier = Modifier.height(10.dp))
+    Text("Speed Curves", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
+    Spacer(modifier = Modifier.height(6.dp))
+    Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        SpeedCurvePreset.entries.forEach { curve ->
+            val sel = curve == currentCurve
+            Surface(modifier = Modifier.clickable { onSelectCurve(curve) }, shape = RoundedCornerShape(12.dp), color = if (sel) DeepPlum else SlateCard, border = BorderStroke(if (sel) 1.5.dp else 1.dp, if (sel) MidnightPurple else SlateBorder)) {
+                Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(curve.label, color = if (sel) Color.White else TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text("${curve.avgSpeed}× avg", color = SoftLavender, fontSize = 10.sp)
+                }
             }
         }
     }
     if (onDeleteClip != null) {
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(10.dp))
         TextButton(onClick = onDeleteClip) {
             Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = StatusRose, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
@@ -235,377 +357,245 @@ private fun SpeedSheetBody(
 }
 
 @Composable
-private fun AudioSheetBody(
-    uiState: EditorUiState,
-    onImportAudio: () -> Unit,
-    onSetClipAudio: (Float, Boolean) -> Unit,
-    onSetAudioTrackVolume: (String, Float, Boolean) -> Unit,
-    onDeleteAudioTrack: (String) -> Unit
-) {
-    val clip = uiState.selectedClip
-    var clipVol by remember(clip?.id) { mutableFloatStateOf(clip?.volume ?: 1f) }
-    var clipMuted by remember(clip?.id) { mutableStateOf(clip?.isMuted ?: false) }
+private fun FiltersSheetBody(active: VideoFilterPreset, intensity: Float, onSelect: (VideoFilterPreset, Float) -> Unit) {
+    val (favs, toggleFav) = rememberPresetFavorites("filters")
+    var query by remember { mutableStateOf("") }
+    val categories = remember { listOf("All") + VideoFilterPreset.entries.map { it.category }.distinct() }
+    var selectedCat by remember { mutableStateOf("All") }
+    var strength by remember(active, intensity) { mutableFloatStateOf(intensity) }
 
-    Button(
-        onClick = onImportAudio,
-        colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple, contentColor = Color.White),
-        shape = CircleShape,
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("audio_sheet_import_button")
-    ) {
-        Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-        Spacer(modifier = Modifier.width(6.dp))
-        Text("Import Audio from Phone")
-    }
-
-    if (clip != null) {
-        Spacer(modifier = Modifier.height(14.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = {
-                clipMuted = !clipMuted
-                onSetClipAudio(clipVol, clipMuted)
-            }) {
-                Icon(
-                    imageVector = if (clipMuted) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
-                    contentDescription = "Mute clip",
-                    tint = if (clipMuted) StatusRose else SoftLavender
-                )
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Text("Original Video Audio · ${(clipVol * 100).toInt()}%", fontSize = 12.sp, color = TextSecondary)
-                Slider(
-                    value = clipVol,
-                    onValueChange = {
-                        clipVol = it
-                        onSetClipAudio(it, clipMuted)
-                    },
-                    colors = SliderDefaults.colors(thumbColor = ElectricViolet, activeTrackColor = MidnightPurple)
-                )
-            }
-        }
-    }
-
-    if (uiState.audioTracks.isNotEmpty()) {
-        Spacer(modifier = Modifier.height(10.dp))
-        Text("Added Tracks", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
-        Spacer(modifier = Modifier.height(6.dp))
-        uiState.audioTracks.forEach { track ->
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = SlateElevated,
-                border = BorderStroke(1.dp, SlateBorder),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp)
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = SoftLavender, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(track.title, fontSize = 12.sp, color = TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Slider(
-                            value = track.volume,
-                            onValueChange = { onSetAudioTrackVolume(track.id, it, track.isMuted) },
-                            colors = SliderDefaults.colors(thumbColor = ElectricViolet, activeTrackColor = MidnightPurple)
-                        )
-                    }
-                    IconButton(onClick = { onDeleteAudioTrack(track.id) }) {
-                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "Remove audio", tint = StatusRose)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun TextSheetBody(
-    uiState: EditorUiState,
-    onAddText: (String, TextStyleOption) -> Unit,
-    onRemoveText: (String) -> Unit
-) {
-    var input by remember { mutableStateOf("") }
-    var style by remember { mutableStateOf(TextStyleOption.PURPLE_PILL) }
-
-    OutlinedTextField(
-        value = input,
-        onValueChange = { input = it },
-        placeholder = { Text("Enter title or caption…", color = TextMuted) },
-        shape = RoundedCornerShape(14.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = MidnightPurple,
-            unfocusedBorderColor = SlateBorder,
-            focusedContainerColor = SlateElevated,
-            unfocusedContainerColor = SlateElevated,
-            focusedTextColor = TextPrimary,
-            unfocusedTextColor = TextPrimary
-        ),
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("overlay_text_input")
+    PresetSearchBar(query = query, onQueryChange = { query = it }, placeholder = "Search 28 filters…")
+    Spacer(modifier = Modifier.height(8.dp))
+    PresetChipStrip(
+        categories = categories,
+        selectedCategory = selectedCat,
+        favCount = favs.size,
+        onSelect = { selectedCat = it }
     )
     Spacer(modifier = Modifier.height(10.dp))
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        TextStyleOption.entries.forEach { opt ->
-            val selected = opt == style
-            Surface(
-                modifier = Modifier.clickable { style = opt },
-                shape = CircleShape,
-                color = if (selected) DeepPlum else SlateCard,
-                border = BorderStroke(1.dp, if (selected) MidnightPurple else SlateBorder)
-            ) {
-                Text(
-                    text = opt.label,
-                    color = opt.textColor,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
-                )
-            }
-        }
-    }
-    Spacer(modifier = Modifier.height(12.dp))
-    Button(
-        onClick = {
-            if (input.isNotBlank()) {
-                onAddText(input, style)
-                input = ""
-            }
-        },
-        enabled = input.isNotBlank(),
-        colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple, contentColor = Color.White),
-        shape = CircleShape,
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("add_text_confirm_button")
-    ) {
-        Text("Add Text to Timeline")
-    }
-    if (uiState.textOverlays.isNotEmpty()) {
-        Spacer(modifier = Modifier.height(10.dp))
-        uiState.textOverlays.forEach { t ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(t.text, color = TextSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                IconButton(onClick = { onRemoveText(t.id) }) {
-                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete text", tint = StatusRose, modifier = Modifier.size(18.dp))
-                }
-            }
-        }
-    }
-}
 
-@Composable
-private fun FiltersSheetBody(
-    active: VideoFilterPreset,
-    onSelect: (VideoFilterPreset) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        VideoFilterPreset.entries.forEach { filter ->
-            val selected = filter == active
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .clickable { onSelect(filter) }
-                    .testTag("filter_${filter.name.lowercase()}")
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(62.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(
-                            if (filter == VideoFilterPreset.NONE) SlateCard
-                            else if (filter.grayscale) Color(0xFF3F3F46)
-                            else filter.tintColor
+    val trimmed = query.trim()
+    val filtered = remember(selectedCat, trimmed, favs) {
+        VideoFilterPreset.entries.filter { f ->
+            val matchesCat = when (selectedCat) {
+                "Favs" -> f.name in favs
+                "All" -> true
+                else -> f.category == selectedCat
+            }
+            val matchesQuery = trimmed.isEmpty() ||
+                f.displayName.contains(trimmed, ignoreCase = true) ||
+                f.category.contains(trimmed, ignoreCase = true)
+            matchesCat && matchesQuery
+        }
+    }
+
+    if (selectedCat == "Favs" && filtered.isEmpty()) {
+        EmptyFavoritesNotice("filter")
+    } else if (filtered.isEmpty()) {
+        Text("No filters match \"$trimmed\".", color = TextSecondary, fontSize = 11.sp, modifier = Modifier.padding(vertical = 8.dp))
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            filtered.chunked(3).forEach { rowItems ->
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    rowItems.forEach { filter ->
+                        val accent = when {
+                            filter == VideoFilterPreset.NONE -> SlateCard
+                            filter.grayscale -> Color(0xFF52525B)
+                            else -> filter.tintColor
+                        }
+                        PresetSwatchCard(
+                            label = filter.displayName,
+                            accentColor = accent,
+                            isSelected = filter == active,
+                            isFavorite = filter.name in favs,
+                            badge = if (filter == VideoFilterPreset.NONE) "OFF" else filter.displayName.take(2).uppercase(),
+                            onClick = { onSelect(filter, strength) },
+                            onToggleFavorite = { toggleFav(filter.name) },
+                            modifier = Modifier.weight(1f).testTag("filter_${filter.name.lowercase()}")
                         )
-                        .then(
-                            if (selected) Modifier.background(Color.Transparent)
-                            else Modifier
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = Color.Transparent,
-                        border = BorderStroke(if (selected) 2.5.dp else 1.dp, if (selected) ElectricViolet else SlateBorder),
-                        modifier = Modifier.matchParentSize()
-                    ) {}
-                    Text(
-                        text = filter.displayName.take(2).uppercase(),
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp
-                    )
+                    }
+                    repeat(3 - rowItems.size) { Spacer(modifier = Modifier.weight(1f)) }
                 }
-                Spacer(modifier = Modifier.height(5.dp))
-                Text(
-                    text = filter.displayName,
-                    color = if (selected) SoftLavender else TextSecondary,
-                    fontSize = 11.sp,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
-                )
             }
         }
     }
+    Spacer(modifier = Modifier.height(8.dp))
+    LabeledSlider("Intensity", "${(strength * 100).toInt()}%", strength, 0f..1f) { strength = it; onSelect(active, it) }
 }
 
 @Composable
 private fun EffectsSheetBody(
-    active: VideoEffectPreset,
-    onSelect: (VideoEffectPreset) -> Unit
+    active: VideoEffectPreset, intensity: Float, speed: Float, target: LayerObjectTarget,
+    onSelect: (VideoEffectPreset, Float, Float) -> Unit, onSelectTarget: (LayerObjectTarget) -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        VideoEffectPreset.entries.chunked(2).forEach { pair ->
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                pair.forEach { effect ->
-                    val selected = effect == active
-                    Surface(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clickable { onSelect(effect) }
-                            .testTag("effect_${effect.name.lowercase()}"),
-                        shape = RoundedCornerShape(14.dp),
-                        color = if (selected) DeepPlum else SlateCard,
-                        border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) MidnightPurple else SlateBorder)
-                    ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Text(effect.displayName, color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                            Text(effect.description, color = TextSecondary, fontSize = 11.sp, maxLines = 1)
-                        }
-                    }
+    val (favs, toggleFav) = rememberPresetFavorites("effects")
+    var query by remember { mutableStateOf("") }
+    var selectedCat by remember(active) { mutableStateOf(active.category.label) }
+    var selectedSubTag by remember(selectedCat) { mutableStateOf("All") }
+    var strength by remember(active, intensity) { mutableFloatStateOf(intensity) }
+    var effSpeed by remember(active, speed) { mutableFloatStateOf(speed) }
+
+    val categories = remember { listOf("All") + EffectCategory.entries.map { it.label } }
+    PresetSearchBar(query = query, onQueryChange = { query = it }, placeholder = "Search 45 effects…")
+    Spacer(modifier = Modifier.height(8.dp))
+    PresetChipStrip(
+        categories = categories,
+        selectedCategory = selectedCat,
+        favCount = favs.size,
+        onSelect = { selectedCat = it }
+    )
+
+    val subTags = remember(selectedCat) {
+        if (selectedCat == "Favs" || selectedCat == "All") emptyList()
+        else listOf("All") + VideoEffectPreset.entries
+            .filter { it != VideoEffectPreset.NONE && it.category.label == selectedCat }
+            .map { it.subTag }
+            .distinct()
+    }
+    if (subTags.size > 2) {
+        Spacer(modifier = Modifier.height(6.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            subTags.forEach { tag ->
+                val sel = tag == selectedSubTag
+                Surface(
+                    modifier = Modifier.clickable { selectedSubTag = tag },
+                    shape = CircleShape,
+                    color = if (sel) DeepPlum else SlateCard,
+                    border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)
+                ) {
+                    Text(
+                        text = tag,
+                        color = if (sel) SoftLavender else TextSecondary,
+                        fontSize = 10.sp,
+                        fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal,
+                        maxLines = 1,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                    )
                 }
             }
         }
     }
+
+    Spacer(modifier = Modifier.height(10.dp))
+    val trimmed = query.trim()
+    val filtered = remember(selectedCat, selectedSubTag, trimmed, favs) {
+        VideoEffectPreset.entries.filter { eff ->
+            val matchesCat = when (selectedCat) {
+                "Favs" -> eff.name in favs
+                "All" -> true
+                else -> eff == VideoEffectPreset.NONE || eff.category.label == selectedCat
+            }
+            val matchesTag = selectedSubTag == "All" || eff == VideoEffectPreset.NONE || eff.subTag == selectedSubTag
+            val matchesQuery = trimmed.isEmpty() ||
+                eff.displayName.contains(trimmed, ignoreCase = true) ||
+                eff.description.contains(trimmed, ignoreCase = true) ||
+                eff.subTag.contains(trimmed, ignoreCase = true)
+            matchesCat && matchesTag && matchesQuery
+        }
+    }
+
+    if (selectedCat == "Favs" && filtered.isEmpty()) {
+        EmptyFavoritesNotice("effect")
+    } else if (filtered.isEmpty()) {
+        Text("No effects match \"$trimmed\".", color = TextSecondary, fontSize = 11.sp, modifier = Modifier.padding(vertical = 8.dp))
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            filtered.chunked(3).forEach { rowItems ->
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    rowItems.forEach { effect ->
+                        PresetSwatchCard(
+                            label = effect.displayName,
+                            accentColor = if (effect == VideoEffectPreset.NONE) SlateCard else Color(effect.accentHex),
+                            isSelected = effect == active,
+                            isFavorite = effect.name in favs,
+                            badge = if (effect == VideoEffectPreset.NONE) "OFF" else effect.subTag.take(3).uppercase(),
+                            onClick = { onSelect(effect, strength, effSpeed) },
+                            onToggleFavorite = { toggleFav(effect.name) },
+                            modifier = Modifier.weight(1f).testTag("effect_${effect.name.lowercase()}")
+                        )
+                    }
+                    repeat(3 - rowItems.size) { Spacer(modifier = Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+
+    Spacer(modifier = Modifier.height(8.dp))
+    Text("Apply Object", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+    Spacer(modifier = Modifier.height(4.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+        LayerObjectTarget.entries.forEach { obj ->
+            val sel = obj == target
+            Surface(modifier = Modifier.weight(1f).clickable { onSelectTarget(obj) }, shape = CircleShape, color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 7.dp)) { Text(obj.label, color = if (sel) Color.White else TextSecondary, fontSize = 10.sp) }
+            }
+        }
+    }
+    LabeledSlider("Intensity", "${(strength * 100).toInt()}%", strength, 0.1f..1f) { strength = it; onSelect(active, it, effSpeed) }
+    LabeledSlider("Speed", "${String.format("%.1f", effSpeed)}×", effSpeed, 0.4f..2.5f) { effSpeed = it; onSelect(active, strength, it) }
 }
 
 @Composable
-private fun DenoiseSheetBody(
-    strength: Float,
-    onApply: (Float) -> Unit
-) {
+private fun DenoiseSheetBody(strength: Float, onApply: (Float) -> Unit) {
     var value by remember(strength) { mutableFloatStateOf(strength) }
-    Text(
-        text = "Background noise reduction strength: ${(value * 100).toInt()}%",
-        color = TextSecondary,
-        fontSize = 13.sp
-    )
+    Text("Background noise reduction strength: ${(value * 100).toInt()}%", color = TextSecondary, fontSize = 13.sp)
     Spacer(modifier = Modifier.height(8.dp))
-    Slider(
-        value = value,
-        onValueChange = { value = it },
-        colors = SliderDefaults.colors(thumbColor = ElectricViolet, activeTrackColor = MidnightPurple)
-    )
+    Slider(value = value, onValueChange = { value = it }, colors = SliderDefaults.colors(thumbColor = ElectricViolet, activeTrackColor = MidnightPurple))
     Spacer(modifier = Modifier.height(10.dp))
-    Button(
-        onClick = { onApply(value) },
-        colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple, contentColor = Color.White),
-        shape = CircleShape,
-        modifier = Modifier.fillMaxWidth()
-    ) {
+    Button(onClick = { onApply(value) }, colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple, contentColor = Color.White), shape = CircleShape, modifier = Modifier.fillMaxWidth()) {
         Text(if (value > 0f) "Apply Denoise" else "Disable Denoise")
     }
 }
 
 @Composable
 private fun BeatSyncSheetBody(
-    markerCount: Int,
-    hasAudio: Boolean,
-    onRunBeatSync: (Float) -> Unit,
-    onClear: () -> Unit
+    markerCount: Int, hasAudio: Boolean, snapOn: Boolean, density: Int,
+    onAddAtPlayhead: () -> Unit, onRunBeatSync: (Float) -> Unit,
+    onToggleSnap: () -> Unit, onSetDensity: (Int) -> Unit,
+    onAutoCut: () -> Unit, onClear: () -> Unit
 ) {
     var sensitivity by remember { mutableFloatStateOf(0.65f) }
-    Text(
-        text = if (hasAudio) "Detect energy peaks on the audio track and place gold beat markers on the ruler."
-        else "Add an audio track or generate a TTS voice first to run Beat Sync.",
-        color = TextSecondary,
-        fontSize = 13.sp
-    )
-    Spacer(modifier = Modifier.height(10.dp))
-    Text("Sensitivity: ${(sensitivity * 100).toInt()}%", color = SoftLavender, fontSize = 12.sp)
-    Slider(
-        value = sensitivity,
-        onValueChange = { sensitivity = it },
-        valueRange = 0.2f..0.95f,
-        colors = SliderDefaults.colors(thumbColor = BeatMarkerGold, activeTrackColor = BeatMarkerGold)
-    )
-    Spacer(modifier = Modifier.height(12.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(
-            onClick = { onRunBeatSync(sensitivity) },
-            enabled = hasAudio,
-            colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple, contentColor = Color.White),
-            shape = CircleShape,
-            contentPadding = PaddingValues(vertical = 12.dp),
-            modifier = Modifier.weight(1f)
-        ) {
-            Icon(Icons.Rounded.GraphicEq, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(modifier = Modifier.width(6.dp))
-            Text("Detect Beats")
-        }
-        if (markerCount > 0) {
-            FilledTonalButton(
-                onClick = onClear,
-                colors = ButtonDefaults.filledTonalButtonColors(containerColor = SlateCard, contentColor = TextPrimary),
-                shape = CircleShape
-            ) {
-                Text("Clear ($markerCount)")
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(1 to "Beat 1 (Normal)", 2 to "Beat 2 (Dense)").forEach { (d, lbl) ->
+            val sel = density == d
+            Surface(modifier = Modifier.weight(1f).clickable { onSetDensity(d) }, shape = CircleShape, color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) BeatMarkerGold else SlateBorder)) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp)) { Text(lbl, color = if (sel) BeatMarkerGold else TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold) }
             }
         }
     }
+    Spacer(modifier = Modifier.height(8.dp))
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Text("Snap Playhead to Beat", color = TextPrimary, fontSize = 13.sp)
+        Switch(checked = snapOn, onCheckedChange = { onToggleSnap() }, colors = SwitchDefaults.colors(checkedTrackColor = BeatMarkerGold))
+    }
+    Text("Sensitivity: ${(sensitivity * 100).toInt()}%", color = SoftLavender, fontSize = 12.sp)
+    Slider(value = sensitivity, onValueChange = { sensitivity = it }, valueRange = 0.2f..0.95f, colors = SliderDefaults.colors(thumbColor = BeatMarkerGold, activeTrackColor = BeatMarkerGold))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        FilledTonalButton(onClick = onAddAtPlayhead, colors = ButtonDefaults.filledTonalButtonColors(containerColor = SlateCard, contentColor = BeatMarkerGold), shape = CircleShape, modifier = Modifier.weight(1f)) {
+            Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp)); Spacer(modifier = Modifier.width(4.dp)); Text("Add Beat", fontSize = 11.sp)
+        }
+        Button(onClick = { onRunBeatSync(sensitivity) }, enabled = hasAudio, colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple, contentColor = Color.White), shape = CircleShape, contentPadding = PaddingValues(vertical = 10.dp), modifier = Modifier.weight(1f)) {
+            Icon(Icons.Rounded.GraphicEq, contentDescription = null, modifier = Modifier.size(16.dp)); Spacer(modifier = Modifier.width(4.dp)); Text("Auto Beats", fontSize = 11.sp)
+        }
+    }
+    Spacer(modifier = Modifier.height(8.dp))
+    FilledTonalButton(onClick = onAutoCut, enabled = markerCount > 0, colors = ButtonDefaults.filledTonalButtonColors(containerColor = DeepPlum, contentColor = Color.White), shape = CircleShape, modifier = Modifier.fillMaxWidth()) {
+        Icon(Icons.Rounded.ContentCut, contentDescription = null, modifier = Modifier.size(16.dp)); Spacer(modifier = Modifier.width(6.dp)); Text("Match Cut Clips to Beats ($markerCount)")
+    }
+    if (markerCount > 0) TextButton(onClick = onClear) { Text("Clear All Markers ($markerCount)", color = StatusRose) }
 }
 
 @Composable
-private fun RatioSheetBody(
-    active: AspectRatioOption,
-    onSelect: (AspectRatioOption) -> Unit
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
+private fun RatioSheetBody(active: AspectRatioOption, onSelect: (AspectRatioOption) -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         AspectRatioOption.entries.forEach { ratio ->
             val selected = ratio == active
-            Surface(
-                modifier = Modifier
-                    .weight(1f)
-                    .clickable { onSelect(ratio) }
-                    .testTag("ratio_${ratio.name.lowercase()}"),
-                shape = RoundedCornerShape(12.dp),
-                color = if (selected) DeepPlum else SlateCard,
-                border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) MidnightPurple else SlateBorder)
-            ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.padding(vertical = 14.dp, horizontal = 4.dp)
-                ) {
-                    Text(
-                        text = ratio.label,
-                        color = if (selected) Color.White else TextSecondary,
-                        fontSize = 11.sp,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                        maxLines = 1
-                    )
+            Surface(modifier = Modifier.clickable { onSelect(ratio) }.testTag("ratio_${ratio.name.lowercase()}"), shape = RoundedCornerShape(12.dp), color = if (selected) DeepPlum else SlateCard, border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) MidnightPurple else SlateBorder)) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 14.dp, horizontal = 14.dp)) {
+                    Text(ratio.label, color = if (selected) Color.White else TextSecondary, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
                 }
             }
         }
