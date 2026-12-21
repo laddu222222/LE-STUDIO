@@ -87,6 +87,9 @@ import com.lestudio.editor.model.TextOverlayItem
 import com.lestudio.editor.model.TransitionPreset
 import com.lestudio.editor.model.VideoClipItem
 import com.lestudio.editor.ui.editor.EditorViewModel
+import com.lestudio.editor.ui.editor.components.TimelineLayerIconColumn
+import com.lestudio.editor.ui.editor.components.TimelineTrackIconItem
+import com.lestudio.editor.ui.editor.components.DynamicLayerTypeIcon
 import com.lestudio.editor.ui.theme.AudioTrackBg
 import com.lestudio.editor.ui.theme.AudioWaveFill
 import com.lestudio.editor.ui.theme.BeatMarkerGold
@@ -194,6 +197,40 @@ fun MultiTrackTimeline(
 
     val activeTarget = uiState.activeTimelineTarget
 
+    val trackIconItems = remember(uiState.clips, uiState.audioTracks, uiState.textOverlays, activeTarget) {
+        buildList {
+            add(
+                TimelineTrackIconItem(
+                    id = "track_video_main",
+                    name = "Main Video Track",
+                    type = DynamicLayerTypeIcon.MAIN_VIDEO,
+                    isSelected = activeTarget is SelectedTimelineTarget.Clip
+                )
+            )
+            uiState.audioTracks.forEach { audio ->
+                add(
+                    TimelineTrackIconItem(
+                        id = "track_audio_${audio.id}",
+                        name = audio.title,
+                        type = DynamicLayerTypeIcon.AUDIO,
+                        isSelected = activeTarget is SelectedTimelineTarget.Audio && (activeTarget as SelectedTimelineTarget.Audio).id == audio.id,
+                        isMuted = audio.isMuted
+                    )
+                )
+            }
+            uiState.textOverlays.forEach { txt ->
+                add(
+                    TimelineTrackIconItem(
+                        id = "track_text_${txt.id}",
+                        name = txt.text,
+                        type = DynamicLayerTypeIcon.TEXT,
+                        isSelected = activeTarget is SelectedTimelineTarget.Text && (activeTarget as SelectedTimelineTarget.Text).id == txt.id
+                    )
+                )
+            }
+        }
+    }
+
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -203,7 +240,39 @@ fun MultiTrackTimeline(
             )
             .background(SlateVoid)
     ) {
-        /* left rail removed */
+        TimelineLayerIconColumn(
+            tracks = trackIconItems,
+            onSelectTrack = { trackId ->
+                when {
+                    trackId.startsWith("track_video_main") -> if (uiState.clips.isNotEmpty()) onSelectClip(uiState.clips.first().id)
+                    trackId.startsWith("track_audio_") -> onSelectAudio(trackId.removePrefix("track_audio_"))
+                    trackId.startsWith("track_text_") -> onSelectText(trackId.removePrefix("track_text_"))
+                }
+            },
+            onDoubleTapTrack = { trackId ->
+                if (trackId.startsWith("track_text_")) onOpenText()
+                else if (trackId.startsWith("track_audio_")) onAddAudio()
+            },
+            onDuplicateTrack = { _ -> },
+            onDeleteTrack = { trackId ->
+                if (trackId.startsWith("track_audio_")) {
+                    onTrimAudioTrack(trackId.removePrefix("track_audio_"), 0L, false)
+                }
+            },
+            onRenameTrack = { _, _ -> },
+            onToggleLockTrack = { _ -> },
+            onToggleHideTrack = { _ -> },
+            onToggleMuteTrack = { _ -> },
+            onMoveTrackUp = { _ -> },
+            onMoveTrackDown = { _ -> }
+        )
+
+        Box(
+            modifier = Modifier
+                .width(1.dp)
+                .fillMaxHeight()
+                .background(SlateHairline)
+        )
 
         // FREELY SCROLLABLE + PINCH-ZOOMABLE + DESELECTABLE TIMELINE VIEWPORT
         BoxWithConstraints(
