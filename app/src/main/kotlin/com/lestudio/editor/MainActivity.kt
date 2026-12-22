@@ -70,7 +70,7 @@ class MainActivity : ComponentActivity() {
                                 uiState = uiState,
                                 onNewProjectPickVideo = {
                                     launchNewProjectPicker.launch(
-                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)
+                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)
                                     )
                                 },
                                 onOpenCamera = { currentRoute = AppRoute.CAMERA },

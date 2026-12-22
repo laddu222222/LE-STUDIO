@@ -4,10 +4,15 @@ import android.app.Application
 import android.net.Uri
 import androidx.annotation.OptIn
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.util.Log
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -257,6 +262,11 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     private var cutoutJob: Job? = null
     private var lastEffectSignature: String = ""
     private var previewAudioPlayer: ExoPlayer? = null
+    private val liveShaderHolder = Media3VideoEffects.LiveShaderHolder()
+    private var liveEffectAttached: Boolean = false
+    private var effectsDisabledDueToGlError: Boolean = false
+    private var activeAudioTrackIdInPlayer: String? = null
+    private var lastCoverThumb: Bitmap? = null
 
     init {
         viewModelScope.launch {
@@ -341,6 +351,35 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             }
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 applyActiveClipPlaybackParams()
+                scheduleLiveEffectsSync(immediate = true)
+            }
+            override fun onPlayerError(error: PlaybackException) {
+                Log.e("LStudioPlayer", "Video player error: ${error.errorCodeName}", error)
+                if (liveEffectAttached && !effectsDisabledDueToGlError) {
+                    // Recover cleanly if a device GPU rejects the GL effect pipeline.
+                    effectsDisabledDueToGlError = true
+                    liveEffectAttached = false
+                    try {
+                        videoPlayer.setVideoEffects(emptyList())
+                        if (videoPlayer.mediaItemCount > 0) {
+                            val idx = videoPlayer.currentMediaItemIndex
+                            val pos = videoPlayer.currentPosition
+                            videoPlayer.prepare()
+                            videoPlayer.seekTo(idx, pos)
+                        }
+                        showToast("Switched preview to safe renderer")
+                    } catch (_: Exception) {
+                    }
+                } else {
+                    showToast("Preview couldn't play this clip format")
+                }
+            }
+        })
+        audioPlayer.addListener(object : Player.Listener {
+            override fun onPlayerError(error: PlaybackException) {
+                Log.e("LStudioPlayer", "Audio player error: ${error.errorCodeName}", error)
+                activeAudioTrackIdInPlayer = null
+                showToast("Couldn't decode selected audio track")
             }
         })
     }
@@ -350,7 +389,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         autoSaveJob = viewModelScope.launch {
             delay(850L)
             val snap = _uiState.value
-            val firstThumb = snap.clips.firstOrNull()?.let { snap.thumbnailsByClip[it.id]?.firstOrNull() }
+            val firstThumb = lastCoverThumb
+                ?: snap.clips.firstOrNull()?.let { snap.thumbnailsByClip[it.id]?.firstOrNull() }
             draftRepository.saveProjectState(snap.activeDraftId, snap, firstThumb)
         }
     }
@@ -358,7 +398,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     private fun scheduleLiveEffectsSync(immediate: Boolean = false) {
         previewEffectJob?.cancel()
         previewEffectJob = viewModelScope.launch {
-            if (!immediate) delay(90L)
+            if (!immediate) delay(45L)
             val state = _uiState.value
             val clip = state.selectedClip ?: return@launch
             val sig = buildString {
@@ -375,6 +415,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 append(clip.enhance.clarity).append('|')
                 append(clip.maskShape.name).append('|').append(clip.maskInvert).append('|').append(clip.maskFeather).append('|')
                 append(clip.chromaEnabled).append('|').append(clip.chromaColorHex).append('|').append(clip.chromaIntensity).append('|')
+                append(clip.opacity).append('|')
                 append(state.colorAnalysis.highlightClipping).append('|')
                 append(state.colorAnalysis.shadowClipping).append('|')
                 append(state.colorAnalysis.skinToneIndicator).append('|')
@@ -386,26 +427,45 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             }
             if (sig == lastEffectSignature) return@launch
             lastEffectSignature = sig
+
+            if (effectsDisabledDueToGlError) return@launch
+
             val idx = state.clips.indexOfFirst { it.id == clip.id }
             val transIn = if (idx > 0) state.clips[idx - 1].transitionAfter else null
-            val effects = Media3VideoEffects.buildLivePreviewEffects(
-                clip = clip,
-                bgColorHex = state.bgColorHex,
-                transitionIn = transIn,
-                lutLibrary = state.lutLibrary,
-                analysis = state.colorAnalysis
-            )
+            // Build LUT & curve lookup bitmaps off the main thread for snappy slider response.
+            val config = withContext(Dispatchers.Default) {
+                Media3VideoEffects.buildConfig(
+                    clip = clip,
+                    bgColorHex = state.bgColorHex,
+                    transitionIn = transIn,
+                    lutLibrary = state.lutLibrary,
+                    analysis = state.colorAnalysis
+                )
+            }
+            val needsGl = !Media3VideoEffects.isEffectNoOp(config)
+            liveShaderHolder.update(config)
+
             try {
-                videoPlayer.setVideoEffects(effects)
-                if (videoPlayer.mediaItemCount > 0) {
-                    val pos = videoPlayer.currentPosition
-                    val mediaIdx = videoPlayer.currentMediaItemIndex
-                    val wasPlaying = videoPlayer.isPlaying
-                    videoPlayer.prepare()
-                    videoPlayer.seekTo(mediaIdx, pos)
-                    if (wasPlaying) videoPlayer.play()
+                if (!liveEffectAttached && needsGl) {
+                    videoPlayer.setVideoEffects(listOf(liveShaderHolder.effect))
+                    liveEffectAttached = true
+                    if (videoPlayer.mediaItemCount > 0) {
+                        val pos = videoPlayer.currentPosition
+                        val mediaIdx = videoPlayer.currentMediaItemIndex
+                        val wasPlaying = videoPlayer.isPlaying
+                        videoPlayer.prepare()
+                        videoPlayer.seekTo(mediaIdx, pos)
+                        if (wasPlaying) videoPlayer.play()
+                    }
+                } else if (liveEffectAttached && !videoPlayer.isPlaying && videoPlayer.playbackState == Player.STATE_READY) {
+                    // Refresh the paused frame using the already-warm GL shader program (no prepare/relink).
+                    val isImg = MediaMetadataHelper.isImageUri(context, clip.uri)
+                    if (!isImg) {
+                        videoPlayer.seekTo(videoPlayer.currentMediaItemIndex, videoPlayer.currentPosition)
+                    }
                 }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                Log.w("LStudioPlayer", "Failed to apply live shader effect", e)
             }
         }
         scheduleScopeRefresh()
@@ -694,16 +754,26 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             return
         }
         val mediaItems = clips.map { clip ->
-            MediaItem.Builder()
-                .setMediaId(clip.id)
-                .setUri(clip.uri)
-                .setClippingConfiguration(
-                    MediaItem.ClippingConfiguration.Builder()
-                        .setStartPositionMs(clip.trimStartMs.coerceAtLeast(0L))
-                        .setEndPositionMs(clip.trimEndMs.coerceAtLeast(clip.trimStartMs + 100L))
-                        .build()
-                )
-                .build()
+            val isImage = MediaMetadataHelper.isImageUri(context, clip.uri)
+            if (isImage) {
+                MediaItem.Builder()
+                    .setMediaId(clip.id)
+                    .setUri(clip.uri)
+                    .setMimeType(MediaMetadataHelper.imageMimeTypeForUri(context, clip.uri))
+                    .setImageDurationMs((clip.trimEndMs - clip.trimStartMs).coerceAtLeast(500L))
+                    .build()
+            } else {
+                MediaItem.Builder()
+                    .setMediaId(clip.id)
+                    .setUri(clip.uri)
+                    .setClippingConfiguration(
+                        MediaItem.ClippingConfiguration.Builder()
+                            .setStartPositionMs(clip.trimStartMs.coerceAtLeast(0L))
+                            .setEndPositionMs(clip.trimEndMs.coerceAtLeast(clip.trimStartMs + 100L))
+                            .build()
+                    )
+                    .build()
+            }
         }
         val wasPlaying = videoPlayer.isPlaying
         videoPlayer.setMediaItems(mediaItems)
@@ -711,21 +781,74 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         seekTimeline(seekToMs)
         applyActiveClipPlaybackParams()
         if (wasPlaying) videoPlayer.play()
+        lastEffectSignature = ""
+        scheduleLiveEffectsSync(immediate = true)
+    }
+
+    private fun resolveActiveAudioTrack(tracks: List<AudioTrackItem>, playheadMs: Long): AudioTrackItem? {
+        val anySolo = tracks.any { it.audioProfile.isSolo }
+        val playable = tracks.filter {
+            it.isVisible && !it.isMuted && it.volume > 0.01f && (!anySolo || it.audioProfile.isSolo)
+        }
+        if (playable.isEmpty()) return null
+        val inRange = playable.filter {
+            playheadMs in it.startOnTimelineMs..(it.startOnTimelineMs + it.durationMs)
+        }
+        return inRange.firstOrNull { it.id == _uiState.value.selectedAudioId }
+            ?: inRange.firstOrNull()
+            ?: playable.firstOrNull { it.id == _uiState.value.selectedAudioId }
+            ?: playable.firstOrNull()
+    }
+
+    private fun computeTrackGain(track: AudioTrackItem, playheadMs: Long): Float {
+        if (!track.isVisible || track.isMuted || _uiState.value.isProjectMuted) return 0f
+        val localMs = (playheadMs - track.startOnTimelineMs).coerceAtLeast(0L)
+        val dur = track.durationMs.coerceAtLeast(1L)
+        val fadeInFactor = if (track.fadeInMs > 0L && localMs < track.fadeInMs) {
+            (localMs.toFloat() / track.fadeInMs.toFloat()).coerceIn(0f, 1f)
+        } else 1f
+        val fadeOutFactor = if (track.fadeOutMs > 0L && localMs > (dur - track.fadeOutMs)) {
+            ((dur - localMs).toFloat() / track.fadeOutMs.toFloat()).coerceIn(0f, 1f)
+        } else 1f
+        val volKfs = track.audioProfile.keyframes
+            .filter { it.param == AudioAutomationParam.VOLUME }
+            .sortedBy { it.timeMs }
+        val kfGain = if (volKfs.isEmpty()) {
+            track.volume
+        } else {
+            val prev = volKfs.lastOrNull { it.timeMs <= localMs }
+            val next = volKfs.firstOrNull { it.timeMs >= localMs }
+            when {
+                prev == null -> next!!.value
+                next == null || next.timeMs == prev.timeMs -> prev.value
+                else -> {
+                    val t = ((localMs - prev.timeMs).toFloat() / (next.timeMs - prev.timeMs).toFloat()).coerceIn(0f, 1f)
+                    prev.value + (next.value - prev.value) * t
+                }
+            }
+        }
+        return (kfGain * fadeInFactor * fadeOutFactor).coerceIn(0f, 1f)
     }
 
     private fun rebuildAudioPlayerPlaylist() {
-        val tracks = _uiState.value.audioTracks
-        val anySolo = tracks.any { it.audioProfile.isSolo }
-        val playable = tracks.filter { it.isVisible && !it.isMuted && it.volume > 0.01f && (!anySolo || it.audioProfile.isSolo) }
-        val target = playable.firstOrNull { it.id == _uiState.value.selectedAudioId } ?: playable.firstOrNull()
+        val state = _uiState.value
+        val target = resolveActiveAudioTrack(state.audioTracks, state.playheadMs)
         if (target == null) {
             audioPlayer.clearMediaItems()
+            activeAudioTrackIdInPlayer = null
             syncLiveAudioDsp()
             return
         }
+        val wasPlaying = state.isPlaying
         audioPlayer.setMediaItem(MediaItem.fromUri(target.uri))
-        audioPlayer.volume = target.volume.coerceIn(0f, 1f)
+        audioPlayer.playbackParameters = PlaybackParameters(target.speed.coerceIn(0.25f, 3.0f))
+        audioPlayer.volume = computeTrackGain(target, state.playheadMs)
         audioPlayer.prepare()
+        activeAudioTrackIdInPlayer = target.id
+        if (wasPlaying && state.playheadMs in target.startOnTimelineMs..(target.startOnTimelineMs + target.durationMs)) {
+            audioPlayer.seekTo(((state.playheadMs - target.startOnTimelineMs) * target.speed).toLong().coerceAtLeast(0L))
+            audioPlayer.play()
+        }
         syncLiveAudioDsp()
     }
 
@@ -735,25 +858,28 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         val idx = videoPlayer.currentMediaItemIndex.coerceIn(0, clips.lastIndex)
         val clip = clips[idx]
         videoPlayer.playbackParameters = PlaybackParameters(clip.speed.coerceIn(0.1f, 4.0f))
-        val muted = _uiState.value.isProjectMuted || clip.isMuted
+        val muted = _uiState.value.isProjectMuted || clip.isMuted || !clip.isVisible
         videoPlayer.volume = if (muted) 0f else clip.volume.coerceIn(0f, 1f)
     }
 
     fun togglePlayPause() {
         val s = _uiState.value
         if (s.clips.isEmpty() && s.audioTracks.isEmpty()) {
-            showToast("Import a video clip to preview")
+            showToast("Import a video or image to preview")
             return
         }
         if (s.isPlaying) {
             videoPlayer.pause()
             audioPlayer.pause()
+            tickerJob?.cancel()
             _uiState.update { it.copy(isPlaying = false) }
         } else {
-            if (s.clips.isNotEmpty()) videoPlayer.play()
-            else {
-                audioPlayer.play()
+            if (s.clips.isNotEmpty()) {
+                videoPlayer.play()
+            } else {
+                syncAudioPlayerToPlayhead()
                 _uiState.update { it.copy(isPlaying = true) }
+                startPlayheadTicker()
             }
         }
     }
@@ -780,21 +906,38 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             }
             if (targetIdx < videoPlayer.mediaItemCount) videoPlayer.seekTo(targetIdx, offsetInClipMs)
         }
-        val firstAudio = _uiState.value.audioTracks.firstOrNull { !it.isMuted }
-        if (firstAudio != null && audioPlayer.mediaItemCount > 0) {
-            audioPlayer.seekTo((clamped - firstAudio.startOnTimelineMs).coerceIn(0L, firstAudio.durationMs))
+        val activeAudio = resolveActiveAudioTrack(_uiState.value.audioTracks, clamped)
+        if (activeAudio != null && activeAudio.id != activeAudioTrackIdInPlayer) {
+            rebuildAudioPlayerPlaylist()
+        }
+        if (activeAudio != null && audioPlayer.mediaItemCount > 0) {
+            audioPlayer.playbackParameters = PlaybackParameters(activeAudio.speed.coerceIn(0.25f, 3.0f))
+            audioPlayer.volume = computeTrackGain(activeAudio, clamped)
+            val localPos = ((clamped - activeAudio.startOnTimelineMs) * activeAudio.speed).toLong()
+                .coerceIn(0L, activeAudio.durationMs)
+            audioPlayer.seekTo(localPos)
         }
         scheduleScopeRefresh()
     }
 
     private fun syncAudioPlayerToPlayhead() {
-        val firstAudio = _uiState.value.audioTracks.firstOrNull { !it.isMuted } ?: return
-        if (audioPlayer.mediaItemCount == 0) rebuildAudioPlayerPlaylist()
-        val playhead = _uiState.value.playheadMs
-        if (playhead in firstAudio.startOnTimelineMs..(firstAudio.startOnTimelineMs + firstAudio.durationMs)) {
-            audioPlayer.volume = firstAudio.volume.coerceIn(0f, 1f)
-            audioPlayer.seekTo((playhead - firstAudio.startOnTimelineMs).coerceAtLeast(0L))
-            audioPlayer.play()
+        val state = _uiState.value
+        val activeAudio = resolveActiveAudioTrack(state.audioTracks, state.playheadMs)
+        if (activeAudio == null) {
+            audioPlayer.pause()
+            return
+        }
+        if (audioPlayer.mediaItemCount == 0 || activeAudioTrackIdInPlayer != activeAudio.id) {
+            rebuildAudioPlayerPlaylist()
+        }
+        val playhead = state.playheadMs
+        if (playhead in activeAudio.startOnTimelineMs..(activeAudio.startOnTimelineMs + activeAudio.durationMs)) {
+            audioPlayer.playbackParameters = PlaybackParameters(activeAudio.speed.coerceIn(0.25f, 3.0f))
+            audioPlayer.volume = computeTrackGain(activeAudio, playhead)
+            audioPlayer.seekTo(((playhead - activeAudio.startOnTimelineMs) * activeAudio.speed).toLong().coerceAtLeast(0L))
+            if (!audioPlayer.isPlaying) audioPlayer.play()
+        } else {
+            audioPlayer.pause()
         }
     }
 
@@ -802,15 +945,49 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         tickerJob?.cancel()
         tickerJob = viewModelScope.launch {
             while (isActive) {
-                val clips = _uiState.value.clips
-                if (clips.isNotEmpty() && videoPlayer.isPlaying) {
-                    val idx = videoPlayer.currentMediaItemIndex.coerceIn(0, clips.lastIndex)
-                    var acc = 0L
-                    for (i in 0 until idx) acc += clips[i].effectiveDurationMs
-                    val clip = clips[idx]
-                    val currentPos = (acc + (videoPlayer.currentPosition / clip.speed).toLong())
-                        .coerceIn(0L, _uiState.value.totalDurationMs)
+                val state = _uiState.value
+                val clips = state.clips
+                val currentPos: Long = when {
+                    clips.isNotEmpty() && videoPlayer.isPlaying -> {
+                        val idx = videoPlayer.currentMediaItemIndex.coerceIn(0, clips.lastIndex)
+                        var acc = 0L
+                        for (i in 0 until idx) acc += clips[i].effectiveDurationMs
+                        val clip = clips[idx]
+                        (acc + (videoPlayer.currentPosition / clip.speed).toLong())
+                            .coerceIn(0L, state.totalDurationMs)
+                    }
+                    clips.isEmpty() && audioPlayer.isPlaying -> {
+                        val active = resolveActiveAudioTrack(state.audioTracks, state.playheadMs)
+                        if (active != null) {
+                            (active.startOnTimelineMs + (audioPlayer.currentPosition / active.speed).toLong())
+                                .coerceIn(0L, maxOf(state.totalDurationMs, active.startOnTimelineMs + active.durationMs))
+                        } else state.playheadMs
+                    }
+                    else -> state.playheadMs
+                }
+                if (currentPos != state.playheadMs) {
                     _uiState.update { it.copy(playheadMs = currentPos) }
+                }
+                // Keep audio track playback synchronized with playhead boundaries, fades & speed.
+                val activeAudio = resolveActiveAudioTrack(state.audioTracks, currentPos)
+                if (activeAudio != null) {
+                    val inRange = currentPos in activeAudio.startOnTimelineMs..(activeAudio.startOnTimelineMs + activeAudio.durationMs)
+                    if (inRange) {
+                        if (activeAudioTrackIdInPlayer != activeAudio.id) {
+                            rebuildAudioPlayerPlaylist()
+                        } else {
+                            audioPlayer.volume = computeTrackGain(activeAudio, currentPos)
+                            audioPlayer.playbackParameters = PlaybackParameters(activeAudio.speed.coerceIn(0.25f, 3.0f))
+                            if (state.isPlaying && !audioPlayer.isPlaying) {
+                                audioPlayer.seekTo(((currentPos - activeAudio.startOnTimelineMs) * activeAudio.speed).toLong().coerceAtLeast(0L))
+                                audioPlayer.play()
+                            }
+                        }
+                    } else if (audioPlayer.isPlaying) {
+                        audioPlayer.pause()
+                    }
+                } else if (audioPlayer.isPlaying) {
+                    audioPlayer.pause()
                 }
                 delay(33L)
             }
@@ -1097,7 +1274,58 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { it.copy(isLooping = loop, toastMessage = if (loop) "Loop playback ON" else "Loop playback OFF") }
     }
     fun stepPlayheadBy(deltaMs: Long) = seekTimeline(_uiState.value.playheadMs + deltaMs)
-    fun setCoverSettings(cover: CoverSettings) { _uiState.update { it.copy(coverSettings = cover, toastMessage = "Cover updated") }; scheduleAutoSave() }
+    fun setCoverSettings(cover: CoverSettings) {
+        _uiState.update { it.copy(coverSettings = cover, toastMessage = "Cover updated") }
+        viewModelScope.launch {
+            val state = _uiState.value
+            val clip = state.clips.firstOrNull()
+            if (clip != null) {
+                val extracted = withContext(Dispatchers.IO) {
+                    try {
+                        val base = if (MediaMetadataHelper.isImageUri(context, clip.uri)) {
+                            MediaMetadataHelper.loadImageBitmap(context, clip.uri, 480)
+                        } else {
+                            val r = android.media.MediaMetadataRetriever()
+                            try {
+                                r.setDataSource(context, clip.uri)
+                                r.getFrameAtTime(
+                                    cover.frameTimeMs.coerceAtLeast(0L) * 1000L,
+                                    android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC
+                                )
+                            } finally {
+                                runCatching { r.release() }
+                            }
+                        }
+                        if (base != null && cover.title.isNotBlank()) {
+                            val copy = base.copy(Bitmap.Config.ARGB_8888, true)
+                            val c = Canvas(copy)
+                            val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                                color = android.graphics.Color.argb(145, 0, 0, 0)
+                            }
+                            c.drawRect(0f, copy.height * 0.68f, copy.width.toFloat(), copy.height.toFloat(), bg)
+                            val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                                color = android.graphics.Color.WHITE
+                                textAlign = Paint.Align.CENTER
+                                textSize = (copy.height * 0.08f).coerceIn(18f, 44f)
+                                isFakeBoldText = true
+                            }
+                            c.drawText(cover.title.take(28), copy.width / 2f, copy.height * 0.88f, txt)
+                            copy
+                        } else base
+                    } catch (_: Exception) {
+                        null
+                    }
+                }
+                if (extracted != null) {
+                    lastCoverThumb = extracted
+                }
+            }
+            val snap = _uiState.value
+            val thumb = lastCoverThumb
+                ?: snap.clips.firstOrNull()?.let { snap.thumbnailsByClip[it.id]?.firstOrNull() }
+            draftRepository.saveProjectState(snap.activeDraftId, snap, thumb)
+        }
+    }
     fun toggleTeleprompter() = _uiState.update { it.copy(teleprompterVisible = !it.teleprompterVisible) }
     fun setTeleprompterScript(script: String) { _uiState.update { it.copy(teleprompterScript = script) }; scheduleAutoSave() }
     fun clearPendingTtsText() = _uiState.update { it.copy(pendingTtsText = null) }
@@ -1306,7 +1534,15 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 else it
             })
         }
-        audioPlayer.volume = _uiState.value.audioTracks.firstOrNull { !it.isMuted }?.volume ?: 0f
+        val state = _uiState.value
+        val active = resolveActiveAudioTrack(state.audioTracks, state.playheadMs)
+        if (active == null || active.id != activeAudioTrackIdInPlayer) {
+            rebuildAudioPlayerPlaylist()
+        } else {
+            audioPlayer.playbackParameters = PlaybackParameters(active.speed.coerceIn(0.25f, 3.0f))
+            audioPlayer.volume = computeTrackGain(active, state.playheadMs)
+        }
+        scheduleAutoSave()
     }
 
     fun deleteAudioTrack(trackId: String) {

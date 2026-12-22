@@ -68,8 +68,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -78,6 +81,7 @@ import androidx.compose.ui.zIndex
 import com.lestudio.editor.model.AudioTrackItem
 import com.lestudio.editor.model.EditorUiState
 import com.lestudio.editor.model.LayerColorLabel
+import com.lestudio.editor.model.LayerContextMenuAction
 import com.lestudio.editor.model.LayerNode
 import com.lestudio.editor.model.OverlayMediaItem
 import com.lestudio.editor.model.RelightPreset
@@ -87,9 +91,6 @@ import com.lestudio.editor.model.TextOverlayItem
 import com.lestudio.editor.model.TransitionPreset
 import com.lestudio.editor.model.VideoClipItem
 import com.lestudio.editor.ui.editor.EditorViewModel
-import com.lestudio.editor.ui.editor.components.TimelineLayerIconColumn
-import com.lestudio.editor.ui.editor.components.TimelineTrackIconItem
-import com.lestudio.editor.ui.editor.components.DynamicLayerTypeIcon
 import com.lestudio.editor.ui.theme.AudioTrackBg
 import com.lestudio.editor.ui.theme.AudioWaveFill
 import com.lestudio.editor.ui.theme.BeatMarkerGold
@@ -144,6 +145,8 @@ fun MultiTrackTimeline(
     onTrimOverlay: (String, Long, Long, Boolean) -> Unit = { _, _, _, _ -> },
     onShiftProLayer: (String, Long, Boolean) -> Unit = { _, _, _ -> },
     onResizeProLayer: (String, Long, Long) -> Unit = { _, _, _ -> },
+    onContextMenuAction: (SelectedTimelineTarget, LayerContextMenuAction, String?) -> Unit = { _, _, _ -> },
+    onToggleMuteAudioTrack: (String) -> Unit = {},
     zoomDpPerSec: Float? = null,
     onZoomDpPerSecChange: ((Float) -> Unit)? = null,
     enforceFixedHeightBounds: Boolean = true,
@@ -197,34 +200,163 @@ fun MultiTrackTimeline(
 
     val activeTarget = uiState.activeTimelineTarget
 
-    val trackIconItems = remember(uiState.clips, uiState.audioTracks, uiState.textOverlays, activeTarget) {
+    val proLayerRows = remember(uiState.activeCompLayers) {
+        uiState.activeCompLayers.groupBy { it.laneIndex }.toSortedMap().values.toList()
+    }
+
+    val trackIconItems = remember(
+        uiState.clips,
+        uiState.audioTracks,
+        uiState.textOverlays,
+        uiState.stickers,
+        uiState.overlays,
+        proLayerRows,
+        uiState.multiSelectedTimelineKeys,
+        uiState.isProjectMuted,
+        activeTarget
+    ) {
         buildList {
+            // 1. Main Video Track (always present, 62.dp height matching VideoThumbnailTrack)
+            val mainClip = uiState.selectedClip ?: uiState.clips.firstOrNull()
+            val clipTarget = mainClip?.let { SelectedTimelineTarget.Clip(it.id) } ?: SelectedTimelineTarget.None
             add(
                 TimelineTrackIconItem(
-                    id = "track_video_main",
-                    name = "Main Video Track",
+                    id = "video_main",
+                    name = mainClip?.displayName ?: "Main Video",
                     type = DynamicLayerTypeIcon.MAIN_VIDEO,
-                    isSelected = activeTarget is SelectedTimelineTarget.Clip
+                    rowHeight = 62.dp,
+                    topGap = 6.dp,
+                    target = clipTarget,
+                    isSelected = activeTarget is SelectedTimelineTarget.Clip,
+                    isMultiSelected = clipTarget != SelectedTimelineTarget.None && clipTarget.selectionKey() in uiState.multiSelectedTimelineKeys,
+                    isLocked = mainClip?.isLocked == true,
+                    isHidden = mainClip != null && !mainClip.isVisible,
+                    isMuted = uiState.isProjectMuted || (mainClip?.isMuted == true),
+                    canMute = true,
+                    canDelete = mainClip != null,
+                    canReorder = uiState.clips.size > 1,
+                    canRename = mainClip != null,
+                    canDuplicate = mainClip != null
                 )
             )
-            uiState.audioTracks.forEach { audio ->
-                add(
-                    TimelineTrackIconItem(
-                        id = "track_audio_${audio.id}",
-                        name = audio.title,
-                        type = DynamicLayerTypeIcon.AUDIO,
-                        isSelected = activeTarget is SelectedTimelineTarget.Audio && (activeTarget as SelectedTimelineTarget.Audio).id == audio.id,
-                        isMuted = audio.isMuted
-                    )
+
+            // 2. Audio Track (44.dp height matching AudioWaveformTrack)
+            val activeAudio = uiState.audioTracks.firstOrNull { it.id == uiState.selectedAudioId }
+                ?: uiState.audioTracks.firstOrNull()
+            val audioTarget = activeAudio?.let { SelectedTimelineTarget.Audio(it.id) } ?: SelectedTimelineTarget.None
+            add(
+                TimelineTrackIconItem(
+                    id = activeAudio?.let { "audio_${it.id}" } ?: "audio_empty",
+                    name = activeAudio?.title ?: "Audio",
+                    type = when {
+                        activeAudio?.isVoiceover == true -> DynamicLayerTypeIcon.VOICEOVER
+                        activeAudio?.isTts == true -> DynamicLayerTypeIcon.SOUND_EFFECTS
+                        else -> DynamicLayerTypeIcon.AUDIO
+                    },
+                    rowHeight = 44.dp,
+                    topGap = 6.dp,
+                    target = audioTarget,
+                    isSelected = activeTarget is SelectedTimelineTarget.Audio,
+                    isMultiSelected = audioTarget != SelectedTimelineTarget.None && audioTarget.selectionKey() in uiState.multiSelectedTimelineKeys,
+                    isLocked = activeAudio?.isLocked == true,
+                    isHidden = activeAudio != null && !activeAudio.isVisible,
+                    isMuted = activeAudio?.isMuted == true,
+                    isDisabled = activeAudio == null,
+                    canMute = activeAudio != null,
+                    canDelete = activeAudio != null,
+                    canReorder = false,
+                    canRename = activeAudio != null,
+                    canDuplicate = activeAudio != null
                 )
+            )
+
+            // 3. Text Layer Track (30.dp height matching TextLayerLane)
+            val activeText = uiState.textOverlays.firstOrNull { it.id == uiState.selectedTextId }
+                ?: uiState.textOverlays.firstOrNull()
+            val textTarget = activeText?.let { SelectedTimelineTarget.Text(it.id) } ?: SelectedTimelineTarget.None
+            add(
+                TimelineTrackIconItem(
+                    id = activeText?.let { "text_${it.id}" } ?: "text_empty",
+                    name = activeText?.text ?: "Text",
+                    type = DynamicLayerTypeIcon.TEXT,
+                    rowHeight = 30.dp,
+                    topGap = 6.dp,
+                    target = textTarget,
+                    isSelected = activeTarget is SelectedTimelineTarget.Text,
+                    isMultiSelected = textTarget != SelectedTimelineTarget.None && textTarget.selectionKey() in uiState.multiSelectedTimelineKeys,
+                    isLocked = activeText?.proText?.isLocked == true,
+                    isHidden = activeText != null && !activeText.proText.isVisible,
+                    isDisabled = activeText == null,
+                    canMute = false,
+                    canDelete = activeText != null,
+                    canReorder = uiState.textOverlays.size > 1,
+                    canRename = activeText != null,
+                    canDuplicate = activeText != null
+                )
+            )
+
+            // 4. Overlays & Stickers Track (30.dp height matching OverlayStickerLane)
+            val ovTarget: SelectedTimelineTarget = when (activeTarget) {
+                is SelectedTimelineTarget.Overlay -> activeTarget
+                is SelectedTimelineTarget.Sticker -> activeTarget
+                else -> uiState.overlays.firstOrNull()?.let { SelectedTimelineTarget.Overlay(it.id) }
+                    ?: uiState.stickers.firstOrNull()?.let { SelectedTimelineTarget.Sticker(it.id) }
+                    ?: SelectedTimelineTarget.None
             }
-            uiState.textOverlays.forEach { txt ->
+            val activeOv = (ovTarget as? SelectedTimelineTarget.Overlay)?.let { t -> uiState.overlays.find { it.id == t.id } }
+            val activeStk = (ovTarget as? SelectedTimelineTarget.Sticker)?.let { t -> uiState.stickers.find { it.id == t.id } }
+            add(
+                TimelineTrackIconItem(
+                    id = when {
+                        activeOv != null -> "ov_${activeOv.id}"
+                        activeStk != null -> "stk_${activeStk.id}"
+                        else -> "ov_empty"
+                    },
+                    name = activeOv?.displayName ?: activeStk?.label ?: "Overlay",
+                    type = when {
+                        activeOv?.isVideo == true -> DynamicLayerTypeIcon.OVERLAY_VIDEO
+                        activeOv != null -> DynamicLayerTypeIcon.IMAGE
+                        else -> DynamicLayerTypeIcon.STICKER
+                    },
+                    rowHeight = 30.dp,
+                    topGap = 6.dp,
+                    target = ovTarget,
+                    isSelected = activeTarget is SelectedTimelineTarget.Overlay || activeTarget is SelectedTimelineTarget.Sticker,
+                    isMultiSelected = ovTarget != SelectedTimelineTarget.None && ovTarget.selectionKey() in uiState.multiSelectedTimelineKeys,
+                    isLocked = activeOv?.isLocked == true || activeStk?.isLocked == true,
+                    isHidden = (activeOv != null && !activeOv.isVisible) || (activeStk != null && !activeStk.isVisible),
+                    isDisabled = ovTarget == SelectedTimelineTarget.None,
+                    canMute = false,
+                    canDelete = ovTarget != SelectedTimelineTarget.None,
+                    canReorder = (uiState.overlays.size + uiState.stickers.size) > 1,
+                    canRename = ovTarget != SelectedTimelineTarget.None,
+                    canDuplicate = ovTarget != SelectedTimelineTarget.None
+                )
+            )
+
+            // 5. Dynamic Pro Node Layer Rows (one icon per grouped lane row, exact 30.dp + 4.dp spacing)
+            proLayerRows.forEachIndexed { laneIdx, rowLayers ->
+                val lead = rowLayers.firstOrNull { l ->
+                    activeTarget is SelectedTimelineTarget.ProLayer && activeTarget.id == l.id
+                } ?: rowLayers.first()
+                val lTarget = SelectedTimelineTarget.ProLayer(lead.id, lead.type)
                 add(
                     TimelineTrackIconItem(
-                        id = "track_text_${txt.id}",
-                        name = txt.text,
-                        type = DynamicLayerTypeIcon.TEXT,
-                        isSelected = activeTarget is SelectedTimelineTarget.Text && (activeTarget as SelectedTimelineTarget.Text).id == txt.id
+                        id = "lyr_${lead.id}",
+                        name = lead.name,
+                        type = DynamicLayerTypeIcon.fromLayerType(lead.type),
+                        rowHeight = 30.dp,
+                        topGap = if (laneIdx == 0) 6.dp else 4.dp,
+                        target = lTarget,
+                        isSelected = activeTarget is SelectedTimelineTarget.ProLayer && rowLayers.any { it.id == activeTarget.id },
+                        isMultiSelected = lTarget.selectionKey() in uiState.multiSelectedTimelineKeys,
+                        isLocked = lead.isLocked,
+                        isHidden = !lead.isVisible,
+                        canMute = false,
+                        canDelete = true,
+                        canReorder = true,
+                        canRename = true,
+                        canDuplicate = true
                     )
                 )
             }
@@ -242,29 +374,83 @@ fun MultiTrackTimeline(
     ) {
         TimelineLayerIconColumn(
             tracks = trackIconItems,
-            onSelectTrack = { trackId ->
-                when {
-                    trackId.startsWith("track_video_main") -> if (uiState.clips.isNotEmpty()) onSelectClip(uiState.clips.first().id)
-                    trackId.startsWith("track_audio_") -> onSelectAudio(trackId.removePrefix("track_audio_"))
-                    trackId.startsWith("track_text_") -> onSelectText(trackId.removePrefix("track_text_"))
+            verticalScrollState = verticalScroll,
+            hasClipboard = uiState.hasCopiedTimelineLayer,
+            onSelectTrack = { item ->
+                if (item.target != SelectedTimelineTarget.None) {
+                    onSelectTarget(item.target)
+                } else {
+                    when (item.id) {
+                        "video_main" -> onAddClip()
+                        "audio_empty" -> onAddAudio()
+                        "text_empty" -> onOpenText()
+                        "ov_empty" -> onOpenOverlay()
+                    }
                 }
             },
-            onDoubleTapTrack = { trackId ->
-                if (trackId.startsWith("track_text_")) onOpenText()
-                else if (trackId.startsWith("track_audio_")) onAddAudio()
-            },
-            onDuplicateTrack = { _ -> },
-            onDeleteTrack = { trackId ->
-                if (trackId.startsWith("track_audio_")) {
-                    onTrimAudioTrack(trackId.removePrefix("track_audio_"), 0L, false)
+            onDoubleTapTrack = { item ->
+                if (item.target != SelectedTimelineTarget.None) {
+                    onSelectTarget(item.target)
+                    onDoubleTapTarget(item.target)
+                } else {
+                    when (item.id) {
+                        "video_main" -> onAddClip()
+                        "audio_empty" -> onAddAudio()
+                        "text_empty" -> onOpenText()
+                        "ov_empty" -> onOpenOverlay()
+                    }
                 }
             },
-            onRenameTrack = { _, _ -> },
-            onToggleLockTrack = { _ -> },
-            onToggleHideTrack = { _ -> },
-            onToggleMuteTrack = { _ -> },
-            onMoveTrackUp = { _ -> },
-            onMoveTrackDown = { _ -> }
+            onDuplicateTrack = { item ->
+                if (item.target != SelectedTimelineTarget.None) {
+                    onContextMenuAction(item.target, LayerContextMenuAction.DUPLICATE, null)
+                }
+            },
+            onDeleteTrack = { item ->
+                if (item.target != SelectedTimelineTarget.None) {
+                    onContextMenuAction(item.target, LayerContextMenuAction.DELETE, null)
+                }
+            },
+            onRenameTrack = { item, newName ->
+                if (item.target != SelectedTimelineTarget.None) {
+                    onContextMenuAction(item.target, LayerContextMenuAction.RENAME, newName)
+                }
+            },
+            onCopyTrack = { item ->
+                if (item.target != SelectedTimelineTarget.None) {
+                    onContextMenuAction(item.target, LayerContextMenuAction.COPY, null)
+                }
+            },
+            onPasteTrack = { item ->
+                onContextMenuAction(item.target, LayerContextMenuAction.PASTE, null)
+            },
+            onToggleLockTrack = { item ->
+                if (item.target != SelectedTimelineTarget.None) {
+                    onContextMenuAction(item.target, LayerContextMenuAction.TOGGLE_LOCK, null)
+                }
+            },
+            onToggleHideTrack = { item ->
+                if (item.target != SelectedTimelineTarget.None) {
+                    onContextMenuAction(item.target, LayerContextMenuAction.TOGGLE_VISIBILITY, null)
+                }
+            },
+            onToggleMuteTrack = { item ->
+                when (val t = item.target) {
+                    is SelectedTimelineTarget.Audio -> onToggleMuteAudioTrack(t.id)
+                    is SelectedTimelineTarget.Clip, SelectedTimelineTarget.None -> onToggleMuteProject()
+                    else -> Unit
+                }
+            },
+            onMoveTrackUp = { item ->
+                if (item.target != SelectedTimelineTarget.None) {
+                    onVerticalReorderTarget(item.target, -1)
+                }
+            },
+            onMoveTrackDown = { item ->
+                if (item.target != SelectedTimelineTarget.None) {
+                    onVerticalReorderTarget(item.target, 1)
+                }
+            }
         )
 
         Box(
@@ -554,48 +740,68 @@ private fun TimecodeRuler(
     beatMarkersMs: List<Long>
 ) {
     val totalSeconds = (totalDurationMs / 1000L).toInt() + 2
-    Box(modifier = Modifier.width(totalWidth).height(20.dp)) {
-        Row(modifier = Modifier.fillMaxSize()) {
-            for (sec in 0..totalSeconds) {
-                Box(modifier = Modifier.width(dpPerSecond).fillMaxHeight()) {
-                    Text(
-                        text = EditorViewModel.formatRulerTime(sec),
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontSize = 10.sp,
-                            fontFeatureSettings = "tnum"
-                        ),
-                        color = TextMuted,
-                        maxLines = 1,
-                        softWrap = false,
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .padding(start = if (sec == 0) 6.dp else 2.dp)
-                    )
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .width(1.dp)
-                            .height(6.dp)
-                            .background(SlateBorder)
-                    )
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .width(1.dp)
-                            .height(3.dp)
-                            .background(SlateBorder.copy(alpha = 0.45f))
-                    )
-                }
+    val textMeasurer = rememberTextMeasurer()
+    val labelStyle = remember {
+        TextStyle(
+            color = TextMuted,
+            fontSize = 10.sp,
+            fontFamily = FontFamily.Monospace,
+            fontFeatureSettings = "tnum"
+        )
+    }
+
+    Canvas(
+        modifier = Modifier
+            .width(totalWidth)
+            .height(20.dp)
+    ) {
+        val pxPerSec = dpPerSecond.toPx()
+        val majorTickH = 6.dp.toPx()
+        val minorTickH = 3.dp.toPx()
+        val tickW = 1.dp.toPx()
+        val majorColor = SlateBorder
+        val minorColor = SlateBorder.copy(alpha = 0.45f)
+        val firstPad = 6.dp.toPx()
+        val regularPad = 2.dp.toPx()
+        // Skip alternating labels when deeply zoomed out to keep ruler readable & fast.
+        val labelStep = when {
+            pxPerSec < 32f -> 5
+            pxPerSec < 48f -> 2
+            else -> 1
+        }
+
+        for (sec in 0..totalSeconds) {
+            val x = sec * pxPerSec
+            drawRect(
+                color = majorColor,
+                topLeft = Offset(x, size.height - majorTickH),
+                size = Size(tickW, majorTickH)
+            )
+            drawRect(
+                color = minorColor,
+                topLeft = Offset(x + pxPerSec * 0.5f, size.height - minorTickH),
+                size = Size(tickW, minorTickH)
+            )
+            if (sec % labelStep == 0) {
+                val measured = textMeasurer.measure(
+                    text = EditorViewModel.formatRulerTime(sec),
+                    style = labelStyle
+                )
+                drawText(
+                    textLayoutResult = measured,
+                    topLeft = Offset(x + if (sec == 0) firstPad else regularPad, 0f)
+                )
             }
         }
+
+        val markerRadius = 3.dp.toPx()
+        val markerY = 15.dp.toPx()
         beatMarkersMs.forEach { markerMs ->
-            val offsetDp = dpPerSecond * (markerMs / 1000f)
-            Box(
-                modifier = Modifier
-                    .offset(x = offsetDp - 3.dp, y = 12.dp)
-                    .size(6.dp)
-                    .clip(CircleShape)
-                    .background(BeatMarkerGold)
+            val mx = (markerMs / 1000f) * pxPerSec
+            drawCircle(
+                color = BeatMarkerGold,
+                radius = markerRadius,
+                center = Offset(mx, markerY)
             )
         }
     }

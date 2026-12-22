@@ -136,6 +136,8 @@ data class WorkspacePanelCallbacks(
     val onShiftProLayer: (String, Long, Boolean) -> Unit,
     val onResizeProLayer: (String, Long, Long) -> Unit,
     val onTimelineZoomChange: (Float) -> Unit,
+    val onContextMenuAction: (SelectedTimelineTarget, com.lestudio.editor.model.LayerContextMenuAction, String?) -> Unit = { _, _, _ -> },
+    val onToggleMuteAudioTrack: (String) -> Unit = {},
     // Properties & Tool Panel callbacks
     val onOpenToolPanel: (LayerToolPanelKind) -> Unit,
     val onBackFromToolPanel: () -> Unit,
@@ -257,6 +259,8 @@ fun WorkspacePanelContentHost(
                     onTrimOverlay = callbacks.onTrimOverlay,
                     onShiftProLayer = callbacks.onShiftProLayer,
                     onResizeProLayer = callbacks.onResizeProLayer,
+                    onContextMenuAction = callbacks.onContextMenuAction,
+                    onToggleMuteAudioTrack = callbacks.onToggleMuteAudioTrack,
                     zoomDpPerSec = uiState.timelineZoomDpPerSec,
                     onZoomDpPerSecChange = callbacks.onTimelineZoomChange,
                     enforceFixedHeightBounds = false,

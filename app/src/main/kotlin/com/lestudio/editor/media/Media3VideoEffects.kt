@@ -28,13 +28,17 @@ import com.lestudio.editor.model.RelightPreset
 import com.lestudio.editor.model.ShiftChannelSource
 import com.lestudio.editor.model.TransitionPreset
 import com.lestudio.editor.model.VideoClipItem
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.PI
 import kotlin.math.abs
 
 /**
  * Shared real-time & export GPU effect factory powered by AndroidX Media3 GlEffect + OpenGL ES 2.0.
- * Runs all 11 Color Grading modules, 2D-packed .cube 3D LUTs, 256x14 curve/HSL lookup textures,
- * Keyframe interpolation, Effects, Masks, Chroma Key, and Transitions identically in preview and export.
+ *
+ * Uses a packed 48-vec4 uniform bank (uP0..uP47) for strict GL ES 2.0 compatibility and a
+ * [LiveShaderHolder] so slider drags update uniforms in place without tearing down the GL pipeline
+ * or calling ExoPlayer.prepare().
  */
 @OptIn(UnstableApi::class)
 object Media3VideoEffects {
@@ -49,8 +53,32 @@ object Media3VideoEffects {
         val beforeAfterSplit: Float = -1f,
         val highlightClip: Boolean = false,
         val shadowClip: Boolean = false,
-        val skinOverlay: Boolean = false
+        val skinOverlay: Boolean = false,
+        val bitmapGen: Int = 0
     )
+
+    /**
+     * Thread-safe holder passed into a persistent [LStudioMasterGlEffect].
+     * Updating [currentConfig] immediately affects the next rendered frame without GL relinking.
+     */
+    class LiveShaderHolder(initial: ProShaderConfig? = null) {
+        val currentConfig = AtomicReference<ProShaderConfig?>(initial)
+        private val genCounter = AtomicInteger(1)
+        val effect: LStudioMasterGlEffect = LStudioMasterGlEffect(this)
+
+        fun update(config: ProShaderConfig) {
+            val prev = currentConfig.get()
+            val bmpChanged = prev == null ||
+                prev.curveBitmap !== config.curveBitmap ||
+                prev.lutBitmap !== config.lutBitmap
+            val nextGen = if (bmpChanged) genCounter.incrementAndGet() else (prev?.bitmapGen ?: 1)
+            currentConfig.set(config.copy(bitmapGen = nextGen))
+        }
+
+        fun clear() {
+            currentConfig.set(null)
+        }
+    }
 
     fun buildClipExportEffects(
         clip: VideoClipItem,
@@ -83,7 +111,7 @@ object Media3VideoEffects {
         }
         val config = buildConfig(clip, bgColorHex, transitionIn, lutLibrary, null)
         if (!isEffectNoOp(config)) {
-            add(LStudioMasterGlEffect(config))
+            add(LStudioMasterGlEffect(LiveShaderHolder(config)))
         }
     }
 
@@ -96,11 +124,11 @@ object Media3VideoEffects {
     ): List<Effect> = buildList {
         val config = buildConfig(clip, bgColorHex, transitionIn, lutLibrary, analysis)
         if (!isEffectNoOp(config)) {
-            add(LStudioMasterGlEffect(config))
+            add(LStudioMasterGlEffect(LiveShaderHolder(config)))
         }
     }
 
-    private fun buildConfig(
+    fun buildConfig(
         clip: VideoClipItem,
         bgColorHex: Long,
         transitionIn: ClipTransition?,
@@ -133,7 +161,8 @@ object Media3VideoEffects {
         )
     }
 
-    private fun isEffectNoOp(c: ProShaderConfig): Boolean {
+    fun isEffectNoOp(c: ProShaderConfig?): Boolean {
+        if (c == null) return true
         val clip = c.clip
         return clip.filter == com.lestudio.editor.model.VideoFilterPreset.NONE &&
             clip.effect == com.lestudio.editor.model.VideoEffectPreset.NONE &&
@@ -154,17 +183,19 @@ object Media3VideoEffects {
             !c.highlightClip && !c.shadowClip && !c.skinOverlay
     }
 
-    class LStudioMasterGlEffect(private val config: ProShaderConfig) : GlEffect {
+    class LStudioMasterGlEffect(private val holder: LiveShaderHolder) : GlEffect {
         override fun toGlShaderProgram(context: Context, useHdr: Boolean): GlShaderProgram {
-            return MasterShaderProgram(useHdr, config)
+            return MasterShaderProgram(useHdr, holder)
         }
 
-        override fun isNoOp(inputWidth: Int, inputHeight: Int): Boolean = isEffectNoOp(config)
+        // Never return true for a persistent live holder; otherwise Media3 skips instantiating
+        // the shader program while effects start out neutral and ignores subsequent live edits.
+        override fun isNoOp(inputWidth: Int, inputHeight: Int): Boolean = false
     }
 
     private class MasterShaderProgram(
         useHdr: Boolean,
-        private val config: ProShaderConfig
+        private val holder: LiveShaderHolder
     ) : BaseGlShaderProgram(useHdr, 1) {
 
         private val glProgram: GlProgram = GlProgram(
@@ -180,15 +211,52 @@ object Media3VideoEffects {
             setFloatsUniform("uTransformationMatrix", GlUtil.create4x4IdentityMatrix())
         }
 
+        // Reusable pass-through identity array allocated once
+        private val identityVecs = Array(48) { FloatArray(4) }.also { arr ->
+            arr[0][1] = 1f; arr[0][2] = -1f; arr[0][3] = 1f // uP0: clipDur=1, split=-1, opacity=1
+            arr[1][3] = 1f // uP1: gamma=1
+            arr[13][0] = 1f; arr[13][1] = 1f; arr[13][2] = 1f // filterRgbScale=1
+            arr[17][3] = 0f; arr[18][3] = 1f; arr[19][3] = 2f // shiftIdx=(0,1,2)
+            arr[40][3] = 0.15f // targetFeather
+            arr[46][1] = 0.05f // maskFeather
+        }
+
         private var curveTexId: Int = 0
         private var lutTexId: Int = 0
+        private var uploadedGen: Int = -1
+        private val uniformNames = Array(48) { i -> "uP$i" }
+        private val vecBuf = FloatArray(4)
 
-        private fun ensureTextures() {
+        private fun syncTextures(cfg: ProShaderConfig) {
+            if (curveTexId == 0 || lutTexId == 0 || uploadedGen != cfg.bitmapGen) {
+                if (curveTexId != 0) {
+                    GLES20.glDeleteTextures(1, intArrayOf(curveTexId), 0)
+                    curveTexId = 0
+                }
+                if (lutTexId != 0) {
+                    GLES20.glDeleteTextures(1, intArrayOf(lutTexId), 0)
+                    lutTexId = 0
+                }
+                if (!cfg.curveBitmap.isRecycled) {
+                    curveTexId = uploadTexture2D(cfg.curveBitmap)
+                }
+                if (!cfg.lutBitmap.isRecycled) {
+                    lutTexId = uploadTexture2D(cfg.lutBitmap)
+                }
+                uploadedGen = cfg.bitmapGen
+            }
+        }
+
+        private fun ensureFallbackTextures() {
             if (curveTexId == 0) {
-                curveTexId = uploadTexture2D(config.curveBitmap)
+                val bmp = Bitmap.createBitmap(2, 14, Bitmap.Config.ARGB_8888)
+                curveTexId = uploadTexture2D(bmp)
+                bmp.recycle()
             }
             if (lutTexId == 0) {
-                lutTexId = uploadTexture2D(config.lutBitmap)
+                val bmp = Bitmap.createBitmap(4, 2, Bitmap.Config.ARGB_8888)
+                lutTexId = uploadTexture2D(bmp)
+                bmp.recycle()
             }
         }
 
@@ -207,243 +275,177 @@ object Media3VideoEffects {
 
         override fun configure(inputWidth: Int, inputHeight: Int): Size = Size(inputWidth, inputHeight)
 
+        private fun setP(idx: Int, x: Float, y: Float, z: Float, w: Float) {
+            vecBuf[0] = x
+            vecBuf[1] = y
+            vecBuf[2] = z
+            vecBuf[3] = w
+            glProgram.setFloatsUniform(uniformNames[idx], vecBuf)
+        }
+
         override fun drawFrame(inputTexId: Int, presentationTimeUs: Long) {
-            ensureTextures()
-            val clip = config.clip
-            val g = clip.colorGrade
-            val adj = clip.adjust
-            val fi = clip.filterIntensity.coerceIn(0f, 1f)
-            val ei = clip.effectIntensity.coerceIn(0f, 1f)
-            val timeSec = presentationTimeUs / 1_000_000f
-            val localMs = (presentationTimeUs / 1000L).coerceAtLeast(0L)
-            val scalars = ColorGradeEvaluator.interpolateScalars(clip, localMs)
-
-            fun hexToRgb3(hex: Long): FloatArray {
-                val c = hex.toInt()
-                return floatArrayOf(Color.red(c) / 255f, Color.green(c) / 255f, Color.blue(c) / 255f)
-            }
-
-            fun hexToRgba4(hex: Long, alpha: Float): FloatArray {
-                val c = hex.toInt()
-                return floatArrayOf(Color.red(c) / 255f, Color.green(c) / 255f, Color.blue(c) / 255f, alpha)
-            }
-
-            fun shiftCode(src: ShiftChannelSource): Float = when (src) {
-                ShiftChannelSource.RED -> 0f
-                ShiftChannelSource.GREEN -> 1f
-                ShiftChannelSource.BLUE -> 2f
-                ShiftChannelSource.LUMA -> 3f
-                ShiftChannelSource.ZERO -> 4f
-            }
-
-            fun transitionTypeCode(preset: TransitionPreset?): Int = when (preset) {
-                null, TransitionPreset.NONE -> 0
-                TransitionPreset.BLACK_FADE, TransitionPreset.MIX, TransitionPreset.CROSS_DISSOLVE -> 1
-                TransitionPreset.WHITE_FLASH, TransitionPreset.FLARE, TransitionPreset.LIGHT_LEAK -> 2
-                TransitionPreset.CIRCLE_WIPE, TransitionPreset.SPLIT_OPEN, TransitionPreset.SLIDE_LEFT,
-                TransitionPreset.SLIDE_RIGHT, TransitionPreset.PUSH_LEFT, TransitionPreset.PUSH_RIGHT -> 3
-                TransitionPreset.GLITCH_CUT, TransitionPreset.RGB_SHAKE, TransitionPreset.VHS_TEAR, TransitionPreset.SIGNAL_DROP -> 4
-                else -> 1
-            }
-
-            val logCode = when (g.logProfile) {
-                LogProfileMode.NONE_REC709 -> 0
-                LogProfileMode.SONY_SLOG3 -> 1
-                LogProfileMode.CANON_CLOG -> 2
-                LogProfileMode.PANASONIC_VLOG -> 3
-                LogProfileMode.DJI_DLOG -> 4
-                LogProfileMode.APPLE_LOG -> 5
-            }
-
-            val targetCode = when (g.gradingTarget) {
-                GradingTargetMode.FULL_FRAME -> 0
-                GradingTargetMode.MASK_INSIDE -> 1
-                GradingTargetMode.MASK_OUTSIDE -> 2
-                GradingTargetMode.OBJECT_SUBJECT -> 3
-                GradingTargetMode.OBJECT_BACKGROUND -> 4
-                GradingTargetMode.AI_SKY_SELECTION -> 5
-                GradingTargetMode.AI_SKIN_SELECTION -> 6
-            }
-
-            val f = clip.filter
-            val fRgb = floatArrayOf(
-                1f + (f.rScale - 1f) * fi,
-                1f + (f.gScale - 1f) * fi,
-                1f + (f.bScale - 1f) * fi
-            )
-            val style = clip.stylePreset
-            val styleArr = if (style != ClipStylePreset.NONE) {
-                floatArrayOf(style.tint.red, style.tint.green, style.tint.blue, style.alpha)
-            } else floatArrayOf(0f, 0f, 0f, 0f)
-
-            val rlArr = if (clip.relight.preset != RelightPreset.NONE) {
-                hexToRgba4(clip.relight.preset.colorHex, clip.relight.intensity.coerceIn(0f, 1f))
-            } else floatArrayOf(0f, 0f, 0f, 0f)
-
-            val look = g.filmLook
-            val fin = g.finishing
-            val adv = g.advanced
-
-            val totalGrain = maxOf(adj.grain, fin.filmGrain, if (clip.effect.filmGrain) 0.55f * ei else 0f).coerceIn(0f, 1f)
-            val totalVignette = maxOf(adj.vignette, fin.vignette, clip.effect.vignetteStrength * ei).coerceIn(0f, 0.95f)
-            val totalLightLeak = maxOf(fin.lightLeak, if (clip.effect.warmLeak) ei else 0f).coerceIn(0f, 1f)
-            val totalSharpen = maxOf(adj.sharpen, fin.sharpen).coerceIn(0f, 1f)
-            val totalClarity = maxOf(fin.clarity, clip.enhance.clarity, adj.brilliance * 0.6f).coerceIn(0f, 1f)
-
+            val cfg = holder.currentConfig.get()
             try {
                 glProgram.use()
+                if (cfg == null || isEffectNoOp(cfg)) {
+                    ensureFallbackTextures()
+                    glProgram.setSamplerTexIdUniform("uTexSampler", inputTexId, 0)
+                    glProgram.setSamplerTexIdUniform("uCurveTex", curveTexId, 1)
+                    glProgram.setSamplerTexIdUniform("uLutTex", lutTexId, 2)
+                    for (i in 0 until 48) {
+                        glProgram.setFloatsUniform(uniformNames[i], identityVecs[i])
+                    }
+                    glProgram.bindAttributesAndUniforms()
+                    GLES20.glClearColor(0f, 0f, 0f, 1f)
+                    GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
+                    GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
+                    GlUtil.checkGlError()
+                    return
+                }
+
+                syncTextures(cfg)
+                ensureFallbackTextures()
+
+                val clip = cfg.clip
+                val g = clip.colorGrade
+                val adj = clip.adjust
+                val fi = clip.filterIntensity.coerceIn(0f, 1f)
+                val ei = clip.effectIntensity.coerceIn(0f, 1f)
+                val timeSec = presentationTimeUs / 1_000_000f
+                val localMs = (presentationTimeUs / 1000L).coerceAtLeast(0L)
+                val scalars = ColorGradeEvaluator.interpolateScalars(clip, localMs)
+
+                fun rOf(hex: Long) = Color.red(hex.toInt()) / 255f
+                fun gOf(hex: Long) = Color.green(hex.toInt()) / 255f
+                fun bOf(hex: Long) = Color.blue(hex.toInt()) / 255f
+
+                fun shiftCode(src: ShiftChannelSource): Float = when (src) {
+                    ShiftChannelSource.RED -> 0f
+                    ShiftChannelSource.GREEN -> 1f
+                    ShiftChannelSource.BLUE -> 2f
+                    ShiftChannelSource.LUMA -> 3f
+                    ShiftChannelSource.ZERO -> 4f
+                }
+
+                fun transitionTypeCode(preset: TransitionPreset?): Float = when (preset) {
+                    null, TransitionPreset.NONE -> 0f
+                    TransitionPreset.BLACK_FADE, TransitionPreset.MIX, TransitionPreset.CROSS_DISSOLVE -> 1f
+                    TransitionPreset.WHITE_FLASH, TransitionPreset.FLARE, TransitionPreset.LIGHT_LEAK -> 2f
+                    TransitionPreset.CIRCLE_WIPE, TransitionPreset.SPLIT_OPEN, TransitionPreset.SLIDE_LEFT,
+                    TransitionPreset.SLIDE_RIGHT, TransitionPreset.PUSH_LEFT, TransitionPreset.PUSH_RIGHT -> 3f
+                    TransitionPreset.GLITCH_CUT, TransitionPreset.RGB_SHAKE, TransitionPreset.VHS_TEAR, TransitionPreset.SIGNAL_DROP -> 4f
+                    else -> 1f
+                }
+
+                val logCode = when (g.logProfile) {
+                    LogProfileMode.NONE_REC709 -> 0f
+                    LogProfileMode.SONY_SLOG3 -> 1f
+                    LogProfileMode.CANON_CLOG -> 2f
+                    LogProfileMode.PANASONIC_VLOG -> 3f
+                    LogProfileMode.DJI_DLOG -> 4f
+                    LogProfileMode.APPLE_LOG -> 5f
+                }
+
+                val targetCode = when (g.gradingTarget) {
+                    GradingTargetMode.FULL_FRAME -> 0f
+                    GradingTargetMode.MASK_INSIDE -> 1f
+                    GradingTargetMode.MASK_OUTSIDE -> 2f
+                    GradingTargetMode.OBJECT_SUBJECT -> 3f
+                    GradingTargetMode.OBJECT_BACKGROUND -> 4f
+                    GradingTargetMode.AI_SKY_SELECTION -> 5f
+                    GradingTargetMode.AI_SKIN_SELECTION -> 6f
+                }
+
+                val f = clip.filter
+                val style = clip.stylePreset
+                val look = g.filmLook
+                val fin = g.finishing
+                val adv = g.advanced
+                val w = g.wheels
+
+                val totalGrain = maxOf(adj.grain, fin.filmGrain, if (clip.effect.filmGrain) 0.55f * ei else 0f).coerceIn(0f, 1f)
+                val totalVignette = maxOf(adj.vignette, fin.vignette, clip.effect.vignetteStrength * ei).coerceIn(0f, 0.95f)
+                val totalLightLeak = maxOf(fin.lightLeak, if (clip.effect.warmLeak) ei else 0f).coerceIn(0f, 1f)
+                val totalSharpen = maxOf(adj.sharpen, fin.sharpen).coerceIn(0f, 1f)
+                val totalClarity = maxOf(fin.clarity, clip.enhance.clarity, adj.brilliance * 0.6f).coerceIn(0f, 1f)
+
+                val maskIdx = when (clip.maskShape) {
+                    MaskShape.NONE -> 0f
+                    MaskShape.CIRCLE -> 1f
+                    MaskShape.RECTANGLE -> 2f
+                    MaskShape.SPLIT -> 3f
+                    MaskShape.FILMSTRIP -> 4f
+                    MaskShape.HEART -> 5f
+                    MaskShape.STAR -> 6f
+                }
+
+                val tIn = cfg.transitionIn
+                val tInType = transitionTypeCode(tIn?.preset)
+                val tInDur = if (tIn != null && tIn.preset != TransitionPreset.NONE) (tIn.durationMs / 1000f).coerceIn(0.15f, 1.5f) else 0f
+                val tOutType = transitionTypeCode(clip.transitionAfter.preset)
+                val tOutDur = if (clip.transitionAfter.preset != TransitionPreset.NONE) (clip.transitionAfter.durationMs / 1000f).coerceIn(0.15f, 1.5f) else 0f
+
                 glProgram.setSamplerTexIdUniform("uTexSampler", inputTexId, 0)
                 glProgram.setSamplerTexIdUniform("uCurveTex", curveTexId, 1)
                 glProgram.setSamplerTexIdUniform("uLutTex", lutTexId, 2)
 
-                glProgram.setFloatUniform("uTime", timeSec * clip.effectSpeed.coerceIn(0.3f, 2.5f))
-                glProgram.setFloatUniform("uClipDur", (clip.effectiveDurationMs / 1000f).coerceAtLeast(0.4f))
-                glProgram.setFloatUniform("uBeforeAfterSplit", config.beforeAfterSplit)
-
-                glProgram.setIntUniform("uLogProfile", logCode)
-                glProgram.setFloatUniform("uExposure", scalars.exposure)
-                glProgram.setFloatUniform("uBrightness", scalars.brightness)
-                glProgram.setFloatUniform("uContrast", scalars.contrast)
-                glProgram.setFloatUniform("uHighlights", adj.highlights)
-                glProgram.setFloatUniform("uShadows", adj.shadows)
-                glProgram.setFloatUniform("uWhites", g.whites)
-                glProgram.setFloatUniform("uBlacks", g.blacks)
-                glProgram.setFloatUniform("uGamma", g.gamma)
-                glProgram.setFloatUniform("uSat", scalars.saturation)
-                glProgram.setFloatUniform("uVibrance", g.vibrance)
-                glProgram.setFloatUniform("uTemp", scalars.temp)
-                glProgram.setFloatUniform("uTint", scalars.tint)
-                glProgram.setFloatUniform("uHue", adj.hue)
-                glProgram.setFloatUniform("uFade", adj.fade)
-                glProgram.setFloatUniform("uHdrBoost", if (g.hdrGradingEnabled) g.hdrBoost else 0f)
-
-                val w = g.wheels
-                glProgram.setFloatsUniform("uWheelLift", floatArrayOf(w.lift.x, w.lift.y, w.lift.luma))
-                glProgram.setFloatsUniform("uWheelGamma", floatArrayOf(w.gamma.x, w.gamma.y, w.gamma.luma))
-                glProgram.setFloatsUniform("uWheelGain", floatArrayOf(w.gain.x, w.gain.y, w.gain.luma))
-                glProgram.setFloatsUniform("uWheelOffset", floatArrayOf(w.offset.x, w.offset.y, w.offset.luma))
-                glProgram.setFloatUniform("uMasterLuma", w.masterLuminance)
-
-                glProgram.setFloatUniform("uUseCurves", if (!g.rgbCurves.isDefault) 1f else 0f)
-                glProgram.setFloatUniform("uUseHslMix", if (clip.hsl.isNotEmpty()) 1f else 0f)
-                glProgram.setFloatUniform("uUseHslCurves", if (!g.hslCurves.isDefault) 1f else 0f)
-
-                glProgram.setFloatUniform("uLutSize", config.activeLut?.size?.toFloat() ?: 0f)
-                glProgram.setFloatUniform("uLutIntensity", if (config.activeLut != null) scalars.lutIntensity else 0f)
-
-                glProgram.setFloatUniform("uLookIntensity", if (look != CinematicFilmLook.NONE) scalars.filmLookIntensity else 0f)
-                glProgram.setFloatUniform("uLookContrast", look.contrast)
-                glProgram.setFloatUniform("uLookSat", look.saturation)
-                glProgram.setFloatUniform("uLookFade", look.fade)
-                glProgram.setFloatUniform("uLookTemp", look.temp)
-                glProgram.setFloatUniform("uLookTint", look.tint)
-                glProgram.setFloatUniform("uLookMono", if (look.monochrome) 1f else 0f)
-                glProgram.setFloatsUniform("uLookShadowTint", floatArrayOf(look.shadowTintRgb.first, look.shadowTintRgb.second, look.shadowTintRgb.third))
-                glProgram.setFloatsUniform("uLookHighlightTint", floatArrayOf(look.highlightTintRgb.first, look.highlightTintRgb.second, look.highlightTintRgb.third))
-
-                glProgram.setFloatsUniform("uFilterRgbScale", fRgb)
-                glProgram.setFloatUniform("uFilterContrast", f.contrast * fi)
-                glProgram.setFloatUniform("uFilterSat", f.saturation * fi)
-                glProgram.setFloatUniform("uFilterGray", if (f.grayscale && fi > 0.25f) 1f else 0f)
-                glProgram.setFloatsUniform("uStyleTintAlpha", styleArr)
-
-                // 14 Advanced Color Tools
-                glProgram.setFloatUniform("uSplitOn", if (adv.splitToneEnabled) 1f else 0f)
-                glProgram.setFloatsUniform("uSplitParams", floatArrayOf(adv.splitShadowHue, adv.splitShadowSat, adv.splitHighlightHue, adv.splitHighlightSat))
-                glProgram.setFloatUniform("uSplitBalance", adv.splitBalance)
-
-                glProgram.setFloatUniform("uChanMixOn", if (adv.channelMixerEnabled) 1f else 0f)
-                glProgram.setFloatsUniform("uMixR", floatArrayOf(adv.mixRedOut.first, adv.mixRedOut.second, adv.mixRedOut.third))
-                glProgram.setFloatsUniform("uMixG", floatArrayOf(adv.mixGreenOut.first, adv.mixGreenOut.second, adv.mixGreenOut.third))
-                glProgram.setFloatsUniform("uMixB", floatArrayOf(adv.mixBlueOut.first, adv.mixBlueOut.second, adv.mixBlueOut.third))
-                glProgram.setFloatUniform("uMixMono", if (adv.mixMonochrome) 1f else 0f)
-
-                glProgram.setFloatsUniform("uShiftIdx", floatArrayOf(shiftCode(adv.shiftRedFrom), shiftCode(adv.shiftGreenFrom), shiftCode(adv.shiftBlueFrom)))
-
-                glProgram.setFloatUniform("uColBalOn", if (adv.colorBalanceEnabled) 1f else 0f)
-                glProgram.setFloatsUniform("uBalSh", floatArrayOf(adv.balanceShadowRgb.first, adv.balanceShadowRgb.second, adv.balanceShadowRgb.third))
-                glProgram.setFloatsUniform("uBalMid", floatArrayOf(adv.balanceMidRgb.first, adv.balanceMidRgb.second, adv.balanceMidRgb.third))
-                glProgram.setFloatsUniform("uBalHi", floatArrayOf(adv.balanceHighlightRgb.first, adv.balanceHighlightRgb.second, adv.balanceHighlightRgb.third))
-
-                glProgram.setFloatUniform("uGradOn", if (adv.gradientEnabled) 1f else 0f)
-                glProgram.setFloatsUniform("uGradColA", hexToRgba4(adv.gradientColorAHex, adv.gradientOpacity))
-                glProgram.setFloatsUniform("uGradColB", hexToRgba4(adv.gradientColorBHex, adv.gradientAngleDeg * PI.toFloat() / 180f))
-
-                glProgram.setFloatUniform("uFourGradOn", if (adv.fourGradientEnabled) 1f else 0f)
-                glProgram.setFloatsUniform("uFourTL", hexToRgba4(adv.fourTopLeftHex, adv.fourGradientOpacity))
-                glProgram.setFloatsUniform("uFourTR", hexToRgb3(adv.fourTopRightHex))
-                glProgram.setFloatsUniform("uFourBL", hexToRgb3(adv.fourBottomLeftHex))
-                glProgram.setFloatsUniform("uFourBR", hexToRgb3(adv.fourBottomRightHex))
-
-                glProgram.setFloatUniform("uTritoneOn", if (adv.tritoneEnabled) 1f else 0f)
-                glProgram.setFloatsUniform("uTriSh", hexToRgba4(adv.tritoneShadowHex, adv.tritoneIntensity))
-                glProgram.setFloatsUniform("uTriMid", hexToRgb3(adv.tritoneMidHex))
-                glProgram.setFloatsUniform("uTriHi", hexToRgb3(adv.tritoneHighlightHex))
-
-                glProgram.setFloatUniform("uTwoStripInt", if (adv.twoStripEnabled) adv.twoStripIntensity else 0f)
-                glProgram.setFloatsUniform("uFilmCorr", floatArrayOf(if (adv.filmCorrectionEnabled) adv.filmCorrectionWarmth else 0f, if (adv.filmCorrectionEnabled) adv.filmCorrectionDensity else 0f))
-                glProgram.setFloatUniform("uInvertAmt", adv.colorInvertAmount)
-                glProgram.setFloatsUniform("uIsolateParams", floatArrayOf(if (adv.colorIsolationEnabled) 1f else 0f, adv.isolationHue, adv.isolationTolerance))
-                glProgram.setFloatUniform("uSelectiveOn", if (adv.selectiveColorEnabled) 1f else 0f)
-                glProgram.setFloatsUniform("uSelParams", floatArrayOf(adv.selectiveTargetHue, adv.selectiveCyan, adv.selectiveMagenta, adv.selectiveYellow))
-                glProgram.setFloatUniform("uSelBlack", adv.selectiveBlack)
-                glProgram.setFloatsUniform("uSkinCorr", floatArrayOf(if (adv.skinToneEnabled) 1f else 0f, adv.skinWarmth, adv.skinRosiness, adv.skinEvenness))
-                glProgram.setFloatsUniform("uColorReplace", floatArrayOf(if (adv.colorReplaceEnabled) 1f else 0f, adv.replaceSourceHue, adv.replaceTargetHue, adv.replaceTolerance))
-                glProgram.setFloatUniform("uReplaceSat", adv.replaceSatShift)
-
-                // Finishing FX
-                glProgram.setFloatUniform("uGrain", totalGrain)
-                glProgram.setFloatUniform("uHalation", fin.halation)
-                glProgram.setFloatUniform("uBloom", fin.bloom)
-                glProgram.setFloatUniform("uGlow", fin.glow)
-                glProgram.setFloatUniform("uVignette", totalVignette)
-                glProgram.setFloatUniform("uLensFlare", fin.lensFlare)
-                glProgram.setFloatUniform("uLightLeak", totalLightLeak)
-                glProgram.setFloatUniform("uChromaAbb", fin.chromaticAberration)
-                glProgram.setFloatUniform("uSharpen", totalSharpen)
-                glProgram.setFloatUniform("uClarity", totalClarity)
-                glProgram.setFloatUniform("uDehaze", fin.dehaze)
-                glProgram.setFloatUniform("uTexture", fin.texture)
-
-                // Target & Analysis Overlays
-                glProgram.setIntUniform("uGradingTarget", targetCode)
-                glProgram.setFloatUniform("uTargetFeather", g.targetFeather.coerceIn(0.05f, 0.5f))
-                glProgram.setIntUniform("uHighlightClip", if (config.highlightClip) 1 else 0)
-                glProgram.setIntUniform("uShadowClip", if (config.shadowClip) 1 else 0)
-                glProgram.setIntUniform("uSkinOverlay", if (config.skinOverlay) 1 else 0)
-
-                // Legacy / Shared Clip FX + Transitions
-                glProgram.setFloatUniform("uGlitch", if (clip.effect.glitchOverlay) ei else 0f)
-                glProgram.setFloatUniform("uScanlines", if (clip.effect.scanlines) ei else 0f)
-                glProgram.setFloatUniform("uRetouch", (clip.retouch.smooth * 0.6f + clip.retouch.brighten * 0.4f + clip.retouch.evenTone * 0.3f).coerceIn(0f, 1f))
-                glProgram.setFloatsUniform("uRelightColor", rlArr)
-                glProgram.setFloatsUniform("uRelightPosRad", floatArrayOf(0.3f + clip.relight.distance * 0.4f, 0.38f, clip.relight.radius.coerceIn(0.2f, 1f)))
-
-                val maskIdx = when (clip.maskShape) {
-                    MaskShape.NONE -> 0
-                    MaskShape.CIRCLE -> 1
-                    MaskShape.RECTANGLE -> 2
-                    MaskShape.SPLIT -> 3
-                    MaskShape.FILMSTRIP -> 4
-                    MaskShape.HEART -> 5
-                    MaskShape.STAR -> 6
+                setP(0, timeSec * clip.effectSpeed.coerceIn(0.3f, 2.5f), (clip.effectiveDurationMs / 1000f).coerceAtLeast(0.4f), cfg.beforeAfterSplit, clip.opacity.coerceIn(0.05f, 1f))
+                setP(1, scalars.exposure, scalars.brightness, scalars.contrast, g.gamma)
+                setP(2, adj.highlights, adj.shadows, g.whites, g.blacks)
+                setP(3, scalars.saturation, g.vibrance, scalars.temp, scalars.tint)
+                setP(4, adj.hue, adj.fade, if (g.hdrGradingEnabled) g.hdrBoost else 0f, logCode)
+                setP(5, w.lift.x, w.lift.y, w.lift.luma, w.masterLuminance)
+                setP(6, w.gamma.x, w.gamma.y, w.gamma.luma, if (!g.rgbCurves.isDefault) 1f else 0f)
+                setP(7, w.gain.x, w.gain.y, w.gain.luma, if (clip.hsl.isNotEmpty()) 1f else 0f)
+                setP(8, w.offset.x, w.offset.y, w.offset.luma, if (!g.hslCurves.isDefault) 1f else 0f)
+                setP(9, cfg.activeLut?.size?.toFloat() ?: 0f, if (cfg.activeLut != null) scalars.lutIntensity else 0f, if (look != CinematicFilmLook.NONE) scalars.filmLookIntensity else 0f, look.contrast)
+                setP(10, look.saturation, look.fade, look.temp, look.tint)
+                setP(11, look.shadowTintRgb.first, look.shadowTintRgb.second, look.shadowTintRgb.third, if (look.monochrome) 1f else 0f)
+                setP(12, look.highlightTintRgb.first, look.highlightTintRgb.second, look.highlightTintRgb.third, f.contrast * fi)
+                setP(13, 1f + (f.rScale - 1f) * fi, 1f + (f.gScale - 1f) * fi, 1f + (f.bScale - 1f) * fi, f.saturation * fi)
+                if (style != ClipStylePreset.NONE) {
+                    setP(14, style.tint.red, style.tint.green, style.tint.blue, style.alpha)
+                } else {
+                    setP(14, 0f, 0f, 0f, 0f)
                 }
-                glProgram.setIntUniform("uMaskType", maskIdx)
-                glProgram.setFloatUniform("uMaskInvert", if (clip.maskInvert) 1f else 0f)
-                glProgram.setFloatUniform("uMaskFeather", clip.maskFeather.coerceIn(0.01f, 0.35f))
-
-                glProgram.setFloatUniform("uChromaOn", if (clip.chromaEnabled) 1f else 0f)
-                glProgram.setFloatsUniform("uChromaKey", hexToRgb3(clip.chromaColorHex))
-                glProgram.setFloatUniform("uChromaThresh", clip.chromaIntensity.coerceIn(0.08f, 0.85f))
-                glProgram.setFloatUniform("uChromaSoft", clip.chromaShadow.coerceIn(0.02f, 0.5f))
-                glProgram.setFloatsUniform("uBgColor", hexToRgb3(config.bgColorHex))
-
-                val tIn = config.transitionIn
-                glProgram.setIntUniform("uTransInType", transitionTypeCode(tIn?.preset))
-                glProgram.setFloatUniform("uTransInDur", if (tIn != null && tIn.preset != TransitionPreset.NONE) (tIn.durationMs / 1000f).coerceIn(0.15f, 1.5f) else 0f)
-                glProgram.setIntUniform("uTransOutType", transitionTypeCode(clip.transitionAfter.preset))
-                glProgram.setFloatUniform("uTransOutDur", if (clip.transitionAfter.preset != TransitionPreset.NONE) (clip.transitionAfter.durationMs / 1000f).coerceIn(0.15f, 1.5f) else 0f)
-                glProgram.setFloatUniform("uOpacity", clip.opacity.coerceIn(0.05f, 1f))
+                setP(15, adv.splitShadowHue, adv.splitShadowSat, adv.splitHighlightHue, adv.splitHighlightSat)
+                setP(16, if (adv.splitToneEnabled) 1f else 0f, adv.splitBalance, if (adv.channelMixerEnabled) 1f else 0f, if (adv.mixMonochrome) 1f else 0f)
+                setP(17, adv.mixRedOut.first, adv.mixRedOut.second, adv.mixRedOut.third, shiftCode(adv.shiftRedFrom))
+                setP(18, adv.mixGreenOut.first, adv.mixGreenOut.second, adv.mixGreenOut.third, shiftCode(adv.shiftGreenFrom))
+                setP(19, adv.mixBlueOut.first, adv.mixBlueOut.second, adv.mixBlueOut.third, shiftCode(adv.shiftBlueFrom))
+                setP(20, adv.balanceShadowRgb.first, adv.balanceShadowRgb.second, adv.balanceShadowRgb.third, if (adv.colorBalanceEnabled) 1f else 0f)
+                setP(21, adv.balanceMidRgb.first, adv.balanceMidRgb.second, adv.balanceMidRgb.third, if (adv.gradientEnabled) 1f else 0f)
+                setP(22, adv.balanceHighlightRgb.first, adv.balanceHighlightRgb.second, adv.balanceHighlightRgb.third, if (adv.fourGradientEnabled) 1f else 0f)
+                setP(23, rOf(adv.gradientColorAHex), gOf(adv.gradientColorAHex), bOf(adv.gradientColorAHex), adv.gradientOpacity)
+                setP(24, rOf(adv.gradientColorBHex), gOf(adv.gradientColorBHex), bOf(adv.gradientColorBHex), adv.gradientAngleDeg * PI.toFloat() / 180f)
+                setP(25, rOf(adv.fourTopLeftHex), gOf(adv.fourTopLeftHex), bOf(adv.fourTopLeftHex), adv.fourGradientOpacity)
+                setP(26, rOf(adv.fourTopRightHex), gOf(adv.fourTopRightHex), bOf(adv.fourTopRightHex), if (adv.tritoneEnabled) 1f else 0f)
+                setP(27, rOf(adv.fourBottomLeftHex), gOf(adv.fourBottomLeftHex), bOf(adv.fourBottomLeftHex), if (adv.twoStripEnabled) adv.twoStripIntensity else 0f)
+                setP(28, rOf(adv.fourBottomRightHex), gOf(adv.fourBottomRightHex), bOf(adv.fourBottomRightHex), adv.colorInvertAmount)
+                setP(29, rOf(adv.tritoneShadowHex), gOf(adv.tritoneShadowHex), bOf(adv.tritoneShadowHex), adv.tritoneIntensity)
+                setP(30, rOf(adv.tritoneMidHex), gOf(adv.tritoneMidHex), bOf(adv.tritoneMidHex), if (adv.filmCorrectionEnabled) adv.filmCorrectionWarmth else 0f)
+                setP(31, rOf(adv.tritoneHighlightHex), gOf(adv.tritoneHighlightHex), bOf(adv.tritoneHighlightHex), if (adv.filmCorrectionEnabled) adv.filmCorrectionDensity else 0f)
+                setP(32, if (adv.colorIsolationEnabled) 1f else 0f, adv.isolationHue, adv.isolationTolerance, if (adv.selectiveColorEnabled) 1f else 0f)
+                setP(33, adv.selectiveTargetHue, adv.selectiveCyan, adv.selectiveMagenta, adv.selectiveYellow)
+                setP(34, if (adv.skinToneEnabled) 1f else 0f, adv.skinWarmth, adv.skinRosiness, adv.skinEvenness)
+                setP(35, if (adv.colorReplaceEnabled) 1f else 0f, adv.replaceSourceHue, adv.replaceTargetHue, adv.replaceTolerance)
+                setP(36, adv.selectiveBlack, adv.replaceSatShift, if (f.grayscale && fi > 0.25f) 1f else 0f, totalGrain)
+                setP(37, fin.halation, fin.bloom, fin.glow, totalVignette)
+                setP(38, fin.lensFlare, totalLightLeak, fin.chromaticAberration, totalSharpen)
+                setP(39, totalClarity, fin.dehaze, fin.texture, if (clip.effect.glitchOverlay) ei else 0f)
+                setP(40, if (clip.effect.scanlines) ei else 0f, (clip.retouch.smooth * 0.6f + clip.retouch.brighten * 0.4f + clip.retouch.evenTone * 0.3f).coerceIn(0f, 1f), targetCode, g.targetFeather.coerceIn(0.05f, 0.5f))
+                setP(41, if (cfg.highlightClip) 1f else 0f, if (cfg.shadowClip) 1f else 0f, if (cfg.skinOverlay) 1f else 0f, maskIdx)
+                if (clip.relight.preset != RelightPreset.NONE) {
+                    val c = clip.relight.preset.colorHex
+                    setP(42, rOf(c), gOf(c), bOf(c), clip.relight.intensity.coerceIn(0f, 1f))
+                } else {
+                    setP(42, 0f, 0f, 0f, 0f)
+                }
+                setP(43, 0.3f + clip.relight.distance * 0.4f, 0.38f, clip.relight.radius.coerceIn(0.2f, 1f), if (clip.maskInvert) 1f else 0f)
+                setP(44, rOf(clip.chromaColorHex), gOf(clip.chromaColorHex), bOf(clip.chromaColorHex), if (clip.chromaEnabled) 1f else 0f)
+                setP(45, rOf(cfg.bgColorHex), gOf(cfg.bgColorHex), bOf(cfg.bgColorHex), clip.chromaIntensity.coerceIn(0.08f, 0.85f))
+                setP(46, clip.chromaShadow.coerceIn(0.02f, 0.5f), clip.maskFeather.coerceIn(0.01f, 0.35f), tInType, tInDur)
+                setP(47, tOutType, tOutDur, 0f, 0f)
 
                 glProgram.bindAttributesAndUniforms()
                 GLES20.glClearColor(0f, 0f, 0f, 1f)

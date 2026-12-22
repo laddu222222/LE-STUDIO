@@ -4,6 +4,10 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -71,75 +75,94 @@ fun PlaybackControlRow(
         modifier = modifier
             .fillMaxWidth()
             .background(PureBlack)
-            .padding(start = 8.dp, end = 2.dp)
+            .padding(horizontal = 4.dp)
             .height(48.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Left: Mute, Cover, and Tabular Mono Timecode
+        // Left: Mute, Cover, and compact stacked tabular mono timecode (prevents clipping on narrow screens)
         Row(
             modifier = Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            Surface(
-                onClick = onToggleMuteProject,
+            Box(
                 modifier = Modifier
-                    .size(36.dp)
+                    .minimumInteractiveComponentSize()
+                    .size(48.dp)
+                    .clickable(onClick = onToggleMuteProject)
                     .testTag("timeline_mute_clip_audio"),
-                shape = RoundedCornerShape(8.dp),
-                color = if (isProjectMuted) StatusRose.copy(alpha = 0.2f) else SlateElevated,
-                border = BorderStroke(1.dp, if (isProjectMuted) StatusRose else SlateBorder)
+                contentAlignment = Alignment.Center
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = if (isProjectMuted) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
-                        contentDescription = "Mute clip audio",
-                        tint = if (isProjectMuted) StatusRose else TextSecondary,
-                        modifier = Modifier.size(16.dp)
-                    )
+                Surface(
+                    modifier = Modifier.size(30.dp),
+                    shape = RoundedCornerShape(8.dp),
+                    color = if (isProjectMuted) StatusRose.copy(alpha = 0.2f) else SlateElevated,
+                    border = BorderStroke(1.dp, if (isProjectMuted) StatusRose else SlateBorder)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = if (isProjectMuted) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
+                            contentDescription = "Mute clip audio",
+                            tint = if (isProjectMuted) StatusRose else TextSecondary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
                 }
             }
 
-            Surface(
-                onClick = onOpenCover,
+            Box(
                 modifier = Modifier
-                    .size(36.dp)
+                    .minimumInteractiveComponentSize()
+                    .size(48.dp)
+                    .clickable(onClick = onOpenCover)
                     .testTag("timeline_cover_button"),
-                shape = RoundedCornerShape(8.dp),
-                color = SlateCard,
-                border = BorderStroke(1.dp, if (hasCover) ElectricViolet else SlateBorder)
+                contentAlignment = Alignment.Center
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Rounded.Image,
-                        contentDescription = "Edit cover",
-                        tint = if (hasCover) ElectricViolet else SoftLavender,
-                        modifier = Modifier.size(16.dp)
-                    )
+                Surface(
+                    modifier = Modifier.size(30.dp),
+                    shape = RoundedCornerShape(8.dp),
+                    color = SlateCard,
+                    border = BorderStroke(1.dp, if (hasCover) ElectricViolet else SlateBorder)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Rounded.Image,
+                            contentDescription = "Edit cover",
+                            tint = if (hasCover) ElectricViolet else SoftLavender,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
                 }
             }
 
-            Text(
-                text = EditorViewModel.formatTimecode(playheadMs),
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontFeatureSettings = "tnum",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold
-                ),
-                color = TextPrimary,
-                maxLines = 1,
-                softWrap = false
-            )
-            Text(
-                text = " / ${EditorViewModel.formatTimecode(totalDurationMs)}",
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontFeatureSettings = "tnum",
-                    fontSize = 11.sp
-                ),
-                color = TextMuted,
-                maxLines = 1,
-                softWrap = false
-            )
+            Column(
+                modifier = Modifier.padding(start = 2.dp),
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = EditorViewModel.formatTimecode(playheadMs),
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontFeatureSettings = "tnum",
+                        fontSize = 10.sp,
+                        lineHeight = 11.sp,
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = TextPrimary,
+                    maxLines = 1,
+                    softWrap = false
+                )
+                Text(
+                    text = "/ ${EditorViewModel.formatTimecode(totalDurationMs)}",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontFeatureSettings = "tnum",
+                        fontSize = 9.sp,
+                        lineHeight = 10.sp
+                    ),
+                    color = TextMuted,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
         }
 
         // Exact center: Play / Pause

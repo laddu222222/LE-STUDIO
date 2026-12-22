@@ -209,7 +209,7 @@ fun LStudioEditorScreen(
                     isDrawMode = isDrawMode,
                     onAddDrawStroke = { viewModel.addDrawStroke(it) },
                     onTogglePlay = { viewModel.togglePlayPause() },
-                    onImportVideo = { videoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
+                    onImportVideo = { videoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) },
                     onRecordCamera = onOpenCamera,
                     onExitFullscreen = { viewModel.toggleFullscreen() },
                     onSelectCanvasItem = { viewModel.selectCanvasItem(it) },
@@ -240,7 +240,7 @@ fun LStudioEditorScreen(
                         onSelectClip = { viewModel.selectClip(it) },
                         onSelectAudio = { viewModel.selectAudio(it) },
                         onSelectText = { viewModel.selectText(it) },
-                        onAddClip = { videoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
+                        onAddClip = { videoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) },
                         onExpandFullTimeline = {
                             if (isVoiceStudioMode) {
                                 viewModel.stopVoicePreview()
@@ -280,8 +280,8 @@ fun LStudioEditorScreen(
                     layersCallbacks = sharedLayersCallbacks,
                     isDrawMode = isDrawMode,
                     isAnyFullscreen = isAnyFullscreen,
-                    onPickVideo = { videoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
-                    onReplaceClip = { replaceClipLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
+                    onPickVideo = { videoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) },
+                    onReplaceClip = { replaceClipLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) },
                     onOpenCamera = onOpenCamera,
                     onShowContextMenu = { contextMenuTarget = it },
                     modifier = Modifier.fillMaxWidth().weight(1f)
@@ -305,7 +305,7 @@ fun LStudioEditorScreen(
         uiState = uiState,
         viewModel = viewModel,
         onImportAudio = { audioPickerLauncher.launch(arrayOf("audio/*")) },
-        onReplaceClip = { replaceClipLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
+        onReplaceClip = { replaceClipLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) },
         onAddOverlayVideo = { overlayVideoLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
         onAddOverlayPhoto = { overlayPhotoLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
     )
@@ -522,6 +522,8 @@ private fun WorkspaceMainStageSection(
             onShiftProLayer = { id, d, snap -> viewModel.shiftLayerTime(id, d, snap) },
             onResizeProLayer = { id, l, r -> viewModel.resizeLayerTime(id, l, r) },
             onTimelineZoomChange = { viewModel.setTimelineZoom(it) },
+            onContextMenuAction = { target, action, rename -> viewModel.handleContextMenuAction(target, action, rename) },
+            onToggleMuteAudioTrack = { id -> viewModel.toggleMuteAudioTrack(id) },
             onOpenToolPanel = { viewModel.openToolbarSubPanel(it) },
             onBackFromToolPanel = { viewModel.closeToolbarSubPanelBack() },
             onCancelToolPanel = { viewModel.cancelToolbarSubPanel() },

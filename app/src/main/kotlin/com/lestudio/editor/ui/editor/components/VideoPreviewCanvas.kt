@@ -55,13 +55,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import android.graphics.Bitmap
+import android.media.MediaMetadataRetriever
+import android.view.LayoutInflater
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import com.lestudio.editor.R
+import com.lestudio.editor.media.MediaMetadataHelper
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -179,7 +189,19 @@ fun VideoPreviewCanvas(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val activeClip = uiState.selectedClip
+    val activeClip = remember(uiState.clips, uiState.playheadMs, uiState.selectedClipId) {
+        var acc = 0L
+        var byPlayhead: com.lestudio.editor.model.VideoClipItem? = null
+        for (c in uiState.clips) {
+            val eff = c.effectiveDurationMs
+            if (uiState.playheadMs in acc until (acc + eff)) {
+                byPlayhead = c
+                break
+            }
+            acc += eff
+        }
+        byPlayhead ?: uiState.selectedClip
+    }
     val activeFilter = activeClip?.filter ?: VideoFilterPreset.NONE
     val activeFilterIntensity = activeClip?.filterIntensity ?: 1.0f
     val activeEffect = activeClip?.effect ?: VideoEffectPreset.NONE
@@ -188,6 +210,17 @@ fun VideoPreviewCanvas(
     val activeAdjust = activeClip?.adjust ?: AdjustSettings()
     val activeStyle = activeClip?.stylePreset ?: ClipStylePreset.NONE
     val activeMask = activeClip?.maskShape ?: MaskShape.NONE
+    val isActiveClipImage = remember(activeClip?.uri) {
+        activeClip != null && MediaMetadataHelper.isImageUri(context, activeClip.uri)
+    }
+    val activeImageBitmap by produceState<Bitmap?>(initialValue = null, key1 = activeClip?.uri, key2 = isActiveClipImage) {
+        value = if (isActiveClipImage && activeClip != null) {
+            withContext(Dispatchers.IO) { MediaMetadataHelper.loadImageBitmap(context, activeClip.uri, 1280) }
+        } else null
+    }
+    val liveImageColorFilter = remember(activeClip, activeFilter, activeFilterIntensity, activeAdjust) {
+        if (activeClip == null) null else buildLivePreviewColorFilter(activeClip)
+    }
     val activeTexts = uiState.textOverlays
         .filter { it.proText.isVisible && uiState.playheadMs in it.startMs..it.endMs }
         .sortedBy { it.proText.zOrder }
@@ -271,12 +304,32 @@ fun VideoPreviewCanvas(
             val effectZoom = if (activeEffect.zoomPulse > 0f && uiState.isPlaying) {
                 1f + activeEffect.zoomPulse * activeEffectIntensity * pulseProgress
             } else 1f
+            val (kfScale, kfOpacity) = remember(activeClip?.keyframes, uiState.playheadMs) {
+                val kfs = activeClip?.keyframes?.sortedBy { it.timeMs }.orEmpty()
+                if (kfs.isEmpty()) 1f to (activeClip?.opacity ?: 1f)
+                else {
+                    val t = uiState.playheadMs
+                    val prev = kfs.lastOrNull { it.timeMs <= t }
+                    val next = kfs.firstOrNull { it.timeMs >= t }
+                    when {
+                        prev == null -> (next!!.scale / (activeClip?.cropZoom?.coerceAtLeast(0.1f) ?: 1f)) to next.opacity
+                        next == null || next.timeMs == prev.timeMs -> (prev.scale / (activeClip?.cropZoom?.coerceAtLeast(0.1f) ?: 1f)) to prev.opacity
+                        else -> {
+                            val frac = ((t - prev.timeMs).toFloat() / (next.timeMs - prev.timeMs).toFloat()).coerceIn(0f, 1f)
+                            val s = prev.scale + (next.scale - prev.scale) * frac
+                            val o = prev.opacity + (next.opacity - prev.opacity) * frac
+                            (s / (activeClip?.cropZoom?.coerceAtLeast(0.1f) ?: 1f)) to o
+                        }
+                    }
+                }
+            }
             val stabilizeZoom = activeClip?.stabilizeLevel?.cropFactor ?: 1f
-            val baseZoom = (activeClip?.cropZoom ?: 1f) * stabilizeZoom * animZoom * effectZoom
+            val baseZoom = (activeClip?.cropZoom ?: 1f) * stabilizeZoom * animZoom * effectZoom * kfScale.coerceIn(0.4f, 3.0f)
             val flipX = if (activeClip?.mirrorHorizontal == true) -1f else 1f
             val flipY = if (activeClip?.mirrorVertical == true) -1f else 1f
             val rotation = activeClip?.rotationDegrees ?: 0f
-            val clipAlpha = ((activeClip?.opacity ?: 1f) * animAlpha).coerceIn(0.1f, 1f)
+            val isClipVisible = activeClip?.isVisible != false
+            val clipAlpha = if (isClipVisible) (kfOpacity * animAlpha).coerceIn(0.05f, 1f) else 0f
 
             val canvasBgModifier = when (uiState.bgMode) {
                 CanvasBackgroundMode.COLOR -> Modifier.background(Color(uiState.bgColorHex))
@@ -370,7 +423,7 @@ fun VideoPreviewCanvas(
 
                 AndroidView(
                     factory = { ctx ->
-                        PlayerView(ctx).apply {
+                        (LayoutInflater.from(ctx).inflate(R.layout.view_texture_player, null, false) as PlayerView).apply {
                             useController = false
                             resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                             setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
@@ -389,9 +442,31 @@ fun VideoPreviewCanvas(
                             translationY = (activeClip?.panYBias ?: 0f) * size.height + animTransY
                             rotationZ = rotation + animRotZ
                             rotationY = animRotY
-                            alpha = clipAlpha
+                            alpha = if (isActiveClipImage && activeImageBitmap != null) 0f else clipAlpha
                         }
                 )
+
+                // Dedicated Compose renderer for static image clips so they always display crisply
+                // with instant ColorMatrix filter/adjustment updates even while paused.
+                if (isActiveClipImage && activeImageBitmap != null && !activeImageBitmap!!.isRecycled && isClipVisible) {
+                    Image(
+                        bitmap = activeImageBitmap!!.asImageBitmap(),
+                        contentDescription = activeClip?.displayName ?: "Image preview",
+                        contentScale = ContentScale.Crop,
+                        colorFilter = liveImageColorFilter,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .graphicsLayer {
+                                scaleX = baseZoom * flipX
+                                scaleY = baseZoom * flipY
+                                translationX = (activeClip?.panXBias ?: 0f) * size.width + animTransX
+                                translationY = (activeClip?.panYBias ?: 0f) * size.height + animTransY
+                                rotationZ = rotation + animRotZ
+                                rotationY = animRotY
+                                alpha = clipAlpha
+                            }
+                    )
+                }
 
                 // Behind-Subject Pro Text Layers (rendered below ML Kit person cutout)
                 if (behindTexts.isNotEmpty()) {
@@ -1355,9 +1430,27 @@ private fun OverlayPiPBadge(
     isSelected: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val thumb by produceState<Bitmap?>(initialValue = null, key1 = item.uri, key2 = item.isVideo) {
+        value = withContext(Dispatchers.IO) {
+            if (!item.isVideo || MediaMetadataHelper.isImageUri(context, item.uri)) {
+                MediaMetadataHelper.loadImageBitmap(context, item.uri, 420)
+            } else {
+                val r = MediaMetadataRetriever()
+                try {
+                    r.setDataSource(context, item.uri)
+                    r.getFrameAtTime(0L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                } catch (_: Exception) {
+                    null
+                } finally {
+                    runCatching { r.release() }
+                }
+            }
+        }
+    }
     Surface(
         modifier = modifier
-            .graphicsLayer { alpha = item.opacity.coerceIn(0.25f, 1f) }
+            .graphicsLayer { alpha = item.opacity.coerceIn(0.15f, 1f) }
             .then(
                 if (isSelected) Modifier.border(1.5.dp, ElectricViolet, RoundedCornerShape(10.dp)) else Modifier
             ),
@@ -1365,26 +1458,81 @@ private fun OverlayPiPBadge(
         color = SlateElevated.copy(alpha = 0.9f),
         border = BorderStroke(1.dp, if (isSelected) ElectricViolet else MidnightPurple)
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
-            Icon(
-                imageVector = if (item.isVideo) Icons.Rounded.Videocam else Icons.Rounded.Image,
-                contentDescription = item.displayName,
-                tint = ElectricViolet,
-                modifier = Modifier.size(16.dp)
-            )
-            Text(
-                text = item.displayName,
-                color = TextPrimary,
-                fontSize = 10.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+        if (thumb != null && !thumb!!.isRecycled) {
+            Box(modifier = Modifier.size(width = 104.dp, height = 74.dp)) {
+                Image(
+                    bitmap = thumb!!.asImageBitmap(),
+                    contentDescription = item.displayName,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp))
+                )
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .fillMaxWidth()
+                        .background(Color.Black.copy(alpha = 0.55f))
+                        .padding(horizontal = 5.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = item.displayName,
+                        color = Color.White,
+                        fontSize = 8.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        } else {
+            Row(
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Icon(
+                    imageVector = if (item.isVideo) Icons.Rounded.Videocam else Icons.Rounded.Image,
+                    contentDescription = item.displayName,
+                    tint = ElectricViolet,
+                    modifier = Modifier.size(16.dp)
+                )
+                Text(
+                    text = item.displayName,
+                    color = TextPrimary,
+                    fontSize = 10.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
+}
+
+private fun buildLivePreviewColorFilter(clip: com.lestudio.editor.model.VideoClipItem): ColorFilter? {
+    val adj = clip.adjust
+    val f = clip.filter
+    val fi = clip.filterIntensity.coerceIn(0f, 1f)
+    val g = clip.colorGrade
+    val isNeutral = f == VideoFilterPreset.NONE && adj.isDefault && g.isDefault
+    if (isNeutral) return null
+
+    val exposureMul = Math.pow(2.0, g.exposure.toDouble()).toFloat().coerceIn(0.25f, 3.5f)
+    val contrast = (1f + (adj.contrast + f.contrast * fi) * 0.85f).coerceIn(0.2f, 2.5f)
+    val brightnessOff = (adj.brightness * 90f).coerceIn(-160f, 160f)
+    val sat = (1f + adj.saturation + f.saturation * fi).coerceIn(0f, 2.5f)
+    val temp = adj.temp.coerceIn(-1f, 1f)
+    val rScale = (1f + (f.rScale - 1f) * fi + temp * 0.22f).coerceIn(0.2f, 2f)
+    val gScale = (1f + (f.gScale - 1f) * fi + g.tint * 0.16f).coerceIn(0.2f, 2f)
+    val bScale = (1f + (f.bScale - 1f) * fi - temp * 0.22f).coerceIn(0.2f, 2f)
+
+    val mat = ColorMatrix()
+    mat.setToSaturation(if (f.grayscale && fi > 0.25f) 0f else sat)
+    val scale = floatArrayOf(
+        rScale * contrast * exposureMul, 0f, 0f, 0f, (1f - contrast) * 128f + brightnessOff,
+        0f, gScale * contrast * exposureMul, 0f, 0f, (1f - contrast) * 128f + brightnessOff,
+        0f, 0f, bScale * contrast * exposureMul, 0f, (1f - contrast) * 128f + brightnessOff,
+        0f, 0f, 0f, 1f, 0f
+    )
+    mat.timesAssign(ColorMatrix(scale))
+    return ColorFilter.colorMatrix(mat)
 }
 
 @Composable

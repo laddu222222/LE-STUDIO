@@ -26,9 +26,89 @@ data class VideoMetadata(
 
 object MediaMetadataHelper {
 
+    private val imageExtensions = setOf("jpg", "jpeg", "png", "webp", "bmp", "gif", "heic", "heif")
+
+    fun isImageUri(context: Context, uri: Uri): Boolean {
+        val mime = try {
+            context.contentResolver.getType(uri)
+        } catch (_: Exception) {
+            null
+        }
+        if (mime != null && mime.startsWith("image/", ignoreCase = true)) return true
+        val ext = (uri.lastPathSegment ?: uri.toString())
+            .substringBefore('?')
+            .substringAfterLast('.', "")
+            .lowercase()
+        return ext in imageExtensions
+    }
+
+    fun imageMimeTypeForUri(context: Context, uri: Uri): String {
+        val mime = try {
+            context.contentResolver.getType(uri)
+        } catch (_: Exception) {
+            null
+        }
+        if (mime != null && mime.startsWith("image/", ignoreCase = true)) return mime
+        val ext = (uri.lastPathSegment ?: uri.toString())
+            .substringBefore('?')
+            .substringAfterLast('.', "")
+            .lowercase()
+        return when (ext) {
+            "png" -> "image/png"
+            "webp" -> "image/webp"
+            "bmp" -> "image/bmp"
+            "gif" -> "image/gif"
+            "heic", "heif" -> "image/heic"
+            else -> "image/jpeg"
+        }
+    }
+
+    suspend fun loadImageBitmap(
+        context: Context,
+        uri: Uri,
+        maxDimensionPx: Int = 1280
+    ): Bitmap? = withContext(Dispatchers.IO) {
+        try {
+            val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            context.contentResolver.openInputStream(uri)?.use { stream ->
+                android.graphics.BitmapFactory.decodeStream(stream, null, bounds)
+            }
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@withContext null
+            var sample = 1
+            while (max(bounds.outWidth / sample, bounds.outHeight / sample) > maxDimensionPx) {
+                sample *= 2
+            }
+            val opts = android.graphics.BitmapFactory.Options().apply {
+                inSampleSize = sample
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+            }
+            context.contentResolver.openInputStream(uri)?.use { stream ->
+                android.graphics.BitmapFactory.decodeStream(stream, null, opts)
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     suspend fun extractVideoMetadata(context: Context, uri: Uri): VideoMetadata =
         withContext(Dispatchers.IO) {
             val displayName = queryDisplayName(context, uri) ?: "Clip.mp4"
+            if (isImageUri(context, uri)) {
+                var width = 1080
+                var height = 1920
+                try {
+                    val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    context.contentResolver.openInputStream(uri)?.use { stream ->
+                        android.graphics.BitmapFactory.decodeStream(stream, null, bounds)
+                    }
+                    if (bounds.outWidth > 0 && bounds.outHeight > 0) {
+                        width = bounds.outWidth
+                        height = bounds.outHeight
+                    }
+                } catch (_: Exception) {
+                }
+                return@withContext VideoMetadata(displayName, 5_000L, width, height)
+            }
             var durationMs = 5_000L
             var width = 1080
             var height = 1920
@@ -106,6 +186,14 @@ object MediaMetadataHelper {
         count: Int = 8,
         targetHeightPx: Int = 110
     ): List<Bitmap> = withContext(Dispatchers.IO) {
+        if (isImageUri(context, uri)) {
+            val raw = loadImageBitmap(context, uri, maxDimensionPx = 320) ?: return@withContext emptyList()
+            val ratio = raw.width.toFloat() / raw.height.coerceAtLeast(1).toFloat()
+            val targetW = (targetHeightPx * ratio).toInt().coerceIn(48, 220)
+            val scaled = Bitmap.createScaledBitmap(raw, targetW, targetHeightPx, true)
+            if (scaled !== raw) raw.recycle()
+            return@withContext List(count.coerceIn(1, 8)) { scaled }
+        }
         val frames = mutableListOf<Bitmap>()
         val retriever = MediaMetadataRetriever()
         try {
