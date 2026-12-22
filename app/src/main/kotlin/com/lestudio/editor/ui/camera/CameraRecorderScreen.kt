@@ -67,6 +67,8 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import com.lestudio.editor.ui.editor.components.PrecisionCyanSlider
+import com.lestudio.editor.ui.theme.liquidGlassCard
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -504,10 +506,11 @@ fun CameraRecorderScreen(
                 .padding(top = 64.dp, start = 16.dp, end = 16.dp)
         ) {
             Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = Color.Black.copy(alpha = 0.64f),
-                border = BorderStroke(1.dp, ElectricViolet.copy(alpha = 0.45f)),
-                modifier = Modifier.fillMaxWidth()
+                shape = RoundedCornerShape(20.dp),
+                color = Color.Transparent,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .liquidGlassCard(cornerRadius = 20.dp, activeCyan = false)
             ) {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(
@@ -542,11 +545,10 @@ fun CameraRecorderScreen(
                             )
                         }
                         Text("${String.format("%.1f", teleprompterSpeed)}×", color = SoftLavender, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                        Slider(
+                        PrecisionCyanSlider(
                             value = teleprompterSpeed,
                             onValueChange = { teleprompterSpeed = it },
                             valueRange = 0.5f..2.5f,
-                            colors = SliderDefaults.colors(thumbColor = ElectricViolet, activeTrackColor = MidnightPurple),
                             modifier = Modifier.weight(1f)
                         )
                         Surface(

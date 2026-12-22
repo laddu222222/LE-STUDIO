@@ -8,17 +8,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 
 private val LStudioDarkColorScheme = darkColorScheme(
-    primary = MidnightPurple,
-    onPrimary = TextPrimary,
-    primaryContainer = DeepPlum,
-    onPrimaryContainer = SoftLavender,
+    primary = SliderCyan,
+    onPrimary = ObsidianVoid,
+    primaryContainer = GlassActiveCyanFill,
+    onPrimaryContainer = TextPrimary,
     secondary = ElectricViolet,
     onSecondary = PureBlack,
     secondaryContainer = SlateCard,
     onSecondaryContainer = TextPrimary,
     tertiary = BeatMarkerGold,
     onTertiary = PureBlack,
-    background = PureBlack,
+    background = ObsidianVoid,
     onBackground = TextPrimary,
     surface = SlateSurface,
     onSurface = TextPrimary,
@@ -31,9 +31,9 @@ private val LStudioDarkColorScheme = darkColorScheme(
 )
 
 private val LStudioShapes = Shapes(
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(20.dp),
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(24.dp),
     extraLarge = RoundedCornerShape(28.dp)
 )
 

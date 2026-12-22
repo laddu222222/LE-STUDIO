@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.Analytics
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Compare
 import androidx.compose.material.icons.rounded.DoneAll
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -67,6 +68,11 @@ import com.lestudio.editor.ui.theme.SlateElevated
 import com.lestudio.editor.ui.theme.SlateSurface
 import com.lestudio.editor.ui.theme.SoftLavender
 import com.lestudio.editor.ui.theme.StatusEmerald
+import com.lestudio.editor.ui.editor.components.PrecisionSliderRow
+import com.lestudio.editor.ui.theme.SliderCyan
+import com.lestudio.editor.ui.theme.SliderPanelDark
+import com.lestudio.editor.ui.theme.liquidGlassBar
+import com.lestudio.editor.ui.theme.liquidGlassSheet
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
 import kotlin.math.roundToInt
@@ -111,11 +117,11 @@ fun ColorGradingWorkstation(
     val clip = uiState.selectedClip
 
     Surface(
-        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-        color = SlateSurface,
-        border = BorderStroke(1.dp, SlateBorder),
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        color = Color.Transparent,
         modifier = modifier
             .fillMaxWidth()
+            .liquidGlassSheet(topCornerRadius = 24.dp)
             .testTag("color_grading_workstation")
     ) {
         Column(
@@ -123,11 +129,11 @@ fun ColorGradingWorkstation(
                 .fillMaxSize()
                 .navigationBarsPadding()
         ) {
-            // Top Workstation Bar: Scrollable Controls + Pinned Single-Line Done
+            // Top Workstation Bar: Scrollable Controls + Pinned Reset & Apply ✓
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(SlateElevated)
+                    .liquidGlassBar(edgeBottom = true)
                     .padding(horizontal = 4.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -215,17 +221,28 @@ fun ColorGradingWorkstation(
                     }
                 }
 
-                Spacer(modifier = Modifier.width(4.dp))
+                Spacer(modifier = Modifier.width(2.dp))
+                IconButton(
+                    onClick = onResetAllGrading,
+                    modifier = Modifier.testTag("workstation_reset_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.RestartAlt,
+                        contentDescription = "Reset grading",
+                        tint = TextSecondary,
+                        modifier = Modifier.size(19.dp)
+                    )
+                }
                 TextButton(
                     onClick = onDismiss,
-                    colors = ButtonDefaults.textButtonColors(contentColor = StatusEmerald),
+                    colors = ButtonDefaults.textButtonColors(contentColor = SliderCyan),
                     contentPadding = PaddingValues(horizontal = 10.dp),
                     modifier = Modifier.testTag("workstation_done_button")
                 ) {
-                    Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.Check, contentDescription = "Apply grading", modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(3.dp))
                     Text(
-                        text = "Done",
+                        text = "Apply",
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
                         maxLines = 1,
@@ -386,45 +403,14 @@ fun ProSliderRow(
     },
     onChange: (Float) -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium,
-                color = TextPrimary,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier
-                    .minimumInteractiveComponentSize()
-                    .pointerInput(defaultValue) {
-                        detectTapGestures(onDoubleTap = { onChange(defaultValue) })
-                    }
-                    .padding(vertical = 2.dp)
-            )
-            Text(
-                text = valueFormatter(value),
-                fontFamily = JetBrainsMonoFamily,
-                fontSize = 11.sp,
-                color = if (kotlin.math.abs(value - defaultValue) > 0.005f) SoftLavender else TextSecondary
-            )
-        }
-        Slider(
-            value = value.coerceIn(range.start, range.endInclusive),
-            onValueChange = onChange,
-            valueRange = range,
-            colors = SliderDefaults.colors(
-                thumbColor = ElectricViolet,
-                activeTrackColor = MidnightPurple,
-                inactiveTrackColor = SlateCard
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(34.dp)
-        )
-    }
+    PrecisionSliderRow(
+        label = label,
+        value = value,
+        valueRange = range,
+        readout = valueFormatter(value),
+        defaultValue = defaultValue,
+        onValueChange = onChange
+    )
 }
 
 @Composable

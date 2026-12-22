@@ -49,6 +49,7 @@ import com.lestudio.editor.ui.theme.SlateBorder
 import com.lestudio.editor.ui.theme.SlateSurface
 import com.lestudio.editor.ui.theme.StatusEmerald
 import com.lestudio.editor.ui.theme.StatusRose
+import com.lestudio.editor.ui.theme.liquidGlassCard
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
 import java.io.File
@@ -72,10 +73,10 @@ fun ExportStatusDialog(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
+                .liquidGlassCard(cornerRadius = 26.dp, activeCyan = exportState is ExportUiState.Success)
                 .testTag("export_status_dialog"),
-            shape = RoundedCornerShape(24.dp),
-            color = SlateSurface,
-            border = BorderStroke(1.dp, SlateBorder)
+            shape = RoundedCornerShape(26.dp),
+            color = Color.Transparent
         ) {
             Column(
                 modifier = Modifier.padding(24.dp),

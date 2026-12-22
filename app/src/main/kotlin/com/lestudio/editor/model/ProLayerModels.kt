@@ -302,6 +302,47 @@ data class LayerKeyframe(
 )
 
 @Serializable
+data class EffectKeyframe(
+    val id: String,
+    val timeMs: Long,
+    val intensity: Float,
+    val speed: Float = 1f
+)
+
+data class SessionEffectEntry(
+    val id: String,
+    val preset: VideoEffectPreset,
+    val enabled: Boolean = true,
+    val intensity: Float = 0.8f,
+    val speed: Float = 1.0f,
+    val target: LayerObjectTarget = LayerObjectTarget.MAIN_VIDEO,
+    val keyframes: List<EffectKeyframe> = emptyList(),
+    val sourceLayerId: String? = null
+)
+
+fun evaluateEffectAtTime(
+    baseIntensity: Float,
+    baseSpeed: Float,
+    keyframes: List<EffectKeyframe>,
+    playheadMs: Long
+): Pair<Float, Float> {
+    if (keyframes.isEmpty()) return baseIntensity.coerceIn(0f, 1f) to baseSpeed.coerceIn(0.4f, 2.5f)
+    val sorted = keyframes.sortedBy { it.timeMs }
+    val prev = sorted.lastOrNull { it.timeMs <= playheadMs }
+    val next = sorted.firstOrNull { it.timeMs >= playheadMs }
+    return when {
+        prev == null -> next!!.intensity.coerceIn(0f, 1f) to next.speed.coerceIn(0.4f, 2.5f)
+        next == null || next.timeMs == prev.timeMs -> prev.intensity.coerceIn(0f, 1f) to prev.speed.coerceIn(0.4f, 2.5f)
+        else -> {
+            val frac = ((playheadMs - prev.timeMs).toFloat() / (next.timeMs - prev.timeMs).toFloat()).coerceIn(0f, 1f)
+            val i = (prev.intensity + (next.intensity - prev.intensity) * frac).coerceIn(0f, 1f)
+            val s = (prev.speed + (next.speed - prev.speed) * frac).coerceIn(0.4f, 2.5f)
+            i to s
+        }
+    }
+}
+
+@Serializable
 data class LayerNode(
     val id: String,
     val name: String,
@@ -341,9 +382,16 @@ data class LayerNode(
     val referenceSourceId: String? = null,
     val preCompId: String? = null,
     val propertyLinks: List<LayerPropertyLink> = emptyList(),
-    val keyframes: List<LayerKeyframe> = emptyList()
+    val keyframes: List<LayerKeyframe> = emptyList(),
+    val effectPresetName: String? = null,
+    val effectIntensity: Float = 0.8f,
+    val effectSpeed: Float = 1.0f,
+    val effectTargetName: String = LayerObjectTarget.MAIN_VIDEO.name,
+    val effectKeyframes: List<EffectKeyframe> = emptyList()
 ) {
     val durationMs: Long get() = (endMs - startMs).coerceAtLeast(100L)
+    val effectTarget: LayerObjectTarget
+        get() = runCatching { LayerObjectTarget.valueOf(effectTargetName) }.getOrDefault(LayerObjectTarget.MAIN_VIDEO)
 }
 
 @Serializable

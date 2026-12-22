@@ -46,6 +46,9 @@ import com.lestudio.editor.ui.theme.SlateElevated
 import com.lestudio.editor.ui.theme.SoftLavender
 import com.lestudio.editor.ui.theme.StatusRose
 import com.lestudio.editor.ui.theme.TextMuted
+import com.lestudio.editor.ui.theme.SliderCyan
+import com.lestudio.editor.ui.theme.liquidGlassBar
+import com.lestudio.editor.ui.theme.liquidGlassSurface
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
 
@@ -74,7 +77,7 @@ fun PlaybackControlRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(PureBlack)
+            .liquidGlassBar(edgeTop = true, edgeBottom = true)
             .padding(horizontal = 4.dp)
             .height(48.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -93,20 +96,26 @@ fun PlaybackControlRow(
                     .testTag("timeline_mute_clip_audio"),
                 contentAlignment = Alignment.Center
             ) {
-                Surface(
-                    modifier = Modifier.size(30.dp),
-                    shape = RoundedCornerShape(8.dp),
-                    color = if (isProjectMuted) StatusRose.copy(alpha = 0.2f) else SlateElevated,
-                    border = BorderStroke(1.dp, if (isProjectMuted) StatusRose else SlateBorder)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = if (isProjectMuted) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
-                            contentDescription = "Mute clip audio",
-                            tint = if (isProjectMuted) StatusRose else TextSecondary,
-                            modifier = Modifier.size(16.dp)
+                Box(
+                    modifier = Modifier
+                        .size(30.dp)
+                        .liquidGlassSurface(
+                            shape = RoundedCornerShape(9.dp),
+                            elevated = true,
+                            activeCyan = false
                         )
-                    }
+                        .then(
+                            if (isProjectMuted) Modifier.background(StatusRose.copy(alpha = 0.22f), RoundedCornerShape(9.dp))
+                            else Modifier
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = if (isProjectMuted) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
+                        contentDescription = "Mute clip audio",
+                        tint = if (isProjectMuted) StatusRose else TextPrimary,
+                        modifier = Modifier.size(16.dp)
+                    )
                 }
             }
 
@@ -118,20 +127,22 @@ fun PlaybackControlRow(
                     .testTag("timeline_cover_button"),
                 contentAlignment = Alignment.Center
             ) {
-                Surface(
-                    modifier = Modifier.size(30.dp),
-                    shape = RoundedCornerShape(8.dp),
-                    color = SlateCard,
-                    border = BorderStroke(1.dp, if (hasCover) ElectricViolet else SlateBorder)
+                Box(
+                    modifier = Modifier
+                        .size(30.dp)
+                        .liquidGlassSurface(
+                            shape = RoundedCornerShape(9.dp),
+                            elevated = true,
+                            activeCyan = hasCover
+                        ),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Rounded.Image,
-                            contentDescription = "Edit cover",
-                            tint = if (hasCover) ElectricViolet else SoftLavender,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Rounded.Image,
+                        contentDescription = "Edit cover",
+                        tint = if (hasCover) SliderCyan else TextSecondary,
+                        modifier = Modifier.size(16.dp)
+                    )
                 }
             }
 

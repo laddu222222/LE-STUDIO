@@ -80,6 +80,7 @@ import com.lestudio.editor.model.CanvasSelection
 import com.lestudio.editor.model.ClipAnimationPreset
 import com.lestudio.editor.model.ClipStylePreset
 import com.lestudio.editor.model.ClipTransition
+import com.lestudio.editor.model.ColorAnalysisState
 import com.lestudio.editor.model.ColorGradeProfile
 import com.lestudio.editor.model.ColorKeyframe
 import com.lestudio.editor.model.ColorScopeMode
@@ -92,11 +93,14 @@ import com.lestudio.editor.model.DrawStroke
 import com.lestudio.editor.model.EditorSheet
 import com.lestudio.editor.model.EditorSnapshot
 import com.lestudio.editor.model.EditorUiState
+import com.lestudio.editor.model.EffectKeyframe
 import com.lestudio.editor.model.EnhanceSettings
 import com.lestudio.editor.model.ExportResolution
 import com.lestudio.editor.model.ExportSettings
 import com.lestudio.editor.model.ExportUiState
 import com.lestudio.editor.model.FullColorClipboardPayload
+import com.lestudio.editor.model.SessionEffectEntry
+import com.lestudio.editor.model.evaluateEffectAtTime
 import com.lestudio.editor.model.HslAdjust
 import com.lestudio.editor.model.HslColorChannel
 import com.lestudio.editor.model.KeyframeEase
@@ -243,6 +247,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     private var copiedTextPayload: TextClipboardPayload? = null
     private var copiedLayerPayload: LayerClipboardPayload? = null
     private var preEditToolbarSnapshot: EditorSnapshot? = null
+    private var preEffectsSessionSnapshot: EditorSnapshot? = null
+    private var preEffectsColorAnalysis: ColorAnalysisState? = null
     private var copiedTimelineItem: TimelineClipboardItem? = null
 
     private sealed interface TimelineClipboardItem {
@@ -401,21 +407,47 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             if (!immediate) delay(45L)
             val state = _uiState.value
             val clip = state.selectedClip ?: return@launch
+            val activeSessionPrimary = state.effectsSessionStack.lastOrNull { it.enabled && it.preset != VideoEffectPreset.NONE }
+            val activeLayerPrimary = state.activeCompLayers.lastOrNull {
+                it.effectPresetName != null &&
+                    it.isVisible &&
+                    it.id != state.effectsSessionEditingLayerId &&
+                    state.playheadMs in it.startMs..it.endMs
+            }
+            val effectiveClip = if (activeSessionPrimary != null) {
+                val (kfInt, kfSpd) = evaluateEffectAtTime(
+                    activeSessionPrimary.intensity,
+                    activeSessionPrimary.speed,
+                    activeSessionPrimary.keyframes,
+                    state.playheadMs
+                )
+                clip.copy(effect = activeSessionPrimary.preset, effectIntensity = kfInt, effectSpeed = kfSpd)
+            } else if (activeLayerPrimary?.effectPresetName != null) {
+                val p = runCatching { VideoEffectPreset.valueOf(activeLayerPrimary.effectPresetName) }
+                    .getOrDefault(VideoEffectPreset.NONE)
+                val (kfInt, kfSpd) = evaluateEffectAtTime(
+                    activeLayerPrimary.effectIntensity,
+                    activeLayerPrimary.effectSpeed,
+                    activeLayerPrimary.effectKeyframes,
+                    state.playheadMs
+                )
+                if (p != VideoEffectPreset.NONE) clip.copy(effect = p, effectIntensity = kfInt, effectSpeed = kfSpd) else clip
+            } else clip
             val sig = buildString {
-                append(clip.id).append('|')
-                append(clip.filter.name).append('|').append(clip.filterIntensity).append('|')
-                append(clip.effect.name).append('|').append(clip.effectIntensity).append('|').append(clip.effectSpeed).append('|')
-                append(clip.stylePreset.name).append('|')
-                append(clip.adjust.hashCode()).append('|')
-                append(clip.hsl.hashCode()).append('|')
-                append(clip.curves.hashCode()).append('|')
-                append(clip.colorGrade.hashCode()).append('|')
-                append(clip.relight.hashCode()).append('|')
-                append(clip.retouch.smooth).append('|').append(clip.retouch.brighten).append('|')
-                append(clip.enhance.clarity).append('|')
-                append(clip.maskShape.name).append('|').append(clip.maskInvert).append('|').append(clip.maskFeather).append('|')
-                append(clip.chromaEnabled).append('|').append(clip.chromaColorHex).append('|').append(clip.chromaIntensity).append('|')
-                append(clip.opacity).append('|')
+                append(effectiveClip.id).append('|')
+                append(effectiveClip.filter.name).append('|').append(effectiveClip.filterIntensity).append('|')
+                append(effectiveClip.effect.name).append('|').append(effectiveClip.effectIntensity).append('|').append(effectiveClip.effectSpeed).append('|')
+                append(effectiveClip.stylePreset.name).append('|')
+                append(effectiveClip.adjust.hashCode()).append('|')
+                append(effectiveClip.hsl.hashCode()).append('|')
+                append(effectiveClip.curves.hashCode()).append('|')
+                append(effectiveClip.colorGrade.hashCode()).append('|')
+                append(effectiveClip.relight.hashCode()).append('|')
+                append(effectiveClip.retouch.smooth).append('|').append(effectiveClip.retouch.brighten).append('|')
+                append(effectiveClip.enhance.clarity).append('|')
+                append(effectiveClip.maskShape.name).append('|').append(effectiveClip.maskInvert).append('|').append(effectiveClip.maskFeather).append('|')
+                append(effectiveClip.chromaEnabled).append('|').append(effectiveClip.chromaColorHex).append('|').append(effectiveClip.chromaIntensity).append('|')
+                append(effectiveClip.opacity).append('|')
                 append(state.colorAnalysis.highlightClipping).append('|')
                 append(state.colorAnalysis.shadowClipping).append('|')
                 append(state.colorAnalysis.skinToneIndicator).append('|')
@@ -430,12 +462,12 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
 
             if (effectsDisabledDueToGlError) return@launch
 
-            val idx = state.clips.indexOfFirst { it.id == clip.id }
+            val idx = state.clips.indexOfFirst { it.id == effectiveClip.id }
             val transIn = if (idx > 0) state.clips[idx - 1].transitionAfter else null
             // Build LUT & curve lookup bitmaps off the main thread for snappy slider response.
             val config = withContext(Dispatchers.Default) {
                 Media3VideoEffects.buildConfig(
-                    clip = clip,
+                    clip = effectiveClip,
                     bgColorHex = state.bgColorHex,
                     transitionIn = transIn,
                     lutLibrary = state.lutLibrary,
@@ -917,6 +949,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 .coerceIn(0L, activeAudio.durationMs)
             audioPlayer.seekTo(localPos)
         }
+        scheduleLiveEffectsSync()
         scheduleScopeRefresh()
     }
 
@@ -967,6 +1000,9 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 }
                 if (currentPos != state.playheadMs) {
                     _uiState.update { it.copy(playheadMs = currentPos) }
+                    if (state.effectsSessionStack.isNotEmpty() || state.activeCompLayers.any { it.effectPresetName != null }) {
+                        scheduleLiveEffectsSync()
+                    }
                 }
                 // Keep audio track playback synchronized with playhead boundaries, fades & speed.
                 val activeAudio = resolveActiveAudioTrack(state.audioTracks, currentPos)
@@ -1138,6 +1174,28 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
 
     fun selectTimelineTarget(target: SelectedTimelineTarget) {
         commitPendingToolbarEditSilentlyIfNeeded()
+        // If multi-select mode is active (entered from context menu toggle), tapping additional layers toggles them into/out of the batch selection!
+        val currentMulti = _uiState.value.multiSelectedTimelineKeys
+        val key = target.selectionKey()
+        if (currentMulti.isNotEmpty() && target != SelectedTimelineTarget.None && key.isNotEmpty()) {
+            _uiState.update { s ->
+                val nextKeys = s.multiSelectedTimelineKeys.toMutableSet()
+                val added = nextKeys.add(key)
+                if (!added) nextKeys.remove(key)
+                val nextLayerIds = if (target is SelectedTimelineTarget.ProLayer) {
+                    val set = s.multiSelectedLayerIds.toMutableSet()
+                    if (added) set.add(target.id) else set.remove(target.id)
+                    set
+                } else s.multiSelectedLayerIds
+                s.copy(
+                    multiSelectedTimelineKeys = nextKeys,
+                    multiSelectedLayerIds = nextLayerIds,
+                    activeTimelineTarget = target,
+                    toastMessage = if (nextKeys.size > 1) "${nextKeys.size} layers selected · Long-press drag to move together" else null
+                )
+            }
+            return
+        }
         when (target) {
             SelectedTimelineTarget.None -> clearTimelineSelection()
             is SelectedTimelineTarget.Clip -> selectClip(target.id)
@@ -1199,14 +1257,18 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             is SelectedTimelineTarget.Overlay -> openSheet(EditorSheet.OVERLAY)
             is SelectedTimelineTarget.ProLayer -> {
                 val node = _uiState.value.layers.find { it.id == target.id }
-                _uiState.update {
-                    it.copy(
-                        selectedLayerId = target.id,
-                        layerStudioTab = LayerStudioTab.PROPERTIES,
-                        activeSheet = EditorSheet.LAYERS_STUDIO
-                    )
+                if (node?.effectPresetName != null) {
+                    openEffectsStudio(editingLayerId = node.id)
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            selectedLayerId = target.id,
+                            layerStudioTab = LayerStudioTab.PROPERTIES,
+                            activeSheet = EditorSheet.LAYERS_STUDIO
+                        )
+                    }
+                    if (node == null) showToast("Layer unavailable")
                 }
-                if (node == null) showToast("Layer unavailable")
             }
             SelectedTimelineTarget.None -> Unit
         }
@@ -1228,10 +1290,386 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
 
     fun beginGestureUndo() = pushSnapshot()
     fun openSheet(sheet: EditorSheet) {
+        if (sheet == EditorSheet.EFFECTS) {
+            if (_uiState.value.activeSheet == EditorSheet.EFFECTS) {
+                cancelEffectsSession()
+            } else {
+                openEffectsStudio()
+            }
+            return
+        }
         _uiState.update { it.copy(activeSheet = if (it.activeSheet == sheet) EditorSheet.NONE else sheet) }
         scheduleScopeRefresh(immediate = true)
         syncLiveAudioDsp()
         refreshMeterLoop()
+    }
+
+    // ---- Real-Time Docked Effects Studio Session ----
+
+    fun openEffectsStudio(editingLayerId: String? = null) {
+        val state = _uiState.value
+        preEffectsSessionSnapshot = snapshotOf(state)
+        preEffectsColorAnalysis = state.colorAnalysis
+
+        val seededStack = if (editingLayerId != null) {
+            val layer = state.layers.find { it.id == editingLayerId }
+            val preset = layer?.effectPresetName?.let { runCatching { VideoEffectPreset.valueOf(it) }.getOrNull() }
+            if (layer != null && preset != null && preset != VideoEffectPreset.NONE) {
+                listOf(
+                    SessionEffectEntry(
+                        id = "sfx_${UUID.randomUUID().toString().take(8)}",
+                        preset = preset,
+                        enabled = layer.isVisible,
+                        intensity = layer.effectIntensity,
+                        speed = layer.effectSpeed,
+                        target = layer.effectTarget,
+                        keyframes = layer.effectKeyframes,
+                        sourceLayerId = layer.id
+                    )
+                )
+            } else emptyList()
+        } else {
+            val clipEffect = state.selectedClip?.effect ?: VideoEffectPreset.NONE
+            if (clipEffect != VideoEffectPreset.NONE) {
+                listOf(
+                    SessionEffectEntry(
+                        id = "sfx_${UUID.randomUUID().toString().take(8)}",
+                        preset = clipEffect,
+                        enabled = true,
+                        intensity = state.selectedClip?.effectIntensity ?: 0.8f,
+                        speed = state.selectedClip?.effectSpeed ?: 1.0f,
+                        target = state.selectedClip?.effectTarget ?: LayerObjectTarget.MAIN_VIDEO
+                    )
+                )
+            } else emptyList()
+        }
+
+        _uiState.update {
+            it.copy(
+                activeSheet = EditorSheet.EFFECTS,
+                effectsSessionActive = true,
+                effectsSessionStack = seededStack,
+                selectedSessionEffectId = seededStack.lastOrNull()?.id,
+                effectsSessionEditingLayerId = editingLayerId
+            )
+        }
+        scheduleLiveEffectsSync(immediate = true)
+    }
+
+    fun addOrSelectSessionEffect(preset: VideoEffectPreset) {
+        if (preset == VideoEffectPreset.NONE) {
+            val selectedId = _uiState.value.selectedSessionEffectId
+            if (selectedId != null) {
+                toggleSessionEffectEnabled(selectedId, forceEnabled = false)
+            } else {
+                _uiState.update { it.copy(effectsSessionStack = emptyList(), selectedSessionEffectId = null) }
+            }
+            scheduleLiveEffectsSync(immediate = true)
+            return
+        }
+        val state = _uiState.value
+        val existing = state.effectsSessionStack.find { it.preset == preset }
+        if (existing != null) {
+            _uiState.update { s ->
+                s.copy(
+                    effectsSessionStack = s.effectsSessionStack.map {
+                        if (it.id == existing.id) it.copy(enabled = true) else it
+                    },
+                    selectedSessionEffectId = existing.id
+                )
+            }
+        } else {
+            val newEntry = SessionEffectEntry(
+                id = "sfx_${UUID.randomUUID().toString().take(8)}",
+                preset = preset,
+                enabled = true,
+                intensity = 0.8f,
+                speed = 1.0f,
+                target = state.selectedClip?.effectTarget ?: LayerObjectTarget.MAIN_VIDEO
+            )
+            _uiState.update { s ->
+                s.copy(
+                    effectsSessionStack = s.effectsSessionStack + newEntry,
+                    selectedSessionEffectId = newEntry.id
+                )
+            }
+        }
+        scheduleLiveEffectsSync(immediate = true)
+    }
+
+    fun selectSessionEffect(entryId: String) {
+        _uiState.update { it.copy(selectedSessionEffectId = entryId) }
+        scheduleLiveEffectsSync(immediate = true)
+    }
+
+    fun toggleSessionEffectEnabled(entryId: String, forceEnabled: Boolean? = null) {
+        _uiState.update { s ->
+            s.copy(
+                effectsSessionStack = s.effectsSessionStack.map { entry ->
+                    if (entry.id == entryId) entry.copy(enabled = forceEnabled ?: !entry.enabled) else entry
+                }
+            )
+        }
+        scheduleLiveEffectsSync(immediate = true)
+    }
+
+    fun removeSessionEffect(entryId: String) {
+        _uiState.update { s ->
+            val updated = s.effectsSessionStack.filterNot { it.id == entryId }
+            val nextSel = if (s.selectedSessionEffectId == entryId) updated.lastOrNull()?.id else s.selectedSessionEffectId
+            s.copy(effectsSessionStack = updated, selectedSessionEffectId = nextSel)
+        }
+        scheduleLiveEffectsSync(immediate = true)
+    }
+
+    fun setSessionEffectIntensity(entryId: String, intensity: Float) {
+        val clamped = intensity.coerceIn(0.05f, 1f)
+        val playhead = _uiState.value.playheadMs
+        _uiState.update { s ->
+            s.copy(
+                effectsSessionStack = s.effectsSessionStack.map { entry ->
+                    if (entry.id != entryId) entry
+                    else {
+                        val nearKf = entry.keyframes.find { kotlin.math.abs(it.timeMs - playhead) <= 200L }
+                        val updatedKfs = if (nearKf != null) {
+                            entry.keyframes.map { kf ->
+                                if (kf.id == nearKf.id) kf.copy(intensity = clamped) else kf
+                            }
+                        } else entry.keyframes
+                        entry.copy(intensity = clamped, keyframes = updatedKfs)
+                    }
+                }
+            )
+        }
+        scheduleLiveEffectsSync(immediate = true)
+    }
+
+    fun setSessionEffectSpeed(entryId: String, speed: Float) {
+        val clamped = speed.coerceIn(0.4f, 2.5f)
+        val playhead = _uiState.value.playheadMs
+        _uiState.update { s ->
+            s.copy(
+                effectsSessionStack = s.effectsSessionStack.map { entry ->
+                    if (entry.id != entryId) entry
+                    else {
+                        val nearKf = entry.keyframes.find { kotlin.math.abs(it.timeMs - playhead) <= 200L }
+                        val updatedKfs = if (nearKf != null) {
+                            entry.keyframes.map { kf ->
+                                if (kf.id == nearKf.id) kf.copy(speed = clamped) else kf
+                            }
+                        } else entry.keyframes
+                        entry.copy(speed = clamped, keyframes = updatedKfs)
+                    }
+                }
+            )
+        }
+        scheduleLiveEffectsSync(immediate = true)
+    }
+
+    fun setSessionEffectTarget(entryId: String, target: LayerObjectTarget) {
+        _uiState.update { s ->
+            s.copy(
+                effectsSessionStack = s.effectsSessionStack.map { entry ->
+                    if (entry.id == entryId) entry.copy(target = target) else entry
+                }
+            )
+        }
+    }
+
+    fun toggleSessionEffectKeyframeAtPlayhead(entryId: String) {
+        val playhead = _uiState.value.playheadMs
+        var actionMsg = ""
+        _uiState.update { s ->
+            s.copy(
+                effectsSessionStack = s.effectsSessionStack.map { entry ->
+                    if (entry.id != entryId) entry
+                    else {
+                        val existing = entry.keyframes.find { kotlin.math.abs(it.timeMs - playhead) <= 200L }
+                        if (existing != null) {
+                            actionMsg = "Effect keyframe removed"
+                            entry.copy(keyframes = entry.keyframes.filterNot { it.id == existing.id })
+                        } else {
+                            val (curInt, curSpd) = evaluateEffectAtTime(
+                                entry.intensity,
+                                entry.speed,
+                                entry.keyframes,
+                                playhead
+                            )
+                            val newKf = EffectKeyframe(
+                                id = "ekf_${UUID.randomUUID().toString().take(8)}",
+                                timeMs = playhead,
+                                intensity = curInt,
+                                speed = curSpd
+                            )
+                            actionMsg = "Keyframe added at ${playhead}ms"
+                            entry.copy(keyframes = (entry.keyframes + newKf).sortedBy { it.timeMs })
+                        }
+                    }
+                },
+                toastMessage = actionMsg.ifBlank { null }
+            )
+        }
+        scheduleLiveEffectsSync(immediate = true)
+    }
+
+    fun jumpSessionEffectKeyframe(entryId: String, forward: Boolean) {
+        val state = _uiState.value
+        val entry = state.effectsSessionStack.find { it.id == entryId } ?: return
+        val kfs = entry.keyframes.sortedBy { it.timeMs }
+        if (kfs.isEmpty()) return
+        val targetKf = if (forward) {
+            kfs.firstOrNull { it.timeMs > state.playheadMs + 50L } ?: kfs.first()
+        } else {
+            kfs.lastOrNull { it.timeMs < state.playheadMs - 50L } ?: kfs.last()
+        }
+        seekTimeline(targetKf.timeMs)
+    }
+
+    fun cancelEffectsSession() {
+        val snap = preEffectsSessionSnapshot
+        val prevAnalysis = preEffectsColorAnalysis
+        preEffectsSessionSnapshot = null
+        preEffectsColorAnalysis = null
+        if (snap != null) {
+            _uiState.update {
+                it.copy(
+                    clips = snap.clips,
+                    layers = snap.layers,
+                    colorAnalysis = prevAnalysis ?: it.colorAnalysis.copy(holdBeforeOriginal = false),
+                    activeSheet = EditorSheet.NONE,
+                    effectsSessionActive = false,
+                    effectsSessionStack = emptyList(),
+                    selectedSessionEffectId = null,
+                    effectsSessionEditingLayerId = null,
+                    toastMessage = "Original video restored"
+                )
+            }
+        } else {
+            _uiState.update {
+                it.copy(
+                    colorAnalysis = it.colorAnalysis.copy(holdBeforeOriginal = false),
+                    activeSheet = EditorSheet.NONE,
+                    effectsSessionActive = false,
+                    effectsSessionStack = emptyList(),
+                    selectedSessionEffectId = null,
+                    effectsSessionEditingLayerId = null
+                )
+            }
+        }
+        scheduleLiveEffectsSync(immediate = true)
+    }
+
+    fun applyEffectsSession() {
+        val state = _uiState.value
+        val enabledEntries = state.effectsSessionStack.filter { it.enabled && it.preset != VideoEffectPreset.NONE }
+        if (enabledEntries.isEmpty() && state.effectsSessionEditingLayerId == null) {
+            _uiState.update {
+                it.copy(
+                    colorAnalysis = it.colorAnalysis.copy(holdBeforeOriginal = false),
+                    activeSheet = EditorSheet.NONE,
+                    effectsSessionActive = false,
+                    effectsSessionStack = emptyList(),
+                    selectedSessionEffectId = null,
+                    effectsSessionEditingLayerId = null,
+                    toastMessage = "No active effects to apply"
+                )
+            }
+            preEffectsSessionSnapshot = null
+            preEffectsColorAnalysis = null
+            scheduleLiveEffectsSync(immediate = true)
+            return
+        }
+
+        pushSnapshot()
+        val totalEndMs = state.totalDurationMs.coerceAtLeast(3000L)
+        val defaultStart = state.playheadMs.coerceIn(0L, (totalEndMs - 500L).coerceAtLeast(0L))
+        val defaultEnd = (defaultStart + 4000L).coerceAtMost(totalEndMs).coerceAtLeast(defaultStart + 500L)
+        val updatedLayers = state.layers.toMutableList()
+        var newestLayerId: String? = null
+        var addedCount = 0
+
+        enabledEntries.forEach { entry ->
+            val srcId = entry.sourceLayerId
+            val existingIdx = if (srcId != null) updatedLayers.indexOfFirst { it.id == srcId } else -1
+            if (existingIdx >= 0) {
+                val old = updatedLayers[existingIdx]
+                updatedLayers[existingIdx] = old.copy(
+                    name = entry.preset.displayName,
+                    isVisible = entry.enabled,
+                    effectPresetName = entry.preset.name,
+                    effectIntensity = entry.intensity,
+                    effectSpeed = entry.speed,
+                    effectTargetName = entry.target.name,
+                    effectKeyframes = entry.keyframes,
+                    colorLabel = LayerColorLabel.VIOLET
+                )
+                newestLayerId = old.id
+            } else {
+                val maxZ = updatedLayers.filter { it.compId == state.activeCompId }.maxOfOrNull { it.zOrder } ?: -1
+                val maxLane = updatedLayers.filter { it.compId == state.activeCompId }.maxOfOrNull { it.laneIndex } ?: -1
+                val newId = "lyr_fx_${UUID.randomUUID().toString().take(8)}"
+                val node = LayerNode(
+                    id = newId,
+                    name = entry.preset.displayName,
+                    type = LayerType.ADJUSTMENT,
+                    compId = state.activeCompId,
+                    zOrder = maxZ + 1,
+                    laneIndex = maxLane + 1,
+                    startMs = if (entry.target == LayerObjectTarget.ALL_VIDEOS) 0L else defaultStart,
+                    endMs = if (entry.target == LayerObjectTarget.ALL_VIDEOS) totalEndMs else defaultEnd,
+                    isVisible = true,
+                    colorLabel = LayerColorLabel.VIOLET,
+                    effectPresetName = entry.preset.name,
+                    effectIntensity = entry.intensity,
+                    effectSpeed = entry.speed,
+                    effectTargetName = entry.target.name,
+                    effectKeyframes = entry.keyframes
+                )
+                updatedLayers.add(node)
+                newestLayerId = newId
+                addedCount++
+            }
+        }
+
+        // If user was editing an existing effect layer and disabled/removed it, delete that layer cleanly
+        val editId = state.effectsSessionEditingLayerId
+        if (editId != null && enabledEntries.none { it.sourceLayerId == editId }) {
+            updatedLayers.removeAll { it.id == editId }
+        }
+
+        // Clear inline single-effect on clip so applied effects live solely as stacked timeline layers (avoids double-render)
+        val updatedClips = state.clips.map { clip ->
+            if (clip.id == state.selectedClipId && clip.effect != VideoEffectPreset.NONE && enabledEntries.any { it.preset == clip.effect }) {
+                clip.copy(effect = VideoEffectPreset.NONE)
+            } else clip
+        }
+
+        preEffectsSessionSnapshot = null
+        preEffectsColorAnalysis = null
+
+        val toastText = when {
+            addedCount > 0 -> "Added $addedCount effect layer${if (addedCount == 1) "" else "s"}"
+            editId != null && enabledEntries.isEmpty() -> "Effect layer removed"
+            else -> "Effect layer updated"
+        }
+
+        _uiState.update {
+            it.copy(
+                clips = updatedClips,
+                layers = updatedLayers,
+                selectedLayerId = newestLayerId ?: it.selectedLayerId,
+                activeTimelineTarget = newestLayerId?.let { id -> SelectedTimelineTarget.ProLayer(id, LayerType.ADJUSTMENT) } ?: it.activeTimelineTarget,
+                colorAnalysis = it.colorAnalysis.copy(holdBeforeOriginal = false),
+                activeSheet = EditorSheet.NONE,
+                effectsSessionActive = false,
+                effectsSessionStack = emptyList(),
+                selectedSessionEffectId = null,
+                effectsSessionEditingLayerId = null,
+                toastMessage = toastText
+            )
+        }
+        scheduleLiveEffectsSync(immediate = true)
+        scheduleAutoSave()
     }
     fun openAdjustTab(tab: AdjustWorkstationTab) {
         _uiState.update { it.copy(activeSheet = EditorSheet.ADJUST, adjustTab = tab) }
@@ -2474,10 +2912,14 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             is SelectedTimelineTarget.ProLayer -> {
                 val s = _uiState.value
                 val layer = s.layers.find { it.id == target.id } ?: return
+                if (layer.isLocked) {
+                    showToast("Layer is locked")
+                    return
+                }
                 val compSorted = s.layers.filter { it.compId == s.activeCompId }.sortedBy { it.zOrder }.toMutableList()
                 val idx = compSorted.indexOfFirst { it.id == target.id }
                 val nextIdx = (idx + dir).coerceIn(0, compSorted.lastIndex)
-                val nextLane = (layer.laneIndex - dir).coerceIn(0, 6)
+                val nextLane = (layer.laneIndex - dir).coerceAtLeast(0)
                 if (idx >= 0 && nextIdx != idx) {
                     val item = compSorted.removeAt(idx)
                     compSorted.add(nextIdx, item)
@@ -2492,9 +2934,157 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                         }
                     })
                 }
+                scheduleAutoSave()
             }
             else -> Unit
         }
+    }
+
+    /**
+     * Atomically shifts one or multiple unlocked timeline layers by [deltaMs] (and shifts ProLayer lanes by [laneDelta]),
+     * auto-shifting overlapping ProLayers to the nearest free lane on drop. Creates a single Undo/Redo snapshot.
+     */
+    fun commitBatchTimelineMove(
+        memberKeys: Set<String>,
+        deltaMs: Long,
+        primaryTarget: SelectedTimelineTarget,
+        laneDelta: Int = 0
+    ) {
+        if (memberKeys.isEmpty() || (deltaMs == 0L && laneDelta == 0)) return
+        val s = _uiState.value
+
+        var skippedLocked = 0
+        val minStartCandidates = ArrayList<Long>()
+        s.audioTracks.forEach {
+            if ("audio:${it.id}" in memberKeys) {
+                if (it.isLocked) skippedLocked++ else minStartCandidates.add(it.startOnTimelineMs)
+            }
+        }
+        s.textOverlays.forEach {
+            if ("text:${it.id}" in memberKeys) {
+                if (it.proText.isLocked) skippedLocked++ else minStartCandidates.add(it.startMs)
+            }
+        }
+        s.stickers.forEach {
+            if ("sticker:${it.id}" in memberKeys) {
+                if (it.isLocked) skippedLocked++ else minStartCandidates.add(it.startMs)
+            }
+        }
+        s.overlays.forEach {
+            if ("overlay:${it.id}" in memberKeys) {
+                if (it.isLocked) skippedLocked++ else minStartCandidates.add(it.startMs)
+            }
+        }
+        s.activeCompLayers.forEach {
+            if ("layer:${it.id}" in memberKeys) {
+                if (it.isLocked) skippedLocked++ else minStartCandidates.add(it.startMs)
+            }
+        }
+
+        if (minStartCandidates.isEmpty()) {
+            if (skippedLocked > 0) showToast("Layer is locked — unlock to move")
+            return
+        }
+
+        val minStart = minStartCandidates.minOrNull() ?: 0L
+        val effectiveDelta = deltaMs.coerceAtLeast(-minStart)
+        if (effectiveDelta == 0L && laneDelta == 0) return
+
+        pushSnapshot()
+
+        val movedAudios = s.audioTracks.map { a ->
+            if ("audio:${a.id}" in memberKeys && !a.isLocked) {
+                a.copy(startOnTimelineMs = (a.startOnTimelineMs + effectiveDelta).coerceAtLeast(0L))
+            } else a
+        }
+        val movedTexts = s.textOverlays.map { t ->
+            if ("text:${t.id}" in memberKeys && !t.proText.isLocked) {
+                val dur = (t.endMs - t.startMs).coerceAtLeast(350L)
+                val ns = (t.startMs + effectiveDelta).coerceAtLeast(0L)
+                t.copy(startMs = ns, endMs = ns + dur)
+            } else t
+        }
+        val movedStickers = s.stickers.map { st ->
+            if ("sticker:${st.id}" in memberKeys && !st.isLocked) {
+                val dur = (st.endMs - st.startMs).coerceAtLeast(350L)
+                val ns = (st.startMs + effectiveDelta).coerceAtLeast(0L)
+                st.copy(startMs = ns, endMs = ns + dur)
+            } else st
+        }
+        val movedOverlays = s.overlays.map { o ->
+            if ("overlay:${o.id}" in memberKeys && !o.isLocked) {
+                val dur = (o.endMs - o.startMs).coerceAtLeast(350L)
+                val ns = (o.startMs + effectiveDelta).coerceAtLeast(0L)
+                o.copy(startMs = ns, endMs = ns + dur)
+            } else o
+        }
+
+        // Auto-shift overlapping ProLayers to the nearest free lane on drop
+        var autoShiftedLaneNotice: Int? = null
+        val stationaryCompLayers = s.layers.filter {
+            it.compId == s.activeCompId && !("layer:${it.id}" in memberKeys && !it.isLocked)
+        }.toMutableList()
+
+        val updatedLayers = s.layers.toMutableList()
+        for (i in updatedLayers.indices) {
+            val layer = updatedLayers[i]
+            if (layer.compId != s.activeCompId || "layer:${layer.id}" !in memberKeys || layer.isLocked) continue
+            val dur = layer.durationMs
+            val nextStart = (layer.startMs + effectiveDelta).coerceAtLeast(0L)
+            val nextEnd = nextStart + dur
+            val desiredLane = (layer.laneIndex - laneDelta).coerceAtLeast(0)
+
+            var chosenLane = desiredLane
+            var candidate = 0
+            fun overlaps(lane: Int): Boolean = stationaryCompLayers.any { other ->
+                other.id != layer.id &&
+                    other.laneIndex == lane &&
+                    nextStart < other.endMs &&
+                    nextEnd > other.startMs
+            }
+            if (overlaps(chosenLane)) {
+                while (candidate < 64) {
+                    val upLane = desiredLane + candidate
+                    val downLane = desiredLane - candidate
+                    when {
+                        !overlaps(upLane) -> { chosenLane = upLane; break }
+                        downLane >= 0 && !overlaps(downLane) -> { chosenLane = downLane; break }
+                    }
+                    candidate++
+                }
+                if (chosenLane != desiredLane) {
+                    autoShiftedLaneNotice = chosenLane
+                }
+            }
+            val updated = layer.copy(
+                startMs = nextStart,
+                endMs = nextEnd,
+                laneIndex = chosenLane
+            )
+            updatedLayers[i] = updated
+            stationaryCompLayers.add(updated)
+        }
+
+        val toastMsg = when {
+            autoShiftedLaneNotice != null -> "Shifted to free lane L${autoShiftedLaneNotice + 1}"
+            skippedLocked > 0 -> "Moved unlocked layers ($skippedLocked locked skipped)"
+            memberKeys.size > 1 -> "Moved ${minStartCandidates.size} layers together"
+            else -> null
+        }
+
+        _uiState.update {
+            it.copy(
+                audioTracks = movedAudios,
+                textOverlays = movedTexts,
+                stickers = movedStickers,
+                overlays = movedOverlays,
+                layers = updatedLayers,
+                activeTimelineTarget = primaryTarget,
+                toastMessage = toastMsg ?: it.toastMessage
+            )
+        }
+        scheduleLiveEffectsSync(immediate = true)
+        scheduleAutoSave()
     }
 
     // ---- Docked Toolbar Nested Sub-Panel Session (Apply / Cancel / Reset / Back) ----

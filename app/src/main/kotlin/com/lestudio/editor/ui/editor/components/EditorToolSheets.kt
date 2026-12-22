@@ -108,6 +108,8 @@ import com.lestudio.editor.ui.theme.SlateCard
 import com.lestudio.editor.ui.theme.SlateSurface
 import com.lestudio.editor.ui.theme.SoftLavender
 import com.lestudio.editor.ui.theme.StatusRose
+import com.lestudio.editor.ui.theme.SliderPanelDark
+import com.lestudio.editor.ui.theme.liquidGlassSheet
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
 import kotlin.math.abs
@@ -204,7 +206,7 @@ fun EditorToolSheetHost(
     onExportNow: () -> Unit
 ) {
     val sheet = uiState.activeSheet
-    if (sheet == EditorSheet.NONE || sheet == EditorSheet.VOICE_CHARACTER || sheet == EditorSheet.DRAW || sheet == EditorSheet.ADJUST || sheet == EditorSheet.AUDIO_STUDIO || sheet == EditorSheet.TEXT_STUDIO || sheet == EditorSheet.LAYERS_STUDIO) return
+    if (sheet == EditorSheet.NONE || sheet == EditorSheet.VOICE_CHARACTER || sheet == EditorSheet.DRAW || sheet == EditorSheet.ADJUST || sheet == EditorSheet.AUDIO_STUDIO || sheet == EditorSheet.TEXT_STUDIO || sheet == EditorSheet.LAYERS_STUDIO || sheet == EditorSheet.EFFECTS) return
 
     val title = when (sheet) {
         EditorSheet.SPEED -> "Speed & Curve"
@@ -242,16 +244,15 @@ fun EditorToolSheetHost(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = SlateSurface,
+        containerColor = Color.Transparent,
         contentColor = TextPrimary,
-        scrimColor = Color.Black.copy(alpha = 0.22f),
-        dragHandle = {
-            Box(modifier = Modifier.padding(top = 10.dp, bottom = 4.dp).size(width = 36.dp, height = 4.dp).clip(CircleShape).background(SlateBorder))
-        }
+        scrimColor = Color.Black.copy(alpha = 0.42f),
+        dragHandle = null
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
+                .liquidGlassSheet(topCornerRadius = 26.dp)
                 .imePadding()
                 .windowInsetsPadding(WindowInsets.navigationBars),
             contentAlignment = Alignment.TopCenter
@@ -261,25 +262,40 @@ fun EditorToolSheetHost(
                     .fillMaxWidth()
                     .widthIn(max = 600.dp)
             ) {
-                // Non-scrolling fixed header so dragging down on handle/header cleanly dismisses sheet
-                Row(
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .padding(top = 2.dp, bottom = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                        .padding(top = 10.dp, bottom = 4.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = TextPrimary,
-                        fontWeight = FontWeight.Bold
+                    Box(
+                        modifier = Modifier
+                            .size(width = 40.dp, height = 4.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.28f))
                     )
-                    IconButton(onClick = onDismiss, modifier = Modifier.testTag("sheet_done_check")) {
-                        Icon(Icons.Rounded.Check, contentDescription = "Done", tint = ElectricViolet, modifier = Modifier.size(22.dp))
-                    }
                 }
+                // Non-scrolling fixed dark-grey header with Reset + Apply ✓
+                val resetAction: (() -> Unit)? = when (sheet) {
+                    EditorSheet.SPEED -> { { onSetSpeed(1f); onSetSpeedCurve(SpeedCurvePreset.NONE); onSetSmoothSlowMo(false) } }
+                    EditorSheet.FILTERS -> { { onSetFilter(VideoFilterPreset.NONE, 1f) } }
+                    EditorSheet.OPACITY_BLEND -> { { onSetOpacityBlend(1f, BlendModeOption.NORMAL) } }
+                    EditorSheet.MOTION_BLUR -> { { onSetMotionBlur(MotionBlurSettings()) } }
+                    EditorSheet.DENOISE -> { { onSetDenoise(0f) } }
+                    EditorSheet.RETOUCH -> { { onSetRetouch(RetouchSettings()) } }
+                    EditorSheet.RELIGHT -> { { onSetRelight(RelightSettings()) } }
+                    EditorSheet.ENHANCE -> { { onSetEnhance(EnhanceSettings()) } }
+                    EditorSheet.BACKGROUND -> { { onSetBackground(CanvasBackgroundMode.NONE, 0xFF000000L, 0) } }
+                    EditorSheet.CAMERA_TRACKING -> { { onSetCameraTracking(CameraTrackingSettings()) } }
+                    else -> null
+                }
+                SliderPanelHeaderBar(
+                    title = title,
+                    onReset = resetAction,
+                    onApply = onDismiss,
+                    resetTestTag = "sheet_reset_button",
+                    applyTestTag = "sheet_done_check"
+                )
 
                 Column(
                     modifier = Modifier
@@ -576,7 +592,7 @@ private fun DenoiseSheetBody(strength: Float, onApply: (Float) -> Unit) {
     var value by remember(strength) { mutableFloatStateOf(strength) }
     Text("Background noise reduction strength: ${(value * 100).toInt()}%", color = TextSecondary, fontSize = 13.sp)
     Spacer(modifier = Modifier.height(8.dp))
-    Slider(value = value, onValueChange = { value = it }, colors = SliderDefaults.colors(thumbColor = ElectricViolet, activeTrackColor = MidnightPurple))
+    PrecisionCyanSlider(value = value, onValueChange = { value = it })
     Spacer(modifier = Modifier.height(10.dp))
     Button(onClick = { onApply(value) }, colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple, contentColor = Color.White), shape = CircleShape, modifier = Modifier.fillMaxWidth()) {
         Text(if (value > 0f) "Apply Denoise" else "Disable Denoise")
@@ -605,7 +621,7 @@ private fun BeatSyncSheetBody(
         Switch(checked = snapOn, onCheckedChange = { onToggleSnap() }, colors = SwitchDefaults.colors(checkedTrackColor = BeatMarkerGold))
     }
     Text("Sensitivity: ${(sensitivity * 100).toInt()}%", color = SoftLavender, fontSize = 12.sp)
-    Slider(value = sensitivity, onValueChange = { sensitivity = it }, valueRange = 0.2f..0.95f, colors = SliderDefaults.colors(thumbColor = BeatMarkerGold, activeTrackColor = BeatMarkerGold))
+    PrecisionCyanSlider(value = sensitivity, onValueChange = { sensitivity = it }, valueRange = 0.2f..0.95f)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         FilledTonalButton(onClick = onAddAtPlayhead, colors = ButtonDefaults.filledTonalButtonColors(containerColor = SlateCard, contentColor = BeatMarkerGold), shape = CircleShape, modifier = Modifier.weight(1f)) {
             Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp)); Spacer(modifier = Modifier.width(4.dp)); Text("Add Beat", fontSize = 11.sp)

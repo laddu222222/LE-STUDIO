@@ -89,6 +89,7 @@ import com.lestudio.editor.ui.theme.SlateCard
 import com.lestudio.editor.ui.theme.SlateElevated
 import com.lestudio.editor.ui.theme.StatusRose
 import com.lestudio.editor.ui.theme.TextMuted
+import com.lestudio.editor.ui.theme.liquidGlassBar
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
 
@@ -135,6 +136,11 @@ enum class DynamicLayerTypeIcon(val label: String, val icon: ImageVector, val ti
             return entries.find {
                 it.name.equals(name, ignoreCase = true) || it.label.equals(name, ignoreCase = true)
             } ?: CUSTOM_LAYER
+        }
+
+        fun fromLayerNode(layer: com.lestudio.editor.model.LayerNode): DynamicLayerTypeIcon {
+            if (layer.effectPresetName != null) return VIDEO_EFFECTS
+            return fromLayerType(layer.type)
         }
 
         fun fromLayerType(layerType: LayerType): DynamicLayerTypeIcon = when (layerType) {
@@ -199,6 +205,7 @@ fun TimelineLayerIconColumn(
     onMoveTrackDown: (TimelineTrackIconItem) -> Unit,
     onCopyTrack: (TimelineTrackIconItem) -> Unit = {},
     onPasteTrack: (TimelineTrackIconItem) -> Unit = {},
+    onToggleMultiSelect: (TimelineTrackIconItem) -> Unit = {},
     hasClipboard: Boolean = false,
     modifier: Modifier = Modifier
 ) {
@@ -209,7 +216,7 @@ fun TimelineLayerIconColumn(
         modifier = modifier
             .width(50.dp)
             .fillMaxHeight()
-            .background(PureBlack)
+            .liquidGlassBar(edgeTop = true)
             .verticalScroll(verticalScrollState)
             .padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -374,6 +381,10 @@ fun TimelineLayerIconColumn(
                         DropdownMenuItem(
                             text = { Text(if (track.isHidden) "Show" else "Hide", color = TextPrimary) },
                             onClick = { menuExpanded = false; onToggleHideTrack(track) }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(if (track.isMultiSelected) "Unselect" else "Multi-select", color = TextPrimary) },
+                            onClick = { menuExpanded = false; onToggleMultiSelect(track) }
                         )
                     }
                     if (track.canMute) {

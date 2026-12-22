@@ -83,6 +83,9 @@ import com.lestudio.editor.ui.theme.SlateSurface
 import com.lestudio.editor.ui.theme.SoftLavender
 import com.lestudio.editor.ui.theme.StatusEmerald
 import com.lestudio.editor.ui.theme.StatusRose
+import com.lestudio.editor.ui.theme.SliderCyan
+import com.lestudio.editor.ui.theme.liquidGlassCard
+import com.lestudio.editor.ui.theme.liquidGlassPill
 import com.lestudio.editor.ui.theme.TextMuted
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
@@ -136,14 +139,11 @@ private fun TemplateRecipeCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    Box(
         modifier = modifier
-            .clip(RoundedCornerShape(18.dp))
+            .liquidGlassCard(cornerRadius = 18.dp)
             .clickable(onClick = onClick)
-            .testTag("template_card_${recipe.id}"),
-        shape = RoundedCornerShape(18.dp),
-        color = SlateCard,
-        border = BorderStroke(1.dp, SlateBorder)
+            .testTag("template_card_${recipe.id}")
     ) {
         Column {
             Box(

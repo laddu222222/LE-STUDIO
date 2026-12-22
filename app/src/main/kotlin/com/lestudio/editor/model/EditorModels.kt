@@ -658,7 +658,12 @@ data class EditorUiState(
     val timelineZoomDpPerSec: Float = 64f,
     val selectedKeyframeGraphParam: KeyframeGraphParam = KeyframeGraphParam.OPACITY,
     val effectsPanelSection: EffectsPanelSection = EffectsPanelSection.FILTERS,
-    val workspaceSettingsOpen: Boolean = false
+    val workspaceSettingsOpen: Boolean = false,
+    // Real-time Docked Effects Studio Session State
+    val effectsSessionActive: Boolean = false,
+    val effectsSessionStack: List<SessionEffectEntry> = emptyList(),
+    val selectedSessionEffectId: String? = null,
+    val effectsSessionEditingLayerId: String? = null
 ) {
     val totalDurationMs: Long
         get() {
@@ -705,19 +710,24 @@ data class EditorUiState(
                 val ov = overlays.find { it.id == t.id }
                 if (ov?.isVideo == false) SelectedLayerKind.IMAGE else SelectedLayerKind.VIDEO
             }
-            is SelectedTimelineTarget.ProLayer -> when (t.layerType) {
-                LayerType.VIDEO, LayerType.MEDIA, LayerType.FREEZE_FRAME, LayerType.NESTED_COMP, LayerType.REFERENCE -> SelectedLayerKind.VIDEO
-                LayerType.IMAGE, LayerType.SOLID_COLOR, LayerType.GRADIENT -> SelectedLayerKind.IMAGE
-                LayerType.TEXT -> SelectedLayerKind.TEXT
-                LayerType.AUDIO -> SelectedLayerKind.AUDIO
-                LayerType.ADJUSTMENT -> SelectedLayerKind.ADJUSTMENT
-                LayerType.GROUP -> SelectedLayerKind.GROUP
-                LayerType.NULL_OBJECT -> SelectedLayerKind.NULL_OBJECT
-                LayerType.SHAPE -> SelectedLayerKind.SHAPE
-                LayerType.VIDEO_MASK, LayerType.TRACK_MATTE -> SelectedLayerKind.MASK
-                LayerType.MODEL_3D, LayerType.THREE_D -> SelectedLayerKind.MODEL_3D
-                LayerType.CAMERA, LayerType.LIGHT -> SelectedLayerKind.CAMERA_LIGHT
-                LayerType.PARTICLE -> SelectedLayerKind.PARTICLE
+            is SelectedTimelineTarget.ProLayer -> {
+                val node = layers.find { it.id == t.id }
+                if (node?.effectPresetName != null) {
+                    SelectedLayerKind.EFFECT
+                } else when (t.layerType) {
+                    LayerType.VIDEO, LayerType.MEDIA, LayerType.FREEZE_FRAME, LayerType.NESTED_COMP, LayerType.REFERENCE -> SelectedLayerKind.VIDEO
+                    LayerType.IMAGE, LayerType.SOLID_COLOR, LayerType.GRADIENT -> SelectedLayerKind.IMAGE
+                    LayerType.TEXT -> SelectedLayerKind.TEXT
+                    LayerType.AUDIO -> SelectedLayerKind.AUDIO
+                    LayerType.ADJUSTMENT -> SelectedLayerKind.ADJUSTMENT
+                    LayerType.GROUP -> SelectedLayerKind.GROUP
+                    LayerType.NULL_OBJECT -> SelectedLayerKind.NULL_OBJECT
+                    LayerType.SHAPE -> SelectedLayerKind.SHAPE
+                    LayerType.VIDEO_MASK, LayerType.TRACK_MATTE -> SelectedLayerKind.MASK
+                    LayerType.MODEL_3D, LayerType.THREE_D -> SelectedLayerKind.MODEL_3D
+                    LayerType.CAMERA, LayerType.LIGHT -> SelectedLayerKind.CAMERA_LIGHT
+                    LayerType.PARTICLE -> SelectedLayerKind.PARTICLE
+                }
             }
         }
 }

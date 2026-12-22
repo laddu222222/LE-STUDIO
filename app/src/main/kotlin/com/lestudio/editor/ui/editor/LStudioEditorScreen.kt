@@ -78,6 +78,7 @@ import com.lestudio.editor.ui.editor.components.VideoPreviewCanvas
 import com.lestudio.editor.ui.editor.components.VoiceStudioDockedConsole
 import com.lestudio.editor.ui.editor.components.adjust.ColorGradingWorkstation
 import com.lestudio.editor.ui.editor.components.audio.ProAudioWorkstation
+import com.lestudio.editor.ui.editor.components.effects.EffectsStudioDockedConsole
 import com.lestudio.editor.ui.editor.components.layers.LayersCallbacks
 import com.lestudio.editor.ui.editor.components.layers.LayersWorkstation
 import com.lestudio.editor.ui.editor.components.text.ProTextWorkstation
@@ -90,6 +91,10 @@ import com.lestudio.editor.ui.theme.SlateBorder
 import com.lestudio.editor.ui.theme.SlateCard
 import com.lestudio.editor.ui.theme.SlateSurface
 import com.lestudio.editor.ui.theme.SoftLavender
+import com.lestudio.editor.ui.theme.LiquidGlassBackdrop
+import com.lestudio.editor.ui.theme.SliderCyan
+import com.lestudio.editor.ui.theme.liquidGlassBar
+import com.lestudio.editor.ui.theme.liquidGlassPill
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
 import kotlinx.coroutines.delay
@@ -158,6 +163,7 @@ fun LStudioEditorScreen(
                 viewModel.clearPendingTtsText()
                 viewModel.closeSheet()
             }
+            uiState.activeSheet == EditorSheet.EFFECTS -> viewModel.cancelEffectsSession()
             uiState.activeSheet != EditorSheet.NONE -> viewModel.closeSheet()
             uiState.activeTimelineTarget != SelectedTimelineTarget.None -> viewModel.clearTimelineSelection()
             uiState.isFullscreen -> viewModel.toggleFullscreen()
@@ -174,7 +180,8 @@ fun LStudioEditorScreen(
     val isAudioStudioMode = uiState.activeSheet == EditorSheet.AUDIO_STUDIO
     val isTextStudioMode = uiState.activeSheet == EditorSheet.TEXT_STUDIO
     val isLayersStudioMode = uiState.activeSheet == EditorSheet.LAYERS_STUDIO
-    val isAnyStudioMode = isVoiceStudioMode || isAdjustMode || isAudioStudioMode || isTextStudioMode || isLayersStudioMode
+    val isEffectsStudioMode = uiState.activeSheet == EditorSheet.EFFECTS
+    val isAnyStudioMode = isVoiceStudioMode || isAdjustMode || isAudioStudioMode || isTextStudioMode || isLayersStudioMode || isEffectsStudioMode
     val isAnyFullscreen = uiState.isFullscreen || uiState.workspaceLayout.fullscreenMode != FullscreenPanelMode.NONE
 
     val sharedLayersCallbacks = rememberSharedLayersCallbacks(
@@ -186,7 +193,7 @@ fun LStudioEditorScreen(
         onShowContextMenu = { contextMenuTarget = it }
     )
 
-    Box(modifier = modifier.fillMaxSize().background(PureBlack)) {
+    LiquidGlassBackdrop(modifier = modifier.fillMaxSize(), subtle = true) {
         Column(modifier = Modifier.fillMaxSize()) {
             if (!isAnyFullscreen) {
                 EditorTopBar(
@@ -242,11 +249,15 @@ fun LStudioEditorScreen(
                         onSelectText = { viewModel.selectText(it) },
                         onAddClip = { videoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) },
                         onExpandFullTimeline = {
-                            if (isVoiceStudioMode) {
-                                viewModel.stopVoicePreview()
-                                viewModel.clearPendingTtsText()
+                            when {
+                                isVoiceStudioMode -> {
+                                    viewModel.stopVoicePreview()
+                                    viewModel.clearPendingTtsText()
+                                    viewModel.closeSheet()
+                                }
+                                isEffectsStudioMode -> viewModel.cancelEffectsSession()
+                                else -> viewModel.closeSheet()
                             }
-                            viewModel.closeSheet()
                         }
                     )
                 }
@@ -261,6 +272,7 @@ fun LStudioEditorScreen(
                     isAudioStudioMode = isAudioStudioMode,
                     isTextStudioMode = isTextStudioMode,
                     isLayersStudioMode = isLayersStudioMode,
+                    isEffectsStudioMode = isEffectsStudioMode,
                     onPickAudio = { audioPickerLauncher.launch(arrayOf("audio/*")) },
                     onPickLut = { lutImportLauncher.launch(arrayOf("*/*")) },
                     onExportLut = { item ->
@@ -524,6 +536,10 @@ private fun WorkspaceMainStageSection(
             onTimelineZoomChange = { viewModel.setTimelineZoom(it) },
             onContextMenuAction = { target, action, rename -> viewModel.handleContextMenuAction(target, action, rename) },
             onToggleMuteAudioTrack = { id -> viewModel.toggleMuteAudioTrack(id) },
+            onCommitBatchMove = { members, deltaMs, primaryTarget, laneDelta ->
+                viewModel.commitBatchTimelineMove(members, deltaMs, primaryTarget, laneDelta)
+            },
+            onShowLockedToast = { viewModel.showToast("Layer is locked — unlock to move") },
             onOpenToolPanel = { viewModel.openToolbarSubPanel(it) },
             onBackFromToolPanel = { viewModel.closeToolbarSubPanelBack() },
             onCancelToolPanel = { viewModel.cancelToolbarSubPanel() },
@@ -633,6 +649,7 @@ private fun DockedStudioHostSection(
     isAudioStudioMode: Boolean,
     isTextStudioMode: Boolean,
     isLayersStudioMode: Boolean,
+    isEffectsStudioMode: Boolean,
     onPickAudio: () -> Unit,
     onPickLut: () -> Unit,
     onExportLut: (LutLibraryItem) -> Unit,
@@ -831,6 +848,26 @@ private fun DockedStudioHostSection(
         LayersWorkstation(
             uiState = uiState,
             callbacks = layersCallbacks,
+            modifier = modifier
+        )
+    }
+
+    if (isEffectsStudioMode && !uiState.isFullscreen) {
+        EffectsStudioDockedConsole(
+            uiState = uiState,
+            onAddOrSelectEffect = { viewModel.addOrSelectSessionEffect(it) },
+            onSelectStackEntry = { viewModel.selectSessionEffect(it) },
+            onToggleEntryEnabled = { viewModel.toggleSessionEffectEnabled(it) },
+            onRemoveEntry = { viewModel.removeSessionEffect(it) },
+            onSetEntryIntensity = { id, value -> viewModel.setSessionEffectIntensity(id, value) },
+            onSetEntrySpeed = { id, value -> viewModel.setSessionEffectSpeed(id, value) },
+            onSetEntryTarget = { id, target -> viewModel.setSessionEffectTarget(id, target) },
+            onToggleKeyframe = { viewModel.toggleSessionEffectKeyframeAtPlayhead(it) },
+            onJumpKeyframe = { id, forward -> viewModel.jumpSessionEffectKeyframe(id, forward) },
+            onToggleBeforeAfterSplit = { viewModel.toggleBeforeAfter() },
+            onHoldBeforeOriginal = { viewModel.setHoldBeforeOriginal(it) },
+            onCancel = { viewModel.cancelEffectsSession() },
+            onApply = { viewModel.applyEffectsSession() },
             modifier = modifier
         )
     }
@@ -1086,7 +1123,7 @@ private fun EditorTopBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(PureBlack)
+            .liquidGlassBar(edgeBottom = true)
             .statusBarsPadding()
             .padding(start = 4.dp, end = 10.dp, top = 8.dp, bottom = 4.dp)
             .height(50.dp),
@@ -1122,12 +1159,10 @@ private fun EditorTopBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Surface(
-                shape = CircleShape,
-                color = SlateCard,
-                border = BorderStroke(1.dp, MidnightPurple.copy(alpha = 0.6f)),
+            Box(
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
+                    .liquidGlassPill(activeCyan = false)
                     .clickable(onClick = onOpenWorkspaceSettings)
                     .testTag("top_workspace_chip")
             ) {
@@ -1135,24 +1170,22 @@ private fun EditorTopBar(
                     modifier = Modifier.padding(horizontal = 9.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Rounded.DashboardCustomize, contentDescription = "Workspace layout settings", tint = SoftLavender, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Rounded.DashboardCustomize, contentDescription = "Workspace layout settings", tint = SliderCyan, modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = workspaceName.substringBefore(" ").take(9),
                         style = MaterialTheme.typography.labelSmall,
-                        color = SoftLavender,
+                        color = TextPrimary,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         softWrap = false
                     )
                 }
             }
-            Surface(
-                shape = CircleShape,
-                color = SlateCard,
-                border = BorderStroke(1.dp, SlateBorder),
+            Box(
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
+                    .liquidGlassPill(activeCyan = false)
                     .clickable(onClick = onOpenExportSettings)
                     .testTag("resolution_dropdown_button")
             ) {
@@ -1172,22 +1205,33 @@ private fun EditorTopBar(
                     Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Open export settings", tint = TextSecondary, modifier = Modifier.size(15.dp))
                 }
             }
-            Button(
-                onClick = onExportClick,
-                enabled = exportEnabled,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MidnightPurple,
-                    contentColor = Color.White,
-                    disabledContainerColor = MidnightPurple.copy(alpha = 0.35f),
-                    disabledContentColor = Color.White.copy(alpha = 0.45f)
-                ),
-                shape = CircleShape,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp),
-                modifier = Modifier.testTag("top_export_button")
+            Box(
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .liquidGlassPill(activeCyan = exportEnabled)
+                    .clickable(enabled = exportEnabled, onClick = onExportClick)
+                    .testTag("top_export_button"),
+                contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Rounded.FileUpload, contentDescription = null, modifier = Modifier.size(15.dp))
-                Spacer(modifier = Modifier.width(3.dp))
-                Text("Export", style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false)
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.Rounded.FileUpload,
+                        contentDescription = null,
+                        tint = if (exportEnabled) SliderCyan else TextPrimary.copy(alpha = 0.4f),
+                        modifier = Modifier.size(15.dp)
+                    )
+                    Spacer(modifier = Modifier.width(3.dp))
+                    Text(
+                        "Export",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (exportEnabled) TextPrimary else TextPrimary.copy(alpha = 0.4f),
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
             }
         }
     }

@@ -111,6 +111,7 @@ import com.lestudio.editor.ui.theme.SlateHairline
 import com.lestudio.editor.ui.theme.SoftLavender
 import com.lestudio.editor.ui.theme.StatusRose
 import com.lestudio.editor.ui.theme.TextMuted
+import com.lestudio.editor.ui.theme.liquidGlassBar
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
 
@@ -465,8 +466,9 @@ fun BottomActionToolbar(
     Surface(
         modifier = modifier
             .fillMaxWidth()
+            .liquidGlassBar(edgeTop = true)
             .windowInsetsPadding(WindowInsets.navigationBars),
-        color = PureBlack
+        color = Color.Transparent
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             val propertiesPanelExpanded = uiState.workspaceLayout.placement(com.lestudio.editor.model.WorkspacePanelId.PROPERTIES).let {

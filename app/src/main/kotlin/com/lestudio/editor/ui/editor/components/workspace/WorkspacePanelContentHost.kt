@@ -75,6 +75,7 @@ import com.lestudio.editor.ui.theme.SlateElevated
 import com.lestudio.editor.ui.theme.SlateSurface
 import com.lestudio.editor.ui.theme.SoftLavender
 import com.lestudio.editor.ui.theme.TextMuted
+import com.lestudio.editor.ui.editor.components.PrecisionSliderRow
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
 import kotlin.math.roundToInt
@@ -138,6 +139,8 @@ data class WorkspacePanelCallbacks(
     val onTimelineZoomChange: (Float) -> Unit,
     val onContextMenuAction: (SelectedTimelineTarget, com.lestudio.editor.model.LayerContextMenuAction, String?) -> Unit = { _, _, _ -> },
     val onToggleMuteAudioTrack: (String) -> Unit = {},
+    val onCommitBatchMove: (Set<String>, Long, SelectedTimelineTarget, Int) -> Unit = { _, _, _, _ -> },
+    val onShowLockedToast: () -> Unit = {},
     // Properties & Tool Panel callbacks
     val onOpenToolPanel: (LayerToolPanelKind) -> Unit,
     val onBackFromToolPanel: () -> Unit,
@@ -261,6 +264,8 @@ fun WorkspacePanelContentHost(
                     onResizeProLayer = callbacks.onResizeProLayer,
                     onContextMenuAction = callbacks.onContextMenuAction,
                     onToggleMuteAudioTrack = callbacks.onToggleMuteAudioTrack,
+                    onCommitBatchMove = callbacks.onCommitBatchMove,
+                    onShowLockedToast = callbacks.onShowLockedToast,
                     zoomDpPerSec = uiState.timelineZoomDpPerSec,
                     onZoomDpPerSecChange = callbacks.onTimelineZoomChange,
                     enforceFixedHeightBounds = false,
@@ -750,25 +755,11 @@ private fun CompactPropertySlider(
     readout: String,
     onValueChange: (Float) -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(label, color = TextSecondary, fontSize = 11.sp, maxLines = 1)
-            Text(readout, color = SoftLavender, fontFamily = JetBrainsMonoFamily, fontSize = 10.sp, maxLines = 1)
-        }
-        Slider(
-            value = value.coerceIn(range.start, range.endInclusive),
-            onValueChange = onValueChange,
-            valueRange = range,
-            colors = SliderDefaults.colors(
-                thumbColor = SoftLavender,
-                activeTrackColor = ElectricViolet,
-                inactiveTrackColor = SlateBorder
-            ),
-            modifier = Modifier.fillMaxWidth().height(28.dp)
-        )
-    }
+    PrecisionSliderRow(
+        label = label,
+        value = value,
+        valueRange = range,
+        readout = readout,
+        onValueChange = onValueChange
+    )
 }

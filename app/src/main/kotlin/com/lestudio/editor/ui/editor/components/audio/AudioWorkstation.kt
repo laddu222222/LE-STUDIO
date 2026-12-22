@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Compare
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -75,6 +76,11 @@ import com.lestudio.editor.ui.theme.SlateElevated
 import com.lestudio.editor.ui.theme.SlateSurface
 import com.lestudio.editor.ui.theme.SoftLavender
 import com.lestudio.editor.ui.theme.StatusEmerald
+import com.lestudio.editor.ui.editor.components.PrecisionSliderRow
+import com.lestudio.editor.ui.theme.SliderCyan
+import com.lestudio.editor.ui.theme.SliderPanelDark
+import com.lestudio.editor.ui.theme.liquidGlassBar
+import com.lestudio.editor.ui.theme.liquidGlassSheet
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
 
@@ -140,11 +146,11 @@ fun ProAudioWorkstation(
     val activeTrack = uiState.selectedAudio
 
     Surface(
-        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-        color = SlateSurface,
-        border = BorderStroke(1.dp, SlateBorder),
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        color = Color.Transparent,
         modifier = modifier
             .fillMaxWidth()
+            .liquidGlassSheet(topCornerRadius = 24.dp)
             .testTag("pro_audio_workstation")
     ) {
         Column(
@@ -156,7 +162,7 @@ fun ProAudioWorkstation(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(SlateElevated)
+                    .liquidGlassBar(edgeBottom = true)
                     .padding(horizontal = 6.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -222,13 +228,29 @@ fun ProAudioWorkstation(
                     AudioCompactPill(
                         label = if (uiState.audioLivePreview) "LIVE" else "DRY",
                         selected = uiState.audioLivePreview,
-                        accent = StatusEmerald,
+                        accent = SliderCyan,
                         onClick = onToggleLivePreview
                     )
+                    if (activeTrack != null) {
+                        IconButton(
+                            onClick = {
+                                onUpdateTrackProfile(ProAudioProfile(), true)
+                                onUpdateTrackVolume(1f)
+                            },
+                            modifier = Modifier.testTag("audio_reset_btn")
+                        ) {
+                            Icon(
+                                Icons.Rounded.RestartAlt,
+                                contentDescription = "Reset audio controls",
+                                tint = TextSecondary,
+                                modifier = Modifier.size(19.dp)
+                            )
+                        }
+                    }
                     TextButton(onClick = onDismiss, modifier = Modifier.testTag("audio_workstation_done_btn")) {
-                        Icon(Icons.Rounded.Check, contentDescription = null, tint = SoftLavender, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.Check, contentDescription = "Apply audio", tint = SliderCyan, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(3.dp))
-                        Text("Done", color = SoftLavender, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                        Text("Apply", color = SliderCyan, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                     }
                 }
             }
@@ -456,44 +478,18 @@ internal fun AudioSliderRow(
     range: ClosedFloatingPointRange<Float>,
     defaultVal: Float,
     valueLabel: String,
-    accent: Color = ElectricViolet,
+    accent: Color = SliderCyan,
     onValueChange: (Float) -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = label,
-                color = TextPrimary,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier
-                    .pointerInput(defaultVal) {
-                        detectTapGestures(onDoubleTap = { onValueChange(defaultVal) })
-                    }
-            )
-            Text(
-                text = valueLabel,
-                fontFamily = JetBrainsMonoFamily,
-                color = if (kotlin.math.abs(value - defaultVal) > 0.005f) SoftLavender else TextSecondary,
-                fontSize = 11.sp
-            )
-        }
-        Slider(
-            value = value.coerceIn(range.start, range.endInclusive),
-            onValueChange = onValueChange,
-            valueRange = range,
-            colors = SliderDefaults.colors(
-                thumbColor = accent,
-                activeTrackColor = accent,
-                inactiveTrackColor = SlateBorder
-            ),
-            modifier = Modifier.fillMaxWidth().height(32.dp)
-        )
-    }
+    PrecisionSliderRow(
+        label = label,
+        value = value,
+        valueRange = range,
+        readout = valueLabel,
+        defaultValue = defaultVal,
+        activeColor = SliderCyan,
+        onValueChange = onValueChange
+    )
 }
 
 @Composable

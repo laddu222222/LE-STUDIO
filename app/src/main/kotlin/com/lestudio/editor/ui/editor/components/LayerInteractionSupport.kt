@@ -8,6 +8,9 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -174,8 +177,8 @@ object TimelineSnapEngine {
 }
 
 /**
- * Combined native tap + native double-tap + long-press + slop-guarded drag modifier for timeline bars.
- * Guards drag behind touchSlop so accidental taps never jump layers, and keeps tap/double-tap/long-press active even if locked.
+ * Combined native tap + double-tap + long-press-to-context-menu + deliberate Long-Press + Drag modifier.
+ * Prevents accidental dragging while scrolling the timeline and blocks movement on locked layers.
  */
 fun Modifier.layerBarGestures(
     itemKey: String,
@@ -186,23 +189,56 @@ fun Modifier.layerBarGestures(
     onLongPress: () -> Unit,
     onDragStart: () -> Unit,
     onDragDelta: (dxPx: Float, dyPx: Float) -> Unit,
-    onDragEnd: () -> Unit
+    onDragEnd: () -> Unit,
+    onLockedDragAttempt: () -> Unit = {}
 ): Modifier {
-    val tapHandler = Modifier.pointerInput(itemKey) {
-        detectTapGestures(
-            onTap = { onSingleTap() },
-            onDoubleTap = { onDoubleTap() },
-            onLongPress = { onLongPress() }
-        )
-    }
-    val dragHandler = if (allowDrag && !isLocked) {
-        Modifier.pointerInput(itemKey, isLocked) {
+    return this.then(
+        Modifier.pointerInput(itemKey, isLocked, allowDrag) {
+            var lastTapUpMs = 0L
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
                 val touchSlop = viewConfiguration.touchSlop
+                val longPressTimeout = viewConfiguration.longPressTimeoutMillis.coerceAtMost(420L)
+                val doubleTapTimeout = viewConfiguration.doubleTapTimeoutMillis
+                var swipedEarly = false
+                var movedAfterLift = false
+                var warnedLocked = false
+                var dragStarted = false
+
+                val early = withTimeoutOrNull(longPressTimeout) {
+                    var sumDx = 0f
+                    var sumDy = 0f
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull true
+                        if (event.changes.count { it.pressed } >= 2) return@withTimeoutOrNull true
+                        if (!change.pressed) {
+                            val now = change.uptimeMillis
+                            val isDouble = (now - lastTapUpMs) in 1..doubleTapTimeout
+                            lastTapUpMs = if (isDouble) 0L else now
+                            if (isDouble) onDoubleTap() else onSingleTap()
+                            return@withTimeoutOrNull true
+                        }
+                        val delta = change.positionChange()
+                        sumDx += delta.x
+                        sumDy += delta.y
+                        if (hypot(sumDx, sumDy) > touchSlop) {
+                            // Unconsumed swipe scrolls timeline cleanly (no accidental drag!)
+                            swipedEarly = true
+                            return@withTimeoutOrNull true
+                        }
+                    }
+                }
+
+                if (early != null || swipedEarly) return@awaitEachGesture
+
+                // Held past long-press threshold: prepare drag (if unlocked) or context menu on lift
+                if (!isLocked && allowDrag) {
+                    dragStarted = true
+                    onDragStart()
+                }
                 var totalDx = 0f
                 var totalDy = 0f
-                var dragActive = false
                 try {
                     while (true) {
                         val event = awaitPointerEvent()
@@ -211,33 +247,37 @@ fun Modifier.layerBarGestures(
                             ?: break
                         if (!change.pressed) break
                         if (event.changes.count { it.pressed } >= 2) break
-
                         val delta = change.positionChange()
-                        if (!dragActive) {
+                        if (change.positionChanged() && (delta.x != 0f || delta.y != 0f)) {
                             totalDx += delta.x
                             totalDy += delta.y
-                            if (hypot(totalDx, totalDy) > touchSlop) {
-                                dragActive = true
-                                onDragStart()
-                                onDragDelta(totalDx, totalDy)
-                                change.consume()
+                            if (!movedAfterLift && hypot(totalDx, totalDy) > touchSlop * 0.55f) {
+                                movedAfterLift = true
                             }
-                        } else if (change.positionChanged()) {
-                            change.consume()
-                            onDragDelta(delta.x, delta.y)
+                            if (movedAfterLift) {
+                                change.consume()
+                                if (isLocked || !allowDrag) {
+                                    if (!warnedLocked) {
+                                        warnedLocked = true
+                                        onLockedDragAttempt()
+                                    }
+                                } else {
+                                    onDragDelta(delta.x, delta.y)
+                                }
+                            }
                         }
                     }
                 } finally {
-                    if (dragActive) {
+                    if (!movedAfterLift) {
+                        if (dragStarted) onDragEnd()
+                        onLongPress()
+                    } else if (dragStarted) {
                         onDragEnd()
                     }
                 }
             }
         }
-    } else {
-        Modifier
-    }
-    return this.then(dragHandler).then(tapHandler)
+    )
 }
 
 /**

@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
@@ -74,6 +75,11 @@ import com.lestudio.editor.ui.theme.SlateElevated
 import com.lestudio.editor.ui.theme.SlateSurface
 import com.lestudio.editor.ui.theme.SoftLavender
 import com.lestudio.editor.ui.theme.StatusRose
+import com.lestudio.editor.ui.editor.components.PrecisionSliderRow
+import com.lestudio.editor.ui.theme.SliderCyan
+import com.lestudio.editor.ui.theme.SliderPanelDark
+import com.lestudio.editor.ui.theme.liquidGlassBar
+import com.lestudio.editor.ui.theme.liquidGlassSheet
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
 
@@ -132,11 +138,11 @@ fun ProTextWorkstation(
     val active = uiState.selectedText
 
     Surface(
-        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-        color = SlateSurface,
-        border = BorderStroke(1.dp, SlateBorder),
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        color = Color.Transparent,
         modifier = modifier
             .fillMaxWidth()
+            .liquidGlassSheet(topCornerRadius = 24.dp)
             .testTag("pro_text_workstation")
     ) {
         Column(modifier = Modifier.fillMaxSize().navigationBarsPadding()) {
@@ -144,7 +150,7 @@ fun ProTextWorkstation(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(SlateElevated)
+                    .liquidGlassBar(edgeBottom = true)
                     .padding(horizontal = 6.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -208,17 +214,50 @@ fun ProTextWorkstation(
                         Icon(Icons.Rounded.Compare, "Hold to compare raw text", tint = if (uiState.textCompareOriginal) BeatMarkerGold else TextSecondary, modifier = Modifier.size(18.dp))
                     }
                 }
-                Spacer(Modifier.width(4.dp))
-                Button(
-                    onClick = onDismiss,
+                if (active != null) {
+                    IconButton(
+                        onClick = {
+                            onUpdateTextItem(
+                                active.copy(
+                                    letterSpacingSp = 0f,
+                                    opacity = 1f,
+                                    scale = 1f,
+                                    rotationDeg = 0f,
+                                    proText = ProTextProfile()
+                                ),
+                                true
+                            )
+                        },
+                        modifier = Modifier.testTag("text_reset_btn")
+                    ) {
+                        Icon(
+                            Icons.Rounded.RestartAlt,
+                            contentDescription = "Reset text style",
+                            tint = TextSecondary,
+                            modifier = Modifier.size(19.dp)
+                        )
+                    }
+                }
+                Spacer(Modifier.width(2.dp))
+                Surface(
                     shape = CircleShape,
-                    colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-                    modifier = Modifier.height(34.dp).padding(end = 4.dp).testTag("text_done_btn")
+                    color = SliderCyan.copy(alpha = 0.16f),
+                    border = BorderStroke(1.dp, SliderCyan.copy(alpha = 0.75f)),
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .clip(CircleShape)
+                        .clickable(onClick = onDismiss)
+                        .padding(end = 2.dp)
+                        .testTag("text_done_btn")
                 ) {
-                    Icon(Icons.Rounded.Check, null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Done", fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                    Row(
+                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(Icons.Rounded.Check, contentDescription = "Apply text", tint = SliderCyan, modifier = Modifier.size(16.dp))
+                        Text("Apply", color = SliderCyan, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                    }
                 }
             }
 
@@ -440,24 +479,14 @@ fun TxtSliderRow(
     onValueChange: (Float) -> Unit,
     onValueChangeFinished: () -> Unit = {}
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(label, color = TextSecondary, fontSize = 11.sp)
-            Text(readout, color = SoftLavender, fontSize = 11.sp, fontFamily = JetBrainsMonoFamily, fontWeight = FontWeight.SemiBold)
-        }
-        Slider(
-            value = value.coerceIn(valueRange.start, valueRange.endInclusive),
-            onValueChange = onValueChange,
-            onValueChangeFinished = onValueChangeFinished,
-            valueRange = valueRange,
-            colors = SliderDefaults.colors(
-                thumbColor = ElectricViolet,
-                activeTrackColor = MidnightPurple,
-                inactiveTrackColor = SlateBorder
-            ),
-            modifier = Modifier.fillMaxWidth().height(34.dp)
-        )
-    }
+    PrecisionSliderRow(
+        label = label,
+        value = value,
+        valueRange = valueRange,
+        readout = readout,
+        onValueChange = onValueChange,
+        onValueChangeFinished = onValueChangeFinished
+    )
 }
 
 @Composable

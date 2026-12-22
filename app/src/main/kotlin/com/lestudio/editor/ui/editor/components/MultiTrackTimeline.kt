@@ -11,6 +11,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -64,10 +65,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import kotlinx.coroutines.delay
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
@@ -147,6 +153,8 @@ fun MultiTrackTimeline(
     onResizeProLayer: (String, Long, Long) -> Unit = { _, _, _ -> },
     onContextMenuAction: (SelectedTimelineTarget, LayerContextMenuAction, String?) -> Unit = { _, _, _ -> },
     onToggleMuteAudioTrack: (String) -> Unit = {},
+    onCommitBatchMove: (Set<String>, Long, SelectedTimelineTarget, Int) -> Unit = { _, _, _, _ -> },
+    onShowLockedToast: () -> Unit = {},
     zoomDpPerSec: Float? = null,
     onZoomDpPerSecChange: ((Float) -> Unit)? = null,
     enforceFixedHeightBounds: Boolean = true,
@@ -174,14 +182,79 @@ fun MultiTrackTimeline(
     var localSnapGuideMs by remember { mutableStateOf<Long?>(null) }
     val projectFps = uiState.exportSettings.frameRate.fps
     val verticalStepThresholdPx = with(density) { 36.dp.toPx() }
+    val autoScrollMarginPx = with(density) { 44.dp.toPx() }
+    val haptic = LocalHapticFeedback.current
+    val snapHaptics = remember(haptic) { TimelineSnapHaptics(haptic) }
+    var dragState by remember { mutableStateOf(TimelineDragState()) }
+    var viewportRootLeftPx by remember { mutableFloatStateOf(0f) }
+    var viewportWidthPx by remember { mutableFloatStateOf(0f) }
 
-    // 1. User scroll -> drive playheadMs cleanly without jumping during zoom
+    val globalSnapEdges = remember(
+        uiState.clips,
+        uiState.audioTracks,
+        uiState.textOverlays,
+        uiState.stickers,
+        uiState.overlays,
+        uiState.activeCompLayers,
+        dragState.memberKeys
+    ) {
+        buildGlobalSnapEdges(uiState, dragState.memberKeys)
+    }
+
+    // Throttled live video preview tracking the dragged layer edge
+    LaunchedEffect(dragState.isDragging, dragState.destinationStartMs) {
+        if (dragState.isDragging) {
+            delay(55L)
+            onSeek(dragState.destinationStartMs.coerceIn(0L, timelineTotalMs))
+        }
+    }
+
+    // Edge Auto-Scroll loop when dragging near left/right viewport edges
+    LaunchedEffect(dragState.isDragging, dragState.pointerRootX, viewportRootLeftPx, viewportWidthPx) {
+        if (!dragState.isDragging || dragState.pointerRootX.isNaN() || viewportWidthPx <= 0f) return@LaunchedEffect
+        val localX = dragState.pointerRootX - viewportRootLeftPx
+        val scrollStepPx = when {
+            localX < autoScrollMarginPx -> -((autoScrollMarginPx - localX) / autoScrollMarginPx).coerceIn(0.2f, 1f) * 14f
+            localX > viewportWidthPx - autoScrollMarginPx -> ((localX - (viewportWidthPx - autoScrollMarginPx)) / autoScrollMarginPx).coerceIn(0.2f, 1f) * 14f
+            else -> 0f
+        }
+        if (abs(scrollStepPx) > 0.5f) {
+            while (dragState.isDragging) {
+                val consumed = scrollState.scrollBy(scrollStepPx)
+                if (abs(consumed) < 0.5f) break
+                val deltaMs = if (latestPxPerMs > 0f) (consumed / latestPxPerMs).toLong() else 0L
+                if (deltaMs != 0L) {
+                    val cur = dragState
+                    val nextDelta = (cur.snappedDeltaMs + deltaMs).coerceAtLeast(-cur.originStartMs)
+                    val snap = TimelineSnapEngine.snapRange(
+                        candidateStartMs = cur.originStartMs + nextDelta,
+                        durationMs = (cur.originEndMs - cur.originStartMs).coerceAtLeast(100L),
+                        snapEnabled = uiState.layerSnapEnabled || uiState.snapToBeat,
+                        pxPerMs = latestPxPerMs,
+                        playheadMs = uiState.playheadMs,
+                        beatMarkersMs = uiState.beatMarkersMs,
+                        neighborEdgesMs = globalSnapEdges,
+                        fps = projectFps
+                    )
+                    snapHaptics.onSnap(snap.guideMs)
+                    localSnapGuideMs = snap.guideMs
+                    dragState = cur.copy(
+                        snappedDeltaMs = snap.snappedMs - cur.originStartMs,
+                        guideMs = snap.guideMs
+                    )
+                }
+                delay(16L)
+            }
+        }
+    }
+
+    // 1. User scroll -> drive playheadMs cleanly without jumping during zoom or active drag
     LaunchedEffect(scrollState) {
         snapshotFlow { scrollState.value to scrollState.isScrollInProgress }
             .distinctUntilChanged()
             .collect { (scrollPx, isScrolling) ->
                 val curPxPerMs = latestPxPerMs
-                if (isScrolling && curPxPerMs > 0f) {
+                if (isScrolling && !dragState.isDragging && curPxPerMs > 0f) {
                     val targetMs = (scrollPx / curPxPerMs).toLong().coerceIn(0L, latestTimelineTotalMs)
                     onSeek(targetMs)
                 }
@@ -190,7 +263,7 @@ fun MultiTrackTimeline(
 
     // 2. External playheadMs or zoom change -> anchor playhead cleanly to horizontal center
     LaunchedEffect(uiState.playheadMs, pxPerMs) {
-        if (!scrollState.isScrollInProgress) {
+        if (!scrollState.isScrollInProgress && !dragState.isDragging) {
             val targetPx = (uiState.playheadMs * pxPerMs).roundToInt()
             if (abs(scrollState.value - targetPx) > 2) {
                 scrollState.scrollTo(targetPx)
@@ -344,7 +417,7 @@ fun MultiTrackTimeline(
                     TimelineTrackIconItem(
                         id = "lyr_${lead.id}",
                         name = lead.name,
-                        type = DynamicLayerTypeIcon.fromLayerType(lead.type),
+                        type = DynamicLayerTypeIcon.fromLayerNode(lead),
                         rowHeight = 30.dp,
                         topGap = if (laneIdx == 0) 6.dp else 4.dp,
                         target = lTarget,
@@ -370,7 +443,7 @@ fun MultiTrackTimeline(
                 if (enforceFixedHeightBounds) Modifier.heightIn(min = 216.dp, max = 248.dp)
                 else Modifier.fillMaxSize()
             )
-            .background(SlateVoid)
+            .background(Color.Transparent)
     ) {
         TimelineLayerIconColumn(
             tracks = trackIconItems,
@@ -450,6 +523,11 @@ fun MultiTrackTimeline(
                 if (item.target != SelectedTimelineTarget.None) {
                     onVerticalReorderTarget(item.target, 1)
                 }
+            },
+            onToggleMultiSelect = { item ->
+                if (item.target != SelectedTimelineTarget.None) {
+                    onContextMenuAction(item.target, LayerContextMenuAction.MULTI_SELECT, null)
+                }
             }
         )
 
@@ -484,6 +562,10 @@ fun MultiTrackTimeline(
                 }
                 .pointerInput(Unit) {
                     detectTapGestures(onTap = { onClearSelection() })
+                }
+                .onGloballyPositioned { coords ->
+                    viewportRootLeftPx = coords.positionInRoot().x
+                    viewportWidthPx = coords.size.width.toFloat()
                 }
                 .testTag("timeline_viewport")
         ) {
@@ -560,6 +642,16 @@ fun MultiTrackTimeline(
                     )
                 }
 
+                // Translucent dashed Ghost Preview at snapped destination slot
+                if (dragState.isDragging) {
+                    TimelineGhostPreviewOverlay(
+                        dragState = dragState,
+                        dpPerSecond = dpPerSecond,
+                        modifier = Modifier
+                            .padding(top = 26.dp, bottom = 6.dp)
+                    )
+                }
+
                 Column(
                     modifier = Modifier
                         .fillMaxHeight()
@@ -615,7 +707,16 @@ fun MultiTrackTimeline(
                             onBeginGesture = onBeginGesture,
                             onMoveAudioTrack = onMoveAudioTrack,
                             onTrimAudioTrack = onTrimAudioTrack,
-                            onSnapGuideChange = { localSnapGuideMs = it }
+                            onSnapGuideChange = { guide ->
+                                snapHaptics.onSnap(guide)
+                                localSnapGuideMs = guide
+                            },
+                            globalSnapEdges = globalSnapEdges,
+                            dragState = dragState,
+                            onDragStateChange = { dragState = it },
+                            snapHaptics = snapHaptics,
+                            onCommitBatchMove = onCommitBatchMove,
+                            onLockedDragAttempt = onShowLockedToast
                         )
                     }
 
@@ -643,7 +744,16 @@ fun MultiTrackTimeline(
                             onBeginGesture = onBeginGesture,
                             onMoveTextOverlay = onMoveTextOverlay,
                             onTrimTextOverlay = onTrimTextOverlay,
-                            onSnapGuideChange = { localSnapGuideMs = it }
+                            onSnapGuideChange = { guide ->
+                                snapHaptics.onSnap(guide)
+                                localSnapGuideMs = guide
+                            },
+                            globalSnapEdges = globalSnapEdges,
+                            dragState = dragState,
+                            onDragStateChange = { dragState = it },
+                            snapHaptics = snapHaptics,
+                            onCommitBatchMove = onCommitBatchMove,
+                            onLockedDragAttempt = onShowLockedToast
                         )
                     }
 
@@ -673,7 +783,16 @@ fun MultiTrackTimeline(
                             onTrimSticker = onTrimSticker,
                             onMoveOverlay = onMoveOverlay,
                             onTrimOverlay = onTrimOverlay,
-                            onSnapGuideChange = { localSnapGuideMs = it }
+                            onSnapGuideChange = { guide ->
+                                snapHaptics.onSnap(guide)
+                                localSnapGuideMs = guide
+                            },
+                            globalSnapEdges = globalSnapEdges,
+                            dragState = dragState,
+                            onDragStateChange = { dragState = it },
+                            snapHaptics = snapHaptics,
+                            onCommitBatchMove = onCommitBatchMove,
+                            onLockedDragAttempt = onShowLockedToast
                         )
                     }
 
@@ -700,7 +819,16 @@ fun MultiTrackTimeline(
                                 onBeginGesture = onBeginGesture,
                                 onShiftProLayer = onShiftProLayer,
                                 onResizeProLayer = onResizeProLayer,
-                                onSnapGuideChange = { localSnapGuideMs = it }
+                                onSnapGuideChange = { guide ->
+                                    snapHaptics.onSnap(guide)
+                                    localSnapGuideMs = guide
+                                },
+                                globalSnapEdges = globalSnapEdges,
+                                dragState = dragState,
+                                onDragStateChange = { dragState = it },
+                                snapHaptics = snapHaptics,
+                                onCommitBatchMove = onCommitBatchMove,
+                                onLockedDragAttempt = onShowLockedToast
                             )
                         }
                     }
@@ -1089,7 +1217,13 @@ private fun AudioWaveformTrack(
     onBeginGesture: () -> Unit,
     onMoveAudioTrack: (String, Long) -> Unit,
     onTrimAudioTrack: (String, Long, Boolean) -> Unit,
-    onSnapGuideChange: (Long?) -> Unit
+    onSnapGuideChange: (Long?) -> Unit,
+    globalSnapEdges: List<Long>,
+    dragState: TimelineDragState,
+    onDragStateChange: (TimelineDragState) -> Unit,
+    snapHaptics: TimelineSnapHaptics,
+    onCommitBatchMove: (Set<String>, Long, SelectedTimelineTarget, Int) -> Unit,
+    onLockedDragAttempt: () -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -1136,15 +1270,25 @@ private fun AudioWaveformTrack(
                 var accDragPx by remember(track.id) { mutableFloatStateOf(0f) }
                 var trimDurSnapshot by remember(track.id) { mutableStateOf(0L) }
 
+                val itemKey = target.selectionKey()
+                val isInActiveDrag = dragState.isDragging && itemKey in dragState.memberKeys
+                val translatePx = if (isInActiveDrag) dragState.snappedDeltaMs * pxPerMs else 0f
+
                 Box(
                     modifier = Modifier
                         .offset(x = startX)
                         .width(trackWidth)
                         .fillMaxHeight()
-                        .zIndex(if (isSelected) 4f else 1f)
+                        .zIndex(if (isInActiveDrag) 10f else if (isSelected) 4f else 1f)
+                        .graphicsLayer {
+                            translationX = translatePx
+                            val sc = if (isInActiveDrag) 1.03f else 1f
+                            scaleX = sc
+                            scaleY = sc
+                        }
                         .clip(RoundedCornerShape(9.dp))
                         .background(if (track.isVisible) AudioTrackBg else AudioTrackBg.copy(alpha = 0.45f))
-                        .layerBarGestures(
+                        .rememberTimelineBarGestures(
                             itemKey = "audio_${track.id}",
                             isLocked = track.isLocked,
                             onSingleTap = {
@@ -1159,12 +1303,26 @@ private fun AudioWaveformTrack(
                                 onSelectAudio(latestTrack.id)
                                 onLongPressTarget(SelectedTimelineTarget.Audio(latestTrack.id))
                             },
+                            onLockedDragAttempt = onLockedDragAttempt,
                             onDragStart = {
-                                onBeginGesture()
+                                snapHaptics.onLift()
                                 dragStartMs = latestTrack.startOnTimelineMs
                                 accDragPx = 0f
+                                val members = if (itemKey in multiKeys && multiKeys.size > 1) multiKeys else setOf(itemKey)
+                                onDragStateChange(
+                                    TimelineDragState(
+                                        activeKey = itemKey,
+                                        activeTarget = SelectedTimelineTarget.Audio(latestTrack.id),
+                                        memberKeys = members,
+                                        originStartMs = latestTrack.startOnTimelineMs,
+                                        originEndMs = latestTrack.startOnTimelineMs + latestTrack.durationMs,
+                                        label = latestTrack.title,
+                                        accentColor = AudioWaveFill,
+                                        isDragging = true
+                                    )
+                                )
                             },
-                            onDragDelta = { dxPx, _ ->
+                            onDragDelta = { dxPx, _, rootX ->
                                 accDragPx += dxPx
                                 val rawStart = dragStartMs + if (pxPerMs > 0f) (accDragPx / pxPerMs).toLong() else 0L
                                 val snap = TimelineSnapEngine.snapRange(
@@ -1174,13 +1332,27 @@ private fun AudioWaveformTrack(
                                     pxPerMs = pxPerMs,
                                     playheadMs = playheadMs,
                                     beatMarkersMs = beatMarkersMs,
-                                    neighborEdgesMs = neighborEdges,
+                                    neighborEdgesMs = globalSnapEdges,
                                     fps = projectFps
                                 )
                                 onSnapGuideChange(snap.guideMs)
-                                onMoveAudioTrack(latestTrack.id, snap.snappedMs)
+                                onDragStateChange(
+                                    dragState.copy(
+                                        snappedDeltaMs = snap.snappedMs - dragStartMs,
+                                        guideMs = snap.guideMs,
+                                        pointerRootX = rootX
+                                    )
+                                )
                             },
-                            onDragEnd = { onSnapGuideChange(null) }
+                            onDragEnd = {
+                                val finished = dragState
+                                snapHaptics.reset()
+                                onSnapGuideChange(null)
+                                onDragStateChange(TimelineDragState())
+                                if (finished.isDragging && finished.snappedDeltaMs != 0L) {
+                                    onCommitBatchMove(finished.memberKeys, finished.snappedDeltaMs, finished.activeTarget, 0)
+                                }
+                            }
                         )
                         .testTag("audio_track_${track.id}")
                 ) {
@@ -1274,7 +1446,13 @@ private fun TextLayerLane(
     onBeginGesture: () -> Unit,
     onMoveTextOverlay: (String, Long, Long) -> Unit,
     onTrimTextOverlay: (String, Long, Long, Boolean) -> Unit,
-    onSnapGuideChange: (Long?) -> Unit
+    onSnapGuideChange: (Long?) -> Unit,
+    globalSnapEdges: List<Long>,
+    dragState: TimelineDragState,
+    onDragStateChange: (TimelineDragState) -> Unit,
+    snapHaptics: TimelineSnapHaptics,
+    onCommitBatchMove: (Set<String>, Long, SelectedTimelineTarget, Int) -> Unit,
+    onLockedDragAttempt: () -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -1319,15 +1497,25 @@ private fun TextLayerLane(
                 var trimStartSnap by remember(item.id) { mutableStateOf(0L) }
                 var trimEndSnap by remember(item.id) { mutableStateOf(0L) }
 
+                val itemKey = target.selectionKey()
+                val isInActiveDrag = dragState.isDragging && itemKey in dragState.memberKeys
+                val translatePx = if (isInActiveDrag) dragState.snappedDeltaMs * pxPerMs else 0f
+
                 Box(
                     modifier = Modifier
                         .offset(x = startX)
                         .width(pillWidth)
                         .fillMaxHeight()
-                        .zIndex(if (isSelected) 4f else 1f)
+                        .zIndex(if (isInActiveDrag) 10f else if (isSelected) 4f else 1f)
+                        .graphicsLayer {
+                            translationX = translatePx
+                            val sc = if (isInActiveDrag) 1.03f else 1f
+                            scaleX = sc
+                            scaleY = sc
+                        }
                         .clip(RoundedCornerShape(7.dp))
                         .background(if (isSelected) Color(0xFF5A3118) else Color(0xFF3F2316))
-                        .layerBarGestures(
+                        .rememberTimelineBarGestures(
                             itemKey = "text_${item.id}",
                             isLocked = item.proText.isLocked,
                             onSingleTap = {
@@ -1342,14 +1530,28 @@ private fun TextLayerLane(
                                 onSelectText(latestItem.id)
                                 onLongPressTarget(SelectedTimelineTarget.Text(latestItem.id))
                             },
+                            onLockedDragAttempt = onLockedDragAttempt,
                             onDragStart = {
-                                onBeginGesture()
+                                snapHaptics.onLift()
                                 dragStartMs = latestItem.startMs
                                 dragDurMs = (latestItem.endMs - latestItem.startMs).coerceAtLeast(400L)
                                 accDragPx = 0f
                                 accDyPx = 0f
+                                val members = if (itemKey in multiKeys && multiKeys.size > 1) multiKeys else setOf(itemKey)
+                                onDragStateChange(
+                                    TimelineDragState(
+                                        activeKey = itemKey,
+                                        activeTarget = SelectedTimelineTarget.Text(latestItem.id),
+                                        memberKeys = members,
+                                        originStartMs = latestItem.startMs,
+                                        originEndMs = latestItem.startMs + dragDurMs,
+                                        label = latestItem.text.ifBlank { "Text" },
+                                        accentColor = Color(0xFFFBBF24),
+                                        isDragging = true
+                                    )
+                                )
                             },
-                            onDragDelta = { dxPx, dyPx ->
+                            onDragDelta = { dxPx, dyPx, rootX ->
                                 accDragPx += dxPx
                                 accDyPx += dyPx
                                 if (abs(accDyPx) >= verticalStepThresholdPx) {
@@ -1365,13 +1567,27 @@ private fun TextLayerLane(
                                     pxPerMs = pxPerMs,
                                     playheadMs = playheadMs,
                                     beatMarkersMs = beatMarkersMs,
-                                    neighborEdgesMs = neighborEdges,
+                                    neighborEdgesMs = globalSnapEdges,
                                     fps = projectFps
                                 )
                                 onSnapGuideChange(snap.guideMs)
-                                onMoveTextOverlay(latestItem.id, snap.snappedMs, snap.snappedMs + dragDurMs)
+                                onDragStateChange(
+                                    dragState.copy(
+                                        snappedDeltaMs = snap.snappedMs - dragStartMs,
+                                        guideMs = snap.guideMs,
+                                        pointerRootX = rootX
+                                    )
+                                )
                             },
-                            onDragEnd = { onSnapGuideChange(null) }
+                            onDragEnd = {
+                                val finished = dragState
+                                snapHaptics.reset()
+                                onSnapGuideChange(null)
+                                onDragStateChange(TimelineDragState())
+                                if (finished.isDragging && finished.snappedDeltaMs != 0L) {
+                                    onCommitBatchMove(finished.memberKeys, finished.snappedDeltaMs, finished.activeTarget, 0)
+                                }
+                            }
                         )
                         .testTag("text_bar_${item.id}")
                 ) {
@@ -1408,21 +1624,21 @@ private fun TextLayerLane(
                         },
                         onTrimLeftPx = { accPx ->
                             val deltaMs = if (pxPerMs > 0f) (accPx / pxPerMs).toLong() else 0L
-                            val nextStart = TimelineSnapEngine.quantizeToFrame(
-                                (trimStartSnap + deltaMs).coerceIn(0L, trimEndSnap - 350L),
-                                projectFps
-                            )
-                            onTrimTextOverlay(latestItem.id, nextStart, trimEndSnap, false)
+                            val rawStart = (trimStartSnap + deltaMs).coerceIn(0L, trimEndSnap - 350L)
+                            val snap = TimelineSnapEngine.snapTime(rawStart, snapEnabled, pxPerMs, playheadMs, beatMarkersMs, globalSnapEdges, projectFps)
+                            onSnapGuideChange(snap.guideMs)
+                            onTrimTextOverlay(latestItem.id, snap.snappedMs.coerceIn(0L, trimEndSnap - 350L), trimEndSnap, false)
                         },
                         onTrimRightPx = { accPx ->
                             val deltaMs = if (pxPerMs > 0f) (accPx / pxPerMs).toLong() else 0L
-                            val nextEnd = TimelineSnapEngine.quantizeToFrame(
-                                (trimEndSnap + deltaMs).coerceAtLeast(trimStartSnap + 350L),
-                                projectFps
-                            )
-                            onTrimTextOverlay(latestItem.id, trimStartSnap, nextEnd, false)
+                            val rawEnd = (trimEndSnap + deltaMs).coerceAtLeast(trimStartSnap + 350L)
+                            val snap = TimelineSnapEngine.snapTime(rawEnd, snapEnabled, pxPerMs, playheadMs, beatMarkersMs, globalSnapEdges, projectFps)
+                            onSnapGuideChange(snap.guideMs)
+                            onTrimTextOverlay(latestItem.id, trimStartSnap, snap.snappedMs.coerceAtLeast(trimStartSnap + 350L), false)
                         },
                         onEndTrim = {
+                            snapHaptics.reset()
+                            onSnapGuideChange(null)
                             onTrimTextOverlay(latestItem.id, latestItem.startMs, latestItem.endMs, true)
                         }
                     )
@@ -1456,7 +1672,13 @@ private fun OverlayStickerLane(
     onTrimSticker: (String, Long, Long, Boolean) -> Unit,
     onMoveOverlay: (String, Long, Long) -> Unit,
     onTrimOverlay: (String, Long, Long, Boolean) -> Unit,
-    onSnapGuideChange: (Long?) -> Unit
+    onSnapGuideChange: (Long?) -> Unit,
+    globalSnapEdges: List<Long>,
+    dragState: TimelineDragState,
+    onDragStateChange: (TimelineDragState) -> Unit,
+    snapHaptics: TimelineSnapHaptics,
+    onCommitBatchMove: (Set<String>, Long, SelectedTimelineTarget, Int) -> Unit,
+    onLockedDragAttempt: () -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -1503,28 +1725,52 @@ private fun OverlayStickerLane(
                 var trimStartSnap by remember(stk.id) { mutableStateOf(0L) }
                 var trimEndSnap by remember(stk.id) { mutableStateOf(0L) }
 
+                val itemKey = target.selectionKey()
+                val isInActiveDrag = dragState.isDragging && itemKey in dragState.memberKeys
+                val translatePx = if (isInActiveDrag) dragState.snappedDeltaMs * pxPerMs else 0f
+
                 Box(
                     modifier = Modifier
                         .offset(x = startX)
                         .width(pillWidth)
                         .fillMaxHeight()
-                        .zIndex(if (isSelected) 4f else 1f)
+                        .zIndex(if (isInActiveDrag) 10f else if (isSelected) 4f else 1f)
+                        .graphicsLayer {
+                            translationX = translatePx
+                            val sc = if (isInActiveDrag) 1.03f else 1f
+                            scaleX = sc
+                            scaleY = sc
+                        }
                         .clip(RoundedCornerShape(7.dp))
                         .background(if (isSelected) Color(0xFF283A56) else Color(0xFF1F2A3A))
-                        .layerBarGestures(
+                        .rememberTimelineBarGestures(
                             itemKey = "stk_${stk.id}",
                             isLocked = stk.isLocked,
                             onSingleTap = { onSelectTarget(SelectedTimelineTarget.Sticker(latestStk.id)) },
                             onDoubleTap = { onDoubleTapTarget(SelectedTimelineTarget.Sticker(latestStk.id)) },
                             onLongPress = { onLongPressTarget(SelectedTimelineTarget.Sticker(latestStk.id)) },
+                            onLockedDragAttempt = onLockedDragAttempt,
                             onDragStart = {
-                                onBeginGesture()
+                                snapHaptics.onLift()
                                 dragStartMs = latestStk.startMs
                                 dragDurMs = (latestStk.endMs - latestStk.startMs).coerceAtLeast(400L)
                                 accDragPx = 0f
                                 accDyPx = 0f
+                                val members = if (itemKey in multiKeys && multiKeys.size > 1) multiKeys else setOf(itemKey)
+                                onDragStateChange(
+                                    TimelineDragState(
+                                        activeKey = itemKey,
+                                        activeTarget = SelectedTimelineTarget.Sticker(latestStk.id),
+                                        memberKeys = members,
+                                        originStartMs = latestStk.startMs,
+                                        originEndMs = latestStk.startMs + dragDurMs,
+                                        label = latestStk.label,
+                                        accentColor = Color(0xFF7DD3FC),
+                                        isDragging = true
+                                    )
+                                )
                             },
-                            onDragDelta = { dxPx, dyPx ->
+                            onDragDelta = { dxPx, dyPx, rootX ->
                                 accDragPx += dxPx
                                 accDyPx += dyPx
                                 if (abs(accDyPx) >= verticalStepThresholdPx) {
@@ -1540,13 +1786,27 @@ private fun OverlayStickerLane(
                                     pxPerMs = pxPerMs,
                                     playheadMs = playheadMs,
                                     beatMarkersMs = beatMarkersMs,
-                                    neighborEdgesMs = neighborEdges,
+                                    neighborEdgesMs = globalSnapEdges,
                                     fps = projectFps
                                 )
                                 onSnapGuideChange(snap.guideMs)
-                                onMoveSticker(latestStk.id, snap.snappedMs, snap.snappedMs + dragDurMs)
+                                onDragStateChange(
+                                    dragState.copy(
+                                        snappedDeltaMs = snap.snappedMs - dragStartMs,
+                                        guideMs = snap.guideMs,
+                                        pointerRootX = rootX
+                                    )
+                                )
                             },
-                            onDragEnd = { onSnapGuideChange(null) }
+                            onDragEnd = {
+                                val finished = dragState
+                                snapHaptics.reset()
+                                onSnapGuideChange(null)
+                                onDragStateChange(TimelineDragState())
+                                if (finished.isDragging && finished.snappedDeltaMs != 0L) {
+                                    onCommitBatchMove(finished.memberKeys, finished.snappedDeltaMs, finished.activeTarget, 0)
+                                }
+                            }
                         )
                         .testTag("sticker_bar_${stk.id}")
                 ) {
@@ -1583,21 +1843,23 @@ private fun OverlayStickerLane(
                         },
                         onTrimLeftPx = { accPx ->
                             val deltaMs = if (pxPerMs > 0f) (accPx / pxPerMs).toLong() else 0L
-                            val nextStart = TimelineSnapEngine.quantizeToFrame(
-                                (trimStartSnap + deltaMs).coerceIn(0L, trimEndSnap - 350L),
-                                projectFps
-                            )
-                            onTrimSticker(latestStk.id, nextStart, trimEndSnap, false)
+                            val rawStart = (trimStartSnap + deltaMs).coerceIn(0L, trimEndSnap - 350L)
+                            val snap = TimelineSnapEngine.snapTime(rawStart, snapEnabled, pxPerMs, playheadMs, beatMarkersMs, globalSnapEdges, projectFps)
+                            onSnapGuideChange(snap.guideMs)
+                            onTrimSticker(latestStk.id, snap.snappedMs.coerceIn(0L, trimEndSnap - 350L), trimEndSnap, false)
                         },
                         onTrimRightPx = { accPx ->
                             val deltaMs = if (pxPerMs > 0f) (accPx / pxPerMs).toLong() else 0L
-                            val nextEnd = TimelineSnapEngine.quantizeToFrame(
-                                (trimEndSnap + deltaMs).coerceAtLeast(trimStartSnap + 350L),
-                                projectFps
-                            )
-                            onTrimSticker(latestStk.id, trimStartSnap, nextEnd, false)
+                            val rawEnd = (trimEndSnap + deltaMs).coerceAtLeast(trimStartSnap + 350L)
+                            val snap = TimelineSnapEngine.snapTime(rawEnd, snapEnabled, pxPerMs, playheadMs, beatMarkersMs, globalSnapEdges, projectFps)
+                            onSnapGuideChange(snap.guideMs)
+                            onTrimSticker(latestStk.id, trimStartSnap, snap.snappedMs.coerceAtLeast(trimStartSnap + 350L), false)
                         },
-                        onEndTrim = { onTrimSticker(latestStk.id, latestStk.startMs, latestStk.endMs, true) }
+                        onEndTrim = {
+                            snapHaptics.reset()
+                            onSnapGuideChange(null)
+                            onTrimSticker(latestStk.id, latestStk.startMs, latestStk.endMs, true)
+                        }
                     )
                 }
             }
@@ -1617,28 +1879,52 @@ private fun OverlayStickerLane(
                 var trimStartSnap by remember(ov.id) { mutableStateOf(0L) }
                 var trimEndSnap by remember(ov.id) { mutableStateOf(0L) }
 
+                val itemKey = target.selectionKey()
+                val isInActiveDrag = dragState.isDragging && itemKey in dragState.memberKeys
+                val translatePx = if (isInActiveDrag) dragState.snappedDeltaMs * pxPerMs else 0f
+
                 Box(
                     modifier = Modifier
                         .offset(x = startX)
                         .width(barWidth)
                         .fillMaxHeight()
-                        .zIndex(if (isSelected) 4f else 1f)
+                        .zIndex(if (isInActiveDrag) 10f else if (isSelected) 4f else 1f)
+                        .graphicsLayer {
+                            translationX = translatePx
+                            val sc = if (isInActiveDrag) 1.03f else 1f
+                            scaleX = sc
+                            scaleY = sc
+                        }
                         .clip(RoundedCornerShape(7.dp))
                         .background(if (isSelected) Color(0xFF234739) else Color(0xFF1D352B))
-                        .layerBarGestures(
+                        .rememberTimelineBarGestures(
                             itemKey = "ov_${ov.id}",
                             isLocked = ov.isLocked,
                             onSingleTap = { onSelectTarget(SelectedTimelineTarget.Overlay(latestOv.id)) },
                             onDoubleTap = { onDoubleTapTarget(SelectedTimelineTarget.Overlay(latestOv.id)) },
                             onLongPress = { onLongPressTarget(SelectedTimelineTarget.Overlay(latestOv.id)) },
+                            onLockedDragAttempt = onLockedDragAttempt,
                             onDragStart = {
-                                onBeginGesture()
+                                snapHaptics.onLift()
                                 dragStartMs = latestOv.startMs
                                 dragDurMs = (latestOv.endMs - latestOv.startMs).coerceAtLeast(450L)
                                 accDragPx = 0f
                                 accDyPx = 0f
+                                val members = if (itemKey in multiKeys && multiKeys.size > 1) multiKeys else setOf(itemKey)
+                                onDragStateChange(
+                                    TimelineDragState(
+                                        activeKey = itemKey,
+                                        activeTarget = SelectedTimelineTarget.Overlay(latestOv.id),
+                                        memberKeys = members,
+                                        originStartMs = latestOv.startMs,
+                                        originEndMs = latestOv.startMs + dragDurMs,
+                                        label = latestOv.displayName,
+                                        accentColor = Color(0xFF34D399),
+                                        isDragging = true
+                                    )
+                                )
                             },
-                            onDragDelta = { dxPx, dyPx ->
+                            onDragDelta = { dxPx, dyPx, rootX ->
                                 accDragPx += dxPx
                                 accDyPx += dyPx
                                 if (abs(accDyPx) >= verticalStepThresholdPx) {
@@ -1654,13 +1940,27 @@ private fun OverlayStickerLane(
                                     pxPerMs = pxPerMs,
                                     playheadMs = playheadMs,
                                     beatMarkersMs = beatMarkersMs,
-                                    neighborEdgesMs = neighborEdges,
+                                    neighborEdgesMs = globalSnapEdges,
                                     fps = projectFps
                                 )
                                 onSnapGuideChange(snap.guideMs)
-                                onMoveOverlay(latestOv.id, snap.snappedMs, snap.snappedMs + dragDurMs)
+                                onDragStateChange(
+                                    dragState.copy(
+                                        snappedDeltaMs = snap.snappedMs - dragStartMs,
+                                        guideMs = snap.guideMs,
+                                        pointerRootX = rootX
+                                    )
+                                )
                             },
-                            onDragEnd = { onSnapGuideChange(null) }
+                            onDragEnd = {
+                                val finished = dragState
+                                snapHaptics.reset()
+                                onSnapGuideChange(null)
+                                onDragStateChange(TimelineDragState())
+                                if (finished.isDragging && finished.snappedDeltaMs != 0L) {
+                                    onCommitBatchMove(finished.memberKeys, finished.snappedDeltaMs, finished.activeTarget, 0)
+                                }
+                            }
                         )
                         .testTag("overlay_bar_${ov.id}")
                 ) {
@@ -1697,21 +1997,23 @@ private fun OverlayStickerLane(
                         },
                         onTrimLeftPx = { accPx ->
                             val deltaMs = if (pxPerMs > 0f) (accPx / pxPerMs).toLong() else 0L
-                            val nextStart = TimelineSnapEngine.quantizeToFrame(
-                                (trimStartSnap + deltaMs).coerceIn(0L, trimEndSnap - 350L),
-                                projectFps
-                            )
-                            onTrimOverlay(latestOv.id, nextStart, trimEndSnap, false)
+                            val rawStart = (trimStartSnap + deltaMs).coerceIn(0L, trimEndSnap - 350L)
+                            val snap = TimelineSnapEngine.snapTime(rawStart, snapEnabled, pxPerMs, playheadMs, beatMarkersMs, globalSnapEdges, projectFps)
+                            onSnapGuideChange(snap.guideMs)
+                            onTrimOverlay(latestOv.id, snap.snappedMs.coerceIn(0L, trimEndSnap - 350L), trimEndSnap, false)
                         },
                         onTrimRightPx = { accPx ->
                             val deltaMs = if (pxPerMs > 0f) (accPx / pxPerMs).toLong() else 0L
-                            val nextEnd = TimelineSnapEngine.quantizeToFrame(
-                                (trimEndSnap + deltaMs).coerceAtLeast(trimStartSnap + 350L),
-                                projectFps
-                            )
-                            onTrimOverlay(latestOv.id, trimStartSnap, nextEnd, false)
+                            val rawEnd = (trimEndSnap + deltaMs).coerceAtLeast(trimStartSnap + 350L)
+                            val snap = TimelineSnapEngine.snapTime(rawEnd, snapEnabled, pxPerMs, playheadMs, beatMarkersMs, globalSnapEdges, projectFps)
+                            onSnapGuideChange(snap.guideMs)
+                            onTrimOverlay(latestOv.id, trimStartSnap, snap.snappedMs.coerceAtLeast(trimStartSnap + 350L), false)
                         },
-                        onEndTrim = { onTrimOverlay(latestOv.id, latestOv.startMs, latestOv.endMs, true) }
+                        onEndTrim = {
+                            snapHaptics.reset()
+                            onSnapGuideChange(null)
+                            onTrimOverlay(latestOv.id, latestOv.startMs, latestOv.endMs, true)
+                        }
                     )
                 }
             }
@@ -1739,7 +2041,13 @@ private fun ProLayersLane(
     onBeginGesture: () -> Unit,
     onShiftProLayer: (String, Long, Boolean) -> Unit,
     onResizeProLayer: (String, Long, Long) -> Unit,
-    onSnapGuideChange: (Long?) -> Unit
+    onSnapGuideChange: (Long?) -> Unit,
+    globalSnapEdges: List<Long>,
+    dragState: TimelineDragState,
+    onDragStateChange: (TimelineDragState) -> Unit,
+    snapHaptics: TimelineSnapHaptics,
+    onCommitBatchMove: (Set<String>, Long, SelectedTimelineTarget, Int) -> Unit,
+    onLockedDragAttempt: () -> Unit
 ) {
     val groupedRows = remember(layers) {
         layers.groupBy { it.laneIndex }.toSortedMap().values.toList()
@@ -1768,53 +2076,94 @@ private fun ProLayersLane(
                     var accDragPx by remember(layer.id) { mutableFloatStateOf(0f) }
                     var accDyPx by remember(layer.id) { mutableFloatStateOf(0f) }
 
+                    val itemKey = target.selectionKey()
+                    val isInActiveDrag = dragState.isDragging && itemKey in dragState.memberKeys
+                    val translatePx = if (isInActiveDrag) dragState.snappedDeltaMs * pxPerMs else 0f
+                    val translateYPx = if (isInActiveDrag) -dragState.targetLaneDelta * verticalStepThresholdPx else 0f
+
                     Box(
                         modifier = Modifier
                             .offset(x = startX)
                             .width(barWidth)
                             .fillMaxHeight()
-                            .zIndex(if (isSelected) 4f else 1f)
+                            .zIndex(if (isInActiveDrag) 10f else if (isSelected) 4f else 1f)
+                            .graphicsLayer {
+                                translationX = translatePx
+                                translationY = translateYPx
+                                val sc = if (isInActiveDrag) 1.03f else 1f
+                                scaleX = sc
+                                scaleY = sc
+                            }
                             .clip(RoundedCornerShape(7.dp))
                             .background(accent.copy(alpha = if (layer.isVisible) 0.44f else 0.18f))
-                            .layerBarGestures(
+                            .rememberTimelineBarGestures(
                                 itemKey = "prolayer_${layer.id}",
                                 isLocked = layer.isLocked,
                                 onSingleTap = { onSelectTarget(SelectedTimelineTarget.ProLayer(latestLayer.id, latestLayer.type)) },
                                 onDoubleTap = { onDoubleTapTarget(SelectedTimelineTarget.ProLayer(latestLayer.id, latestLayer.type)) },
                                 onLongPress = { onLongPressTarget(SelectedTimelineTarget.ProLayer(latestLayer.id, latestLayer.type)) },
+                                onLockedDragAttempt = onLockedDragAttempt,
                                 onDragStart = {
-                                    onBeginGesture()
+                                    snapHaptics.onLift()
                                     accDragPx = 0f
                                     accDyPx = 0f
                                     lastShiftMs = 0L
+                                    val members = if (itemKey in multiKeys && multiKeys.size > 1) multiKeys else setOf(itemKey)
+                                    onDragStateChange(
+                                        TimelineDragState(
+                                            activeKey = itemKey,
+                                            activeTarget = SelectedTimelineTarget.ProLayer(latestLayer.id, latestLayer.type),
+                                            memberKeys = members,
+                                            originStartMs = latestLayer.startMs,
+                                            originEndMs = latestLayer.endMs,
+                                            originLaneIndex = latestLayer.laneIndex,
+                                            label = latestLayer.name,
+                                            accentColor = accent,
+                                            isDragging = true
+                                        )
+                                    )
                                 },
-                                onDragDelta = { dxPx, dyPx ->
+                                onDragDelta = { dxPx, dyPx, rootX ->
                                     accDragPx += dxPx
                                     accDyPx += dyPx
-                                    if (abs(accDyPx) >= verticalStepThresholdPx) {
-                                        val dir = if (accDyPx > 0f) -1 else 1
-                                        accDyPx = 0f
-                                        onVerticalReorderTarget(SelectedTimelineTarget.ProLayer(latestLayer.id, latestLayer.type), dir)
-                                    }
-                                    val totalDeltaMs = if (pxPerMs > 0f) (accDragPx / pxPerMs).toLong() else 0L
-                                    val stepMs = totalDeltaMs - lastShiftMs
-                                    if (stepMs != 0L) {
-                                        lastShiftMs = totalDeltaMs
-                                        val snap = TimelineSnapEngine.snapRange(
-                                            candidateStartMs = latestLayer.startMs + stepMs,
-                                            durationMs = latestLayer.durationMs,
-                                            snapEnabled = snapEnabled,
-                                            pxPerMs = pxPerMs,
-                                            playheadMs = playheadMs,
-                                            beatMarkersMs = beatMarkersMs,
-                                            neighborEdgesMs = neighborEdges.filterNot { it == latestLayer.startMs || it == latestLayer.endMs },
-                                            fps = projectFps
+                                    val laneSteps = if (verticalStepThresholdPx > 0f) {
+                                        (-accDyPx / verticalStepThresholdPx).toInt()
+                                    } else 0
+                                    val rawStart = latestLayer.startMs + if (pxPerMs > 0f) (accDragPx / pxPerMs).toLong() else 0L
+                                    val snap = TimelineSnapEngine.snapRange(
+                                        candidateStartMs = rawStart,
+                                        durationMs = latestLayer.durationMs,
+                                        snapEnabled = snapEnabled,
+                                        pxPerMs = pxPerMs,
+                                        playheadMs = playheadMs,
+                                        beatMarkersMs = beatMarkersMs,
+                                        neighborEdgesMs = globalSnapEdges,
+                                        fps = projectFps
+                                    )
+                                    onSnapGuideChange(snap.guideMs)
+                                    onDragStateChange(
+                                        dragState.copy(
+                                            snappedDeltaMs = snap.snappedMs - latestLayer.startMs,
+                                            targetLaneDelta = laneSteps,
+                                            guideMs = snap.guideMs,
+                                            pointerRootX = rootX
                                         )
-                                        onSnapGuideChange(snap.guideMs)
-                                        onShiftProLayer(latestLayer.id, snap.snappedMs - latestLayer.startMs, false)
-                                    }
+                                    )
                                 },
-                                onDragEnd = { onSnapGuideChange(null) }
+                                onDragEnd = {
+                                    val finished = dragState
+                                    snapHaptics.reset()
+                                    onSnapGuideChange(null)
+                                    onDragStateChange(TimelineDragState())
+                                    if (finished.isDragging && (finished.snappedDeltaMs != 0L || finished.targetLaneDelta != 0)) {
+                                        onCommitBatchMove(
+                                            finished.memberKeys,
+                                            finished.snappedDeltaMs,
+                                            finished.activeTarget,
+                                            finished.targetLaneDelta
+                                        )
+                                    }
+                                }
                             )
                             .testTag("main_layer_bar_${layer.id}_lane_$laneIdx")
                     ) {
@@ -1857,7 +2206,10 @@ private fun ProLayersLane(
                             },
                             onTrimLeftPx = { accPx ->
                                 val totalDeltaMs = if (pxPerMs > 0f) (accPx / pxPerMs).toLong() else 0L
-                                val stepMs = totalDeltaMs - lastLeftTrimMs
+                                val rawStart = (latestLayer.startMs + (totalDeltaMs - lastLeftTrimMs)).coerceIn(0L, latestLayer.endMs - 250L)
+                                val snap = TimelineSnapEngine.snapTime(rawStart, snapEnabled, pxPerMs, playheadMs, beatMarkersMs, globalSnapEdges, projectFps)
+                                onSnapGuideChange(snap.guideMs)
+                                val stepMs = snap.snappedMs.coerceIn(0L, latestLayer.endMs - 250L) - latestLayer.startMs
                                 if (stepMs != 0L) {
                                     lastLeftTrimMs = totalDeltaMs
                                     onResizeProLayer(latestLayer.id, stepMs, 0L)
@@ -1865,13 +2217,19 @@ private fun ProLayersLane(
                             },
                             onTrimRightPx = { accPx ->
                                 val totalDeltaMs = if (pxPerMs > 0f) (accPx / pxPerMs).toLong() else 0L
-                                val stepMs = totalDeltaMs - lastRightTrimMs
+                                val rawEnd = (latestLayer.endMs + (totalDeltaMs - lastRightTrimMs)).coerceAtLeast(latestLayer.startMs + 250L)
+                                val snap = TimelineSnapEngine.snapTime(rawEnd, snapEnabled, pxPerMs, playheadMs, beatMarkersMs, globalSnapEdges, projectFps)
+                                onSnapGuideChange(snap.guideMs)
+                                val stepMs = snap.snappedMs.coerceAtLeast(latestLayer.startMs + 250L) - latestLayer.endMs
                                 if (stepMs != 0L) {
                                     lastRightTrimMs = totalDeltaMs
                                     onResizeProLayer(latestLayer.id, 0L, stepMs)
                                 }
                             },
-                            onEndTrim = { }
+                            onEndTrim = {
+                                snapHaptics.reset()
+                                onSnapGuideChange(null)
+                            }
                         )
                     }
                 }

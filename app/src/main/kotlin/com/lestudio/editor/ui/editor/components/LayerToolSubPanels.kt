@@ -80,7 +80,11 @@ import com.lestudio.editor.ui.theme.SlateSurface
 import com.lestudio.editor.ui.theme.SoftLavender
 import com.lestudio.editor.ui.theme.StatusEmerald
 import com.lestudio.editor.ui.theme.StatusRose
+import com.lestudio.editor.ui.theme.SliderCyan
+import com.lestudio.editor.ui.theme.SliderPanelDark
 import com.lestudio.editor.ui.theme.TextMuted
+import com.lestudio.editor.ui.theme.liquidGlassBar
+import com.lestudio.editor.ui.theme.liquidGlassSheet
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
 import kotlin.math.roundToInt
@@ -112,11 +116,11 @@ fun LayerToolSubPanelCard(
     val selectedLayer = (target as? SelectedTimelineTarget.ProLayer)?.let { t -> uiState.layers.find { it.id == t.id } }
 
     Surface(
-        color = SlateSurface,
-        shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp),
-        border = BorderStroke(1.dp, SlateBorder),
+        color = Color.Transparent,
+        shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
         modifier = modifier
             .fillMaxWidth()
+            .liquidGlassSheet(topCornerRadius = 22.dp)
             .testTag("layer_tool_sub_panel")
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -125,7 +129,7 @@ fun LayerToolSubPanelCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
-                    .background(SlateElevated)
+                    .liquidGlassBar(edgeBottom = true)
                     .padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -197,7 +201,7 @@ fun LayerToolSubPanelCard(
                     Icon(
                         imageVector = Icons.Rounded.Check,
                         contentDescription = "Apply changes",
-                        tint = StatusEmerald,
+                        tint = SliderCyan,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -588,35 +592,13 @@ private fun SubPanelSlider(
     formattedValue: String,
     onValueChange: (Float) -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(label, color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-            Text(
-                text = formattedValue,
-                color = SoftLavender,
-                fontSize = 11.sp,
-                fontFamily = JetBrainsMonoFamily,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                softWrap = false
-            )
-        }
-        Slider(
-            value = value.coerceIn(range.start, range.endInclusive),
-            onValueChange = onValueChange,
-            valueRange = range,
-            colors = SliderDefaults.colors(
-                thumbColor = Color.White,
-                activeTrackColor = ElectricViolet,
-                inactiveTrackColor = SlateBorder
-            ),
-            modifier = Modifier.height(28.dp)
-        )
-    }
+    PrecisionSliderRow(
+        label = label,
+        value = value,
+        valueRange = range,
+        readout = formattedValue,
+        onValueChange = onValueChange
+    )
 }
 
 @Composable

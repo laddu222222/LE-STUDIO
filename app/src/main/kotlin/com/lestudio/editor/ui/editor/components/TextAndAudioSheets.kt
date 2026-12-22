@@ -151,7 +151,7 @@ fun AudioSheetBody(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text("Original Video Audio · ${(clipVol * 100).toInt()}%", fontSize = 12.sp, color = TextSecondary)
-                Slider(value = clipVol, onValueChange = { clipVol = it; onSetClipAudio(it, clipMuted) }, colors = SliderDefaults.colors(thumbColor = ElectricViolet, activeTrackColor = MidnightPurple))
+                PrecisionCyanSlider(value = clipVol, onValueChange = { clipVol = it; onSetClipAudio(it, clipMuted) })
             }
         }
         Text("Voice Isolation", style = MaterialTheme.typography.titleSmall, color = TextPrimary)

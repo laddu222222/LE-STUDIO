@@ -42,6 +42,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -75,6 +76,11 @@ import com.lestudio.editor.ui.theme.SlateElevated
 import com.lestudio.editor.ui.theme.SlateSurface
 import com.lestudio.editor.ui.theme.SoftLavender
 import com.lestudio.editor.ui.theme.StatusEmerald
+import com.lestudio.editor.model.LayerTransform3D
+import com.lestudio.editor.ui.theme.SliderCyan
+import com.lestudio.editor.ui.theme.SliderPanelDark
+import com.lestudio.editor.ui.theme.liquidGlassBar
+import com.lestudio.editor.ui.theme.liquidGlassSheet
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
 
@@ -140,11 +146,11 @@ fun LayersWorkstation(
     var showSearch by remember { mutableStateOf(false) }
 
     Surface(
-        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-        color = SlateSurface,
-        border = BorderStroke(1.dp, SlateBorder),
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        color = Color.Transparent,
         modifier = modifier
             .fillMaxWidth()
+            .liquidGlassSheet(topCornerRadius = 24.dp)
             .testTag("layers_workstation")
     ) {
         Column(
@@ -282,20 +288,33 @@ fun LayersWorkstation(
                     }
                 }
 
-                Spacer(Modifier.width(4.dp))
-
+                val activeLayer = uiState.selectedLayer
+                if (activeLayer != null) {
+                    IconButton(
+                        onClick = { callbacks.onUpdateLayer(activeLayer.copy(transform = LayerTransform3D())) },
+                        modifier = Modifier.testTag("layers_reset_btn")
+                    ) {
+                        Icon(
+                            Icons.Rounded.RestartAlt,
+                            contentDescription = "Reset layer transform",
+                            tint = TextSecondary,
+                            modifier = Modifier.size(19.dp)
+                        )
+                    }
+                }
+                Spacer(Modifier.width(2.dp))
                 TextButton(
                     onClick = callbacks.onDismiss,
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                    colors = ButtonDefaults.textButtonColors(contentColor = StatusEmerald),
+                    colors = ButtonDefaults.textButtonColors(contentColor = SliderCyan),
                     modifier = Modifier.testTag("layers_done_btn")
                 ) {
-                    Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.Check, contentDescription = "Apply layers", modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(3.dp))
                     Text(
-                        text = "Done",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        text = "Apply",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         softWrap = false
                     )

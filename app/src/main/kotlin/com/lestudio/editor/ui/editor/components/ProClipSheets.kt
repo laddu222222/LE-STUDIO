@@ -662,17 +662,13 @@ fun LabeledSlider(
     range: ClosedFloatingPointRange<Float>,
     onChange: (Float) -> Unit
 ) {
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, color = TextSecondary, fontSize = 12.sp, modifier = Modifier.width(86.dp))
-        Slider(
-            value = value,
-            onValueChange = onChange,
-            valueRange = range,
-            colors = SliderDefaults.colors(thumbColor = ElectricViolet, activeTrackColor = MidnightPurple, inactiveTrackColor = SlateBorder),
-            modifier = Modifier.weight(1f)
-        )
-        Text(valueText, color = SoftLavender, fontSize = 11.sp, modifier = Modifier.width(46.dp))
-    }
+    PrecisionSliderRow(
+        label = label,
+        value = value,
+        valueRange = range,
+        readout = valueText,
+        onValueChange = onChange
+    )
 }
 
 private fun pct(v: Float): String = "${(v * 100).toInt()}%"

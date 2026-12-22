@@ -78,7 +78,10 @@ import com.lestudio.editor.ui.theme.SlateSurface
 import com.lestudio.editor.ui.theme.SlateVoid
 import com.lestudio.editor.ui.theme.SoftLavender
 import com.lestudio.editor.ui.theme.StatusRose
+import com.lestudio.editor.ui.editor.components.PrecisionCyanSlider
 import com.lestudio.editor.ui.theme.TextMuted
+import com.lestudio.editor.ui.theme.liquidGlassBar
+import com.lestudio.editor.ui.theme.liquidGlassSheet
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
 import kotlin.math.roundToInt
@@ -120,12 +123,12 @@ fun WorkspaceSettingsSheet(
             contentAlignment = Alignment.BottomCenter
         ) {
             Surface(
-                color = SlateSurface,
-                shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-                border = BorderStroke(1.dp, SlateBorder),
+                color = androidx.compose.ui.graphics.Color.Transparent,
+                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .fillMaxHeight(0.88f)
+                    .liquidGlassSheet(topCornerRadius = 24.dp)
                     .clickable(enabled = false) {}
                     .testTag("workspace_settings_sheet")
             ) {
@@ -138,7 +141,7 @@ fun WorkspaceSettingsSheet(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(SlateElevated)
+                            .liquidGlassBar(edgeBottom = true)
                             .padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
@@ -393,16 +396,11 @@ fun WorkspaceSettingsSheet(
                                         }
                                     }
                                 }
-                                Slider(
+                                PrecisionCyanSlider(
                                     value = layout.splitRatioHorizontal,
                                     onValueChange = onSetHorizontalSplitRatio,
                                     valueRange = 0.36f..0.78f,
-                                    colors = SliderDefaults.colors(
-                                        thumbColor = SoftLavender,
-                                        activeTrackColor = ElectricViolet,
-                                        inactiveTrackColor = SlateBorder
-                                    ),
-                                    modifier = Modifier.fillMaxWidth().height(26.dp)
+                                    modifier = Modifier.fillMaxWidth()
                                 )
                             }
                         }
@@ -532,16 +530,11 @@ fun WorkspaceSettingsSheet(
                                                     fontSize = 10.sp,
                                                     modifier = Modifier.width(64.dp)
                                                 )
-                                                Slider(
+                                                PrecisionCyanSlider(
                                                     value = p.portraitWeight.coerceIn(p.panelId.minFraction, p.panelId.maxFraction),
                                                     onValueChange = { onSetPanelSizeFraction(p.panelId, it) },
                                                     valueRange = p.panelId.minFraction..p.panelId.maxFraction,
-                                                    colors = SliderDefaults.colors(
-                                                        thumbColor = SoftLavender,
-                                                        activeTrackColor = ElectricViolet,
-                                                        inactiveTrackColor = SlateBorder
-                                                    ),
-                                                    modifier = Modifier.weight(1f).height(24.dp)
+                                                    modifier = Modifier.weight(1f)
                                                 )
                                             }
                                         }

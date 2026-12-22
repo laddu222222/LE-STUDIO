@@ -102,6 +102,13 @@ import com.lestudio.editor.ui.theme.SlateSurface
 import com.lestudio.editor.ui.theme.SoftLavender
 import com.lestudio.editor.ui.theme.StatusEmerald
 import com.lestudio.editor.ui.theme.StatusRose
+import com.lestudio.editor.ui.theme.LiquidGlassBackdrop
+import com.lestudio.editor.ui.theme.SliderCyan
+import com.lestudio.editor.ui.theme.GlassActiveCyanFill
+import com.lestudio.editor.ui.theme.liquidGlassBar
+import com.lestudio.editor.ui.theme.liquidGlassCard
+import com.lestudio.editor.ui.theme.liquidGlassPill
+import com.lestudio.editor.ui.theme.liquidGlassSurface
 import com.lestudio.editor.ui.theme.TextMuted
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
@@ -128,73 +135,77 @@ fun LStudioHomeScreen(
     var renameTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
     var renameText by remember { mutableStateOf("") }
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        containerColor = PureBlack,
-        topBar = {
-            CapCutStyleHomeTopBar(
-                onOpenSettings = { onOpenEditorWithTool(EditorSheet.EXPORT_SETTINGS) }
-            )
-        },
-        bottomBar = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(PureBlack)
-                    .windowInsetsPadding(WindowInsets.navigationBars),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                HorizontalDivider(color = SlateHairline, thickness = 0.8.dp)
-                Row(
+    LiquidGlassBackdrop(modifier = modifier.fillMaxSize()) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = Color.Transparent,
+            topBar = {
+                CapCutStyleHomeTopBar(
+                    onOpenSettings = { onOpenEditorWithTool(EditorSheet.EXPORT_SETTINGS) }
+                )
+            },
+            bottomBar = {
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .widthIn(max = 640.dp)
-                        .height(60.dp)
-                        .padding(horizontal = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceEvenly
+                        .windowInsetsPadding(WindowInsets.navigationBars)
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    HomeTab.entries.forEach { tab ->
-                        val selected = tab == activeTab
-                        val icon = when (tab) {
-                            HomeTab.EDIT -> if (selected) Icons.Filled.ContentCut else Icons.Outlined.ContentCut
-                            HomeTab.TEMPLATES -> if (selected) Icons.Filled.GridView else Icons.Outlined.GridView
-                            HomeTab.TOOLS -> if (selected) Icons.Filled.Tune else Icons.Outlined.Tune
-                            HomeTab.PROJECTS -> if (selected) Icons.Filled.Folder else Icons.Outlined.Folder
-                        }
-                        val tint = if (selected) SoftLavender else TextMuted
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(56.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable { activeTab = tab }
-                                .testTag("home_nav_${tab.name.lowercase()}"),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = tab.label,
-                                tint = tint,
-                                modifier = Modifier.size(22.dp)
-                            )
-                            Spacer(modifier = Modifier.height(3.dp))
-                            Text(
-                                text = tab.label,
-                                color = tint,
-                                fontSize = 11.sp,
-                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                                maxLines = 1,
-                                softWrap = false
-                            )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .widthIn(max = 560.dp)
+                            .height(60.dp)
+                            .liquidGlassPill(activeCyan = false)
+                            .padding(horizontal = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+                        HomeTab.entries.forEach { tab ->
+                            val selected = tab == activeTab
+                            val icon = when (tab) {
+                                HomeTab.EDIT -> if (selected) Icons.Filled.ContentCut else Icons.Outlined.ContentCut
+                                HomeTab.TEMPLATES -> if (selected) Icons.Filled.GridView else Icons.Outlined.GridView
+                                HomeTab.TOOLS -> if (selected) Icons.Filled.Tune else Icons.Outlined.Tune
+                                HomeTab.PROJECTS -> if (selected) Icons.Filled.Folder else Icons.Outlined.Folder
+                            }
+                            val tint = if (selected) SliderCyan else TextMuted
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                                    .then(
+                                        if (selected) Modifier.liquidGlassPill(activeCyan = true)
+                                        else Modifier.clip(CircleShape)
+                                    )
+                                    .clickable { activeTab = tab }
+                                    .testTag("home_nav_${tab.name.lowercase()}"),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = icon,
+                                    contentDescription = tab.label,
+                                    tint = tint,
+                                    modifier = Modifier.size(21.dp)
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = tab.label,
+                                    color = if (selected) TextPrimary else tint,
+                                    fontSize = 10.5.sp,
+                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
                         }
                     }
                 }
             }
-        }
-    ) { innerPadding ->
-        Box(modifier = Modifier.fillMaxSize().padding(innerPadding).background(PureBlack)) {
+        ) { innerPadding ->
+            Box(modifier = Modifier.fillMaxSize().padding(innerPadding).background(Color.Transparent)) {
             when (activeTab) {
                 HomeTab.EDIT -> EditHomeTabContent(
                     uiState = uiState,
@@ -230,6 +241,7 @@ fun LStudioHomeScreen(
                 )
             }
         }
+    }
     }
 
     renameTarget?.let { (draftId, _) ->
@@ -269,7 +281,7 @@ private fun CapCutStyleHomeTopBar(onOpenSettings: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(PureBlack)
+            .liquidGlassBar(edgeBottom = true)
             .statusBarsPadding(),
         contentAlignment = Alignment.Center
     ) {
@@ -285,11 +297,14 @@ private fun CapCutStyleHomeTopBar(onOpenSettings: () -> Unit) {
                 Box(
                     modifier = Modifier
                         .size(34.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(Brush.linearGradient(listOf(MidnightPurple, ElectricViolet))),
+                        .liquidGlassSurface(
+                            shape = RoundedCornerShape(11.dp),
+                            elevated = true,
+                            activeCyan = true
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Rounded.MovieFilter, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Rounded.MovieFilter, contentDescription = null, tint = SliderCyan, modifier = Modifier.size(19.dp))
                 }
                 Text(
                     text = "LSTUDIO",
@@ -355,50 +370,53 @@ private fun EditHomeTabContent(
             }
         }
 
-        // 2. Iconic CapCut "New project" Hero Card
+        // 2. Sculpted Dark Obsidian Liquid Glass "New project" Hero Card
         item {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .widthIn(max = 640.dp)
-                    .height(132.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(
-                        Brush.linearGradient(
-                            colors = listOf(Color(0xFF4C1D95), MidnightPurple, Color(0xFF8B5CF6))
-                        )
-                    )
+                    .height(136.dp)
+                    .liquidGlassCard(cornerRadius = 24.dp, activeCyan = true)
                     .clickable(onClick = onNewProject)
                     .testTag("home_new_project_card"),
                 contentAlignment = Alignment.Center
             ) {
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     drawCircle(
-                        color = Color.White.copy(alpha = 0.09f),
-                        radius = size.height * 0.85f,
-                        center = Offset(size.width * 0.1f, size.height * 0.9f)
+                        brush = Brush.radialGradient(
+                            colors = listOf(SliderCyan.copy(alpha = 0.24f), Color.Transparent),
+                            center = Offset(size.width * 0.14f, size.height * 0.85f),
+                            radius = size.height * 0.95f
+                        ),
+                        radius = size.height * 0.95f,
+                        center = Offset(size.width * 0.14f, size.height * 0.85f)
                     )
                     drawCircle(
-                        color = Color.White.copy(alpha = 0.07f),
-                        radius = size.height * 0.65f,
-                        center = Offset(size.width * 0.95f, size.height * 0.1f)
+                        brush = Brush.radialGradient(
+                            colors = listOf(Color.White.copy(alpha = 0.14f), Color.Transparent),
+                            center = Offset(size.width * 0.88f, size.height * 0.12f),
+                            radius = size.height * 0.85f
+                        ),
+                        radius = size.height * 0.85f,
+                        center = Offset(size.width * 0.88f, size.height * 0.12f)
                     )
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(
                         modifier = Modifier
-                            .size(44.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Color.White),
+                            .size(46.dp)
+                            .liquidGlassPill(activeCyan = true),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.Add, contentDescription = "New project", tint = MidnightPurple, modifier = Modifier.size(28.dp))
+                        Icon(Icons.Rounded.Add, contentDescription = "New project", tint = SliderCyan, modifier = Modifier.size(28.dp))
                     }
                     Text(
                         text = "New project",
-                        color = Color.White,
+                        color = TextPrimary,
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.ExtraBold
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 0.4.sp
                     )
                 }
             }
@@ -407,46 +425,52 @@ private fun EditHomeTabContent(
         // 3. Secondary Quick Row (Open Studio + Camera + Voice AI)
         item {
             Row(modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Surface(
-                    modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable(onClick = onOpenEditor).testTag("home_open_studio_button"),
-                    shape = RoundedCornerShape(14.dp),
-                    color = SlateElevated,
-                    border = BorderStroke(1.dp, SlateBorder)
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .minimumInteractiveComponentSize()
+                        .liquidGlassCard(cornerRadius = 16.dp)
+                        .clickable(onClick = onOpenEditor)
+                        .testTag("home_open_studio_button")
                 ) {
-                    Row(modifier = Modifier.padding(horizontal = 11.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text("Studio", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(if (uiState.clips.isEmpty()) "Timeline" else "${uiState.clips.size} clips", color = TextSecondary, fontSize = 10.sp, maxLines = 1)
                         }
-                        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = SoftLavender, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = SliderCyan, modifier = Modifier.size(18.dp))
                     }
                 }
-                Surface(
-                    modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable(onClick = onOpenCamera).testTag("home_camera_studio_button"),
-                    shape = RoundedCornerShape(14.dp),
-                    color = SlateElevated,
-                    border = BorderStroke(1.dp, ElectricViolet.copy(alpha = 0.45f))
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .minimumInteractiveComponentSize()
+                        .liquidGlassCard(cornerRadius = 16.dp)
+                        .clickable(onClick = onOpenCamera)
+                        .testTag("home_camera_studio_button")
                 ) {
-                    Row(modifier = Modifier.padding(horizontal = 11.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text("Camera", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text("Teleprompter", color = SoftLavender, fontSize = 10.sp, maxLines = 1)
+                            Text("Teleprompter", color = TextSecondary, fontSize = 10.sp, maxLines = 1)
                         }
-                        Icon(Icons.Rounded.Videocam, contentDescription = null, tint = SoftLavender, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Videocam, contentDescription = null, tint = SliderCyan, modifier = Modifier.size(18.dp))
                     }
                 }
-                Surface(
-                    modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { onOpenTool(EditorSheet.VOICE_CHARACTER) }.testTag("home_voice_studio_button"),
-                    shape = RoundedCornerShape(14.dp),
-                    color = DeepPlum.copy(alpha = 0.65f),
-                    border = BorderStroke(1.dp, MidnightPurple.copy(alpha = 0.6f))
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .minimumInteractiveComponentSize()
+                        .liquidGlassCard(cornerRadius = 16.dp, activeCyan = true)
+                        .clickable { onOpenTool(EditorSheet.VOICE_CHARACTER) }
+                        .testTag("home_voice_studio_button")
                 ) {
-                    Row(modifier = Modifier.padding(horizontal = 11.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text("Voice AI", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text("TTS & Captions", color = SoftLavender, fontSize = 10.sp, maxLines = 1)
+                            Text("TTS & Captions", color = TextSecondary, fontSize = 10.sp, maxLines = 1)
                         }
-                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = ElectricViolet, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = SliderCyan, modifier = Modifier.size(18.dp))
                     }
                 }
             }
@@ -548,13 +572,11 @@ fun ProjectDraftCard(
         }
     }
 
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = SlateCard,
-        border = BorderStroke(1.dp, if (isActive) MidnightPurple.copy(alpha = 0.75f) else SlateBorder),
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .widthIn(max = 640.dp)
+            .liquidGlassCard(cornerRadius = 18.dp, activeCyan = isActive)
             .clickable(onClick = onOpen)
             .testTag("home_draft_card")
     ) {
@@ -634,15 +656,13 @@ private fun QuickStripTile(label: String, icon: ImageVector, onClick: () -> Unit
             .padding(vertical = 2.dp)
             .testTag("home_quick_${label.lowercase().replace(" ", "_")}")
     ) {
-        Surface(
-            modifier = Modifier.size(48.dp),
-            shape = RoundedCornerShape(14.dp),
-            color = SlateElevated,
-            border = BorderStroke(1.dp, SlateBorder)
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .liquidGlassCard(cornerRadius = 15.dp),
+            contentAlignment = Alignment.Center
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = label, tint = SoftLavender, modifier = Modifier.size(21.dp))
-            }
+            Icon(icon, contentDescription = label, tint = SliderCyan, modifier = Modifier.size(21.dp))
         }
         Spacer(modifier = Modifier.height(5.dp))
         Text(label, color = TextSecondary, fontSize = 11.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)

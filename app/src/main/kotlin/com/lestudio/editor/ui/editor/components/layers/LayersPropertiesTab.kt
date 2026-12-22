@@ -68,6 +68,8 @@ import com.lestudio.editor.ui.theme.SlateBorder
 import com.lestudio.editor.ui.theme.SlateCard
 import com.lestudio.editor.ui.theme.SlateElevated
 import com.lestudio.editor.ui.theme.SoftLavender
+import com.lestudio.editor.ui.editor.components.PrecisionSliderRow
+import com.lestudio.editor.ui.theme.SliderPanelDark
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
 import kotlin.math.roundToInt
@@ -557,23 +559,13 @@ private fun LayerSlider(
     formatted: String,
     onChange: (Float) -> Unit
 ) {
-    Column {
-        Row(modifier = Modifier.fillMaxWidth()) {
-            Text(label, color = TextSecondary, fontSize = 11.sp, modifier = Modifier.weight(1f))
-            Text(formatted, color = TextPrimary, fontSize = 11.sp, fontFamily = JetBrainsMonoFamily)
-        }
-        Slider(
-            value = value.coerceIn(range.start, range.endInclusive),
-            onValueChange = onChange,
-            valueRange = range,
-            colors = SliderDefaults.colors(
-                thumbColor = SoftLavender,
-                activeTrackColor = ElectricViolet,
-                inactiveTrackColor = SlateBorder
-            ),
-            modifier = Modifier.height(28.dp)
-        )
-    }
+    PrecisionSliderRow(
+        label = label,
+        value = value,
+        valueRange = range,
+        readout = formatted,
+        onValueChange = onChange
+    )
 }
 
 @Composable

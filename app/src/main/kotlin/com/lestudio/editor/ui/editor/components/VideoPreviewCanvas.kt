@@ -75,6 +75,8 @@ import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -136,6 +138,7 @@ import com.lestudio.editor.model.TextFontOption
 import com.lestudio.editor.model.TextOverlayItem
 import com.lestudio.editor.model.VideoEffectPreset
 import com.lestudio.editor.model.VideoFilterPreset
+import com.lestudio.editor.model.evaluateEffectAtTime
 import com.lestudio.editor.media.LayerSceneCompositor
 import com.lestudio.editor.media.ProTextCanvasRenderer
 import com.lestudio.editor.media.LayerGraphEvaluator
@@ -204,9 +207,69 @@ fun VideoPreviewCanvas(
     }
     val activeFilter = activeClip?.filter ?: VideoFilterPreset.NONE
     val activeFilterIntensity = activeClip?.filterIntensity ?: 1.0f
-    val activeEffect = activeClip?.effect ?: VideoEffectPreset.NONE
-    val activeEffectIntensity = activeClip?.effectIntensity ?: 0.8f
-    val activeEffectSpeed = activeClip?.effectSpeed ?: 1.0f
+    val holdOriginal = uiState.colorAnalysis.holdBeforeOriginal
+    val overriddenLayerIds = remember(uiState.effectsSessionStack) {
+        uiState.effectsSessionStack.mapNotNull { it.sourceLayerId }.toSet()
+    }
+    val evaluatedEffects = remember(
+        uiState.activeCompLayers,
+        uiState.effectsSessionStack,
+        uiState.effectsSessionActive,
+        uiState.playheadMs,
+        activeClip?.effect,
+        activeClip?.effectIntensity,
+        activeClip?.effectSpeed,
+        overriddenLayerIds,
+        holdOriginal
+    ) {
+        if (holdOriginal) emptyList()
+        else buildList {
+            // 1. All visible persisted Effect timeline layers active at playheadMs
+            uiState.activeCompLayers
+                .sortedBy { it.zOrder }
+                .forEach { layer ->
+                    val presetName = layer.effectPresetName ?: return@forEach
+                    if (!layer.isVisible || layer.id in overriddenLayerIds) return@forEach
+                    if (uiState.playheadMs !in layer.startMs..layer.endMs) return@forEach
+                    val preset = runCatching { VideoEffectPreset.valueOf(presetName) }.getOrNull() ?: return@forEach
+                    if (preset == VideoEffectPreset.NONE) return@forEach
+                    val (kfInt, kfSpd) = evaluateEffectAtTime(
+                        layer.effectIntensity,
+                        layer.effectSpeed,
+                        layer.effectKeyframes,
+                        uiState.playheadMs
+                    )
+                    add(EvaluatedEffect(preset = preset, intensity = kfInt, speed = kfSpd))
+                }
+            // 2. Legacy single inline clip effect (only when not inside session & not duplicated)
+            val inlineEffect = activeClip?.effect ?: VideoEffectPreset.NONE
+            if (inlineEffect != VideoEffectPreset.NONE && !uiState.effectsSessionActive && none { it.preset == inlineEffect }) {
+                add(
+                    EvaluatedEffect(
+                        preset = inlineEffect,
+                        intensity = activeClip?.effectIntensity ?: 0.8f,
+                        speed = activeClip?.effectSpeed ?: 1.0f
+                    )
+                )
+            }
+            // 3. Live Effects Studio session stack entries (enabled only)
+            if (uiState.effectsSessionActive) {
+                uiState.effectsSessionStack.forEach { entry ->
+                    if (!entry.enabled || entry.preset == VideoEffectPreset.NONE) return@forEach
+                    val (kfInt, kfSpd) = evaluateEffectAtTime(
+                        entry.intensity,
+                        entry.speed,
+                        entry.keyframes,
+                        uiState.playheadMs
+                    )
+                    add(EvaluatedEffect(preset = entry.preset, intensity = kfInt, speed = kfSpd))
+                }
+            }
+        }
+    }
+    val activeEffect = evaluatedEffects.lastOrNull()?.preset ?: VideoEffectPreset.NONE
+    val activeEffectIntensity = evaluatedEffects.lastOrNull()?.intensity ?: 0.8f
+    val activeEffectSpeed = evaluatedEffects.lastOrNull()?.speed ?: 1.0f
     val activeAdjust = activeClip?.adjust ?: AdjustSettings()
     val activeStyle = activeClip?.stylePreset ?: ClipStylePreset.NONE
     val activeMask = activeClip?.maskShape ?: MaskShape.NONE
@@ -301,8 +364,13 @@ fun VideoPreviewCanvas(
                 ClipAnimationPreset.FLASH_OUT -> if (uiState.isPlaying && p > 0.75f) 0.55f else 1f
                 else -> 1f
             }
-            val effectZoom = if (activeEffect.zoomPulse > 0f && uiState.isPlaying) {
-                1f + activeEffect.zoomPulse * activeEffectIntensity * pulseProgress
+            val effectZoom = if (evaluatedEffects.isNotEmpty() && !uiState.colorAnalysis.beforeAfterEnabled) {
+                val combined = evaluatedEffects.sumOf { (eff, inten, spd) ->
+                    val phase = if (uiState.isPlaying) pulseProgress
+                    else abs(sin(((uiState.playheadMs / 1000.0) * spd * 1.4) * PI)).toFloat()
+                    (eff.zoomPulse * inten * phase).toDouble()
+                }.toFloat()
+                (1f + combined).coerceIn(1f, 1.35f)
             } else 1f
             val (kfScale, kfOpacity) = remember(activeClip?.keyframes, uiState.playheadMs) {
                 val kfs = activeClip?.keyframes?.sortedBy { it.timeMs }.orEmpty()
@@ -616,14 +684,38 @@ fun VideoPreviewCanvas(
                     }
                 }
 
-                // Live Effect Overlay
-                if (activeEffect != VideoEffectPreset.NONE) {
-                    EffectPreviewLayer(
-                        effect = activeEffect,
-                        intensity = activeEffectIntensity,
-                        pulseProgress = pulseProgress,
-                        isPlaying = uiState.isPlaying
-                    )
+                // Live Stacked Multi-Effect Layers (clipped to right side of Before/After split when active)
+                if (evaluatedEffects.isNotEmpty()) {
+                    val splitEnabled = uiState.colorAnalysis.beforeAfterEnabled
+                    val splitFrac = uiState.colorAnalysis.beforeAfterSplit.coerceIn(0.05f, 0.95f)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .then(
+                                if (splitEnabled) {
+                                    Modifier.drawWithContent {
+                                        clipRect(left = size.width * splitFrac) {
+                                            this@drawWithContent.drawContent()
+                                        }
+                                    }
+                                } else Modifier
+                            )
+                    ) {
+                        evaluatedEffects.forEach { evalFx ->
+                            val effectivePhase = if (uiState.isPlaying) {
+                                pulseProgress
+                            } else {
+                                // Deterministic timeline-scrub phase so scrubbing animates effects live
+                                abs(sin(((uiState.playheadMs / 1000.0) * evalFx.speed * 1.45) * PI)).toFloat()
+                            }
+                            EffectPreviewLayer(
+                                effect = evalFx.preset,
+                                intensity = evalFx.intensity,
+                                pulseProgress = effectivePhase,
+                                isPlaying = uiState.isPlaying || uiState.playheadMs > 0L
+                            )
+                        }
+                    }
                 }
 
                 // Camera Tracking target reticle
@@ -1022,8 +1114,13 @@ fun VideoPreviewCanvas(
 
                 // Active status pills in top-left corner
                 val pills = buildList {
+                    if (holdOriginal) add("ORIGINAL" to TextSecondary)
                     if (activeFilter != VideoFilterPreset.NONE) add(activeFilter.displayName to SoftLavender)
-                    if (activeEffect != VideoEffectPreset.NONE) add(activeEffect.displayName to ElectricViolet)
+                    if (evaluatedEffects.size > 1) {
+                        add("${evaluatedEffects.size} FX ACTIVE" to ElectricViolet)
+                    } else if (activeEffect != VideoEffectPreset.NONE) {
+                        add(activeEffect.displayName to ElectricViolet)
+                    }
                     if (activeStyle != ClipStylePreset.NONE) add(activeStyle.label to Color(0xFFF472B6))
                     if (activeClip?.cutoutMode != null && activeClip.cutoutMode != CutoutMode.NONE) add(activeClip.cutoutMode.label to Color(0xFF38BDF8))
                     if (activeClip?.chromaEnabled == true) add("Chroma" to Color(0xFF34D399))
@@ -1573,6 +1670,12 @@ private fun PreviewStickerBadge(
         }
     }
 }
+
+private data class EvaluatedEffect(
+    val preset: VideoEffectPreset,
+    val intensity: Float,
+    val speed: Float
+)
 
 @Composable
 private fun EffectPreviewLayer(
