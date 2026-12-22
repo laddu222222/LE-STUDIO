@@ -69,13 +69,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import com.lestudio.editor.R
+import com.lestudio.editor.media.ActiveCutTransition
+import com.lestudio.editor.media.ColorGradeEvaluator
+import com.lestudio.editor.media.FrameCacheManager
 import com.lestudio.editor.media.MediaMetadataHelper
+import com.lestudio.editor.media.TransitionEvaluator
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -136,6 +142,8 @@ import com.lestudio.editor.model.TextAlignOption
 import com.lestudio.editor.model.TextCaseOption
 import com.lestudio.editor.model.TextFontOption
 import com.lestudio.editor.model.TextOverlayItem
+import com.lestudio.editor.model.TransitionPreset
+import com.lestudio.editor.model.VideoClipItem
 import com.lestudio.editor.model.VideoEffectPreset
 import com.lestudio.editor.model.VideoFilterPreset
 import com.lestudio.editor.model.evaluateEffectAtTime
@@ -273,16 +281,60 @@ fun VideoPreviewCanvas(
     val activeAdjust = activeClip?.adjust ?: AdjustSettings()
     val activeStyle = activeClip?.stylePreset ?: ClipStylePreset.NONE
     val activeMask = activeClip?.maskShape ?: MaskShape.NONE
-    val isActiveClipImage = remember(activeClip?.uri) {
-        activeClip != null && MediaMetadataHelper.isImageUri(context, activeClip.uri)
+    val isActiveClipImage = remember(activeClip?.uri, activeClip?.isPhoto) {
+        activeClip != null && (activeClip.isPhoto || MediaMetadataHelper.isImageUri(context, activeClip.uri))
     }
     val activeImageBitmap by produceState<Bitmap?>(initialValue = null, key1 = activeClip?.uri, key2 = isActiveClipImage) {
         value = if (isActiveClipImage && activeClip != null) {
-            withContext(Dispatchers.IO) { MediaMetadataHelper.loadImageBitmap(context, activeClip.uri, 1280) }
+            FrameCacheManager.getOrLoadImage(context, activeClip.uri, 1280)
         } else null
     }
-    val liveImageColorFilter = remember(activeClip, activeFilter, activeFilterIntensity, activeAdjust) {
-        if (activeClip == null) null else buildLivePreviewColorFilter(activeClip)
+    val needsFullBitmapGrade = remember(activeClip, isActiveClipImage) {
+        isActiveClipImage && activeClip != null && (
+            !activeClip.colorGrade.isDefault ||
+                activeClip.hsl.isNotEmpty() ||
+                !activeClip.curves.isDefault ||
+                activeClip.adjust.vignette > 0.01f ||
+                activeClip.adjust.grain > 0.01f ||
+                activeClip.adjust.fade > 0.01f ||
+                activeClip.adjust.highlights != 0f ||
+                activeClip.adjust.shadows != 0f
+            )
+    }
+    val gradedImageBitmap by produceState<Bitmap?>(
+        initialValue = null,
+        key1 = activeImageBitmap,
+        key2 = activeClip,
+        key3 = holdOriginal
+    ) {
+        val raw = activeImageBitmap
+        val clip = activeClip
+        if (raw == null || raw.isRecycled || clip == null || holdOriginal || !needsFullBitmapGrade) {
+            value = null
+            return@produceState
+        }
+        delay(36L)
+        value = withContext(Dispatchers.Default) {
+            runCatching {
+                val maxSide = maxOf(raw.width, raw.height).coerceAtLeast(1)
+                val targetScale = if (maxSide > 540) 540f / maxSide else 1f
+                val sample = if (targetScale < 1f) {
+                    Bitmap.createScaledBitmap(
+                        raw,
+                        (raw.width * targetScale).roundToInt().coerceAtLeast(32),
+                        (raw.height * targetScale).roundToInt().coerceAtLeast(32),
+                        true
+                    )
+                } else raw
+                ColorGradeEvaluator.applyGradeToBitmap(sample, clip, uiState.lutLibrary, 0L)
+            }.getOrNull()
+        }
+    }
+    val liveImageColorFilter = remember(activeClip, activeFilter, activeFilterIntensity, activeAdjust, holdOriginal) {
+        if (activeClip == null || holdOriginal) null else buildLivePreviewColorFilter(activeClip)
+    }
+    val activeTransition = remember(uiState.clips, uiState.playheadMs) {
+        TransitionEvaluator.findActiveCutTransition(uiState.clips, uiState.playheadMs)
     }
     val activeTexts = uiState.textOverlays
         .filter { it.proText.isVisible && uiState.playheadMs in it.startMs..it.endMs }
@@ -514,25 +566,87 @@ fun VideoPreviewCanvas(
                         }
                 )
 
-                // Dedicated Compose renderer for static image clips so they always display crisply
-                // with instant ColorMatrix filter/adjustment updates even while paused.
+                // Dedicated Compose renderer for static image clips with instant ColorMatrix + full
+                // Color Studio graded bitmap (LUTs, curves, wheels, highlights/shadows, before/after).
                 if (isActiveClipImage && activeImageBitmap != null && !activeImageBitmap!!.isRecycled && isClipVisible) {
-                    Image(
-                        bitmap = activeImageBitmap!!.asImageBitmap(),
-                        contentDescription = activeClip?.displayName ?: "Image preview",
-                        contentScale = ContentScale.Crop,
-                        colorFilter = liveImageColorFilter,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .graphicsLayer {
-                                scaleX = baseZoom * flipX
-                                scaleY = baseZoom * flipY
-                                translationX = (activeClip?.panXBias ?: 0f) * size.width + animTransX
-                                translationY = (activeClip?.panYBias ?: 0f) * size.height + animTransY
-                                rotationZ = rotation + animRotZ
-                                rotationY = animRotY
-                                alpha = clipAlpha
-                            }
+                    val splitOn = uiState.colorAnalysis.beforeAfterEnabled
+                    val splitFrac = uiState.colorAnalysis.beforeAfterSplit.coerceIn(0.05f, 0.95f)
+                    val displayBmp = if (!holdOriginal && gradedImageBitmap != null && !gradedImageBitmap!!.isRecycled) {
+                        gradedImageBitmap!!
+                    } else activeImageBitmap!!
+                    val activeFilterForBmp = if (displayBmp === gradedImageBitmap || holdOriginal) null else liveImageColorFilter
+
+                    if (splitOn) {
+                        // Left: Original ungraded photo; Right: Color Studio graded photo
+                        Image(
+                            bitmap = activeImageBitmap!!.asImageBitmap(),
+                            contentDescription = "Original before image",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .drawWithContent {
+                                    clipRect(right = size.width * splitFrac) {
+                                        this@drawWithContent.drawContent()
+                                    }
+                                }
+                                .graphicsLayer {
+                                    scaleX = baseZoom * flipX
+                                    scaleY = baseZoom * flipY
+                                    translationX = (activeClip?.panXBias ?: 0f) * size.width + animTransX
+                                    translationY = (activeClip?.panYBias ?: 0f) * size.height + animTransY
+                                    rotationZ = rotation + animRotZ
+                                    rotationY = animRotY
+                                    alpha = clipAlpha
+                                }
+                        )
+                        Image(
+                            bitmap = displayBmp.asImageBitmap(),
+                            contentDescription = activeClip?.displayName ?: "Graded image preview",
+                            contentScale = ContentScale.Crop,
+                            colorFilter = activeFilterForBmp,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .drawWithContent {
+                                    clipRect(left = size.width * splitFrac) {
+                                        this@drawWithContent.drawContent()
+                                    }
+                                }
+                                .graphicsLayer {
+                                    scaleX = baseZoom * flipX
+                                    scaleY = baseZoom * flipY
+                                    translationX = (activeClip?.panXBias ?: 0f) * size.width + animTransX
+                                    translationY = (activeClip?.panYBias ?: 0f) * size.height + animTransY
+                                    rotationZ = rotation + animRotZ
+                                    rotationY = animRotY
+                                    alpha = clipAlpha
+                                }
+                        )
+                    } else {
+                        Image(
+                            bitmap = displayBmp.asImageBitmap(),
+                            contentDescription = activeClip?.displayName ?: "Image preview",
+                            contentScale = ContentScale.Crop,
+                            colorFilter = activeFilterForBmp,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .graphicsLayer {
+                                    scaleX = baseZoom * flipX
+                                    scaleY = baseZoom * flipY
+                                    translationX = (activeClip?.panXBias ?: 0f) * size.width + animTransX
+                                    translationY = (activeClip?.panYBias ?: 0f) * size.height + animTransY
+                                    rotationZ = rotation + animRotZ
+                                    rotationY = animRotY
+                                    alpha = clipAlpha
+                                }
+                        )
+                    }
+                }
+
+                // Real-Time Symmetric Cut-Point Transition Compositor (all 30+ TransitionPresets)
+                if (activeTransition != null) {
+                    LiveCutTransitionOverlay(
+                        transition = activeTransition,
+                        modifier = Modifier.fillMaxSize()
                     )
                 }
 
@@ -835,6 +949,7 @@ fun VideoPreviewCanvas(
                         ) {
                             OverlayPiPBadge(
                                 item = ov,
+                                playheadMs = uiState.playheadMs,
                                 isSelected = isSelected
                             )
                             if (isSelected) {
@@ -1524,25 +1639,25 @@ private fun MaskPreviewOverlay(maskShape: MaskShape, invert: Boolean) {
 @Composable
 private fun OverlayPiPBadge(
     item: OverlayMediaItem,
+    playheadMs: Long,
     isSelected: Boolean,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val thumb by produceState<Bitmap?>(initialValue = null, key1 = item.uri, key2 = item.isVideo) {
-        value = withContext(Dispatchers.IO) {
-            if (!item.isVideo || MediaMetadataHelper.isImageUri(context, item.uri)) {
-                MediaMetadataHelper.loadImageBitmap(context, item.uri, 420)
-            } else {
-                val r = MediaMetadataRetriever()
-                try {
-                    r.setDataSource(context, item.uri)
-                    r.getFrameAtTime(0L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
-                } catch (_: Exception) {
-                    null
-                } finally {
-                    runCatching { r.release() }
-                }
-            }
+    val quantizedRelMs = (((playheadMs - item.startMs).coerceAtLeast(0L) + item.sourceTrimStartMs) / 80L) * 80L
+    val isStaticPhoto = remember(item.uri, item.isVideo) {
+        !item.isVideo || MediaMetadataHelper.isImageUri(context, item.uri)
+    }
+    val thumb by produceState<Bitmap?>(
+        initialValue = null,
+        key1 = item.uri,
+        key2 = isStaticPhoto,
+        key3 = if (isStaticPhoto) 0L else quantizedRelMs
+    ) {
+        value = if (isStaticPhoto) {
+            FrameCacheManager.getOrLoadImage(context, item.uri, 480)
+        } else {
+            FrameCacheManager.getOrLoadVideoFrame(context, item.uri, quantizedRelMs, 420)
         }
     }
     Surface(
@@ -1557,10 +1672,14 @@ private fun OverlayPiPBadge(
     ) {
         if (thumb != null && !thumb!!.isRecycled) {
             Box(modifier = Modifier.size(width = 104.dp, height = 74.dp)) {
+                val ovFilter = remember(item.filter, item.filterIntensity, item.adjust, item.colorGrade) {
+                    buildLivePreviewColorFilterForOverlay(item)
+                }
                 Image(
                     bitmap = thumb!!.asImageBitmap(),
                     contentDescription = item.displayName,
                     contentScale = ContentScale.Crop,
+                    colorFilter = ovFilter,
                     modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp))
                 )
                 Box(
@@ -1603,7 +1722,7 @@ private fun OverlayPiPBadge(
     }
 }
 
-private fun buildLivePreviewColorFilter(clip: com.lestudio.editor.model.VideoClipItem): ColorFilter? {
+private fun buildLivePreviewColorFilter(clip: VideoClipItem): ColorFilter? {
     val adj = clip.adjust
     val f = clip.filter
     val fi = clip.filterIntensity.coerceIn(0f, 1f)
@@ -1630,6 +1749,252 @@ private fun buildLivePreviewColorFilter(clip: com.lestudio.editor.model.VideoCli
     )
     mat.timesAssign(ColorMatrix(scale))
     return ColorFilter.colorMatrix(mat)
+}
+
+private fun buildLivePreviewColorFilterForOverlay(ov: OverlayMediaItem): ColorFilter? {
+    val adj = ov.adjust
+    val f = ov.filter
+    val fi = ov.filterIntensity.coerceIn(0f, 1f)
+    val g = ov.colorGrade
+    if (f == VideoFilterPreset.NONE && adj.isDefault && g.isDefault) return null
+
+    val exposureMul = Math.pow(2.0, g.exposure.toDouble()).toFloat().coerceIn(0.25f, 3.5f)
+    val contrast = (1f + (adj.contrast + f.contrast * fi) * 0.85f).coerceIn(0.2f, 2.5f)
+    val brightnessOff = (adj.brightness * 90f).coerceIn(-160f, 160f)
+    val sat = (1f + adj.saturation + f.saturation * fi).coerceIn(0f, 2.5f)
+    val temp = adj.temp.coerceIn(-1f, 1f)
+    val rScale = (1f + (f.rScale - 1f) * fi + temp * 0.22f).coerceIn(0.2f, 2f)
+    val gScale = (1f + (f.gScale - 1f) * fi + g.tint * 0.16f).coerceIn(0.2f, 2f)
+    val bScale = (1f + (f.bScale - 1f) * fi - temp * 0.22f).coerceIn(0.2f, 2f)
+
+    val mat = ColorMatrix()
+    mat.setToSaturation(if (f.grayscale && fi > 0.25f) 0f else sat)
+    val scale = floatArrayOf(
+        rScale * contrast * exposureMul, 0f, 0f, 0f, (1f - contrast) * 128f + brightnessOff,
+        0f, gScale * contrast * exposureMul, 0f, 0f, (1f - contrast) * 128f + brightnessOff,
+        0f, 0f, bScale * contrast * exposureMul, 0f, (1f - contrast) * 128f + brightnessOff,
+        0f, 0f, 0f, 1f, 0f
+    )
+    mat.timesAssign(ColorMatrix(scale))
+    return ColorFilter.colorMatrix(mat)
+}
+
+@Composable
+private fun LiveCutTransitionOverlay(
+    transition: ActiveCutTransition,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val prevBmp by produceState<Bitmap?>(
+        initialValue = null,
+        key1 = transition.prevClip.id,
+        key2 = transition.prevSourceTimeMs / 120L
+    ) {
+        value = FrameCacheManager.getOrLoadClipFrame(
+            context = context,
+            clip = transition.prevClip,
+            sourceTimeMs = transition.prevSourceTimeMs,
+            maxDimPx = 640
+        )
+    }
+    val nextBmp by produceState<Bitmap?>(
+        initialValue = null,
+        key1 = transition.nextClip.id,
+        key2 = transition.nextSourceTimeMs / 120L
+    ) {
+        value = FrameCacheManager.getOrLoadClipFrame(
+            context = context,
+            clip = transition.nextClip,
+            sourceTimeMs = transition.nextSourceTimeMs,
+            maxDimPx = 640
+        )
+    }
+    val outBmp = prevBmp ?: nextBmp ?: return
+    val inBmp = nextBmp ?: prevBmp ?: return
+    if (outBmp.isRecycled || inBmp.isRecycled) return
+
+    val t = transition.progress.coerceIn(0f, 1f)
+    val outFilter = remember(transition.prevClip) { buildLivePreviewColorFilter(transition.prevClip) }
+    val inFilter = remember(transition.nextClip) { buildLivePreviewColorFilter(transition.nextClip) }
+    val preset = transition.preset
+
+    Box(modifier = modifier.background(Color.Black)) {
+        val outScale = when (preset) {
+            TransitionPreset.PULL_IN, TransitionPreset.ZOOM_BLUR, TransitionPreset.CRASH_ZOOM -> 1f + t * 0.42f
+            TransitionPreset.PULL_OUT -> 1f - t * 0.25f
+            TransitionPreset.SPIN -> 1f - t * 0.15f
+            else -> 1f
+        }
+        val outAlpha = when (preset) {
+            TransitionPreset.BLACK_FADE -> (1f - t * 2f).coerceIn(0f, 1f)
+            TransitionPreset.WHITE_FLASH, TransitionPreset.FLARE, TransitionPreset.LIGHT_LEAK, TransitionPreset.FILM_BURN ->
+                if (t < 0.5f) 1f else (1f - (t - 0.5f) * 2f).coerceIn(0f, 1f)
+            TransitionPreset.SLIDE_LEFT, TransitionPreset.SLIDE_RIGHT, TransitionPreset.SLIDE_UP, TransitionPreset.SLIDE_DOWN,
+            TransitionPreset.CIRCLE_WIPE, TransitionPreset.SPLIT_OPEN, TransitionPreset.DIAMOND_WIPE,
+            TransitionPreset.CURTAIN, TransitionPreset.BLINDS -> 1f
+            TransitionPreset.PUSH_LEFT, TransitionPreset.PUSH_RIGHT, TransitionPreset.WHIP_PAN -> 1f
+            else -> (1f - t).coerceIn(0f, 1f)
+        }
+        val outRot = when (preset) {
+            TransitionPreset.SPIN -> t * 90f
+            else -> 0f
+        }
+
+        // Outgoing clip frame
+        Image(
+            bitmap = outBmp.asImageBitmap(),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            colorFilter = outFilter,
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    scaleX = outScale
+                    scaleY = outScale
+                    rotationZ = outRot
+                    alpha = outAlpha
+                    translationX = when (preset) {
+                        TransitionPreset.PUSH_LEFT, TransitionPreset.WHIP_PAN -> -size.width * t
+                        TransitionPreset.PUSH_RIGHT -> size.width * t
+                        else -> 0f
+                    }
+                }
+        )
+
+        // Incoming clip frame with category-specific wipe / slide / zoom / glitch / dissolve
+        val inAlpha = when (preset) {
+            TransitionPreset.BLACK_FADE -> ((t - 0.5f) * 2f).coerceIn(0f, 1f)
+            TransitionPreset.WHITE_FLASH, TransitionPreset.FLARE, TransitionPreset.LIGHT_LEAK, TransitionPreset.FILM_BURN ->
+                ((t - 0.35f) / 0.65f).coerceIn(0f, 1f)
+            TransitionPreset.SLIDE_LEFT, TransitionPreset.SLIDE_RIGHT, TransitionPreset.SLIDE_UP, TransitionPreset.SLIDE_DOWN,
+            TransitionPreset.PUSH_LEFT, TransitionPreset.PUSH_RIGHT, TransitionPreset.WHIP_PAN,
+            TransitionPreset.CIRCLE_WIPE, TransitionPreset.SPLIT_OPEN, TransitionPreset.DIAMOND_WIPE,
+            TransitionPreset.CURTAIN, TransitionPreset.BLINDS -> 1f
+            else -> t
+        }
+        val inScale = when (preset) {
+            TransitionPreset.PULL_IN, TransitionPreset.CRASH_ZOOM -> 1.35f - 0.35f * t
+            TransitionPreset.PULL_OUT -> 0.78f + 0.22f * t
+            TransitionPreset.SPIN -> 0.85f + 0.15f * t
+            else -> 1f
+        }
+        val inRot = when (preset) {
+            TransitionPreset.SPIN -> -(1f - t) * 90f
+            else -> 0f
+        }
+        val clipModifier = when (preset) {
+            TransitionPreset.CIRCLE_WIPE -> Modifier.drawWithContent {
+                val maxR = kotlin.math.hypot(size.width.toDouble(), size.height.toDouble()).toFloat() * 0.55f
+                val r = (maxR * t).coerceAtLeast(1f)
+                val p = Path().apply {
+                    addOval(Rect(size.width / 2f - r, size.height / 2f - r, size.width / 2f + r, size.height / 2f + r))
+                }
+                clipPath(p) {
+                    this@drawWithContent.drawContent()
+                }
+            }
+            TransitionPreset.DIAMOND_WIPE -> Modifier.drawWithContent {
+                val hw = (size.width * 0.75f * t).coerceAtLeast(1f)
+                val hh = (size.height * 0.75f * t).coerceAtLeast(1f)
+                val cx = size.width / 2f
+                val cy = size.height / 2f
+                val p = Path().apply {
+                    moveTo(cx, cy - hh)
+                    lineTo(cx + hw, cy)
+                    lineTo(cx, cy + hh)
+                    lineTo(cx - hw, cy)
+                    close()
+                }
+                clipPath(p) {
+                    this@drawWithContent.drawContent()
+                }
+            }
+            TransitionPreset.SPLIT_OPEN -> Modifier.drawWithContent {
+                val hh = size.height * 0.5f * t
+                clipRect(top = size.height / 2f - hh, bottom = size.height / 2f + hh) {
+                    this@drawWithContent.drawContent()
+                }
+            }
+            TransitionPreset.CURTAIN -> Modifier.drawWithContent {
+                val hw = size.width * 0.5f * t
+                clipRect(left = size.width / 2f - hw, right = size.width / 2f + hw) {
+                    this@drawWithContent.drawContent()
+                }
+            }
+            TransitionPreset.BLINDS -> Modifier.drawWithContent {
+                val slats = 6
+                val slatH = size.height / slats
+                for (i in 0 until slats) {
+                    clipRect(top = i * slatH, bottom = i * slatH + slatH * t) {
+                        this@drawWithContent.drawContent()
+                    }
+                }
+            }
+            else -> Modifier
+        }
+
+        Image(
+            bitmap = inBmp.asImageBitmap(),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            colorFilter = inFilter,
+            modifier = Modifier
+                .fillMaxSize()
+                .then(clipModifier)
+                .graphicsLayer {
+                    scaleX = inScale
+                    scaleY = inScale
+                    rotationZ = inRot
+                    alpha = inAlpha
+                    translationX = when (preset) {
+                        TransitionPreset.SLIDE_LEFT, TransitionPreset.PUSH_LEFT, TransitionPreset.WHIP_PAN -> size.width * (1f - t)
+                        TransitionPreset.SLIDE_RIGHT, TransitionPreset.PUSH_RIGHT -> -size.width * (1f - t)
+                        else -> 0f
+                    }
+                    translationY = when (preset) {
+                        TransitionPreset.SLIDE_UP -> size.height * (1f - t)
+                        TransitionPreset.SLIDE_DOWN -> -size.height * (1f - t)
+                        else -> 0f
+                    }
+                }
+        )
+
+        // Category atmospheric overlays (Light leaks, White Flash, Glitch RGB bands)
+        val peak = (1f - abs(t - 0.5f) * 2f).coerceIn(0f, 1f)
+        when (preset) {
+            TransitionPreset.WHITE_FLASH -> Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.White.copy(alpha = peak * 0.92f))
+            )
+            TransitionPreset.FLARE, TransitionPreset.LIGHT_LEAK, TransitionPreset.FILM_BURN, TransitionPreset.PRISM_SWIPE -> {
+                val c1 = if (preset == TransitionPreset.PRISM_SWIPE) Color(0xFF38BDF8) else Color(0xFFF97316)
+                val c2 = if (preset == TransitionPreset.PRISM_SWIPE) Color(0xFFD946EF) else Color(0xFFFDE047)
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    drawRect(
+                        brush = Brush.radialGradient(
+                            colors = listOf(c2.copy(alpha = peak * 0.78f), c1.copy(alpha = peak * 0.42f), Color.Transparent),
+                            center = Offset(size.width * t, size.height * 0.35f),
+                            radius = size.maxDimension * (0.45f + 0.4f * peak)
+                        ),
+                        blendMode = BlendMode.Screen
+                    )
+                }
+            }
+            TransitionPreset.GLITCH_CUT, TransitionPreset.RGB_SHAKE, TransitionPreset.VHS_TEAR, TransitionPreset.SIGNAL_DROP -> {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val shift = 18f * peak
+                    drawRect(Color(0x55FF2A6D), topLeft = Offset(-shift, 0f), size = size, blendMode = BlendMode.Screen)
+                    drawRect(Color(0x5500F2FE), topLeft = Offset(shift, 0f), size = size, blendMode = BlendMode.Screen)
+                    for (b in 0 until 5) {
+                        val y = size.height * ((b * 0.19f + t * 0.7f) % 1f)
+                        drawRect(Color.White.copy(alpha = peak * 0.25f), topLeft = Offset(0f, y), size = Size(size.width, 6f))
+                    }
+                }
+            }
+            else -> Unit
+        }
+    }
 }
 
 @Composable

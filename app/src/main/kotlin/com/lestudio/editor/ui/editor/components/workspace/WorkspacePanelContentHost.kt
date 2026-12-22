@@ -56,6 +56,7 @@ import com.lestudio.editor.model.SelectedLayerKind
 import com.lestudio.editor.model.SelectedTimelineTarget
 import com.lestudio.editor.model.StickerItem
 import com.lestudio.editor.model.TextOverlayItem
+import com.lestudio.editor.model.TimelineTrackCategory
 import com.lestudio.editor.model.VideoClipItem
 import com.lestudio.editor.model.VideoEffectPreset
 import com.lestudio.editor.model.VideoFilterPreset
@@ -140,6 +141,11 @@ data class WorkspacePanelCallbacks(
     val onContextMenuAction: (SelectedTimelineTarget, com.lestudio.editor.model.LayerContextMenuAction, String?) -> Unit = { _, _, _ -> },
     val onToggleMuteAudioTrack: (String) -> Unit = {},
     val onCommitBatchMove: (Set<String>, Long, SelectedTimelineTarget, Int) -> Unit = { _, _, _, _ -> },
+    val onLiveDragStep: (Set<String>, Long, SelectedTimelineTarget) -> Unit = { _, _, _ -> },
+    val onPauseForDrag: () -> Unit = {},
+    val onTrimAudioWindow: (String, Long, Long, Long, Boolean) -> Unit = { _, _, _, _, _ -> },
+    val onAddDynamicTrack: (TimelineTrackCategory) -> Unit = {},
+    val onRemoveDynamicTrack: (String) -> Unit = {},
     val onShowLockedToast: () -> Unit = {},
     // Properties & Tool Panel callbacks
     val onOpenToolPanel: (LayerToolPanelKind) -> Unit,
@@ -244,6 +250,7 @@ fun WorkspacePanelContentHost(
                     onOpenOverlay = callbacks.onOpenOverlay,
                     onAddClip = callbacks.onImportVideo,
                     onAddAudio = callbacks.onOpenAudioSheet,
+                    onPauseForDrag = callbacks.onPauseForDrag,
                     onBeginGesture = callbacks.onBeginGesture,
                     onTrimClip = callbacks.onTrimClip,
                     onMoveAudioTrack = callbacks.onMoveAudioTrack,
@@ -255,6 +262,7 @@ fun WorkspacePanelContentHost(
                     onVerticalReorderTarget = callbacks.onVerticalReorderTarget,
                     onMoveClipOrder = callbacks.onMoveClipOrder,
                     onTrimAudioTrack = callbacks.onTrimAudioTrack,
+                    onTrimAudioWindow = callbacks.onTrimAudioWindow,
                     onTrimTextOverlay = callbacks.onTrimTextOverlay,
                     onMoveSticker = callbacks.onMoveSticker,
                     onTrimSticker = callbacks.onTrimSticker,
@@ -265,6 +273,9 @@ fun WorkspacePanelContentHost(
                     onContextMenuAction = callbacks.onContextMenuAction,
                     onToggleMuteAudioTrack = callbacks.onToggleMuteAudioTrack,
                     onCommitBatchMove = callbacks.onCommitBatchMove,
+                    onLiveDragStep = callbacks.onLiveDragStep,
+                    onAddDynamicTrack = callbacks.onAddDynamicTrack,
+                    onRemoveDynamicTrack = callbacks.onRemoveDynamicTrack,
                     onShowLockedToast = callbacks.onShowLockedToast,
                     zoomDpPerSec = uiState.timelineZoomDpPerSec,
                     onZoomDpPerSecChange = callbacks.onTimelineZoomChange,
@@ -539,6 +550,13 @@ private fun DockedEffectsPanel(
     modifier: Modifier = Modifier
 ) {
     val clip = uiState.selectedClip
+    val overlayTarget = (uiState.activeTimelineTarget as? SelectedTimelineTarget.Overlay)?.let { t ->
+        uiState.overlays.firstOrNull { it.id == t.id }
+    }
+    val hasVisualTarget = clip != null || overlayTarget != null
+    val activeFilter = overlayTarget?.filter ?: clip?.filter
+    val activeFilterIntensity = overlayTarget?.filterIntensity ?: clip?.filterIntensity ?: 1f
+    val activeAdjust = overlayTarget?.adjust ?: clip?.adjust
     val section = uiState.effectsPanelSection
 
     Column(
@@ -600,9 +618,9 @@ private fun DockedEffectsPanel(
             }
         }
 
-        if (clip == null && section != EffectsPanelSection.AUDIO_FX) {
+        if (!hasVisualTarget && section != EffectsPanelSection.AUDIO_FX) {
             Text(
-                text = "Import or select a video clip to apply live filters, effects, and color grading.",
+                text = "Import or select a video, photo, or overlay clip to apply live filters, effects, and color grading.",
                 color = TextMuted,
                 fontSize = 11.sp
             )
@@ -610,20 +628,20 @@ private fun DockedEffectsPanel(
         }
 
         when (section) {
-            EffectsPanelSection.FILTERS -> if (clip != null) {
+            EffectsPanelSection.FILTERS -> if (activeFilter != null) {
                 Row(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     VideoFilterPreset.entries.take(14).forEach { preset ->
-                        val active = clip.filter == preset
+                        val active = activeFilter == preset
                         Surface(
                             color = if (active) MidnightPurple.copy(alpha = 0.28f) else SlateCard,
                             border = BorderStroke(1.dp, if (active) ElectricViolet else SlateBorder),
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
-                                .clickable { callbacks.onSetFilter(preset, clip.filterIntensity) }
+                                .clickable { callbacks.onSetFilter(preset, activeFilterIntensity) }
                         ) {
                             Text(
                                 text = preset.displayName,
@@ -636,8 +654,8 @@ private fun DockedEffectsPanel(
                         }
                     }
                 }
-                CompactPropertySlider("Filter Strength", clip.filterIntensity, 0f..1f, "${(clip.filterIntensity * 100).roundToInt()}%") {
-                    callbacks.onSetFilter(clip.filter, it)
+                CompactPropertySlider("Filter Strength", activeFilterIntensity, 0f..1f, "${(activeFilterIntensity * 100).roundToInt()}%") {
+                    callbacks.onSetFilter(activeFilter, it)
                 }
             }
 
@@ -675,14 +693,18 @@ private fun DockedEffectsPanel(
                 }
             }
 
-            EffectsPanelSection.COLOR -> if (clip != null) {
-                val adj = clip.adjust
+            EffectsPanelSection.COLOR -> if (activeAdjust != null) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Quick Color Grading", color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        text = if (overlayTarget != null) "Overlay Color Grading" else "Quick Color Grading",
+                        color = TextSecondary,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
                     Surface(
                         color = SlateCard,
                         border = BorderStroke(1.dp, SlateBorder),
@@ -694,17 +716,17 @@ private fun DockedEffectsPanel(
                         Text("Auto Grade", color = SoftLavender, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
                     }
                 }
-                CompactPropertySlider("Brightness", adj.brightness, -0.5f..0.5f, "${(adj.brightness * 100).roundToInt()}") {
-                    callbacks.onSetAdjust(adj.copy(brightness = it))
+                CompactPropertySlider("Brightness", activeAdjust.brightness, -0.5f..0.5f, "${(activeAdjust.brightness * 100).roundToInt()}") {
+                    callbacks.onSetAdjust(activeAdjust.copy(brightness = it))
                 }
-                CompactPropertySlider("Contrast", adj.contrast, -0.5f..0.5f, "${(adj.contrast * 100).roundToInt()}") {
-                    callbacks.onSetAdjust(adj.copy(contrast = it))
+                CompactPropertySlider("Contrast", activeAdjust.contrast, -0.5f..0.5f, "${(activeAdjust.contrast * 100).roundToInt()}") {
+                    callbacks.onSetAdjust(activeAdjust.copy(contrast = it))
                 }
-                CompactPropertySlider("Saturation", adj.saturation, -1f..1f, "${(adj.saturation * 100).roundToInt()}") {
-                    callbacks.onSetAdjust(adj.copy(saturation = it))
+                CompactPropertySlider("Saturation", activeAdjust.saturation, -1f..1f, "${(activeAdjust.saturation * 100).roundToInt()}") {
+                    callbacks.onSetAdjust(activeAdjust.copy(saturation = it))
                 }
-                CompactPropertySlider("Temp", adj.temp, -0.5f..0.5f, "${(adj.temp * 100).roundToInt()}") {
-                    callbacks.onSetAdjust(adj.copy(temp = it))
+                CompactPropertySlider("Temp", activeAdjust.temp, -0.5f..0.5f, "${(activeAdjust.temp * 100).roundToInt()}") {
+                    callbacks.onSetAdjust(activeAdjust.copy(temp = it))
                 }
             }
 

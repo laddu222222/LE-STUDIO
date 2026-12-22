@@ -444,6 +444,8 @@ data class VideoClipItem(
     val retouch: RetouchSettings = RetouchSettings(),
     val motionBlur: MotionBlurSettings = MotionBlurSettings(),
     val keyframes: List<KeyframePoint> = emptyList(),
+    val isPhoto: Boolean = false,
+    val laneIndex: Int = 0,
     val isVisible: Boolean = true,
     val isLocked: Boolean = false,
     val groupId: String? = null
@@ -476,6 +478,9 @@ data class AudioTrackItem(
     val appliedFilter: VoiceFilterPreset? = null,
     val waveform: List<Float> = emptyList(),
     val audioProfile: ProAudioProfile = ProAudioProfile(),
+    val laneIndex: Int = 0,
+    val sourceTrimStartMs: Long = 0L,
+    val sourceTotalDurationMs: Long = durationMs,
     val isVisible: Boolean = true,
     val isLocked: Boolean = false,
     val groupId: String? = null
@@ -507,6 +512,7 @@ data class TextOverlayItem(
     val curveBend: Float = 0f,
     val animation: ClipAnimationPreset = ClipAnimationPreset.NONE,
     val proText: ProTextProfile = ProTextProfile(),
+    val laneIndex: Int = 0,
     val groupId: String? = null
 )
 
@@ -523,7 +529,10 @@ data class EditorSnapshot(
     val bgColorHex: Long,
     val bgBlurLevel: Int,
     val layers: List<LayerNode> = emptyList(),
-    val nestedComps: List<NestedComposition> = emptyList()
+    val nestedComps: List<NestedComposition> = emptyList(),
+    val dynamicTrackSlots: List<DynamicTrackSlot> = emptyList(),
+    val timelineZoomDpPerSec: Float = 64f,
+    val workspaceLayout: WorkspaceLayoutConfig? = null
 )
 
 sealed interface ExportUiState {
@@ -663,15 +672,19 @@ data class EditorUiState(
     val effectsSessionActive: Boolean = false,
     val effectsSessionStack: List<SessionEffectEntry> = emptyList(),
     val selectedSessionEffectId: String? = null,
-    val effectsSessionEditingLayerId: String? = null
+    val effectsSessionEditingLayerId: String? = null,
+    // Dynamic Multi-Track Empty Lanes & Interaction State
+    val dynamicTrackSlots: List<DynamicTrackSlot> = emptyList()
 ) {
     val totalDurationMs: Long
         get() {
             val videoSum = clips.sumOf { it.effectiveDurationMs }
             val audioMax = audioTracks.maxOfOrNull { it.startOnTimelineMs + it.durationMs } ?: 0L
             val textMax = textOverlays.maxOfOrNull { it.endMs } ?: 0L
+            val overlayMax = overlays.maxOfOrNull { it.endMs } ?: 0L
+            val stickerMax = stickers.maxOfOrNull { it.endMs } ?: 0L
             val layerMax = layers.filter { it.compId == MAIN_COMP_ID }.maxOfOrNull { it.endMs } ?: 0L
-            return maxOf(videoSum, audioMax, textMax, layerMax)
+            return maxOf(videoSum, audioMax, textMax, overlayMax, stickerMax, layerMax)
         }
 
     val selectedClip: VideoClipItem?

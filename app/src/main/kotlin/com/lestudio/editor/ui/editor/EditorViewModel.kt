@@ -52,7 +52,10 @@ import com.lestudio.editor.media.TtsLanguageHelper
 import com.lestudio.editor.media.VocalStemSeparator
 import com.lestudio.editor.media.VoiceCharacterEngine
 import com.lestudio.editor.media.VoiceCloneEngine
+import com.lestudio.editor.media.WaveformCache
 import com.lestudio.editor.model.AdjustSettings
+import com.lestudio.editor.model.DynamicTrackSlot
+import com.lestudio.editor.model.TimelineTrackCategory
 import com.lestudio.editor.model.AdjustWorkstationTab
 import com.lestudio.editor.model.AnimationCategory
 import com.lestudio.editor.model.AspectRatioOption
@@ -201,6 +204,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 .build()
         }
     ).build()
+    private val auxAudioPlayers: List<ExoPlayer> = List(3) { ExoPlayer.Builder(context).build() }
+    private val auxTrackIds: MutableList<String?> = mutableListOf(null, null, null)
 
     private val voiceEngine = VoiceCharacterEngine(context)
     private val exportEngine = Media3ExportEngine(context)
@@ -352,6 +357,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     startPlayheadTicker()
                 } else {
                     audioPlayer.pause()
+                    auxAudioPlayers.forEach { it.pause() }
                     tickerJob?.cancel()
                 }
             }
@@ -562,7 +568,10 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         bgColorHex = s.bgColorHex,
         bgBlurLevel = s.bgBlurLevel,
         layers = s.layers,
-        nestedComps = s.nestedComps
+        nestedComps = s.nestedComps,
+        dynamicTrackSlots = s.dynamicTrackSlots,
+        timelineZoomDpPerSec = s.timelineZoomDpPerSec,
+        workspaceLayout = s.workspaceLayout
     )
 
     private fun pushSnapshot() {
@@ -591,6 +600,10 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 nestedComps = snap.nestedComps.ifEmpty {
                     listOf(NestedComposition(id = MAIN_COMP_ID, name = "Main", durationMs = 15_000L))
                 },
+                dynamicTrackSlots = snap.dynamicTrackSlots,
+                timelineZoomDpPerSec = snap.timelineZoomDpPerSec,
+                workspaceLayout = snap.workspaceLayout ?: it.workspaceLayout,
+                isFullscreen = (snap.workspaceLayout ?: it.workspaceLayout).fullscreenMode != FullscreenPanelMode.NONE,
                 selectedClipId = snap.clips.firstOrNull()?.id,
                 canUndo = undoStack.isNotEmpty(),
                 canRedo = redoStack.isNotEmpty(),
@@ -619,6 +632,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     fun importVideoUri(uri: Uri) {
         viewModelScope.launch {
             val durableUri = draftRepository.persistMediaUri(uri, "vid")
+            val isImg = MediaMetadataHelper.isImageUri(context, durableUri)
             val meta = MediaMetadataHelper.extractVideoMetadata(context, durableUri)
             val clipId = "clip_${UUID.randomUUID().toString().take(8)}"
             val newClip = VideoClipItem(
@@ -629,7 +643,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 trimStartMs = 0L,
                 trimEndMs = meta.durationMs,
                 width = meta.width,
-                height = meta.height
+                height = meta.height,
+                isPhoto = isImg
             )
             pushSnapshot()
             _uiState.update {
@@ -651,6 +666,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         val targetId = _uiState.value.selectedClip?.id ?: return
         viewModelScope.launch {
             val durableUri = draftRepository.persistMediaUri(uri, "vid")
+            val isImg = MediaMetadataHelper.isImageUri(context, durableUri)
             val meta = MediaMetadataHelper.extractVideoMetadata(context, durableUri)
             pushSnapshot()
             _uiState.update { s ->
@@ -663,7 +679,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                             trimStartMs = 0L,
                             trimEndMs = meta.durationMs,
                             width = meta.width,
-                            height = meta.height
+                            height = meta.height,
+                            isPhoto = isImg
                         ) else it
                     },
                     toastMessage = "Replaced clip with ${meta.displayName}"
@@ -680,15 +697,23 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             val durableUri = draftRepository.persistMediaUri(uri, if (isVideo) "pip" else "img")
             val name = MediaMetadataHelper.queryDisplayName(context, durableUri)?.substringBeforeLast('.') ?: "Overlay"
+            val actualIsVideo = isVideo && !MediaMetadataHelper.isImageUri(context, durableUri)
+            val srcDur = if (actualIsVideo) {
+                MediaMetadataHelper.extractVideoMetadata(context, durableUri).durationMs.coerceAtLeast(1_000L)
+            } else {
+                5_000L
+            }
             pushSnapshot()
             val itemId = "ov_${UUID.randomUUID().toString().take(6)}"
+            val startPos = _uiState.value.playheadMs.coerceAtLeast(0L)
             val item = OverlayMediaItem(
                 id = itemId,
                 uri = durableUri,
                 displayName = name,
-                isVideo = isVideo,
-                startMs = _uiState.value.playheadMs.coerceAtLeast(0L),
-                endMs = maxOf(_uiState.value.totalDurationMs, _uiState.value.playheadMs + 5_000L)
+                isVideo = actualIsVideo,
+                startMs = startPos,
+                endMs = startPos + srcDur,
+                sourceDurationMs = srcDur
             )
             _uiState.update {
                 it.copy(
@@ -696,7 +721,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     selectedOverlayId = itemId,
                     activeTimelineTarget = SelectedTimelineTarget.Overlay(itemId),
                     activeCanvasSelection = CanvasSelection.Overlay(itemId),
-                    toastMessage = "Added PiP overlay: $name"
+                    toastMessage = "Added ${if (actualIsVideo) "PiP overlay" else "image layer"}: $name"
                 )
             }
             scheduleAutoSave()
@@ -757,6 +782,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             uri = uri,
             title = title,
             durationMs = durationMs,
+            sourceTotalDurationMs = durationMs,
             startOnTimelineMs = startPos,
             volume = 1.0f,
             isVoiceover = isVoiceover,
@@ -765,6 +791,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             appliedFilter = filter,
             waveform = waveform
         )
+        WaveformCache.prefetch(context, uri, durationMs)
         _uiState.update {
             it.copy(
                 audioTracks = it.audioTracks + track,
@@ -832,55 +859,110 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             ?: playable.firstOrNull()
     }
 
+    private fun resolveAudibleTracksAt(
+        tracks: List<AudioTrackItem>,
+        playheadMs: Long
+    ): List<AudioTrackItem> {
+        val anySolo = tracks.any { it.audioProfile.isSolo }
+        val playable = tracks.filter {
+            it.isVisible && !it.isMuted && it.volume > 0.01f && (!anySolo || it.audioProfile.isSolo)
+        }
+        val inRange = playable.filter {
+            playheadMs in it.startOnTimelineMs..(it.startOnTimelineMs + it.durationMs)
+        }
+        return inRange.sortedWith(
+            compareByDescending<AudioTrackItem> { it.id == _uiState.value.selectedAudioId }
+                .thenBy { it.laneIndex }
+        )
+    }
+
+    private fun localSourcePosMs(track: AudioTrackItem, playheadMs: Long): Long {
+        val timelineOffset = (playheadMs - track.startOnTimelineMs).coerceIn(0L, track.durationMs)
+        return (track.sourceTrimStartMs + (timelineOffset * track.speed).toLong()).coerceAtLeast(0L)
+    }
+
     private fun computeTrackGain(track: AudioTrackItem, playheadMs: Long): Float {
-        if (!track.isVisible || track.isMuted || _uiState.value.isProjectMuted) return 0f
-        val localMs = (playheadMs - track.startOnTimelineMs).coerceAtLeast(0L)
-        val dur = track.durationMs.coerceAtLeast(1L)
-        val fadeInFactor = if (track.fadeInMs > 0L && localMs < track.fadeInMs) {
-            (localMs.toFloat() / track.fadeInMs.toFloat()).coerceIn(0f, 1f)
-        } else 1f
-        val fadeOutFactor = if (track.fadeOutMs > 0L && localMs > (dur - track.fadeOutMs)) {
-            ((dur - localMs).toFloat() / track.fadeOutMs.toFloat()).coerceIn(0f, 1f)
-        } else 1f
-        val volKfs = track.audioProfile.keyframes
-            .filter { it.param == AudioAutomationParam.VOLUME }
-            .sortedBy { it.timeMs }
-        val kfGain = if (volKfs.isEmpty()) {
-            track.volume
+        val s = _uiState.value
+        if (s.isProjectMuted || track.isMuted || !track.isVisible) return 0f
+        var gain = track.volume.coerceIn(0f, 1.5f).coerceAtMost(1f)
+        val posInClip = (playheadMs - track.startOnTimelineMs).coerceIn(0L, track.durationMs)
+        if (track.fadeInMs > 0L && posInClip < track.fadeInMs) {
+            gain *= (posInClip.toFloat() / track.fadeInMs.toFloat()).coerceIn(0f, 1f)
+        }
+        val remaining = (track.durationMs - posInClip).coerceAtLeast(0L)
+        if (track.fadeOutMs > 0L && remaining < track.fadeOutMs) {
+            gain *= (remaining.toFloat() / track.fadeOutMs.toFloat()).coerceIn(0f, 1f)
+        }
+        return gain.coerceIn(0f, 1f)
+    }
+
+    private fun syncMultiTrackAudio(playheadMs: Long, shouldPlay: Boolean, forceReload: Boolean = false) {
+        val state = _uiState.value
+        val activeTracks = resolveAudibleTracksAt(state.audioTracks, playheadMs)
+
+        // Slot 0: primary audioPlayer (paired with liveAudioProcessor)
+        val primary = activeTracks.firstOrNull() ?: resolveActiveAudioTrack(state.audioTracks, playheadMs)
+        if (primary == null) {
+            if (audioPlayer.isPlaying) audioPlayer.pause()
+            if (forceReload) {
+                audioPlayer.clearMediaItems()
+                activeAudioTrackIdInPlayer = null
+            }
         } else {
-            val prev = volKfs.lastOrNull { it.timeMs <= localMs }
-            val next = volKfs.firstOrNull { it.timeMs >= localMs }
-            when {
-                prev == null -> next!!.value
-                next == null || next.timeMs == prev.timeMs -> prev.value
-                else -> {
-                    val t = ((localMs - prev.timeMs).toFloat() / (next.timeMs - prev.timeMs).toFloat()).coerceIn(0f, 1f)
-                    prev.value + (next.value - prev.value) * t
+            val inRange = playheadMs in primary.startOnTimelineMs..(primary.startOnTimelineMs + primary.durationMs)
+            if (forceReload || audioPlayer.mediaItemCount == 0 || activeAudioTrackIdInPlayer != primary.id) {
+                audioPlayer.setMediaItem(MediaItem.fromUri(primary.uri))
+                audioPlayer.prepare()
+                activeAudioTrackIdInPlayer = primary.id
+                audioPlayer.seekTo(localSourcePosMs(primary, playheadMs))
+            }
+            audioPlayer.playbackParameters = PlaybackParameters(primary.speed.coerceIn(0.25f, 3.0f))
+            audioPlayer.volume = if (inRange) computeTrackGain(primary, playheadMs) else 0f
+            val targetSrcPos = localSourcePosMs(primary, playheadMs)
+            if (inRange) {
+                if (!shouldPlay || kotlin.math.abs(audioPlayer.currentPosition - targetSrcPos) > 150L) {
+                    audioPlayer.seekTo(targetSrcPos)
                 }
+                if (shouldPlay && !audioPlayer.isPlaying) audioPlayer.play()
+                if (!shouldPlay && audioPlayer.isPlaying) audioPlayer.pause()
+            } else if (audioPlayer.isPlaying) {
+                audioPlayer.pause()
             }
         }
-        return (kfGain * fadeInFactor * fadeOutFactor).coerceIn(0f, 1f)
+
+        // Slots 1..3: auxiliary ExoPlayers for overlapping simultaneous audio tracks
+        val auxTargets = activeTracks.drop(1).take(auxAudioPlayers.size)
+        for (i in auxAudioPlayers.indices) {
+            val player = auxAudioPlayers[i]
+            val auxTrack = auxTargets.getOrNull(i)
+            if (auxTrack == null) {
+                if (player.isPlaying) player.pause()
+                if (forceReload) {
+                    player.clearMediaItems()
+                    auxTrackIds[i] = null
+                }
+            } else {
+                if (forceReload || player.mediaItemCount == 0 || auxTrackIds[i] != auxTrack.id) {
+                    player.setMediaItem(MediaItem.fromUri(auxTrack.uri))
+                    player.prepare()
+                    auxTrackIds[i] = auxTrack.id
+                    player.seekTo(localSourcePosMs(auxTrack, playheadMs))
+                }
+                player.playbackParameters = PlaybackParameters(auxTrack.speed.coerceIn(0.25f, 3.0f))
+                player.volume = computeTrackGain(auxTrack, playheadMs)
+                val targetSrcPos = localSourcePosMs(auxTrack, playheadMs)
+                if (!shouldPlay || kotlin.math.abs(player.currentPosition - targetSrcPos) > 150L) {
+                    player.seekTo(targetSrcPos)
+                }
+                if (shouldPlay && !player.isPlaying) player.play()
+                if (!shouldPlay && player.isPlaying) player.pause()
+            }
+        }
     }
 
     private fun rebuildAudioPlayerPlaylist() {
         val state = _uiState.value
-        val target = resolveActiveAudioTrack(state.audioTracks, state.playheadMs)
-        if (target == null) {
-            audioPlayer.clearMediaItems()
-            activeAudioTrackIdInPlayer = null
-            syncLiveAudioDsp()
-            return
-        }
-        val wasPlaying = state.isPlaying
-        audioPlayer.setMediaItem(MediaItem.fromUri(target.uri))
-        audioPlayer.playbackParameters = PlaybackParameters(target.speed.coerceIn(0.25f, 3.0f))
-        audioPlayer.volume = computeTrackGain(target, state.playheadMs)
-        audioPlayer.prepare()
-        activeAudioTrackIdInPlayer = target.id
-        if (wasPlaying && state.playheadMs in target.startOnTimelineMs..(target.startOnTimelineMs + target.durationMs)) {
-            audioPlayer.seekTo(((state.playheadMs - target.startOnTimelineMs) * target.speed).toLong().coerceAtLeast(0L))
-            audioPlayer.play()
-        }
+        syncMultiTrackAudio(state.playheadMs, state.isPlaying, forceReload = true)
         syncLiveAudioDsp()
     }
 
@@ -894,6 +976,17 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         videoPlayer.volume = if (muted) 0f else clip.volume.coerceIn(0f, 1f)
     }
 
+    fun pausePlaybackForInteraction() {
+        val st = _uiState.value
+        if (videoPlayer.isPlaying || audioPlayer.isPlaying || auxAudioPlayers.any { it.isPlaying } || st.isPlaying) {
+            videoPlayer.pause()
+            audioPlayer.pause()
+            auxAudioPlayers.forEach { it.pause() }
+            tickerJob?.cancel()
+            _uiState.update { it.copy(isPlaying = false) }
+        }
+    }
+
     fun togglePlayPause() {
         val s = _uiState.value
         if (s.clips.isEmpty() && s.audioTracks.isEmpty()) {
@@ -901,10 +994,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             return
         }
         if (s.isPlaying) {
-            videoPlayer.pause()
-            audioPlayer.pause()
-            tickerJob?.cancel()
-            _uiState.update { it.copy(isPlaying = false) }
+            pausePlaybackForInteraction()
         } else {
             if (s.clips.isNotEmpty()) {
                 videoPlayer.play()
@@ -938,40 +1028,14 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             }
             if (targetIdx < videoPlayer.mediaItemCount) videoPlayer.seekTo(targetIdx, offsetInClipMs)
         }
-        val activeAudio = resolveActiveAudioTrack(_uiState.value.audioTracks, clamped)
-        if (activeAudio != null && activeAudio.id != activeAudioTrackIdInPlayer) {
-            rebuildAudioPlayerPlaylist()
-        }
-        if (activeAudio != null && audioPlayer.mediaItemCount > 0) {
-            audioPlayer.playbackParameters = PlaybackParameters(activeAudio.speed.coerceIn(0.25f, 3.0f))
-            audioPlayer.volume = computeTrackGain(activeAudio, clamped)
-            val localPos = ((clamped - activeAudio.startOnTimelineMs) * activeAudio.speed).toLong()
-                .coerceIn(0L, activeAudio.durationMs)
-            audioPlayer.seekTo(localPos)
-        }
+        syncMultiTrackAudio(clamped, shouldPlay = _uiState.value.isPlaying)
         scheduleLiveEffectsSync()
         scheduleScopeRefresh()
     }
 
     private fun syncAudioPlayerToPlayhead() {
         val state = _uiState.value
-        val activeAudio = resolveActiveAudioTrack(state.audioTracks, state.playheadMs)
-        if (activeAudio == null) {
-            audioPlayer.pause()
-            return
-        }
-        if (audioPlayer.mediaItemCount == 0 || activeAudioTrackIdInPlayer != activeAudio.id) {
-            rebuildAudioPlayerPlaylist()
-        }
-        val playhead = state.playheadMs
-        if (playhead in activeAudio.startOnTimelineMs..(activeAudio.startOnTimelineMs + activeAudio.durationMs)) {
-            audioPlayer.playbackParameters = PlaybackParameters(activeAudio.speed.coerceIn(0.25f, 3.0f))
-            audioPlayer.volume = computeTrackGain(activeAudio, playhead)
-            audioPlayer.seekTo(((playhead - activeAudio.startOnTimelineMs) * activeAudio.speed).toLong().coerceAtLeast(0L))
-            if (!audioPlayer.isPlaying) audioPlayer.play()
-        } else {
-            audioPlayer.pause()
-        }
+        syncMultiTrackAudio(state.playheadMs, shouldPlay = true)
     }
 
     private fun startPlayheadTicker() {
@@ -992,7 +1056,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     clips.isEmpty() && audioPlayer.isPlaying -> {
                         val active = resolveActiveAudioTrack(state.audioTracks, state.playheadMs)
                         if (active != null) {
-                            (active.startOnTimelineMs + (audioPlayer.currentPosition / active.speed).toLong())
+                            val localMs = (audioPlayer.currentPosition - active.sourceTrimStartMs).coerceAtLeast(0L)
+                            (active.startOnTimelineMs + (localMs / active.speed).toLong())
                                 .coerceIn(0L, maxOf(state.totalDurationMs, active.startOnTimelineMs + active.durationMs))
                         } else state.playheadMs
                     }
@@ -1004,27 +1069,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                         scheduleLiveEffectsSync()
                     }
                 }
-                // Keep audio track playback synchronized with playhead boundaries, fades & speed.
-                val activeAudio = resolveActiveAudioTrack(state.audioTracks, currentPos)
-                if (activeAudio != null) {
-                    val inRange = currentPos in activeAudio.startOnTimelineMs..(activeAudio.startOnTimelineMs + activeAudio.durationMs)
-                    if (inRange) {
-                        if (activeAudioTrackIdInPlayer != activeAudio.id) {
-                            rebuildAudioPlayerPlaylist()
-                        } else {
-                            audioPlayer.volume = computeTrackGain(activeAudio, currentPos)
-                            audioPlayer.playbackParameters = PlaybackParameters(activeAudio.speed.coerceIn(0.25f, 3.0f))
-                            if (state.isPlaying && !audioPlayer.isPlaying) {
-                                audioPlayer.seekTo(((currentPos - activeAudio.startOnTimelineMs) * activeAudio.speed).toLong().coerceAtLeast(0L))
-                                audioPlayer.play()
-                            }
-                        }
-                    } else if (audioPlayer.isPlaying) {
-                        audioPlayer.pause()
-                    }
-                } else if (audioPlayer.isPlaying) {
-                    audioPlayer.pause()
-                }
+                syncMultiTrackAudio(currentPos, shouldPlay = state.isPlaying)
                 delay(33L)
             }
         }
@@ -1049,24 +1094,41 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         scheduleAutoSave()
     }
 
+    private fun updateSelectedOverlayIfTargeted(
+        recordUndo: Boolean = false,
+        toast: String? = null,
+        transform: (OverlayMediaItem) -> OverlayMediaItem
+    ): Boolean {
+        val tgt = _uiState.value.activeTimelineTarget as? SelectedTimelineTarget.Overlay ?: return false
+        if (recordUndo) pushSnapshot()
+        _uiState.update { s ->
+            s.copy(
+                overlays = s.overlays.map { if (it.id == tgt.id) transform(it) else it },
+                toastMessage = toast ?: s.toastMessage
+            )
+        }
+        scheduleAutoSave()
+        return true
+    }
+
     // ---- Draft Management (Room Multi-Draft) ----
 
     fun openDraft(draftId: String, onLoaded: () -> Unit = {}) {
         viewModelScope.launch {
             val loaded = draftRepository.loadDraft(draftId) ?: return@launch
             val (entity, payload) = loaded
-            videoPlayer.pause(); audioPlayer.pause()
+            videoPlayer.pause(); audioPlayer.pause(); auxAudioPlayers.forEach { it.pause() }
             undoStack.clear(); redoStack.clear()
             lastEffectSignature = ""
             val restored = ProjectSerializer.toEditorUiState(payload, _uiState.value)
                 .copy(activeDraftId = entity.id, toastMessage = "Loaded ${entity.name}")
             _uiState.value = restored
+            restored.audioTracks.forEach { WaveformCache.prefetch(context, it.uri, it.sourceTotalDurationMs) }
             rebuildExoPlayerPlaylist(0L)
             rebuildAudioPlayerPlaylist()
             scheduleLiveEffectsSync(immediate = true)
             refreshCutoutPreview()
             onLoaded()
-            // Extract thumbnails asynchronously for restored clips
             val thumbMap = mutableMapOf<String, List<android.graphics.Bitmap>>()
             restored.clips.forEach { clip ->
                 val thumbs = MediaMetadataHelper.extractThumbnails(context, clip.uri, clip.sourceDurationMs, count = 8)
@@ -1288,7 +1350,10 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun beginGestureUndo() = pushSnapshot()
+    fun beginGestureUndo() {
+        pausePlaybackForInteraction()
+        pushSnapshot()
+    }
     fun openSheet(sheet: EditorSheet) {
         if (sheet == EditorSheet.EFFECTS) {
             if (_uiState.value.activeSheet == EditorSheet.EFFECTS) {
@@ -1926,16 +1991,33 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     fun mirrorSelectedClipV() = updateSelectedClip { it.copy(mirrorVertical = !it.mirrorVertical) }
     fun setClipCropZoom(zoom: Float) = updateSelectedClip(recordUndo = false) { it.copy(cropZoom = zoom.coerceIn(1f, 2.5f)) }
 
-    fun setClipFilter(filter: VideoFilterPreset, intensity: Float = 1f) =
+    fun setClipFilter(filter: VideoFilterPreset, intensity: Float = 1f) {
+        if (updateSelectedOverlayIfTargeted(recordUndo = true, toast = "Overlay filter: ${filter.displayName}") {
+                it.copy(filter = filter, filterIntensity = intensity)
+            }
+        ) return
         updateSelectedClip(toast = "Filter: ${filter.displayName}") { it.copy(filter = filter, filterIntensity = intensity) }
+    }
 
     fun setClipEffect(effect: VideoEffectPreset, intensity: Float = 0.8f, speed: Float = 1f) =
         updateSelectedClip(toast = "Effect: ${effect.displayName}") { it.copy(effect = effect, effectIntensity = intensity, effectSpeed = speed) }
 
-    fun setClipAdjust(adjust: AdjustSettings) = updateSelectedClip(recordUndo = false) { it.copy(adjust = adjust) }
+    fun setClipAdjust(adjust: AdjustSettings) {
+        if (updateSelectedOverlayIfTargeted(recordUndo = false) { it.copy(adjust = adjust) }) return
+        updateSelectedClip(recordUndo = false) { it.copy(adjust = adjust) }
+    }
+
     fun applyAdjustToAll(adjust: AdjustSettings) {
         pushSnapshot()
-        _uiState.update { s -> s.copy(clips = s.clips.map { it.copy(adjust = adjust) }, toastMessage = "Adjustments applied to all clips") }
+        _uiState.update { s ->
+            s.copy(
+                clips = s.clips.map { it.copy(adjust = adjust) },
+                overlays = s.overlays.map { it.copy(adjust = adjust) },
+                toastMessage = "Adjustments applied to all layers"
+            )
+        }
+        scheduleLiveEffectsSync(immediate = true)
+        scheduleAutoSave()
     }
 
     fun setClipMask(shape: MaskShape, invert: Boolean, feather: Float) =
@@ -2119,26 +2201,41 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         it.copy(hsl = emptyMap())
     }
 
-    fun setClipColorGrade(profile: ColorGradeProfile) = updateSelectedClip(recordUndo = false) {
-        it.copy(colorGrade = profile)
+    fun setClipColorGrade(profile: ColorGradeProfile) {
+        if (updateSelectedOverlayIfTargeted(recordUndo = false) { it.copy(colorGrade = profile) }) return
+        updateSelectedClip(recordUndo = false) { it.copy(colorGrade = profile) }
     }
 
     fun setClipCurves(curves: CurveSettings) = updateSelectedClip(recordUndo = false) { it.copy(curves = curves) }
 
     fun autoAdjustClip() {
         val state = _uiState.value
-        val clip = state.selectedClip ?: return
+        val ovTarget = (state.activeTimelineTarget as? SelectedTimelineTarget.Overlay)?.let { t ->
+            state.overlays.firstOrNull { it.id == t.id }
+        }
+        val targetUri = ovTarget?.uri ?: state.selectedClip?.uri ?: return
+        val sampleMs = if (ovTarget != null) {
+            (state.playheadMs - ovTarget.startMs + ovTarget.sourceTrimStartMs).coerceAtLeast(0L)
+        } else {
+            state.playheadMs.coerceAtLeast(state.selectedClip?.trimStartMs ?: 0L)
+        }
         viewModelScope.launch {
             val frame = ColorScopeAnalyzer.extractSampleFrame(
                 context = context,
-                uri = clip.uri,
-                timeMs = state.playheadMs.coerceAtLeast(clip.trimStartMs),
+                uri = targetUri,
+                timeMs = sampleMs,
                 targetW = 144,
                 targetH = 84
             )
             if (frame == null) {
-                updateSelectedClip(toast = "Auto Grade applied") {
-                    it.copy(adjust = AdjustSettings(brightness = 0.06f, contrast = 0.14f, saturation = 0.12f, brilliance = 0.10f, sharpen = 0.22f, shadows = 0.08f))
+                if (ovTarget != null) {
+                    updateSelectedOverlayIfTargeted(recordUndo = true, toast = "Auto Grade applied") {
+                        it.copy(adjust = AdjustSettings(brightness = 0.06f, contrast = 0.14f, saturation = 0.12f, brilliance = 0.10f, sharpen = 0.22f, shadows = 0.08f))
+                    }
+                } else {
+                    updateSelectedClip(toast = "Auto Grade applied") {
+                        it.copy(adjust = AdjustSettings(brightness = 0.06f, contrast = 0.14f, saturation = 0.12f, brilliance = 0.10f, sharpen = 0.22f, shadows = 0.08f))
+                    }
                 }
                 return@launch
             }
@@ -2156,21 +2253,40 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             val meanL = (sumL / n).toFloat()
             val exposureFix = ((0.48f - meanL) * 0.9f).coerceIn(-0.6f, 0.6f)
             val tempFix = (((sumB / n) - (sumR / n)) * 0.45f).toFloat().coerceIn(-0.22f, 0.22f)
-            updateSelectedClip(toast = "Auto Grade balanced") { c ->
-                c.copy(
-                    adjust = c.adjust.copy(
-                        contrast = 0.14f,
-                        saturation = 0.10f,
-                        shadows = if (meanL < 0.42f) 0.12f else 0.04f,
-                        highlights = if (meanL > 0.60f) -0.14f else -0.04f,
-                        temp = tempFix,
-                        sharpen = 0.18f
-                    ),
-                    colorGrade = c.colorGrade.copy(
-                        exposure = exposureFix,
-                        vibrance = 0.14f
+            if (ovTarget != null) {
+                updateSelectedOverlayIfTargeted(recordUndo = true, toast = "Overlay Auto Grade balanced") { ov ->
+                    ov.copy(
+                        adjust = ov.adjust.copy(
+                            contrast = 0.14f,
+                            saturation = 0.10f,
+                            shadows = if (meanL < 0.42f) 0.12f else 0.04f,
+                            highlights = if (meanL > 0.60f) -0.14f else -0.04f,
+                            temp = tempFix,
+                            sharpen = 0.18f
+                        ),
+                        colorGrade = ov.colorGrade.copy(
+                            exposure = exposureFix,
+                            vibrance = 0.14f
+                        )
                     )
-                )
+                }
+            } else {
+                updateSelectedClip(toast = "Auto Grade balanced") { c ->
+                    c.copy(
+                        adjust = c.adjust.copy(
+                            contrast = 0.14f,
+                            saturation = 0.10f,
+                            shadows = if (meanL < 0.42f) 0.12f else 0.04f,
+                            highlights = if (meanL > 0.60f) -0.14f else -0.04f,
+                            temp = tempFix,
+                            sharpen = 0.18f
+                        ),
+                        colorGrade = c.colorGrade.copy(
+                            exposure = exposureFix,
+                            vibrance = 0.14f
+                        )
+                    )
+                }
             }
         }
     }
@@ -2483,32 +2599,63 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun applyFullGradeToAllClips() {
-        val selected = _uiState.value.selectedClip ?: return
+        val state = _uiState.value
+        val selectedOv = (state.activeTimelineTarget as? SelectedTimelineTarget.Overlay)?.let { t ->
+            state.overlays.firstOrNull { it.id == t.id }
+        }
+        val selectedClip = state.selectedClip
+        val sourceAdjust = selectedOv?.adjust ?: selectedClip?.adjust ?: return
+        val sourceGrade = selectedOv?.colorGrade ?: selectedClip?.colorGrade ?: ColorGradeProfile()
+        val sourceFilter = selectedOv?.filter ?: selectedClip?.filter ?: VideoFilterPreset.NONE
+        val sourceFilterIntensity = selectedOv?.filterIntensity ?: selectedClip?.filterIntensity ?: 1f
+        val sourceHsl = selectedClip?.hsl ?: emptyMap()
+        val sourceCurves = selectedClip?.curves ?: CurveSettings()
         pushSnapshot()
         _uiState.update { s ->
             s.copy(
                 clips = s.clips.map {
                     it.copy(
-                        adjust = selected.adjust,
-                        hsl = selected.hsl,
-                        curves = selected.curves,
-                        colorGrade = selected.colorGrade
+                        filter = sourceFilter,
+                        filterIntensity = sourceFilterIntensity,
+                        adjust = sourceAdjust,
+                        hsl = sourceHsl,
+                        curves = sourceCurves,
+                        colorGrade = sourceGrade
                     )
                 },
-                toastMessage = "Color grade applied to all ${s.clips.size} clips"
+                overlays = s.overlays.map {
+                    it.copy(
+                        filter = sourceFilter,
+                        filterIntensity = sourceFilterIntensity,
+                        adjust = sourceAdjust,
+                        colorGrade = sourceGrade
+                    )
+                },
+                toastMessage = "Color grade applied to all ${s.clips.size + s.overlays.size} visual layers"
             )
         }
         scheduleLiveEffectsSync(immediate = true)
         scheduleAutoSave()
     }
 
-    fun resetClipAllGrading() = updateSelectedClip(toast = "All color grading reset") {
-        it.copy(
-            adjust = AdjustSettings(),
-            hsl = emptyMap(),
-            curves = CurveSettings(),
-            colorGrade = ColorGradeProfile()
-        )
+    fun resetClipAllGrading() {
+        if (updateSelectedOverlayIfTargeted(recordUndo = true, toast = "Overlay color grading reset") {
+                it.copy(
+                    filter = VideoFilterPreset.NONE,
+                    filterIntensity = 1f,
+                    adjust = AdjustSettings(),
+                    colorGrade = ColorGradeProfile()
+                )
+            }
+        ) return
+        updateSelectedClip(toast = "All color grading reset") {
+            it.copy(
+                adjust = AdjustSettings(),
+                hsl = emptyMap(),
+                curves = CurveSettings(),
+                colorGrade = ColorGradeProfile()
+            )
+        }
     }
 
     fun applyRetouchToAll(retouch: RetouchSettings) {
@@ -2788,12 +2935,44 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun trimAudioTrack(trackId: String, newDurationMs: Long, commit: Boolean) {
+        pausePlaybackForInteraction()
         val minDur = 250L
         _uiState.update { s ->
             s.copy(audioTracks = s.audioTracks.map {
-                if (it.id == trackId && !it.isLocked) it.copy(durationMs = newDurationMs.coerceAtLeast(minDur)) else it
+                if (it.id == trackId && !it.isLocked) {
+                    val maxDur = ((it.sourceTotalDurationMs - it.sourceTrimStartMs).coerceAtLeast(minDur) / it.speed.coerceAtLeast(0.25f)).toLong().coerceAtLeast(minDur)
+                    it.copy(durationMs = newDurationMs.coerceIn(minDur, maxDur))
+                } else it
             })
         }
+        syncMultiTrackAudio(_uiState.value.playheadMs, shouldPlay = false)
+        if (commit) scheduleAutoSave()
+    }
+
+    fun trimAudioWindow(
+        trackId: String,
+        newTimelineStartMs: Long,
+        newSourceTrimStartMs: Long,
+        newDurationMs: Long,
+        commit: Boolean
+    ) {
+        pausePlaybackForInteraction()
+        val minDur = 250L
+        _uiState.update { s ->
+            s.copy(audioTracks = s.audioTracks.map { a ->
+                if (a.id == trackId && !a.isLocked) {
+                    val totalSrc = a.sourceTotalDurationMs.coerceAtLeast(a.durationMs + a.sourceTrimStartMs)
+                    val safeSrcStart = newSourceTrimStartMs.coerceIn(0L, (totalSrc - minDur).coerceAtLeast(0L))
+                    val safeDur = newDurationMs.coerceIn(minDur, (totalSrc - safeSrcStart).coerceAtLeast(minDur))
+                    a.copy(
+                        startOnTimelineMs = newTimelineStartMs.coerceAtLeast(0L),
+                        sourceTrimStartMs = safeSrcStart,
+                        durationMs = safeDur
+                    )
+                } else a
+            })
+        }
+        syncMultiTrackAudio(_uiState.value.playheadMs, shouldPlay = false)
         if (commit) scheduleAutoSave()
     }
 
@@ -2940,16 +3119,96 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun addDynamicTrack(category: TimelineTrackCategory) {
+        pausePlaybackForInteraction()
+        val s = _uiState.value
+        val nextLane = when (category) {
+            TimelineTrackCategory.OVERLAY, TimelineTrackCategory.IMAGE -> {
+                val maxItem = s.overlays.maxOfOrNull { it.laneIndex } ?: -1
+                val maxSlot = s.dynamicTrackSlots.filter {
+                    it.category == TimelineTrackCategory.OVERLAY || it.category == TimelineTrackCategory.IMAGE
+                }.maxOfOrNull { it.laneIndex } ?: -1
+                maxOf(maxItem, maxSlot, 0) + 1
+            }
+            TimelineTrackCategory.AUDIO -> {
+                val maxItem = s.audioTracks.maxOfOrNull { it.laneIndex } ?: -1
+                val maxSlot = s.dynamicTrackSlots.filter { it.category == TimelineTrackCategory.AUDIO }.maxOfOrNull { it.laneIndex } ?: -1
+                maxOf(maxItem, maxSlot, 0) + 1
+            }
+            TimelineTrackCategory.TEXT -> {
+                val maxItem = s.textOverlays.maxOfOrNull { it.laneIndex } ?: -1
+                val maxSlot = s.dynamicTrackSlots.filter { it.category == TimelineTrackCategory.TEXT }.maxOfOrNull { it.laneIndex } ?: -1
+                maxOf(maxItem, maxSlot, 0) + 1
+            }
+            TimelineTrackCategory.STICKER -> {
+                val maxItem = s.stickers.maxOfOrNull { it.laneIndex } ?: -1
+                val maxSlot = s.dynamicTrackSlots.filter { it.category == TimelineTrackCategory.STICKER }.maxOfOrNull { it.laneIndex } ?: -1
+                maxOf(maxItem, maxSlot, 0) + 1
+            }
+            TimelineTrackCategory.EFFECT -> {
+                val maxItem = s.activeCompLayers.maxOfOrNull { it.laneIndex } ?: -1
+                val maxSlot = s.dynamicTrackSlots.filter { it.category == TimelineTrackCategory.EFFECT }.maxOfOrNull { it.laneIndex } ?: -1
+                maxOf(maxItem, maxSlot, 0) + 1
+            }
+            TimelineTrackCategory.VIDEO_MAIN -> {
+                openSheet(EditorSheet.NONE)
+                showToast("Use + on Main track to append video or photo clips")
+                return
+            }
+        }
+        pushSnapshot()
+        val slot = DynamicTrackSlot(
+            id = "slot_${UUID.randomUUID().toString().take(8)}",
+            category = category,
+            laneIndex = nextLane,
+            label = "${category.label} L${nextLane + 1}"
+        )
+        _uiState.update {
+            it.copy(
+                dynamicTrackSlots = it.dynamicTrackSlots + slot,
+                toastMessage = "Added ${category.label} track L${nextLane + 1}"
+            )
+        }
+        scheduleAutoSave()
+    }
+
+    fun removeDynamicTrack(slotId: String) {
+        pushSnapshot()
+        _uiState.update { s ->
+            s.copy(
+                dynamicTrackSlots = s.dynamicTrackSlots.filterNot { it.id == slotId },
+                toastMessage = "Removed empty track"
+            )
+        }
+        scheduleAutoSave()
+    }
+
+    fun liveDragTimelineStep(
+        memberKeys: Set<String>,
+        deltaMs: Long,
+        primaryTarget: SelectedTimelineTarget
+    ) {
+        commitBatchTimelineMove(
+            memberKeys = memberKeys,
+            deltaMs = deltaMs,
+            primaryTarget = primaryTarget,
+            laneDelta = 0,
+            recordUndo = false
+        )
+    }
+
     /**
-     * Atomically shifts one or multiple unlocked timeline layers by [deltaMs] (and shifts ProLayer lanes by [laneDelta]),
-     * auto-shifting overlapping ProLayers to the nearest free lane on drop. Creates a single Undo/Redo snapshot.
+     * Atomically shifts one or multiple unlocked timeline layers by [deltaMs] and across compatible lanes by [laneDelta],
+     * automatically spawning a new lane if dragged beyond lane bounds and updating live audio/preview sync.
      */
     fun commitBatchTimelineMove(
         memberKeys: Set<String>,
         deltaMs: Long,
         primaryTarget: SelectedTimelineTarget,
-        laneDelta: Int = 0
+        laneDelta: Int = 0,
+        recordUndo: Boolean = true
     ) {
+        pausePlaybackForInteraction()
         if (memberKeys.isEmpty() || (deltaMs == 0L && laneDelta == 0)) return
         val s = _uiState.value
 
@@ -2990,34 +3249,83 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         val effectiveDelta = deltaMs.coerceAtLeast(-minStart)
         if (effectiveDelta == 0L && laneDelta == 0) return
 
-        pushSnapshot()
+        if (recordUndo) pushSnapshot()
 
-        val movedAudios = s.audioTracks.map { a ->
-            if ("audio:${a.id}" in memberKeys && !a.isLocked) {
-                a.copy(startOnTimelineMs = (a.startOnTimelineMs + effectiveDelta).coerceAtLeast(0L))
-            } else a
+        fun <T> applyCategoryLaneMove(
+            items: List<T>,
+            isMoving: (T) -> Boolean,
+            getLane: (T) -> Int,
+            withMoved: (T, Int) -> T,
+            shiftStaticLane: (T, Int) -> T
+        ): List<T> {
+            val movingItems = items.filter(isMoving)
+            if (movingItems.isEmpty() || laneDelta == 0) {
+                return items.map { item ->
+                    if (isMoving(item)) withMoved(item, getLane(item)) else item
+                }
+            }
+            val minDesired = movingItems.minOf { getLane(it) - laneDelta }
+            val shiftStaticBy = if (minDesired < 0) -minDesired else 0
+            return items.map { item ->
+                if (isMoving(item)) {
+                    val targetLane = (getLane(item) - laneDelta + shiftStaticBy).coerceAtLeast(0)
+                    withMoved(item, targetLane)
+                } else if (shiftStaticBy > 0) {
+                    shiftStaticLane(item, getLane(item) + shiftStaticBy)
+                } else {
+                    item
+                }
+            }
         }
-        val movedTexts = s.textOverlays.map { t ->
-            if ("text:${t.id}" in memberKeys && !t.proText.isLocked) {
+
+        val movedAudios = applyCategoryLaneMove(
+            items = s.audioTracks,
+            isMoving = { "audio:${it.id}" in memberKeys && !it.isLocked },
+            getLane = { it.laneIndex },
+            withMoved = { a, lane ->
+                a.copy(
+                    startOnTimelineMs = (a.startOnTimelineMs + effectiveDelta).coerceAtLeast(0L),
+                    laneIndex = lane
+                )
+            },
+            shiftStaticLane = { a, lane -> a.copy(laneIndex = lane) }
+        )
+
+        val movedTexts = applyCategoryLaneMove(
+            items = s.textOverlays,
+            isMoving = { "text:${it.id}" in memberKeys && !it.proText.isLocked },
+            getLane = { it.laneIndex },
+            withMoved = { t, lane ->
                 val dur = (t.endMs - t.startMs).coerceAtLeast(350L)
                 val ns = (t.startMs + effectiveDelta).coerceAtLeast(0L)
-                t.copy(startMs = ns, endMs = ns + dur)
-            } else t
-        }
-        val movedStickers = s.stickers.map { st ->
-            if ("sticker:${st.id}" in memberKeys && !st.isLocked) {
+                t.copy(startMs = ns, endMs = ns + dur, laneIndex = lane)
+            },
+            shiftStaticLane = { t, lane -> t.copy(laneIndex = lane) }
+        )
+
+        val movedStickers = applyCategoryLaneMove(
+            items = s.stickers,
+            isMoving = { "sticker:${it.id}" in memberKeys && !it.isLocked },
+            getLane = { it.laneIndex },
+            withMoved = { st, lane ->
                 val dur = (st.endMs - st.startMs).coerceAtLeast(350L)
                 val ns = (st.startMs + effectiveDelta).coerceAtLeast(0L)
-                st.copy(startMs = ns, endMs = ns + dur)
-            } else st
-        }
-        val movedOverlays = s.overlays.map { o ->
-            if ("overlay:${o.id}" in memberKeys && !o.isLocked) {
+                st.copy(startMs = ns, endMs = ns + dur, laneIndex = lane)
+            },
+            shiftStaticLane = { st, lane -> st.copy(laneIndex = lane) }
+        )
+
+        val movedOverlays = applyCategoryLaneMove(
+            items = s.overlays,
+            isMoving = { "overlay:${it.id}" in memberKeys && !it.isLocked },
+            getLane = { it.laneIndex },
+            withMoved = { o, lane ->
                 val dur = (o.endMs - o.startMs).coerceAtLeast(350L)
                 val ns = (o.startMs + effectiveDelta).coerceAtLeast(0L)
-                o.copy(startMs = ns, endMs = ns + dur)
-            } else o
-        }
+                o.copy(startMs = ns, endMs = ns + dur, laneIndex = lane)
+            },
+            shiftStaticLane = { o, lane -> o.copy(laneIndex = lane) }
+        )
 
         // Auto-shift overlapping ProLayers to the nearest free lane on drop
         var autoShiftedLaneNotice: Int? = null
@@ -3067,8 +3375,9 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
 
         val toastMsg = when {
             autoShiftedLaneNotice != null -> "Shifted to free lane L${autoShiftedLaneNotice + 1}"
+            laneDelta != 0 -> "Moved to track lane"
             skippedLocked > 0 -> "Moved unlocked layers ($skippedLocked locked skipped)"
-            memberKeys.size > 1 -> "Moved ${minStartCandidates.size} layers together"
+            memberKeys.size > 1 && recordUndo -> "Moved ${minStartCandidates.size} layers together"
             else -> null
         }
 
@@ -3083,8 +3392,9 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 toastMessage = toastMsg ?: it.toastMessage
             )
         }
-        scheduleLiveEffectsSync(immediate = true)
-        scheduleAutoSave()
+        syncMultiTrackAudio(_uiState.value.playheadMs, shouldPlay = false)
+        scheduleLiveEffectsSync(immediate = effectiveDelta == 0L)
+        if (recordUndo || laneDelta != 0) scheduleAutoSave()
     }
 
     // ---- Docked Toolbar Nested Sub-Panel Session (Apply / Cancel / Reset / Back) ----
@@ -5302,7 +5612,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     fun dismissExport() = _uiState.update { it.copy(exportState = ExportUiState.Idle) }
 
     fun resetProject(keepDraftId: Boolean = false) {
-        videoPlayer.pause(); audioPlayer.pause()
+        videoPlayer.pause(); audioPlayer.pause(); auxAudioPlayers.forEach { it.pause(); it.clearMediaItems() }
+        auxTrackIds.indices.forEach { auxTrackIds[it] = null }
         videoPlayer.clearMediaItems(); audioPlayer.clearMediaItems()
         undoStack.clear(); redoStack.clear()
         lastEffectSignature = ""
@@ -6551,7 +6862,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         workspaceSaveJob?.cancel()
         tickerJob?.cancel(); recordingTimerJob?.cancel(); autoSaveJob?.cancel(); previewEffectJob?.cancel(); scopeJob?.cancel(); meterJob?.cancel(); cutoutJob?.cancel()
         exportEngine.cancelExport(); voiceEngine.release()
-        videoPlayer.release(); audioPlayer.release(); previewAudioPlayer?.release()
+        videoPlayer.release(); audioPlayer.release(); auxAudioPlayers.forEach { it.release() }; previewAudioPlayer?.release()
     }
 
     companion object {

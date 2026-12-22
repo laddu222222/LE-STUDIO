@@ -184,6 +184,7 @@ fun Modifier.layerBarGestures(
     itemKey: String,
     isLocked: Boolean,
     allowDrag: Boolean = true,
+    isSelected: Boolean = false,
     onSingleTap: () -> Unit,
     onDoubleTap: () -> Unit,
     onLongPress: () -> Unit,
@@ -193,7 +194,7 @@ fun Modifier.layerBarGestures(
     onLockedDragAttempt: () -> Unit = {}
 ): Modifier {
     return this.then(
-        Modifier.pointerInput(itemKey, isLocked, allowDrag) {
+        Modifier.pointerInput(itemKey, isLocked, allowDrag, isSelected) {
             var lastTapUpMs = 0L
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
@@ -216,7 +217,7 @@ fun Modifier.layerBarGestures(
                             val now = change.uptimeMillis
                             val isDouble = (now - lastTapUpMs) in 1..doubleTapTimeout
                             lastTapUpMs = if (isDouble) 0L else now
-                            if (isDouble) onDoubleTap() else onSingleTap()
+                            if (isDouble || isSelected) onDoubleTap() else onSingleTap()
                             return@withTimeoutOrNull true
                         }
                         val delta = change.positionChange()

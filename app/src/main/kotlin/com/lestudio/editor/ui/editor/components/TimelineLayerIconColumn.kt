@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Adjust
 import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -73,14 +74,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.lestudio.editor.model.LayerType
 import com.lestudio.editor.model.SelectedTimelineTarget
+import com.lestudio.editor.model.TimelineTrackCategory
+import com.lestudio.editor.ui.theme.SliderCyan
 import com.lestudio.editor.ui.theme.ElectricViolet
 import com.lestudio.editor.ui.theme.MidnightPurple
 import com.lestudio.editor.ui.theme.PureBlack
@@ -176,6 +182,7 @@ data class TimelineTrackIconItem(
     val rowHeight: Dp = 30.dp,
     val topGap: Dp = 6.dp,
     val target: SelectedTimelineTarget = SelectedTimelineTarget.None,
+    val dynamicSlotId: String? = null,
     val isSelected: Boolean = false,
     val isMultiSelected: Boolean = false,
     val isLocked: Boolean = false,
@@ -206,62 +213,74 @@ fun TimelineLayerIconColumn(
     onCopyTrack: (TimelineTrackIconItem) -> Unit = {},
     onPasteTrack: (TimelineTrackIconItem) -> Unit = {},
     onToggleMultiSelect: (TimelineTrackIconItem) -> Unit = {},
+    onAddTrackCategory: (TimelineTrackCategory) -> Unit = {},
     hasClipboard: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     var renameTarget by remember { mutableStateOf<TimelineTrackIconItem?>(null) }
     var renameDraft by remember { mutableStateOf("") }
+    var addTrackMenuExpanded by remember { mutableStateOf(false) }
 
-    Column(
+    Box(
         modifier = modifier
             .width(50.dp)
             .fillMaxHeight()
             .liquidGlassBar(edgeTop = true)
-            .verticalScroll(verticalScrollState)
-            .padding(vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Matches TimecodeRuler height (20.dp) exactly
-        Spacer(modifier = Modifier.height(20.dp))
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(verticalScrollState)
+                .padding(vertical = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // Matches TimecodeRuler height (20.dp) exactly
+            Spacer(modifier = Modifier.height(20.dp))
 
-        tracks.forEach { track ->
-            Spacer(modifier = Modifier.height(track.topGap))
+            tracks.forEach { track ->
+                Spacer(modifier = Modifier.height(track.topGap))
 
-            var menuExpanded by remember(track.id) { mutableStateOf(false) }
-            val borderColor by animateColorAsState(
-                targetValue = when {
-                    track.isSelected -> ElectricViolet
-                    track.isMultiSelected -> ElectricViolet.copy(alpha = 0.65f)
-                    track.isMuted -> StatusRose.copy(alpha = 0.6f)
-                    else -> SlateBorder
-                },
-                label = "track_icon_border"
-            )
-            val bgColor by animateColorAsState(
-                targetValue = when {
-                    track.isSelected -> MidnightPurple.copy(alpha = 0.45f)
-                    track.isMultiSelected -> MidnightPurple.copy(alpha = 0.25f)
-                    track.isDisabled -> PureBlack
-                    else -> SlateCard
-                },
-                label = "track_icon_bg"
-            )
+                var menuExpanded by remember(track.id) { mutableStateOf(false) }
+                val borderColor by animateColorAsState(
+                    targetValue = when {
+                        track.isSelected -> ElectricViolet
+                        track.isMultiSelected -> ElectricViolet.copy(alpha = 0.65f)
+                        track.isMuted -> StatusRose.copy(alpha = 0.6f)
+                        else -> SlateBorder
+                    },
+                    label = "track_icon_border"
+                )
+                val bgColor by animateColorAsState(
+                    targetValue = when {
+                        track.isSelected -> MidnightPurple.copy(alpha = 0.45f)
+                        track.isMultiSelected -> MidnightPurple.copy(alpha = 0.25f)
+                        track.isDisabled -> PureBlack
+                        else -> SlateCard
+                    },
+                    label = "track_icon_bg"
+                )
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(track.rowHeight)
-                    .minimumInteractiveComponentSize()
-                    .pointerInput(track.id, track.target) {
-                        detectTapGestures(
-                            onTap = { onSelectTrack(track) },
-                            onDoubleTap = { onDoubleTapTrack(track) },
-                            onLongPress = { menuExpanded = true }
-                        )
-                    }
-                    .testTag("track_icon_${track.id}"),
-                contentAlignment = Alignment.Center
-            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(track.rowHeight)
+                        .minimumInteractiveComponentSize()
+                        .pointerInput(track.id, track.target, track.isSelected) {
+                            detectTapGestures(
+                                onTap = {
+                                    if (track.isSelected && track.target != SelectedTimelineTarget.None) {
+                                        onDoubleTapTrack(track)
+                                    } else {
+                                        onSelectTrack(track)
+                                    }
+                                },
+                                onDoubleTap = { onDoubleTapTrack(track) },
+                                onLongPress = { menuExpanded = true }
+                            )
+                        }
+                        .testTag("track_icon_${track.id}"),
+                    contentAlignment = Alignment.Center
+                ) {
                 Surface(
                     modifier = Modifier.size(width = 36.dp, height = track.rowHeight.coerceAtMost(36.dp)),
                     shape = RoundedCornerShape(8.dp),
@@ -403,12 +422,73 @@ fun TimelineLayerIconColumn(
                             onClick = { menuExpanded = false; onMoveTrackDown(track) }
                         )
                     }
-                    if (track.canDelete) {
-                        DropdownMenuItem(
-                            text = { Text("Delete", color = StatusRose) },
-                            onClick = { menuExpanded = false; onDeleteTrack(track) }
-                        )
+                        if (track.canDelete) {
+                            DropdownMenuItem(
+                                text = { Text("Delete", color = StatusRose) },
+                                onClick = { menuExpanded = false; onDeleteTrack(track) }
+                            )
+                        }
                     }
+                }
+            }
+        }
+
+        // Sticky top "+ Track" trigger over the 20.dp TimecodeRuler header strip without shifting vertical track sync
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .zIndex(6f)
+                .minimumInteractiveComponentSize()
+                .size(width = 48.dp, height = 48.dp)
+                .clickable { addTrackMenuExpanded = true }
+                .testTag("timeline_add_track_header_button"),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            Surface(
+                shape = RoundedCornerShape(7.dp),
+                color = SlateElevated.copy(alpha = 0.92f),
+                border = BorderStroke(1.dp, SliderCyan.copy(alpha = 0.55f)),
+                modifier = Modifier
+                    .padding(top = 3.dp)
+                    .size(width = 36.dp, height = 22.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Rounded.Add,
+                        contentDescription = "Add track",
+                        tint = SliderCyan,
+                        modifier = Modifier.size(15.dp)
+                    )
+                }
+            }
+            DropdownMenu(
+                expanded = addTrackMenuExpanded,
+                onDismissRequest = { addTrackMenuExpanded = false },
+                modifier = Modifier.background(SlateElevated)
+            ) {
+                listOf(
+                    TimelineTrackCategory.OVERLAY to DynamicLayerTypeIcon.OVERLAY_VIDEO,
+                    TimelineTrackCategory.IMAGE to DynamicLayerTypeIcon.IMAGE,
+                    TimelineTrackCategory.AUDIO to DynamicLayerTypeIcon.AUDIO,
+                    TimelineTrackCategory.TEXT to DynamicLayerTypeIcon.TEXT,
+                    TimelineTrackCategory.STICKER to DynamicLayerTypeIcon.STICKER,
+                    TimelineTrackCategory.EFFECT to DynamicLayerTypeIcon.VIDEO_EFFECTS
+                ).forEach { (category, iconSpec) ->
+                    DropdownMenuItem(
+                        leadingIcon = {
+                            Icon(
+                                imageVector = iconSpec.icon,
+                                contentDescription = category.label,
+                                tint = iconSpec.tintColor,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        },
+                        text = { Text("Add ${category.label} Track", color = TextPrimary) },
+                        onClick = {
+                            addTrackMenuExpanded = false
+                            onAddTrackCategory(category)
+                        }
+                    )
                 }
             }
         }

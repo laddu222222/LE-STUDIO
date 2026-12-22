@@ -591,17 +591,35 @@ object ProColorShaderSource {
                 rgb = mix(bgColor, rgb, inside);
             }
 
-            if (transInType > 0.5 && transInDur > 0.0 && uTime < transInDur) {
-                float t = clamp(uTime / transInDur, 0.0, 1.0);
-                if (transInType < 1.5) rgb *= t;
-                else if (transInType < 2.5) rgb = mix(vec3(1.0), rgb, t);
-                else if (transInType < 3.5) rgb *= step(length(uv - vec2(0.5)), t * 0.85);
+            if (transInType > 0.5 && transInDur > 0.0) {
+                float halfIn = max(0.05, transInDur * 0.5);
+                if (uTime < halfIn) {
+                    float t = clamp(0.5 + 0.5 * (uTime / halfIn), 0.0, 1.0);
+                    if (transInType < 1.5) rgb *= t;
+                    else if (transInType < 2.5) rgb = mix(vec3(1.0, 0.94, 0.85), rgb, t);
+                    else if (transInType < 3.5) rgb *= step(length(uv - vec2(0.5)), t * 0.85);
+                    else if (transInType < 4.5) rgb = mix(rgb, rgb.gbr, (1.0 - t) * 0.65);
+                    else if (transInType < 5.5) rgb *= step(1.0 - t, uv.x);
+                    else if (transInType < 6.5) rgb *= step(uv.x, t);
+                    else if (transInType < 7.5) rgb *= step(abs(uv.y - 0.5), t * 0.5);
+                    else if (transInType < 8.5) rgb *= step(0.15, fract(uv.y * 8.0 + t));
+                    else rgb = mix(rgb, rgb * (0.65 + 0.35 * t), 1.0 - t);
+                }
             }
-            if (transOutType > 0.5 && transOutDur > 0.0 && uTime > (uClipDur - transOutDur)) {
-                float t = clamp((uClipDur - uTime) / transOutDur, 0.0, 1.0);
-                if (transOutType < 1.5) rgb *= t;
-                else if (transOutType < 2.5) rgb = mix(vec3(1.0), rgb, t);
-                else if (transOutType < 3.5) rgb *= step(length(uv - vec2(0.5)), t * 0.85);
+            if (transOutType > 0.5 && transOutDur > 0.0) {
+                float halfOut = max(0.05, transOutDur * 0.5);
+                if (uTime > (uClipDur - halfOut)) {
+                    float t = clamp(0.5 + 0.5 * ((uClipDur - uTime) / halfOut), 0.0, 1.0);
+                    if (transOutType < 1.5) rgb *= t;
+                    else if (transOutType < 2.5) rgb = mix(vec3(1.0, 0.94, 0.85), rgb, t);
+                    else if (transOutType < 3.5) rgb *= step(length(uv - vec2(0.5)), t * 0.85);
+                    else if (transOutType < 4.5) rgb = mix(rgb, rgb.bgr, (1.0 - t) * 0.65);
+                    else if (transOutType < 5.5) rgb *= step(uv.x, t);
+                    else if (transOutType < 6.5) rgb *= step(1.0 - t, uv.x);
+                    else if (transOutType < 7.5) rgb *= step(abs(uv.y - 0.5), t * 0.5);
+                    else if (transOutType < 8.5) rgb *= step(0.15, fract(uv.y * 8.0 + t));
+                    else rgb = mix(rgb, rgb * (0.65 + 0.35 * t), 1.0 - t);
+                }
             }
 
             rgb = mix(bgColor, rgb, uOpacity);

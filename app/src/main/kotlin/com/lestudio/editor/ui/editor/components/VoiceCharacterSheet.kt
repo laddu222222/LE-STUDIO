@@ -91,12 +91,15 @@ import com.lestudio.editor.ui.theme.SlateCard
 import com.lestudio.editor.ui.theme.SlateElevated
 import com.lestudio.editor.ui.theme.SlateHairline
 import com.lestudio.editor.ui.theme.SlateSurface
+import com.lestudio.editor.ui.theme.SliderCyan
 import com.lestudio.editor.ui.theme.SoftLavender
 import com.lestudio.editor.ui.theme.StatusEmerald
 import com.lestudio.editor.ui.theme.StatusRose
 import com.lestudio.editor.ui.theme.TextMuted
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.liquidGlassBar
+import com.lestudio.editor.ui.theme.liquidGlassSheet
 import kotlin.math.abs
 
 /**
@@ -251,12 +254,11 @@ fun VoiceStudioDockedConsole(
     }
 
     Surface(
-        color = SlateSurface,
-        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-        border = BorderStroke(1.dp, SlateBorder),
-        shadowElevation = 12.dp,
+        color = Color.Transparent,
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
         modifier = modifier
             .fillMaxWidth()
+            .liquidGlassSheet(topCornerRadius = 24.dp)
             .imePadding()
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -264,7 +266,8 @@ fun VoiceStudioDockedConsole(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 2.dp),
+                    .liquidGlassBar(edgeBottom = true)
+                    .padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -277,10 +280,10 @@ fun VoiceStudioDockedConsole(
                         modifier = Modifier
                             .size(22.dp)
                             .clip(RoundedCornerShape(6.dp))
-                            .background(MidnightPurple.copy(alpha = 0.28f)),
+                            .background(SliderCyan.copy(alpha = 0.16f)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.RecordVoiceOver, contentDescription = null, tint = ElectricViolet, modifier = Modifier.size(14.dp))
+                        Icon(Icons.Rounded.RecordVoiceOver, contentDescription = null, tint = SliderCyan, modifier = Modifier.size(14.dp))
                     }
                     Text(
                         text = "VOICE STUDIO",

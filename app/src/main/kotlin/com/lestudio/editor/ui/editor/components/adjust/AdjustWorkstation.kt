@@ -58,6 +58,7 @@ import com.lestudio.editor.model.EditorUiState
 import com.lestudio.editor.model.HslAdjust
 import com.lestudio.editor.model.HslColorChannel
 import com.lestudio.editor.model.LutLibraryItem
+import com.lestudio.editor.model.SelectedTimelineTarget
 import com.lestudio.editor.model.VideoClipItem
 import com.lestudio.editor.ui.theme.ElectricViolet
 import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
@@ -114,7 +115,22 @@ fun ColorGradingWorkstation(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val clip = uiState.selectedClip
+    val targetOverlay = (uiState.activeTimelineTarget as? SelectedTimelineTarget.Overlay)?.let { t ->
+        uiState.overlays.find { it.id == t.id }
+    }
+    val clip = targetOverlay?.let { ov ->
+        VideoClipItem(
+            id = ov.id,
+            uri = ov.uri,
+            displayName = ov.displayName,
+            sourceDurationMs = (ov.endMs - ov.startMs).coerceAtLeast(500L),
+            filter = ov.filter,
+            filterIntensity = ov.filterIntensity,
+            adjust = ov.adjust,
+            colorGrade = ov.colorGrade,
+            isPhoto = !ov.isVideo
+        )
+    } ?: uiState.selectedClip
 
     Surface(
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),

@@ -255,23 +255,21 @@ fun ToolsTabContent(
                         tiles.chunked(3).forEach { row ->
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 row.forEach { tile ->
-                                    Surface(
+                                    Box(
                                         modifier = Modifier
                                             .weight(1f)
                                             .minimumInteractiveComponentSize()
+                                            .liquidGlassCard(cornerRadius = 16.dp)
                                             .clickable { onOpenTool(tile.sheet) }
-                                            .testTag("tool_hub_${tile.label.lowercase().replace(" ", "_")}"),
-                                        shape = RoundedCornerShape(14.dp),
-                                        color = SlateElevated,
-                                        border = BorderStroke(1.dp, SlateBorder)
+                                            .testTag("tool_hub_${tile.label.lowercase().replace(" ", "_")}")
                                     ) {
                                         Column(
-                                            modifier = Modifier.padding(vertical = 14.dp, horizontal = 8.dp),
+                                            modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = 8.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally,
                                             verticalArrangement = Arrangement.spacedBy(6.dp)
                                         ) {
                                             Box(
-                                                modifier = Modifier.size(38.dp).clip(RoundedCornerShape(11.dp)).background(tile.tint.copy(alpha = 0.14f)),
+                                                modifier = Modifier.size(38.dp).clip(RoundedCornerShape(11.dp)).background(tile.tint.copy(alpha = 0.16f)),
                                                 contentAlignment = Alignment.Center
                                             ) {
                                                 Icon(tile.icon, contentDescription = tile.label, tint = tile.tint, modifier = Modifier.size(20.dp))

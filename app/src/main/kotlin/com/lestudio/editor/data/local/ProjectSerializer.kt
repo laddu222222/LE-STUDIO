@@ -23,6 +23,7 @@ import com.lestudio.editor.model.CutoutMode
 import com.lestudio.editor.model.CutoutStrokeSettings
 import com.lestudio.editor.model.DrawPoint
 import com.lestudio.editor.model.DrawStroke
+import com.lestudio.editor.model.DynamicTrackSlot
 import com.lestudio.editor.model.EditorUiState
 import com.lestudio.editor.model.EnhanceSettings
 import com.lestudio.editor.model.ExportCodeRate
@@ -59,6 +60,8 @@ import com.lestudio.editor.model.VideoEffectPreset
 import com.lestudio.editor.model.VideoFilterPreset
 import com.lestudio.editor.model.VoiceFilterPreset
 import com.lestudio.editor.model.VoiceIsolationMode
+import com.lestudio.editor.model.WorkspaceLayoutConfig
+import com.lestudio.editor.model.FullscreenPanelMode
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -87,7 +90,10 @@ data class SavedProjectPayload(
     val snapToBeat: Boolean = true,
     val beatDensity: Int = 1,
     val layers: List<LayerNode> = emptyList(),
-    val nestedComps: List<NestedComposition> = emptyList()
+    val nestedComps: List<NestedComposition> = emptyList(),
+    val dynamicTrackSlots: List<DynamicTrackSlot> = emptyList(),
+    val timelineZoomDpPerSec: Float = 64f,
+    val workspaceLayout: WorkspaceLayoutConfig? = null
 )
 
 @Serializable
@@ -192,6 +198,8 @@ data class SavedVideoClip(
     val motionBlurBlend: Float = 0f,
     val keyframes: List<SavedKeyframe> = emptyList(),
     val colorGrade: ColorGradeProfile = ColorGradeProfile(),
+    val isPhoto: Boolean = false,
+    val laneIndex: Int = 0,
     val isVisible: Boolean = true,
     val isLocked: Boolean = false,
     val groupId: String? = null
@@ -231,6 +239,9 @@ data class SavedAudioTrack(
     val appliedFilter: String? = null,
     val waveform: List<Float> = emptyList(),
     val audioProfile: ProAudioProfile = ProAudioProfile(),
+    val laneIndex: Int = 0,
+    val sourceTrimStartMs: Long = 0L,
+    val sourceTotalDurationMs: Long = durationMs,
     val isVisible: Boolean = true,
     val isLocked: Boolean = false,
     val groupId: String? = null
@@ -263,6 +274,7 @@ data class SavedTextOverlay(
     val curveBend: Float = 0f,
     val animation: String = ClipAnimationPreset.NONE.name,
     val proText: com.lestudio.editor.model.ProTextProfile = com.lestudio.editor.model.ProTextProfile(),
+    val laneIndex: Int = 0,
     val groupId: String? = null
 )
 
@@ -280,9 +292,26 @@ data class SavedSticker(
     val opacity: Float = 1.0f,
     val mirrorH: Boolean = false,
     val animation: String = ClipAnimationPreset.NONE.name,
+    val laneIndex: Int = 0,
     val isVisible: Boolean = true,
     val isLocked: Boolean = false,
     val groupId: String? = null
+)
+
+@Serializable
+data class SavedAdjust(
+    val brightness: Float = 0f,
+    val contrast: Float = 0f,
+    val saturation: Float = 0f,
+    val brilliance: Float = 0f,
+    val sharpen: Float = 0f,
+    val highlights: Float = 0f,
+    val shadows: Float = 0f,
+    val temp: Float = 0f,
+    val hue: Float = 0f,
+    val fade: Float = 0f,
+    val vignette: Float = 0f,
+    val grain: Float = 0f
 )
 
 @Serializable
@@ -299,8 +328,15 @@ data class SavedOverlayMedia(
     val yBias: Float = 0.16f,
     val mask: String = MaskShape.RECTANGLE.name,
     val zIndex: Int = 1,
+    val laneIndex: Int = 0,
     val startMs: Long = 0L,
     val endMs: Long = -1L,
+    val sourceTrimStartMs: Long = 0L,
+    val sourceDurationMs: Long = 5000L,
+    val filter: String = VideoFilterPreset.NONE.name,
+    val filterIntensity: Float = 1.0f,
+    val adjust: SavedAdjust = SavedAdjust(),
+    val colorGrade: ColorGradeProfile = ColorGradeProfile(),
     val isVisible: Boolean = true,
     val isLocked: Boolean = false,
     val groupId: String? = null
@@ -428,6 +464,8 @@ object ProjectSerializer {
                 motionBlurBlend = c.motionBlur.blend,
                 keyframes = c.keyframes.map { SavedKeyframe(it.id, it.timeMs, it.scale, it.opacity, it.ease) },
                 colorGrade = c.colorGrade,
+                isPhoto = c.isPhoto,
+                laneIndex = c.laneIndex,
                 isVisible = c.isVisible,
                 isLocked = c.isLocked,
                 groupId = c.groupId
@@ -458,6 +496,9 @@ object ProjectSerializer {
                 appliedFilter = a.appliedFilter?.name,
                 waveform = a.waveform,
                 audioProfile = a.audioProfile,
+                laneIndex = a.laneIndex,
+                sourceTrimStartMs = a.sourceTrimStartMs,
+                sourceTotalDurationMs = a.sourceTotalDurationMs,
                 isVisible = a.isVisible,
                 isLocked = a.isLocked,
                 groupId = a.groupId
@@ -490,6 +531,7 @@ object ProjectSerializer {
                 curveBend = t.curveBend,
                 animation = t.animation.name,
                 proText = t.proText,
+                laneIndex = t.laneIndex,
                 groupId = t.groupId
             )
         },
@@ -507,6 +549,7 @@ object ProjectSerializer {
                 opacity = s.opacity,
                 mirrorH = s.mirrorH,
                 animation = s.animation.name,
+                laneIndex = s.laneIndex,
                 isVisible = s.isVisible,
                 isLocked = s.isLocked,
                 groupId = s.groupId
@@ -526,8 +569,28 @@ object ProjectSerializer {
                 yBias = o.yBias,
                 mask = o.mask.name,
                 zIndex = o.zIndex,
+                laneIndex = o.laneIndex,
                 startMs = o.startMs,
                 endMs = o.endMs,
+                sourceTrimStartMs = o.sourceTrimStartMs,
+                sourceDurationMs = o.sourceDurationMs,
+                filter = o.filter.name,
+                filterIntensity = o.filterIntensity,
+                adjust = SavedAdjust(
+                    brightness = o.adjust.brightness,
+                    contrast = o.adjust.contrast,
+                    saturation = o.adjust.saturation,
+                    brilliance = o.adjust.brilliance,
+                    sharpen = o.adjust.sharpen,
+                    highlights = o.adjust.highlights,
+                    shadows = o.adjust.shadows,
+                    temp = o.adjust.temp,
+                    hue = o.adjust.hue,
+                    fade = o.adjust.fade,
+                    vignette = o.adjust.vignette,
+                    grain = o.adjust.grain
+                ),
+                colorGrade = o.colorGrade,
                 isVisible = o.isVisible,
                 isLocked = o.isLocked,
                 groupId = o.groupId
@@ -567,7 +630,10 @@ object ProjectSerializer {
         snapToBeat = state.snapToBeat,
         beatDensity = state.beatDensity,
         layers = state.layers,
-        nestedComps = state.nestedComps
+        nestedComps = state.nestedComps,
+        dynamicTrackSlots = state.dynamicTrackSlots,
+        timelineZoomDpPerSec = state.timelineZoomDpPerSec,
+        workspaceLayout = state.workspaceLayout
     )
 
     fun toEditorUiState(payload: SavedProjectPayload, existing: EditorUiState): EditorUiState {
@@ -672,6 +738,8 @@ object ProjectSerializer {
                 motionBlur = MotionBlurSettings(c.motionBlurBlur, c.motionBlurBlend),
                 keyframes = c.keyframes.map { KeyframePoint(it.id, it.timeMs, it.scale, it.opacity, it.ease) },
                 colorGrade = c.colorGrade,
+                isPhoto = c.isPhoto,
+                laneIndex = c.laneIndex,
                 isVisible = c.isVisible,
                 isLocked = c.isLocked,
                 groupId = c.groupId
@@ -705,6 +773,9 @@ object ProjectSerializer {
                 appliedFilter = a.appliedFilter?.let { enumOrNull<VoiceFilterPreset>(it) },
                 waveform = a.waveform,
                 audioProfile = a.audioProfile,
+                laneIndex = a.laneIndex,
+                sourceTrimStartMs = a.sourceTrimStartMs,
+                sourceTotalDurationMs = a.sourceTotalDurationMs.coerceAtLeast(a.durationMs),
                 isVisible = a.isVisible,
                 isLocked = a.isLocked,
                 groupId = a.groupId
@@ -738,6 +809,7 @@ object ProjectSerializer {
                 curveBend = t.curveBend,
                 animation = enumOrDefault(t.animation, ClipAnimationPreset.NONE),
                 proText = t.proText,
+                laneIndex = t.laneIndex,
                 groupId = t.groupId
             )
         }
@@ -756,6 +828,7 @@ object ProjectSerializer {
                 opacity = s.opacity,
                 mirrorH = s.mirrorH,
                 animation = enumOrDefault(s.animation, ClipAnimationPreset.NONE),
+                laneIndex = s.laneIndex,
                 isVisible = s.isVisible,
                 isLocked = s.isLocked,
                 groupId = s.groupId
@@ -776,8 +849,28 @@ object ProjectSerializer {
                 yBias = o.yBias,
                 mask = enumOrDefault(o.mask, MaskShape.RECTANGLE),
                 zIndex = o.zIndex,
+                laneIndex = o.laneIndex,
                 startMs = o.startMs.coerceAtLeast(0L),
                 endMs = if (o.endMs > 0L) o.endMs else defaultOverlayEndMs,
+                sourceTrimStartMs = o.sourceTrimStartMs.coerceAtLeast(0L),
+                sourceDurationMs = o.sourceDurationMs.coerceAtLeast(1000L),
+                filter = enumOrDefault(o.filter, VideoFilterPreset.NONE),
+                filterIntensity = o.filterIntensity,
+                adjust = AdjustSettings(
+                    brightness = o.adjust.brightness,
+                    contrast = o.adjust.contrast,
+                    saturation = o.adjust.saturation,
+                    brilliance = o.adjust.brilliance,
+                    sharpen = o.adjust.sharpen,
+                    highlights = o.adjust.highlights,
+                    shadows = o.adjust.shadows,
+                    temp = o.adjust.temp,
+                    hue = o.adjust.hue,
+                    fade = o.adjust.fade,
+                    vignette = o.adjust.vignette,
+                    grain = o.adjust.grain
+                ),
+                colorGrade = o.colorGrade,
                 isVisible = o.isVisible,
                 isLocked = o.isLocked,
                 groupId = o.groupId
@@ -795,6 +888,7 @@ object ProjectSerializer {
             )
         }
 
+        val restoredLayout = payload.workspaceLayout ?: existing.workspaceLayout
         return existing.copy(
             projectName = payload.projectName,
             clips = clips,
@@ -835,6 +929,10 @@ object ProjectSerializer {
             nestedComps = payload.nestedComps.ifEmpty {
                 listOf(NestedComposition(id = MAIN_COMP_ID, name = "Main", durationMs = 15_000L))
             },
+            dynamicTrackSlots = payload.dynamicTrackSlots,
+            timelineZoomDpPerSec = payload.timelineZoomDpPerSec.coerceIn(24f, 180f),
+            workspaceLayout = restoredLayout,
+            isFullscreen = restoredLayout.fullscreenMode != FullscreenPanelMode.NONE,
             activeCompId = MAIN_COMP_ID,
             selectedLayerId = payload.layers.firstOrNull { it.compId == MAIN_COMP_ID }?.id,
             multiSelectedLayerIds = emptySet(),

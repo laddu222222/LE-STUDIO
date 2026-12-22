@@ -172,6 +172,7 @@ fun Modifier.timelineLongPressDrag(
     itemKey: String,
     isLocked: Boolean,
     allowDrag: Boolean = true,
+    isSelected: Boolean = false,
     onSingleTap: () -> Unit,
     onDoubleTap: () -> Unit,
     onLongPress: () -> Unit,
@@ -183,7 +184,7 @@ fun Modifier.timelineLongPressDrag(
     return this.then(
         Modifier
             .onGloballyPositioned { /* anchors positionInRoot lookup below via closure */ }
-            .pointerInput(itemKey, isLocked, allowDrag) {
+            .pointerInput(itemKey, isLocked, allowDrag, isSelected) {
                 var lastTapUpTimeMs = 0L
                 val itemRootX = floatArrayOf(0f)
                 awaitEachGesture {
@@ -206,11 +207,11 @@ fun Modifier.timelineLongPressDrag(
                             val change = event.changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull true
                             if (event.changes.count { it.pressed } >= 2) return@withTimeoutOrNull true
                             if (!change.pressed) {
-                                // Quick release -> tap or double-tap
+                                // Quick release -> tap, double-tap, or tap on already-selected layer
                                 val now = event.changes.firstOrNull()?.uptimeMillis ?: System.currentTimeMillis()
                                 val isDouble = (now - lastTapUpTimeMs) in 1..doubleTapTimeout
                                 lastTapUpTimeMs = if (isDouble) 0L else now
-                                if (isDouble) onDoubleTap() else onSingleTap()
+                                if (isDouble || isSelected) onDoubleTap() else onSingleTap()
                                 return@withTimeoutOrNull true
                             }
                             val delta = change.positionChange()
@@ -290,6 +291,7 @@ fun Modifier.rememberTimelineBarGestures(
     itemKey: String,
     isLocked: Boolean,
     allowDrag: Boolean = true,
+    isSelected: Boolean = false,
     onSingleTap: () -> Unit,
     onDoubleTap: () -> Unit,
     onLongPress: () -> Unit,
@@ -298,6 +300,7 @@ fun Modifier.rememberTimelineBarGestures(
     onDragDelta: (dxPx: Float, dyPx: Float, rootX: Float) -> Unit,
     onDragEnd: () -> Unit
 ): Modifier {
+    val latestIsSelected by rememberUpdatedState(isSelected)
     val latestSingleTap by rememberUpdatedState(onSingleTap)
     val latestDoubleTap by rememberUpdatedState(onDoubleTap)
     val latestLongPress by rememberUpdatedState(onLongPress)
@@ -335,7 +338,7 @@ fun Modifier.rememberTimelineBarGestures(
                             val now = change.uptimeMillis
                             val isDouble = (now - lastTapUpTimeMs) in 1..doubleTapTimeout
                             lastTapUpTimeMs = if (isDouble) 0L else now
-                            if (isDouble) latestDoubleTap() else latestSingleTap()
+                            if (isDouble || latestIsSelected) latestDoubleTap() else latestSingleTap()
                             return@withTimeoutOrNull true
                         }
                         val delta = change.positionChange()
@@ -419,8 +422,12 @@ fun TimelineGhostPreviewOverlay(
             append(" ($deltaSign${String.format("%.1f", deltaSec)}s)")
         }
         if (dragState.targetLaneDelta != 0) {
-            val destLane = (dragState.originLaneIndex - dragState.targetLaneDelta).coerceAtLeast(0)
-            append(" · L${destLane + 1}")
+            val rawLane = dragState.originLaneIndex - dragState.targetLaneDelta
+            if (rawLane < 0) {
+                append(" · +Lane")
+            } else {
+                append(" · L${rawLane + 1}")
+            }
         }
         if (dragState.isBatch) {
             append(" · ${dragState.memberKeys.size} layers")

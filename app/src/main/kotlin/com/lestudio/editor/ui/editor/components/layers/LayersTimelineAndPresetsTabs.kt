@@ -324,6 +324,7 @@ fun LayersTimelineTab(
                                         .layerBarGestures(
                                             itemKey = "studio_layer_${layer.id}",
                                             isLocked = layer.isLocked,
+                                            isSelected = isSelected,
                                             onSingleTap = { callbacks.onSelectLayer(latestLayer.id) },
                                             onDoubleTap = { callbacks.onDoubleTapLayer(latestLayer.id) },
                                             onLongPress = { callbacks.onLongPressLayer(latestLayer.id) },

@@ -95,6 +95,7 @@ import com.lestudio.editor.ui.theme.LiquidGlassBackdrop
 import com.lestudio.editor.ui.theme.SliderCyan
 import com.lestudio.editor.ui.theme.liquidGlassBar
 import com.lestudio.editor.ui.theme.liquidGlassPill
+import com.lestudio.editor.ui.theme.liquidGlassSheet
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
 import kotlinx.coroutines.delay
@@ -537,8 +538,17 @@ private fun WorkspaceMainStageSection(
             onContextMenuAction = { target, action, rename -> viewModel.handleContextMenuAction(target, action, rename) },
             onToggleMuteAudioTrack = { id -> viewModel.toggleMuteAudioTrack(id) },
             onCommitBatchMove = { members, deltaMs, primaryTarget, laneDelta ->
-                viewModel.commitBatchTimelineMove(members, deltaMs, primaryTarget, laneDelta)
+                viewModel.commitBatchTimelineMove(members, deltaMs, primaryTarget, laneDelta, recordUndo = false)
             },
+            onLiveDragStep = { members, deltaMs, primaryTarget ->
+                viewModel.liveDragTimelineStep(members, deltaMs, primaryTarget)
+            },
+            onPauseForDrag = { viewModel.pausePlaybackForInteraction() },
+            onTrimAudioWindow = { id, tlStart, srcStart, dur, commit ->
+                viewModel.trimAudioWindow(id, tlStart, srcStart, dur, commit)
+            },
+            onAddDynamicTrack = { cat -> viewModel.addDynamicTrack(cat) },
+            onRemoveDynamicTrack = { slotId -> viewModel.removeDynamicTrack(slotId) },
             onShowLockedToast = { viewModel.showToast("Layer is locked — unlock to move") },
             onOpenToolPanel = { viewModel.openToolbarSubPanel(it) },
             onBackFromToolPanel = { viewModel.closeToolbarSubPanelBack() },
@@ -873,11 +883,17 @@ private fun DockedStudioHostSection(
     }
 
     if (isDrawMode && !uiState.isFullscreen) {
-        Surface(color = SlateSurface, shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp), border = BorderStroke(1.dp, SlateBorder), modifier = Modifier.fillMaxWidth()) {
+        Surface(
+            color = Color.Transparent,
+            shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .liquidGlassSheet(topCornerRadius = 22.dp)
+        ) {
             Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Draw on Canvas", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
-                    TextButton(onClick = { viewModel.closeSheet() }) { Text("Done", color = SoftLavender, fontWeight = FontWeight.Bold) }
+                    Text("Draw on Canvas", style = MaterialTheme.typography.titleSmall, color = TextPrimary, fontWeight = FontWeight.Bold)
+                    TextButton(onClick = { viewModel.closeSheet() }) { Text("Done", color = SliderCyan, fontWeight = FontWeight.Bold) }
                 }
                 DrawSheetBody(uiState.activeDrawColor, uiState.activeDrawWidth, uiState.activeDrawNeon, uiState.drawStrokes.size, { c, w, n -> viewModel.setDrawBrush(c, w, n) }, { viewModel.undoDrawStroke() }, { viewModel.clearDrawStrokes() })
             }

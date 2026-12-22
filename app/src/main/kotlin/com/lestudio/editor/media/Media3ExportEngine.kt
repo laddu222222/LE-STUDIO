@@ -169,7 +169,16 @@ class Media3ExportEngine(private val context: Context) {
         // Video PiP overlays composed in parallel sequence via VideoCompositorSettings
         val videoPipOverlays = overlays.filter { it.isVideo }.sortedBy { it.zIndex }.take(2)
         videoPipOverlays.forEach { ov ->
-            val pipItem = EditedMediaItem.Builder(MediaItem.fromUri(ov.uri))
+            val ovDurationSrc = (ov.endMs - ov.startMs).coerceAtLeast(250L)
+            val pipClipping = MediaItem.ClippingConfiguration.Builder()
+                .setStartPositionMs(ov.sourceTrimStartMs.coerceAtLeast(0L))
+                .setEndPositionMs((ov.sourceTrimStartMs + ovDurationSrc).coerceAtLeast(ov.sourceTrimStartMs + 250L))
+                .build()
+            val pipMediaItem = MediaItem.Builder()
+                .setUri(ov.uri)
+                .setClippingConfiguration(pipClipping)
+                .build()
+            val pipItem = EditedMediaItem.Builder(pipMediaItem)
                 .setRemoveAudio(true)
                 .setEffects(
                     Effects(
@@ -220,7 +229,17 @@ class Media3ExportEngine(private val context: Context) {
                 if (!trackDsp.isNoOp()) {
                     audioProcessors.add(trackDsp)
                 }
-                EditedMediaItem.Builder(MediaItem.fromUri(track.uri))
+                val trimStart = track.sourceTrimStartMs.coerceAtLeast(0L)
+                val trimEnd = (trimStart + (track.durationMs * effectiveSpeed).toLong()).coerceAtLeast(trimStart + 250L)
+                val audioClipping = MediaItem.ClippingConfiguration.Builder()
+                    .setStartPositionMs(trimStart)
+                    .setEndPositionMs(trimEnd)
+                    .build()
+                val audioMediaItem = MediaItem.Builder()
+                    .setUri(track.uri)
+                    .setClippingConfiguration(audioClipping)
+                    .build()
+                EditedMediaItem.Builder(audioMediaItem)
                     .setEffects(Effects(audioProcessors, emptyList()))
                     .build()
             }

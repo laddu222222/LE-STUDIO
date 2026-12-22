@@ -111,7 +111,9 @@ import com.lestudio.editor.ui.theme.SlateHairline
 import com.lestudio.editor.ui.theme.SoftLavender
 import com.lestudio.editor.ui.theme.StatusRose
 import com.lestudio.editor.ui.theme.TextMuted
+import com.lestudio.editor.ui.theme.SliderCyan
 import com.lestudio.editor.ui.theme.liquidGlassBar
+import com.lestudio.editor.ui.theme.liquidGlassSurface
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
 
@@ -666,15 +668,23 @@ fun BottomActionToolbar(
                             (btn.toolPanel != null && activeSubPanel == btn.toolPanel)
                         val hasSubMenu = btn.nextMenu != null || btn.toolPanel != null
                         val iconTint = when {
-                            isSelected -> ElectricViolet
+                            isSelected -> SliderCyan
                             btn.isDestructive -> StatusRose
-                            btn.isAccent -> ElectricViolet
+                            btn.isAccent -> SliderCyan
                             else -> TextPrimary
                         }
                         Column(
                             modifier = Modifier
                                 .widthIn(min = 56.dp)
                                 .height(54.dp)
+                                .then(
+                                    if (isSelected) Modifier.liquidGlassSurface(
+                                        shape = RoundedCornerShape(12.dp),
+                                        elevated = true,
+                                        activeCyan = true,
+                                        topSheen = true
+                                    ) else Modifier.clip(RoundedCornerShape(12.dp))
+                                )
                                 .clickable {
                                     when {
                                         btn.toolPanel != null -> onOpenToolPanel(btn.toolPanel)

@@ -502,3 +502,23 @@ enum class LayerToolPanelKind(val title: String) {
     STICKER_FX("Sticker Style & Flip")
 }
 
+@Serializable
+enum class TimelineTrackCategory(val label: String, val badge: String) {
+    VIDEO_MAIN("Video", "VID"),
+    OVERLAY("Overlay / PiP", "OVL"),
+    IMAGE("Image", "IMG"),
+    AUDIO("Audio", "AUD"),
+    TEXT("Text", "TXT"),
+    STICKER("Sticker", "STK"),
+    EFFECT("Effects / Adj", "FX")
+}
+
+@Serializable
+data class DynamicTrackSlot(
+    val id: String,
+    val category: TimelineTrackCategory,
+    val laneIndex: Int,
+    val label: String = ""
+)
+
+

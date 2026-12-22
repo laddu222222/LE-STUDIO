@@ -233,6 +233,10 @@ object Media3OverlayRenderer {
         val rect = RectF(-boxW / 2f, -boxH / 2f, boxW / 2f, boxH / 2f)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
             alpha = (ov.opacity.coerceIn(0.1f, 1f) * 255).toInt()
+            val cm = buildOverlayColorMatrix(ov)
+            if (cm != null) {
+                colorFilter = android.graphics.ColorMatrixColorFilter(cm)
+            }
         }
         val clipPath = Path().apply {
             addRoundRect(rect, 18f, 18f, Path.Direction.CW)
@@ -240,6 +244,35 @@ object Media3OverlayRenderer {
         canvas.clipPath(clipPath)
         canvas.drawBitmap(bmp, null, rect, paint)
         canvas.restore()
+    }
+
+    private fun buildOverlayColorMatrix(ov: OverlayMediaItem): android.graphics.ColorMatrix? {
+        val adj = ov.adjust
+        val f = ov.filter
+        val fi = ov.filterIntensity.coerceIn(0f, 1f)
+        val g = ov.colorGrade
+        if (f == com.lestudio.editor.model.VideoFilterPreset.NONE && adj.isDefault && g.isDefault) {
+            return null
+        }
+        val exposureMul = Math.pow(2.0, g.exposure.toDouble()).toFloat().coerceIn(0.25f, 3.5f)
+        val contrast = (1f + (adj.contrast + f.contrast * fi) * 0.85f).coerceIn(0.2f, 2.5f)
+        val brightnessOff = (adj.brightness * 90f).coerceIn(-160f, 160f)
+        val sat = (1f + adj.saturation + f.saturation * fi).coerceIn(0f, 2.5f)
+        val temp = adj.temp.coerceIn(-1f, 1f)
+        val rScale = (1f + (f.rScale - 1f) * fi + temp * 0.22f).coerceIn(0.2f, 2f)
+        val gScale = (1f + (f.gScale - 1f) * fi + g.tint * 0.16f).coerceIn(0.2f, 2f)
+        val bScale = (1f + (f.bScale - 1f) * fi - temp * 0.22f).coerceIn(0.2f, 2f)
+
+        val mat = android.graphics.ColorMatrix()
+        mat.setSaturation(if (f.grayscale && fi > 0.25f) 0f else sat)
+        val scale = floatArrayOf(
+            rScale * contrast * exposureMul, 0f, 0f, 0f, (1f - contrast) * 128f + brightnessOff,
+            0f, gScale * contrast * exposureMul, 0f, 0f, (1f - contrast) * 128f + brightnessOff,
+            0f, 0f, bScale * contrast * exposureMul, 0f, (1f - contrast) * 128f + brightnessOff,
+            0f, 0f, 0f, 1f, 0f
+        )
+        mat.postConcat(android.graphics.ColorMatrix(scale))
+        return mat
     }
 
     private fun drawSticker(canvas: Canvas, w: Int, h: Int, stk: StickerItem) {

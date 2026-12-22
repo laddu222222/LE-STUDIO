@@ -327,15 +327,8 @@ object Media3VideoEffects {
                     ShiftChannelSource.ZERO -> 4f
                 }
 
-                fun transitionTypeCode(preset: TransitionPreset?): Float = when (preset) {
-                    null, TransitionPreset.NONE -> 0f
-                    TransitionPreset.BLACK_FADE, TransitionPreset.MIX, TransitionPreset.CROSS_DISSOLVE -> 1f
-                    TransitionPreset.WHITE_FLASH, TransitionPreset.FLARE, TransitionPreset.LIGHT_LEAK -> 2f
-                    TransitionPreset.CIRCLE_WIPE, TransitionPreset.SPLIT_OPEN, TransitionPreset.SLIDE_LEFT,
-                    TransitionPreset.SLIDE_RIGHT, TransitionPreset.PUSH_LEFT, TransitionPreset.PUSH_RIGHT -> 3f
-                    TransitionPreset.GLITCH_CUT, TransitionPreset.RGB_SHAKE, TransitionPreset.VHS_TEAR, TransitionPreset.SIGNAL_DROP -> 4f
-                    else -> 1f
-                }
+                fun transitionTypeCode(preset: TransitionPreset?): Float =
+                    TransitionEvaluator.glTransitionCode(preset)
 
                 val logCode = when (g.logProfile) {
                     LogProfileMode.NONE_REC709 -> 0f
