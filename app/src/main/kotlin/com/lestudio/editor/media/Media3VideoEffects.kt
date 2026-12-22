@@ -198,10 +198,26 @@ object Media3VideoEffects {
         private val holder: LiveShaderHolder
     ) : BaseGlShaderProgram(useHdr, 1) {
 
-        private val glProgram: GlProgram = GlProgram(
-            ProColorShaderSource.VERTEX_SHADER,
-            ProColorShaderSource.FRAGMENT_SHADER
-        ).apply {
+        private var isFallbackPassThrough: Boolean = false
+        private val glProgram: GlProgram = try {
+            GlProgram(
+                ProColorShaderSource.VERTEX_SHADER,
+                ProColorShaderSource.FRAGMENT_SHADER
+            )
+        } catch (_: Throwable) {
+            isFallbackPassThrough = true
+            GlProgram(
+                ProColorShaderSource.VERTEX_SHADER,
+                """
+                precision mediump float;
+                varying vec2 vTexSamplingCoord;
+                uniform sampler2D uTexSampler;
+                void main() {
+                    gl_FragColor = texture2D(uTexSampler, clamp(vTexSamplingCoord, 0.0, 1.0));
+                }
+                """.trimIndent()
+            )
+        }.apply {
             setBufferAttribute(
                 "aFramePosition",
                 GlUtil.getNormalizedCoordinateBounds(),
@@ -262,6 +278,7 @@ object Media3VideoEffects {
 
         private fun uploadTexture2D(bmp: Bitmap): Int {
             val ids = IntArray(1)
+            GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
             GLES20.glGenTextures(1, ids, 0)
             val id = ids[0]
             GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, id)
@@ -287,6 +304,15 @@ object Media3VideoEffects {
             val cfg = holder.currentConfig.get()
             try {
                 glProgram.use()
+                if (isFallbackPassThrough) {
+                    glProgram.setSamplerTexIdUniform("uTexSampler", inputTexId, 0)
+                    glProgram.bindAttributesAndUniforms()
+                    GLES20.glClearColor(0f, 0f, 0f, 1f)
+                    GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
+                    GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
+                    GlUtil.checkGlError()
+                    return
+                }
                 if (cfg == null || isEffectNoOp(cfg)) {
                     ensureFallbackTextures()
                     glProgram.setSamplerTexIdUniform("uTexSampler", inputTexId, 0)

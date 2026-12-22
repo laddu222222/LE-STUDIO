@@ -548,10 +548,20 @@ sealed interface ExportUiState {
     data class Error(val message: String) : ExportUiState
 }
 
+data class PendingTemplateRecipe(
+    val title: String,
+    val ratio: AspectRatioOption,
+    val filter: VideoFilterPreset,
+    val effect: VideoEffectPreset,
+    val speed: Float
+)
+
 data class EditorUiState(
     val activeDraftId: String = "draft_default",
     val savedDrafts: List<ProjectDraftSummary> = emptyList(),
     val cutoutPreviewBitmap: Bitmap? = null,
+    val safePreviewMode: Boolean = false,
+    val pendingTemplate: PendingTemplateRecipe? = null,
     val projectName: String = "Untitled Edit",
     val clips: List<VideoClipItem> = emptyList(),
     val audioTracks: List<AudioTrackItem> = emptyList(),
@@ -673,6 +683,13 @@ data class EditorUiState(
     val effectsSessionStack: List<SessionEffectEntry> = emptyList(),
     val selectedSessionEffectId: String? = null,
     val effectsSessionEditingLayerId: String? = null,
+    // Sheet deep-link tab hints
+    val speedSheetTab: Int = 0,
+    val animationInitialCategory: AnimationCategory? = null,
+    val cutoutInitialFocus: Int = 0,
+    val opacityBlendInitialTab: Int = 0,
+    val effectsInitialCategory: String = "All",
+    val bgInitialMode: CanvasBackgroundMode? = null,
     // Dynamic Multi-Track Empty Lanes & Interaction State
     val dynamicTrackSlots: List<DynamicTrackSlot> = emptyList()
 ) {

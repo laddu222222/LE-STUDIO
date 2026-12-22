@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -59,6 +60,7 @@ import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
 import android.view.LayoutInflater
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -68,15 +70,17 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.Shape
 import com.lestudio.editor.R
 import com.lestudio.editor.media.ActiveCutTransition
 import com.lestudio.editor.media.ColorGradeEvaluator
 import com.lestudio.editor.media.FrameCacheManager
 import com.lestudio.editor.media.MediaMetadataHelper
 import com.lestudio.editor.media.TransitionEvaluator
+import java.lang.ref.WeakReference
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -124,6 +128,7 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.lestudio.editor.model.AdjustSettings
 import com.lestudio.editor.model.AspectRatioOption
+import com.lestudio.editor.model.BlendModeOption
 import com.lestudio.editor.model.CanvasBackgroundMode
 import com.lestudio.editor.model.CanvasSelection
 import com.lestudio.editor.model.ClipAnimationPreset
@@ -171,6 +176,10 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
+
+private object PreviewPlayerViewOwner {
+    var currentRef: WeakReference<PlayerView>? = null
+}
 
 @OptIn(UnstableApi::class)
 @Composable
@@ -281,12 +290,25 @@ fun VideoPreviewCanvas(
     val activeAdjust = activeClip?.adjust ?: AdjustSettings()
     val activeStyle = activeClip?.stylePreset ?: ClipStylePreset.NONE
     val activeMask = activeClip?.maskShape ?: MaskShape.NONE
-    val isActiveClipImage = remember(activeClip?.uri, activeClip?.isPhoto) {
-        activeClip != null && (activeClip.isPhoto || MediaMetadataHelper.isImageUri(context, activeClip.uri))
+    val isActiveClipImage = remember(activeClip?.uri, activeClip?.isPhoto, activeClip?.isFreezeFrame) {
+        activeClip != null && (
+            activeClip.isPhoto ||
+                activeClip.isFreezeFrame ||
+                MediaMetadataHelper.isImageUri(context, activeClip.uri)
+            )
     }
-    val activeImageBitmap by produceState<Bitmap?>(initialValue = null, key1 = activeClip?.uri, key2 = isActiveClipImage) {
+    val activeImageBitmap by produceState<Bitmap?>(
+        initialValue = null,
+        key1 = activeClip?.uri,
+        key2 = isActiveClipImage,
+        key3 = if (activeClip?.isFreezeFrame == true) activeClip.trimStartMs else -1L
+    ) {
         value = if (isActiveClipImage && activeClip != null) {
-            FrameCacheManager.getOrLoadImage(context, activeClip.uri, 1280)
+            if (activeClip.isFreezeFrame) {
+                FrameCacheManager.getOrLoadVideoFrame(context, activeClip.uri, activeClip.trimStartMs, 1280)
+            } else {
+                FrameCacheManager.getOrLoadImage(context, activeClip.uri, 1280)
+            }
         } else null
     }
     val needsFullBitmapGrade = remember(activeClip, isActiveClipImage) {
@@ -301,20 +323,16 @@ fun VideoPreviewCanvas(
                 activeClip.adjust.shadows != 0f
             )
     }
-    val gradedImageBitmap by produceState<Bitmap?>(
-        initialValue = null,
-        key1 = activeImageBitmap,
-        key2 = activeClip,
-        key3 = holdOriginal
-    ) {
+    var gradedImageBitmap by remember(activeClip?.id, activeClip?.uri) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(activeImageBitmap, activeClip, holdOriginal, needsFullBitmapGrade) {
         val raw = activeImageBitmap
         val clip = activeClip
         if (raw == null || raw.isRecycled || clip == null || holdOriginal || !needsFullBitmapGrade) {
-            value = null
-            return@produceState
+            gradedImageBitmap = null
+            return@LaunchedEffect
         }
-        delay(36L)
-        value = withContext(Dispatchers.Default) {
+        yield()
+        gradedImageBitmap = withContext(Dispatchers.Default) {
             runCatching {
                 val maxSide = maxOf(raw.width, raw.height).coerceAtLeast(1)
                 val targetScale = if (maxSide > 540) 540f / maxSide else 1f
@@ -547,11 +565,19 @@ fun VideoPreviewCanvas(
                             useController = false
                             resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                             setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
+                            PreviewPlayerViewOwner.currentRef = WeakReference(this)
                             this.player = player
                         }
                     },
                     update = { view ->
+                        PreviewPlayerViewOwner.currentRef = WeakReference(view)
                         if (view.player !== player) view.player = player
+                    },
+                    onRelease = { view ->
+                        if (PreviewPlayerViewOwner.currentRef?.get() === view) {
+                            PreviewPlayerViewOwner.currentRef = null
+                            view.player = null
+                        }
                     },
                     modifier = Modifier
                         .fillMaxSize()
@@ -753,48 +779,62 @@ fun VideoPreviewCanvas(
                     )
                 }
 
-                // Style preset tint overlay
-                if (activeStyle != ClipStylePreset.NONE) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(activeStyle.tint.copy(alpha = activeStyle.alpha))
-                    )
-                }
-
-                // Live Filter Tint Overlay
-                if (activeFilter != VideoFilterPreset.NONE) {
-                    if (activeFilter.grayscale) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(Color.Black.copy(alpha = 0.34f * activeFilterIntensity))
-                        )
-                    } else if (activeFilter.tintAlpha > 0f) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(activeFilter.tintColor.copy(alpha = activeFilter.tintAlpha * activeFilterIntensity))
-                        )
+                // Compose tint / relight / style / mask fallback when rendering stills or Safe Preview Mode
+                // (when live GPU shaders are active on ExoPlayer video, MasterShaderProgram renders these cleanly without double-tinting)
+                val renderComposeColorOverlays = !holdOriginal && (isActiveClipImage || uiState.safePreviewMode)
+                val splitClipMod = if (uiState.colorAnalysis.beforeAfterEnabled) {
+                    val splitFrac = uiState.colorAnalysis.beforeAfterSplit.coerceIn(0.05f, 0.95f)
+                    Modifier.drawWithContent {
+                        clipRect(left = size.width * splitFrac) {
+                            this@drawWithContent.drawContent()
+                        }
                     }
-                }
+                } else Modifier
 
-                // Grading, LUTs, Curves & Basic Adjust render natively in GPU via ExoPlayer VideoEffects
-
-                // Relight radial studio lighting overlay
-                if (activeClip != null && activeClip.relight.preset != RelightPreset.NONE) {
-                    val rl = activeClip.relight
-                    Canvas(modifier = Modifier.fillMaxSize()) {
-                        drawRect(
-                            brush = Brush.radialGradient(
-                                colors = listOf(
-                                    Color(rl.preset.colorHex).copy(alpha = (0.42f * rl.intensity).coerceIn(0f, 0.55f)),
-                                    Color.Transparent
-                                ),
-                                center = Offset(size.width * (0.3f + rl.distance * 0.4f), size.height * 0.38f),
-                                radius = size.maxDimension * rl.radius.coerceIn(0.2f, 1.0f)
+                if (renderComposeColorOverlays) {
+                    Box(modifier = Modifier.fillMaxSize().then(splitClipMod)) {
+                        // Style preset tint overlay
+                        if (activeStyle != ClipStylePreset.NONE) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(activeStyle.tint.copy(alpha = activeStyle.alpha))
                             )
-                        )
+                        }
+
+                        // Live Filter Tint Overlay
+                        if (activeFilter != VideoFilterPreset.NONE) {
+                            if (activeFilter.grayscale) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(Color.Black.copy(alpha = 0.34f * activeFilterIntensity))
+                                )
+                            } else if (activeFilter.tintAlpha > 0f) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(activeFilter.tintColor.copy(alpha = activeFilter.tintAlpha * activeFilterIntensity))
+                                )
+                            }
+                        }
+
+                        // Relight radial studio lighting overlay
+                        if (activeClip != null && activeClip.relight.preset != RelightPreset.NONE) {
+                            val rl = activeClip.relight
+                            Canvas(modifier = Modifier.fillMaxSize()) {
+                                drawRect(
+                                    brush = Brush.radialGradient(
+                                        colors = listOf(
+                                            Color(rl.preset.colorHex).copy(alpha = (0.42f * rl.intensity).coerceIn(0f, 0.55f)),
+                                            Color.Transparent
+                                        ),
+                                        center = Offset(size.width * (0.3f + rl.distance * 0.4f), size.height * 0.38f),
+                                        radius = size.maxDimension * rl.radius.coerceIn(0.2f, 1.0f)
+                                    )
+                                )
+                            }
+                        }
                     }
                 }
 
@@ -853,11 +893,12 @@ fun VideoPreviewCanvas(
                 }
 
                 // Cutout Stroke frame border
-                if (activeClip?.cutoutStroke?.enabled == true) {
+                if (!holdOriginal && activeClip?.cutoutStroke?.enabled == true) {
                     val st = activeClip.cutoutStroke
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
+                            .then(splitClipMod)
                             .padding(6.dp)
                             .border(
                                 width = (st.thickness / 2f).coerceIn(1f, 8f).dp,
@@ -867,11 +908,13 @@ fun VideoPreviewCanvas(
                     )
                 }
 
-                // Mask shape cutout preview overlay
-                if (activeMask != MaskShape.NONE) {
+                // Mask shape cutout preview overlay (full shade for stills / safe mode, subtle guide during Mask editing)
+                if (!holdOriginal && activeMask != MaskShape.NONE && (renderComposeColorOverlays || uiState.activeSheet == EditorSheet.MASK)) {
                     MaskPreviewOverlay(
                         maskShape = activeMask,
-                        invert = activeClip?.maskInvert == true
+                        invert = activeClip?.maskInvert == true,
+                        outlineOnly = !renderComposeColorOverlays,
+                        modifier = Modifier.fillMaxSize().then(splitClipMod)
                     )
                 }
 
@@ -1581,57 +1624,87 @@ private fun AdjustPreviewLayer(adjust: AdjustSettings) {
     }
 }
 
+private fun buildMaskShapePath(maskShape: MaskShape, w: Float, h: Float): Path = Path().apply {
+    when (maskShape) {
+        MaskShape.CIRCLE -> {
+            val r = minOf(w, h) * 0.38f
+            addOval(Rect(w / 2f - r, h / 2f - r, w / 2f + r, h / 2f + r))
+        }
+        MaskShape.RECTANGLE -> {
+            val padX = w * 0.14f
+            val padY = h * 0.18f
+            addRect(Rect(padX, padY, w - padX, h - padY))
+        }
+        MaskShape.SPLIT -> {
+            addRect(Rect(0f, 0f, w, h * 0.5f))
+        }
+        MaskShape.FILMSTRIP -> {
+            addRect(Rect(0f, h * 0.22f, w, h * 0.78f))
+        }
+        MaskShape.HEART -> {
+            val cx = w / 2f
+            val cy = h / 2f
+            val s = minOf(w, h) * 0.32f
+            moveTo(cx, cy + s * 0.85f)
+            cubicTo(cx - s * 1.4f, cy, cx - s * 1.1f, cy - s * 1.1f, cx, cy - s * 0.35f)
+            cubicTo(cx + s * 1.1f, cy - s * 1.1f, cx + s * 1.4f, cy, cx, cy + s * 0.85f)
+            close()
+        }
+        MaskShape.STAR -> {
+            val cx = w / 2f
+            val cy = h / 2f
+            val outer = minOf(w, h) * 0.38f
+            val inner = outer * 0.45f
+            for (i in 0 until 10) {
+                val angle = (-90.0 + i * 36.0) * PI / 180.0
+                val rad = if (i % 2 == 0) outer else inner
+                val px = (cx + rad * cos(angle)).toFloat()
+                val py = (cy + rad * sin(angle)).toFloat()
+                if (i == 0) moveTo(px, py) else lineTo(px, py)
+            }
+            close()
+        }
+        MaskShape.NONE -> addRect(Rect(0f, 0f, w, h))
+    }
+}
+
+private fun MaskShape.toComposeShape(): Shape = when (this) {
+    MaskShape.NONE -> RoundedCornerShape(10.dp)
+    MaskShape.CIRCLE -> CircleShape
+    else -> GenericShape { size, _ ->
+        addPath(buildMaskShapePath(this@toComposeShape, size.width, size.height))
+    }
+}
+
+private fun BlendModeOption.toComposeBlendMode(): BlendMode = when (this) {
+    BlendModeOption.NORMAL -> BlendMode.SrcOver
+    BlendModeOption.FILTER -> BlendMode.Screen
+    BlendModeOption.DARKEN -> BlendMode.Darken
+    BlendModeOption.LIGHTEN -> BlendMode.Lighten
+    BlendModeOption.OVERLAY -> BlendMode.Overlay
+    BlendModeOption.HARD -> BlendMode.Hardlight
+    BlendModeOption.SOFT -> BlendMode.Softlight
+    BlendModeOption.DODGE -> BlendMode.ColorDodge
+    BlendModeOption.BURN -> BlendMode.ColorBurn
+    BlendModeOption.SLIDE -> BlendMode.Plus
+}
+
 @Composable
-private fun MaskPreviewOverlay(maskShape: MaskShape, invert: Boolean) {
-    Canvas(modifier = Modifier.fillMaxSize()) {
+private fun MaskPreviewOverlay(
+    maskShape: MaskShape,
+    invert: Boolean,
+    outlineOnly: Boolean = false,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
-        val maskPath = Path().apply {
-            when (maskShape) {
-                MaskShape.CIRCLE -> {
-                    val r = minOf(w, h) * 0.38f
-                    addOval(Rect(center.x - r, center.y - r, center.x + r, center.y + r))
-                }
-                MaskShape.RECTANGLE -> {
-                    val padX = w * 0.14f
-                    val padY = h * 0.18f
-                    addRect(Rect(padX, padY, w - padX, h - padY))
-                }
-                MaskShape.SPLIT -> {
-                    addRect(Rect(0f, 0f, w, h * 0.5f))
-                }
-                MaskShape.FILMSTRIP -> {
-                    addRect(Rect(0f, h * 0.22f, w, h * 0.78f))
-                }
-                MaskShape.HEART -> {
-                    val cx = w / 2f
-                    val cy = h / 2f
-                    val s = minOf(w, h) * 0.32f
-                    moveTo(cx, cy + s * 0.85f)
-                    cubicTo(cx - s * 1.4f, cy, cx - s * 1.1f, cy - s * 1.1f, cx, cy - s * 0.35f)
-                    cubicTo(cx + s * 1.1f, cy - s * 1.1f, cx + s * 1.4f, cy, cx, cy + s * 0.85f)
-                    close()
-                }
-                MaskShape.STAR -> {
-                    val cx = w / 2f
-                    val cy = h / 2f
-                    val outer = minOf(w, h) * 0.38f
-                    val inner = outer * 0.45f
-                    for (i in 0 until 10) {
-                        val angle = (-90.0 + i * 36.0) * PI / 180.0
-                        val rad = if (i % 2 == 0) outer else inner
-                        val px = (cx + rad * cos(angle)).toFloat()
-                        val py = (cy + rad * sin(angle)).toFloat()
-                        if (i == 0) moveTo(px, py) else lineTo(px, py)
-                    }
-                    close()
-                }
-                MaskShape.NONE -> Unit
-            }
+        val maskPath = buildMaskShapePath(maskShape, w, h)
+        if (!outlineOnly) {
+            val fullRect = Path().apply { addRect(Rect(0f, 0f, w, h)) }
+            val shaded = if (invert) maskPath else Path.combine(PathOperation.Difference, fullRect, maskPath)
+            drawPath(path = shaded, color = Color.Black.copy(alpha = 0.72f))
         }
-        val fullRect = Path().apply { addRect(Rect(0f, 0f, w, h)) }
-        val shaded = if (invert) maskPath else Path.combine(PathOperation.Difference, fullRect, maskPath)
-        drawPath(path = shaded, color = Color.Black.copy(alpha = 0.72f))
         drawPath(path = maskPath, color = ElectricViolet.copy(alpha = 0.8f), style = Stroke(width = 3f))
     }
 }
@@ -1660,13 +1733,18 @@ private fun OverlayPiPBadge(
             FrameCacheManager.getOrLoadVideoFrame(context, item.uri, quantizedRelMs, 420)
         }
     }
+    val badgeShape = remember(item.mask) { item.mask.toComposeShape() }
+    val composeBlend = remember(item.blendMode) { item.blendMode.toComposeBlendMode() }
     Surface(
         modifier = modifier
-            .graphicsLayer { alpha = item.opacity.coerceIn(0.15f, 1f) }
+            .graphicsLayer {
+                alpha = item.opacity.coerceIn(0.05f, 1f)
+                blendMode = composeBlend
+            }
             .then(
-                if (isSelected) Modifier.border(1.5.dp, ElectricViolet, RoundedCornerShape(10.dp)) else Modifier
+                if (isSelected) Modifier.border(1.5.dp, ElectricViolet, badgeShape) else Modifier
             ),
-        shape = RoundedCornerShape(10.dp),
+        shape = badgeShape,
         color = SlateElevated.copy(alpha = 0.9f),
         border = BorderStroke(1.dp, if (isSelected) ElectricViolet else MidnightPurple)
     ) {
@@ -1680,7 +1758,7 @@ private fun OverlayPiPBadge(
                     contentDescription = item.displayName,
                     contentScale = ContentScale.Crop,
                     colorFilter = ovFilter,
-                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp))
+                    modifier = Modifier.fillMaxSize().clip(badgeShape)
                 )
                 Box(
                     modifier = Modifier

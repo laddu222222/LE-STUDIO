@@ -288,21 +288,21 @@ object ProColorShaderSource {
                     rgb = clamp((rgb - 0.5) * cf + 0.5, 0.0, 1.0);
                 }
                 if (abs(uGamma - 1.0) > 0.005) {
-                    rgb = pow(clamp(rgb, 0.0, 1.0), vec3(1.0 / clamp(uGamma, 0.4, 2.2)));
+                    rgb = pow(max(rgb, vec3(0.0001)), vec3(1.0 / clamp(uGamma, 0.4, 2.2)));
                 }
 
                 float luma = dot(rgb, vec3(0.299, 0.587, 0.114));
                 if (abs(uShadows) > 0.005) {
-                    rgb = clamp(rgb + pow(1.0 - luma, 2.0) * uShadows * 0.60, 0.0, 1.0);
+                    rgb = clamp(rgb + pow(max(1.0 - luma, 0.0001), 2.0) * uShadows * 0.60, 0.0, 1.0);
                 }
                 if (abs(uHighlights) > 0.005) {
-                    rgb = clamp(rgb + pow(luma, 2.0) * uHighlights * 0.60, 0.0, 1.0);
+                    rgb = clamp(rgb + pow(max(luma, 0.0001), 2.0) * uHighlights * 0.60, 0.0, 1.0);
                 }
                 if (abs(uBlacks) > 0.005) {
-                    rgb = clamp(rgb + pow(1.0 - luma, 3.0) * uBlacks * 0.45, 0.0, 1.0);
+                    rgb = clamp(rgb + pow(max(1.0 - luma, 0.0001), 3.0) * uBlacks * 0.45, 0.0, 1.0);
                 }
                 if (abs(uWhites) > 0.005) {
-                    rgb = clamp(rgb + pow(luma, 3.0) * uWhites * 0.45, 0.0, 1.0);
+                    rgb = clamp(rgb + pow(max(luma, 0.0001), 3.0) * uWhites * 0.45, 0.0, 1.0);
                 }
 
                 // 2. Color Wheels (Lift, Gamma, Gain, Offset, Master Luma)
@@ -313,9 +313,9 @@ object ProColorShaderSource {
                 vec3 uWheelOffset = uP8.xyz;
 
                 luma = dot(rgb, vec3(0.299, 0.587, 0.114));
-                float wLift = pow(1.0 - luma, 1.4);
+                float wLift = pow(max(1.0 - luma, 0.0001), 1.4);
                 float wGamma = 4.0 * luma * (1.0 - luma);
-                float wGain = pow(luma, 1.4);
+                float wGain = pow(max(luma, 0.0001), 1.4);
                 vec3 wheelDelta =
                     wLift * vec3(uWheelLift.x * 0.25 + uWheelLift.z * 0.35, -uWheelLift.y * 0.22 + uWheelLift.z * 0.35, -uWheelLift.x * 0.25 + uWheelLift.z * 0.35) +
                     wGamma * vec3(uWheelGamma.x * 0.25 + uWheelGamma.z * 0.35, -uWheelGamma.y * 0.22 + uWheelGamma.z * 0.35, -uWheelGamma.x * 0.25 + uWheelGamma.z * 0.35) +
@@ -384,9 +384,9 @@ object ProColorShaderSource {
                     rgb = vec3(oR, oG, oB);
                 }
                 if (uP20.w > 0.5) {
-                    float sM = pow(1.0 - luma, 1.6);
+                    float sM = pow(max(1.0 - luma, 0.0001), 1.6);
                     float mM = 4.0 * luma * (1.0 - luma);
-                    float hM = pow(luma, 1.6);
+                    float hM = pow(max(luma, 0.0001), 1.6);
                     rgb = clamp(rgb + uP20.rgb * sM * 0.4 + uP21.rgb * mM * 0.4 + uP22.rgb * hM * 0.4, 0.0, 1.0);
                 }
                 if (uP16.x > 0.5) {
@@ -517,7 +517,7 @@ object ProColorShaderSource {
                     rgb = clamp(rgb + vec3(0.95, 0.45, 0.10) * leak * uP38.y * 0.55, 0.0, 1.0);
                 }
                 if (uP38.x > 0.01) {
-                    float sun = pow(max(0.0, 1.0 - distance(uv, vec2(0.76, 0.78)) * 1.8), 2.5);
+                    float sun = pow(max(0.0001, 1.0 - distance(uv, vec2(0.76, 0.78)) * 1.8), 2.5);
                     float streak = max(0.0, 1.0 - abs(uv.y - 0.78) * 14.0) * (1.0 - abs(uv.x - 0.76));
                     rgb = clamp(rgb + vec3(1.0, 0.82, 0.55) * (sun * 0.8 + streak * 0.45) * uP38.x, 0.0, 1.0);
                 }
@@ -575,13 +575,13 @@ object ProColorShaderSource {
                     sdf = abs(c.y) - 0.28;
                 } else if (maskType < 5.5) {
                     vec2 hp = vec2(c.x * 2.2, -c.y * 2.2 + 0.18);
-                    float a = atan(hp.x, hp.y) / 3.14159;
+                    float a = atan(hp.x, abs(hp.y) < 0.0001 ? 0.0001 : hp.y) / 3.14159;
                     float r = length(hp);
                     float h = abs(a);
                     float d = (13.0*h - 22.0*h*h + 10.0*h*h*h) / (6.0 - 5.0*h);
                     sdf = r - d * 0.55;
                 } else {
-                    float angle = atan(c.y, c.x);
+                    float angle = atan(c.y, abs(c.x) < 0.0001 ? 0.0001 : c.x);
                     float starR = 0.28 + 0.10 * cos(angle * 5.0);
                     sdf = length(c) - starR;
                 }
