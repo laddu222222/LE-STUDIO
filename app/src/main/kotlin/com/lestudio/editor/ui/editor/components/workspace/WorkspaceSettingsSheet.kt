@@ -19,6 +19,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -554,10 +559,14 @@ fun WorkspaceSettingsSheet(
             containerColor = SlateSurface,
             title = { Text("Save Custom Workspace", color = TextPrimary) },
             text = {
+                val saveFocus = LocalFocusManager.current
+                val saveKb = LocalSoftwareKeyboardController.current
                 OutlinedTextField(
                     value = saveNameDraft,
                     onValueChange = { saveNameDraft = it },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { saveFocus.clearFocus(); saveKb?.hide() }),
                     label = { Text("Workspace Name", color = TextSecondary) },
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -587,10 +596,14 @@ fun WorkspaceSettingsSheet(
             containerColor = SlateSurface,
             title = { Text("Rename Workspace", color = TextPrimary) },
             text = {
+                val renFocus = LocalFocusManager.current
+                val renKb = LocalSoftwareKeyboardController.current
                 OutlinedTextField(
                     value = renameDraft,
                     onValueChange = { renameDraft = it },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { renFocus.clearFocus(); renKb?.hide() }),
                     modifier = Modifier.fillMaxWidth()
                 )
             },

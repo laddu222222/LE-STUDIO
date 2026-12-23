@@ -17,6 +17,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -117,11 +122,15 @@ fun TextBasicTab(
                 modifier = Modifier.fillMaxWidth()
             )
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                val repFocus = LocalFocusManager.current
+                val repKb = LocalSoftwareKeyboardController.current
                 OutlinedTextField(
                     value = replaceDraft,
                     onValueChange = { replaceDraft = it },
                     placeholder = { Text("Replace with…", color = TextSecondary, fontSize = 11.sp) },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { repFocus.clearFocus(); repKb?.hide() }),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = ElectricViolet, unfocusedBorderColor = SlateBorder,
                         focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary
@@ -260,11 +269,15 @@ fun TextFontTab(
     ) {
         TxtSectionCard("Font Library & Import") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                val fontFocus = LocalFocusManager.current
+                val fontKb = LocalSoftwareKeyboardController.current
                 OutlinedTextField(
                     value = search,
                     onValueChange = { search = it },
                     placeholder = { Text("Search fonts…", color = TextSecondary, fontSize = 11.sp) },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { fontFocus.clearFocus(); fontKb?.hide() }),
                     colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = ElectricViolet, unfocusedBorderColor = SlateBorder, focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary),
                     modifier = Modifier.weight(1f)
                 )

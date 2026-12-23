@@ -23,6 +23,11 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Redo
 import androidx.compose.material.icons.automirrored.rounded.Undo
@@ -359,11 +364,15 @@ fun LayersWorkstation(
             if ((showSearch || uiState.layerSearchQuery.isNotBlank()) &&
                 (uiState.layerStudioTab == LayerStudioTab.STACK || uiState.layerStudioTab == LayerStudioTab.TIMELINE)
             ) {
+                val focusManager = LocalFocusManager.current
+                val keyboardController = LocalSoftwareKeyboardController.current
                 OutlinedTextField(
                     value = uiState.layerSearchQuery,
                     onValueChange = callbacks.onSearchChange,
                     placeholder = { Text("Search layers…", fontSize = 12.sp, color = TextSecondary) },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus(); keyboardController?.hide() }),
                     trailingIcon = {
                         if (uiState.layerSearchQuery.isNotEmpty()) {
                             IconButton(onClick = { callbacks.onSearchChange("") }) {
@@ -464,10 +473,14 @@ fun LayersWorkstation(
             containerColor = SlateElevated,
             title = { Text("Rename Layer", color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
             text = {
+                val dlgFocus = LocalFocusManager.current
+                val dlgKb = LocalSoftwareKeyboardController.current
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { dlgFocus.clearFocus(); dlgKb?.hide() }),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = ElectricViolet,
                         unfocusedBorderColor = SlateBorder,
