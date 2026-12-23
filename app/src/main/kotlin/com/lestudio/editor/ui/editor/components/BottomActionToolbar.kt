@@ -172,6 +172,7 @@ fun BottomActionToolbar(
     onColorMatch: () -> Unit,
     onDelete: () -> Unit,
     onOpenSheet: (EditorSheet) -> Unit,
+    onOpenToolbarAction: (String, EditorSheet) -> Unit = { _, sheet -> onOpenSheet(sheet) },
     onOpenVoiceTab: (Int) -> Unit = { onOpenSheet(EditorSheet.VOICE_CHARACTER) },
     onClearLayerSelection: () -> Unit = {},
     onOpenToolPanel: (LayerToolPanelKind) -> Unit = {},
@@ -690,7 +691,7 @@ fun BottomActionToolbar(
                                         btn.toolPanel != null -> onOpenToolPanel(btn.toolPanel)
                                         btn.nextMenu != null -> stack = stack + btn.nextMenu
                                         btn.directAction != null -> btn.directAction.invoke()
-                                        btn.sheet != null -> onOpenSheet(btn.sheet)
+                                        btn.sheet != null -> onOpenToolbarAction(btn.id, btn.sheet)
                                     }
                                 }
                                 .padding(horizontal = 8.dp)

@@ -309,6 +309,16 @@ fun LayerToolSubPanelCard(
                                 onUpdateAudio(selectedAudio.copy(speed = it))
                             }
                         }
+                        selectedOverlay != null -> {
+                            SubPanelSlider("Opacity", selectedOverlay.opacity, 0f..1f, "${(selectedOverlay.opacity * 100).roundToInt()}%") {
+                                onUpdateOverlay(selectedOverlay.copy(opacity = it))
+                            }
+                            Text(
+                                text = "Overlay duration is trimmed directly on the timeline. Independent overlay speed retiming is not available on this layer.",
+                                color = TextSecondary,
+                                fontSize = 11.sp
+                            )
+                        }
                         selectedLayer != null -> {
                             SubPanelSlider("Opacity", selectedLayer.transform.opacity, 0f..1f, "${(selectedLayer.transform.opacity * 100).roundToInt()}%") {
                                 onUpdateLayer(selectedLayer.copy(transform = selectedLayer.transform.copy(opacity = it)))
@@ -330,6 +340,21 @@ fun LayerToolSubPanelCard(
                             }
                             SubPanelSlider("Warmth", adj.temp, -0.5f..0.5f, "${(adj.temp * 100).roundToInt()}") {
                                 onUpdateClip(selectedClip.copy(adjust = adj.copy(temp = it)))
+                            }
+                        }
+                        selectedOverlay != null -> {
+                            val adj = selectedOverlay.adjust
+                            SubPanelSlider("Brightness", adj.brightness, -0.5f..0.5f, "${(adj.brightness * 100).roundToInt()}") {
+                                onUpdateOverlay(selectedOverlay.copy(adjust = adj.copy(brightness = it)))
+                            }
+                            SubPanelSlider("Contrast", adj.contrast, -0.5f..0.5f, "${(adj.contrast * 100).roundToInt()}") {
+                                onUpdateOverlay(selectedOverlay.copy(adjust = adj.copy(contrast = it)))
+                            }
+                            SubPanelSlider("Saturation", adj.saturation, -1f..1f, "${(adj.saturation * 100).roundToInt()}") {
+                                onUpdateOverlay(selectedOverlay.copy(adjust = adj.copy(saturation = it)))
+                            }
+                            SubPanelSlider("Warmth", adj.temp, -0.5f..0.5f, "${(adj.temp * 100).roundToInt()}") {
+                                onUpdateOverlay(selectedOverlay.copy(adjust = adj.copy(temp = it)))
                             }
                         }
                         selectedLayer != null -> {
@@ -359,6 +384,17 @@ fun LayerToolSubPanelCard(
                             }
                             SubPanelSlider("Effect Strength", selectedClip.effectIntensity, 0f..1f, "${(selectedClip.effectIntensity * 100).roundToInt()}%") {
                                 onUpdateClip(selectedClip.copy(effectIntensity = it))
+                            }
+                        }
+                        selectedOverlay != null -> {
+                            SubPanelChipRow("Filters", VideoFilterPreset.entries.take(10), selectedOverlay.filter, { it.displayName }) {
+                                onUpdateOverlay(selectedOverlay.copy(filter = it))
+                            }
+                            SubPanelSlider("Filter Strength", selectedOverlay.filterIntensity, 0f..1f, "${(selectedOverlay.filterIntensity * 100).roundToInt()}%") {
+                                onUpdateOverlay(selectedOverlay.copy(filterIntensity = it))
+                            }
+                            SubPanelChipRow("Blend", BlendModeOption.entries, selectedOverlay.blendMode, { it.label }) {
+                                onUpdateOverlay(selectedOverlay.copy(blendMode = it))
                             }
                         }
                         selectedLayer != null -> {
@@ -540,11 +576,22 @@ fun LayerToolSubPanelCard(
                     horizontalArrangement = Arrangement.End
                 ) {
                     val studioSheet = when (target) {
-                        is SelectedTimelineTarget.Clip -> EditorSheet.ADJUST
+                        is SelectedTimelineTarget.Clip -> when (panelKind) {
+                            LayerToolPanelKind.SPEED_VOLUME -> EditorSheet.SPEED
+                            LayerToolPanelKind.FILTER_EFFECT -> EditorSheet.EFFECTS
+                            LayerToolPanelKind.MASK_OPACITY -> EditorSheet.MASK
+                            LayerToolPanelKind.TRANSFORM -> EditorSheet.EDIT_TRANSFORM
+                            else -> EditorSheet.ADJUST
+                        }
                         is SelectedTimelineTarget.Audio -> EditorSheet.AUDIO_STUDIO
                         is SelectedTimelineTarget.Text -> EditorSheet.TEXT_STUDIO
                         is SelectedTimelineTarget.Sticker -> EditorSheet.STICKERS
-                        is SelectedTimelineTarget.Overlay -> EditorSheet.OVERLAY
+                        is SelectedTimelineTarget.Overlay -> when (panelKind) {
+                            LayerToolPanelKind.COLOR_ADJUST -> EditorSheet.ADJUST
+                            LayerToolPanelKind.FILTER_EFFECT -> EditorSheet.FILTERS
+                            LayerToolPanelKind.MASK_OPACITY -> EditorSheet.MASK
+                            else -> EditorSheet.OVERLAY
+                        }
                         is SelectedTimelineTarget.ProLayer -> EditorSheet.LAYERS_STUDIO
                         else -> EditorSheet.NONE
                     }

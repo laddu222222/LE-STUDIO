@@ -52,6 +52,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -308,8 +309,8 @@ fun EditorToolSheetHost(
 
             val clip = uiState.selectedClip
             when (sheet) {
-                EditorSheet.SPEED -> SpeedSheetBody(clip?.speed ?: 1f, clip?.speedCurve ?: SpeedCurvePreset.NONE, clip?.smoothSlowMo ?: false, onSetSpeed, onSetSpeedCurve, onSetSmoothSlowMo, if (uiState.clips.isNotEmpty()) onDeleteSelectedClip else null)
-                EditorSheet.ANIMATION -> AnimationSheetBody(clip, onSetAnimation)
+                EditorSheet.SPEED -> SpeedSheetBody(clip?.speed ?: 1f, clip?.speedCurve ?: SpeedCurvePreset.NONE, clip?.smoothSlowMo ?: false, onSetSpeed, onSetSpeedCurve, onSetSmoothSlowMo, if (uiState.clips.isNotEmpty()) onDeleteSelectedClip else null, uiState.speedSheetTab)
+                EditorSheet.ANIMATION -> AnimationSheetBody(clip, onSetAnimation, uiState.animationInitialCategory)
                 EditorSheet.EDIT_TRANSFORM -> EditTransformSheetBody(clip, onRotateClip, onMirrorH, onMirrorV, onSetCropZoom, onSetLensCorrection, onReplaceClip, onDuplicateClip, onFreezeClip, onReverseClip, onToggleKeyframe, onSetKeyframeEase, onPrevKeyframe, onNextKeyframe, onReorderLeft, onReorderRight, onSendClipToOverlay, onDeleteSelectedClip)
                 EditorSheet.STYLE -> StyleSheetBody(clip?.stylePreset ?: ClipStylePreset.NONE, onSetStyle)
                 EditorSheet.AUDIO -> AudioSheetBody(uiState, onImportAudio, onExtractAudio, { onOpenSheet(EditorSheet.SFX) }, { onOpenSheet(EditorSheet.VOICE_CHARACTER) }, onSetClipAudio, onSetVoiceIsolation, onSetEnhanceVoice, onSetAudioTrackProps, onSetAudioExtras, onSplitAudio, onDuplicateAudio, onDeleteAudioTrack)
@@ -319,15 +320,15 @@ fun EditorToolSheetHost(
                 EditorSheet.FILTERS -> FiltersSheetBody(clip?.filter ?: VideoFilterPreset.NONE, clip?.filterIntensity ?: 1f, onSetFilter)
                 EditorSheet.ADJUST -> AdjustSheetBody(clip, onSetAdjust, onSetHsl, onSetCurves, onAutoAdjust, onMatchColor, onApplyAdjustAll)
                 EditorSheet.EFFECTS -> EffectsSheetBody(clip?.effect ?: VideoEffectPreset.NONE, clip?.effectIntensity ?: 0.8f, clip?.effectSpeed ?: 1f, clip?.effectTarget ?: LayerObjectTarget.MAIN_VIDEO, onSetEffect, onSetEffectTarget)
-                EditorSheet.CUTOUT_CHROMA -> CutoutAndChromaSheetBody(clip, onSetCutoutAndChroma, onSetCutoutStroke)
+                EditorSheet.CUTOUT_CHROMA -> CutoutAndChromaSheetBody(clip, onSetCutoutAndChroma, onSetCutoutStroke, uiState.cutoutInitialFocus)
                 EditorSheet.MASK -> MaskSheetBody(clip, onSetMask)
                 EditorSheet.RETOUCH -> RetouchSheetBody(clip?.retouch ?: RetouchSettings(), onSetRetouch, onApplyRetouchAll)
                 EditorSheet.STABILIZE -> StabilizeSheetBody(clip?.stabilizeLevel ?: StabilizeLevel.NONE, onSetStabilize)
-                EditorSheet.OPACITY_BLEND -> OpacityBlendSheetBody(clip?.opacity ?: 1f, clip?.blendMode ?: BlendModeOption.NORMAL, onSetOpacityBlend)
+                EditorSheet.OPACITY_BLEND -> OpacityBlendSheetBody(clip?.opacity ?: 1f, clip?.blendMode ?: BlendModeOption.NORMAL, onSetOpacityBlend, uiState.opacityBlendInitialTab)
                 EditorSheet.MOTION_BLUR -> MotionBlurSheetBody(clip?.motionBlur ?: MotionBlurSettings(), onSetMotionBlur)
                 EditorSheet.DENOISE -> DenoiseSheetBody(clip?.denoiseStrength ?: 0f, onSetDenoise)
                 EditorSheet.BEAT_SYNC -> BeatSyncSheetBody(uiState.beatMarkersMs.size, uiState.audioTracks.isNotEmpty(), uiState.snapToBeat, uiState.beatDensity, onAddBeatAtPlayhead, onRunBeatSync, onToggleSnapToBeat, onSetBeatDensity, onAutoCutToBeats, onClearBeatMarkers)
-                EditorSheet.BACKGROUND -> BackgroundSheetBody(uiState.bgMode, uiState.bgColorHex, uiState.bgBlurLevel, onSetBackground)
+                EditorSheet.BACKGROUND -> BackgroundSheetBody(uiState.bgMode, uiState.bgColorHex, uiState.bgBlurLevel, onSetBackground, uiState.bgInitialMode)
                 EditorSheet.RATIO -> RatioSheetBody(uiState.aspectRatio, onSetRatio)
                 EditorSheet.TRANSITION -> TransitionSheetBody(clip, onSetTransition, onApplyTransitionAll)
                 EditorSheet.RELIGHT -> RelightSheetBody(clip?.relight ?: RelightSettings(), onSetRelight)
@@ -363,34 +364,56 @@ fun EditorToolSheetHost(
 private fun SpeedSheetBody(
     currentSpeed: Float, currentCurve: SpeedCurvePreset, smoothSlowMo: Boolean,
     onSelect: (Float) -> Unit, onSelectCurve: (SpeedCurvePreset) -> Unit,
-    onToggleSmooth: (Boolean) -> Unit, onDeleteClip: (() -> Unit)?
+    onToggleSmooth: (Boolean) -> Unit, onDeleteClip: (() -> Unit)?,
+    initialTab: Int = 0
 ) {
+    var tab by remember(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 1)) }
     val presets = listOf(0.1f, 0.25f, 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f, 3.0f, 4.0f)
     var sliderSpeed by remember(currentSpeed) { mutableFloatStateOf(currentSpeed) }
-    LabeledSlider("Speed", "${String.format("%.2f", sliderSpeed)}×", sliderSpeed, 0.1f..4.0f) { sliderSpeed = it; onSelect(it) }
-    Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        presets.forEach { spd ->
-            val sel = abs(currentSpeed - spd) < 0.04f && currentCurve == SpeedCurvePreset.NONE
-            Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { sliderSpeed = spd; onSelect(spd) }.testTag("speed_preset_$spd"), shape = CircleShape, color = if (sel) MidnightPurple else SlateCard, border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)) {
-                Text("${spd}×", color = if (sel) Color.White else TextPrimary, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp))
+
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        listOf("Normal", "Curve").forEachIndexed { idx, lbl ->
+            val sel = tab == idx
+            Surface(
+                modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { tab = idx },
+                shape = CircleShape,
+                color = if (sel) MidnightPurple else SlateCard,
+                border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)
+            ) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp)) {
+                    Text(lbl, color = if (sel) Color.White else TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                }
             }
         }
     }
     Spacer(modifier = Modifier.height(10.dp))
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Text("Smooth Slow-Mo (Optical Flow)", color = TextPrimary, fontSize = 13.sp)
-        Switch(checked = smoothSlowMo, onCheckedChange = onToggleSmooth, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = MidnightPurple))
-    }
-    Spacer(modifier = Modifier.height(10.dp))
-    Text("Speed Curves", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
-    Spacer(modifier = Modifier.height(6.dp))
-    Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        SpeedCurvePreset.entries.forEach { curve ->
-            val sel = curve == currentCurve
-            Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { onSelectCurve(curve) }, shape = RoundedCornerShape(12.dp), color = if (sel) DeepPlum else SlateCard, border = BorderStroke(if (sel) 1.5.dp else 1.dp, if (sel) MidnightPurple else SlateBorder)) {
-                Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(curve.label, color = if (sel) Color.White else TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    Text("${curve.avgSpeed}× avg", color = SoftLavender, fontSize = 10.sp)
+
+    if (tab == 0) {
+        LabeledSlider("Speed", "${String.format("%.2f", sliderSpeed)}×", sliderSpeed, 0.1f..4.0f) { sliderSpeed = it; onSelect(it) }
+        Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            presets.forEach { spd ->
+                val sel = abs(currentSpeed - spd) < 0.04f && currentCurve == SpeedCurvePreset.NONE
+                Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { sliderSpeed = spd; onSelect(spd) }.testTag("speed_preset_$spd"), shape = CircleShape, color = if (sel) MidnightPurple else SlateCard, border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)) {
+                    Text("${spd}×", color = if (sel) Color.White else TextPrimary, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp))
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Smooth Slow-Mo (Optical Flow)", color = TextPrimary, fontSize = 13.sp)
+            Switch(checked = smoothSlowMo, onCheckedChange = onToggleSmooth, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = MidnightPurple))
+        }
+    } else {
+        Text("Speed Curves", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
+        Spacer(modifier = Modifier.height(6.dp))
+        Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SpeedCurvePreset.entries.forEach { curve ->
+                val sel = curve == currentCurve
+                Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { onSelectCurve(curve) }, shape = RoundedCornerShape(12.dp), color = if (sel) DeepPlum else SlateCard, border = BorderStroke(if (sel) 1.5.dp else 1.dp, if (sel) MidnightPurple else SlateBorder)) {
+                    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(curve.label, color = if (sel) Color.White else TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text("${curve.avgSpeed}× avg", color = SoftLavender, fontSize = 10.sp)
+                    }
                 }
             }
         }

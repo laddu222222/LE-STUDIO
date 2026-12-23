@@ -117,9 +117,13 @@ fun EffectsStudioDockedConsole(
 
     val (favs, toggleFav) = rememberPresetFavorites("effects")
     var query by remember { mutableStateOf("") }
-    var selectedCat by remember { mutableStateOf("All") }
-    var selectedSubTag by remember(selectedCat) { mutableStateOf("All") }
     val categories = remember { listOf("All") + EffectCategory.entries.map { it.label } }
+    var selectedCat by remember(uiState.effectsInitialCategory) {
+        mutableStateOf(
+            categories.find { it.equals(uiState.effectsInitialCategory, ignoreCase = true) || it.startsWith(uiState.effectsInitialCategory, ignoreCase = true) } ?: "All"
+        )
+    }
+    var selectedSubTag by remember(selectedCat) { mutableStateOf("All") }
 
     Surface(
         color = Color.Transparent,

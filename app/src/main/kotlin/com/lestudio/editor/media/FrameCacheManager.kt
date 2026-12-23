@@ -47,6 +47,10 @@ object FrameCacheManager {
         snapshot.keys.filter { it.contains(clipId) }.forEach { bitmapCache.remove(it) }
     }
 
+    fun clearAll() {
+        bitmapCache.evictAll()
+    }
+
     suspend fun getOrLoadClipFrame(
         context: Context,
         clip: VideoClipItem,

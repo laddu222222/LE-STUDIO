@@ -36,6 +36,7 @@ import com.lestudio.editor.model.AspectRatioOption
 import com.lestudio.editor.model.AudioTrackItem
 import com.lestudio.editor.model.DrawStroke
 import com.lestudio.editor.model.ExportCodec
+import com.lestudio.editor.model.ExportFormat
 import com.lestudio.editor.model.ExportResolution
 import com.lestudio.editor.model.ExportSettings
 import com.lestudio.editor.model.ExportUiState
@@ -47,6 +48,7 @@ import com.lestudio.editor.model.TextOverlayItem
 import com.lestudio.editor.model.VideoClipItem
 import java.io.File
 import java.io.FileInputStream
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.abs
 import kotlin.math.pow
 
@@ -64,6 +66,9 @@ class Media3ExportEngine(private val context: Context) {
     private var activeTransformer: Transformer? = null
     private val mainHandler = Handler(Looper.getMainLooper())
     private var progressRunnable: Runnable? = null
+    private var gifThread: Thread? = null
+    private val gifCancelFlag = AtomicBoolean(false)
+    private val tempGapFiles = mutableListOf<File>()
 
     fun exportProject(
         clips: List<VideoClipItem>,
@@ -88,6 +93,28 @@ class Media3ExportEngine(private val context: Context) {
             return
         }
 
+        if (exportSettings.format == ExportFormat.GIF) {
+            gifCancelFlag.set(false)
+            val thread = Thread {
+                AnimatedGifExporter.exportGif(
+                    context = context,
+                    clips = clips,
+                    textOverlays = textOverlays,
+                    aspectRatio = aspectRatio,
+                    exportSettings = exportSettings,
+                    totalDurationMs = totalDurationMs,
+                    bgColorHex = bgColorHex,
+                    cancelFlag = gifCancelFlag
+                ) { nextState ->
+                    mainHandler.post { onState(nextState) }
+                }
+            }
+            gifThread = thread
+            thread.start()
+            return
+        }
+
+        cleanupTempGapFiles()
         val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
         val outputFile = File(exportDir, "LSTUDIO_${System.currentTimeMillis()}.mp4")
         if (outputFile.exists()) outputFile.delete()
@@ -166,8 +193,8 @@ class Media3ExportEngine(private val context: Context) {
         val videoSequence = EditedMediaItemSequence.Builder(editedVideoItems).build()
         val sequences = mutableListOf(videoSequence)
 
-        // Video PiP overlays composed in parallel sequence via VideoCompositorSettings
-        val videoPipOverlays = overlays.filter { it.isVideo }.sortedBy { it.zIndex }.take(2)
+        // Video PiP overlays composed in parallel sequence via VideoCompositorSettings with matching grading & masks
+        val videoPipOverlays = overlays.filter { it.isVideo && it.isVisible }.sortedBy { it.zIndex }.take(2)
         videoPipOverlays.forEach { ov ->
             val ovDurationSrc = (ov.endMs - ov.startMs).coerceAtLeast(250L)
             val pipClipping = MediaItem.ClippingConfiguration.Builder()
@@ -178,28 +205,64 @@ class Media3ExportEngine(private val context: Context) {
                 .setUri(ov.uri)
                 .setClippingConfiguration(pipClipping)
                 .build()
+            val pipW = (targetW * 0.45f).toInt().coerceAtLeast(160)
+            val pipH = (targetH * 0.45f).toInt().coerceAtLeast(160)
+            val syntheticPipClip = VideoClipItem(
+                id = "pip_${ov.id}",
+                uri = ov.uri,
+                displayName = ov.displayName,
+                sourceDurationMs = ovDurationSrc,
+                trimStartMs = 0L,
+                trimEndMs = ovDurationSrc,
+                width = pipW,
+                height = pipH,
+                filter = ov.filter,
+                filterIntensity = ov.filterIntensity,
+                adjust = ov.adjust,
+                colorGrade = ov.colorGrade,
+                maskShape = ov.mask
+            )
+            val pipEffects = Media3VideoEffects.buildClipExportEffects(
+                clip = syntheticPipClip,
+                targetW = pipW,
+                targetH = pipH,
+                bgColorHex = 0x00000000L,
+                includePresentation = true,
+                lutLibrary = lutLibrary
+            )
             val pipItem = EditedMediaItem.Builder(pipMediaItem)
                 .setRemoveAudio(true)
-                .setEffects(
-                    Effects(
-                        emptyList(),
-                        listOf(
-                            Presentation.createForWidthAndHeight(
-                                (targetW * 0.45f).toInt().coerceAtLeast(160),
-                                (targetH * 0.45f).toInt().coerceAtLeast(160),
-                                Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP
-                            )
-                        )
-                    )
-                )
+                .setEffects(Effects(emptyList(), pipEffects))
                 .build()
             sequences.add(EditedMediaItemSequence.Builder(listOf(pipItem)).build())
         }
 
-        val anySolo = audioTracks.any { it.audioProfile.isSolo }
-        val audibleAudio = audioTracks.filter { !it.isMuted && it.volume > 0.01f && (!anySolo || it.audioProfile.isSolo) }
-        if (audibleAudio.isNotEmpty()) {
-            val audioItems = audibleAudio.map { track ->
+        // Parallel offset-aligned multi-track audio lanes (no sequential concatenation bug!)
+        val audioById = audioTracks.associateBy { it.id }
+        val plannedLanes = ParallelAudioTimelinePlanner.planAudioLanes(
+            audioTracks.map { t ->
+                AudioTimingSpec(
+                    id = t.id,
+                    startOnTimelineMs = t.startOnTimelineMs,
+                    durationMs = t.durationMs,
+                    isMuted = t.isMuted || !t.isVisible,
+                    volume = t.volume,
+                    isSolo = t.audioProfile.isSolo
+                )
+            }
+        )
+        plannedLanes.forEachIndexed { laneIdx, lane ->
+            val laneItems = mutableListOf<EditedMediaItem>()
+            lane.segments.forEachIndexed { segIdx, seg ->
+                val track = audioById[seg.id] ?: return@forEachIndexed
+                if (seg.gapBeforeMs >= 20L) {
+                    val gapFile = File(exportDir, "gap_l${laneIdx}_s${segIdx}_${System.nanoTime()}.wav")
+                    ParallelAudioTimelinePlanner.writeSilentWav(gapFile, seg.gapBeforeMs)
+                    tempGapFiles.add(gapFile)
+                    val gapItem = MediaItem.fromUri(Uri.fromFile(gapFile))
+                    laneItems.add(EditedMediaItem.Builder(gapItem).setRemoveVideo(true).build())
+                }
+
                 val audioProcessors = mutableListOf<AudioProcessor>()
                 val effectiveSpeed = (track.speed * track.audioProfile.edit.timeStretchRate).coerceIn(0.25f, 4.0f)
                 val totalPitchSemi = (track.pitchSemitones + track.audioProfile.fx.pitchShift.semitones + track.audioProfile.voice.pitchShift).coerceIn(-12f, 12f)
@@ -239,11 +302,16 @@ class Media3ExportEngine(private val context: Context) {
                     .setUri(track.uri)
                     .setClippingConfiguration(audioClipping)
                     .build()
-                EditedMediaItem.Builder(audioMediaItem)
-                    .setEffects(Effects(audioProcessors, emptyList()))
-                    .build()
+                laneItems.add(
+                    EditedMediaItem.Builder(audioMediaItem)
+                        .setRemoveVideo(true)
+                        .setEffects(Effects(audioProcessors, emptyList()))
+                        .build()
+                )
             }
-            sequences.add(EditedMediaItemSequence.Builder(audioItems).setIsLooping(false).build())
+            if (laneItems.isNotEmpty()) {
+                sequences.add(EditedMediaItemSequence.Builder(laneItems).setIsLooping(false).build())
+            }
         }
 
         val hdrMode = if (exportSettings.smartHdr && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -263,6 +331,10 @@ class Media3ExportEngine(private val context: Context) {
                 override fun getOverlaySettings(inputId: Int, presentationTimeUs: Long): OverlaySettings {
                     if (inputId == 0) return StaticOverlaySettings.Builder().build()
                     val ov = videoPipOverlays.getOrNull(inputId - 1) ?: return StaticOverlaySettings.Builder().build()
+                    val timeMs = presentationTimeUs / 1000L
+                    if (timeMs < ov.startMs || timeMs > ov.endMs) {
+                        return StaticOverlaySettings.Builder().setAlphaScale(0f).build()
+                    }
                     val nx = (ov.xBias * 2f - 1f).coerceIn(-0.9f, 0.9f)
                     val ny = (1f - ov.yBias * 2f).coerceIn(-0.9f, 0.9f)
                     return StaticOverlaySettings.Builder()
@@ -302,6 +374,7 @@ class Media3ExportEngine(private val context: Context) {
             .addListener(object : Transformer.Listener {
                 override fun onCompleted(composition: Composition, exportResult: ExportResult) {
                     stopProgressPolling()
+                    cleanupTempGapFiles()
                     val galleryUri = saveToMediaStore(outputFile)
                     val fileSize = outputFile.length().coerceAtLeast(1L)
                     onState(
@@ -322,6 +395,7 @@ class Media3ExportEngine(private val context: Context) {
                     exportException: ExportException
                 ) {
                     stopProgressPolling()
+                    cleanupTempGapFiles()
                     activeTransformer = null
                     onState(
                         ExportUiState.Error(
@@ -404,11 +478,19 @@ class Media3ExportEngine(private val context: Context) {
 
     fun cancelExport() {
         stopProgressPolling()
+        gifCancelFlag.set(true)
+        gifThread = null
         try {
             activeTransformer?.cancel()
         } catch (_: Exception) {
         }
         activeTransformer = null
+        cleanupTempGapFiles()
+    }
+
+    private fun cleanupTempGapFiles() {
+        tempGapFiles.forEach { runCatching { it.delete() } }
+        tempGapFiles.clear()
     }
 
     private fun computeOutputSize(

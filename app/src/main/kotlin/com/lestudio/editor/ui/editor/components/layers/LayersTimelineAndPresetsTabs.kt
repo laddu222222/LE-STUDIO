@@ -404,7 +404,7 @@ fun LayersTimelineTab(
                                                 callbacks.onResizeLayer(latestLayer.id, 0L, stepMs)
                                             }
                                         },
-                                        onEndTrim = { }
+                                        onEndTrim = { callbacks.onCommitLayerEdit() }
                                     )
                                 }
 

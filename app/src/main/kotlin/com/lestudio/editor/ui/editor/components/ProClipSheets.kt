@@ -95,11 +95,12 @@ import com.lestudio.editor.ui.theme.TextSecondary
 @Composable
 fun AnimationSheetBody(
     clip: VideoClipItem?,
-    onSelect: (AnimationCategory, ClipAnimationPreset, Long) -> Unit
+    onSelect: (AnimationCategory, ClipAnimationPreset, Long) -> Unit,
+    initialCategory: AnimationCategory? = null
 ) {
     val (favs, toggleFav) = rememberPresetFavorites("animations")
     var query by remember { mutableStateOf("") }
-    var selectedTab by remember(clip?.id) { mutableStateOf((clip?.animationCategory ?: AnimationCategory.IN).label) }
+    var selectedTab by remember(clip?.id, initialCategory) { mutableStateOf((initialCategory ?: clip?.animationCategory ?: AnimationCategory.IN).label) }
     var preset by remember(clip?.id) { mutableStateOf(clip?.animation ?: ClipAnimationPreset.NONE) }
     var durationMs by remember(clip?.id) { mutableLongStateOf(clip?.animationDurationMs ?: 600L) }
 
@@ -457,8 +458,10 @@ private fun CurveMiniGraph(vals: CurveChannelValues, lineColor: Color) {
 fun CutoutAndChromaSheetBody(
     clip: VideoClipItem?,
     onUpdate: (CutoutMode, Boolean, Long, Float, Float) -> Unit,
-    onUpdateStroke: (CutoutStrokeSettings) -> Unit
+    onUpdateStroke: (CutoutStrokeSettings) -> Unit,
+    initialFocus: Int = 0
 ) {
+    var focusTab by remember(clip?.id, initialFocus) { mutableIntStateOf(initialFocus.coerceIn(0, 1)) }
     var mode by remember(clip?.id) { mutableStateOf(clip?.cutoutMode ?: CutoutMode.NONE) }
     var chromaOn by remember(clip?.id) { mutableStateOf(clip?.chromaEnabled ?: false) }
     var chromaColor by remember(clip?.id) { mutableLongStateOf(clip?.chromaColorHex ?: 0xFF10B981) }
@@ -466,6 +469,24 @@ fun CutoutAndChromaSheetBody(
     var shadow by remember(clip?.id) { mutableFloatStateOf(clip?.chromaShadow ?: 0.15f) }
     var stroke by remember(clip?.id) { mutableStateOf(clip?.cutoutStroke ?: CutoutStrokeSettings()) }
 
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        listOf("Auto BG", "Chroma Key").forEachIndexed { idx, lbl ->
+            val sel = focusTab == idx
+            Surface(
+                modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { focusTab = idx },
+                shape = CircleShape,
+                color = if (sel) MidnightPurple else SlateCard,
+                border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)
+            ) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp)) {
+                    Text(lbl, color = if (sel) Color.White else TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+    }
+    Spacer(modifier = Modifier.height(10.dp))
+
+    if (focusTab == 0) {
     Text("Remove Background", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
     Spacer(modifier = Modifier.height(6.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -510,7 +531,7 @@ fun CutoutAndChromaSheetBody(
         }
         LabeledSlider("Thickness", "${stroke.thickness.toInt()}px", stroke.thickness, 2f..14f) { stroke = stroke.copy(thickness = it); onUpdateStroke(stroke) }
     }
-    Spacer(modifier = Modifier.height(10.dp))
+    } else {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Text("Chroma Key (Green/Blue Screen)", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
         Switch(checked = chromaOn, onCheckedChange = { chromaOn = it; onUpdate(mode, chromaOn, chromaColor, intensity, shadow) }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = MidnightPurple))
@@ -533,6 +554,7 @@ fun CutoutAndChromaSheetBody(
         }
         LabeledSlider("Intensity", pct(intensity), intensity, 0f..1f) { intensity = it; onUpdate(mode, chromaOn, chromaColor, intensity, shadow) }
         LabeledSlider("Shadow", pct(shadow), shadow, 0f..1f) { shadow = it; onUpdate(mode, chromaOn, chromaColor, intensity, shadow) }
+    }
     }
 }
 
@@ -623,18 +645,42 @@ fun StabilizeSheetBody(active: StabilizeLevel, onSelect: (StabilizeLevel) -> Uni
 }
 
 @Composable
-fun OpacityBlendSheetBody(opacity: Float, blend: BlendModeOption, onUpdate: (Float, BlendModeOption) -> Unit) {
+fun OpacityBlendSheetBody(
+    opacity: Float,
+    blend: BlendModeOption,
+    onUpdate: (Float, BlendModeOption) -> Unit,
+    initialTab: Int = 0
+) {
+    var tab by remember(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 1)) }
     var op by remember(opacity) { mutableFloatStateOf(opacity) }
     var bl by remember(blend) { mutableStateOf(blend) }
-    LabeledSlider("Opacity", "${(op * 100).toInt()}%", op, 0.1f..1f) { op = it; onUpdate(op, bl) }
-    Spacer(modifier = Modifier.height(6.dp))
-    Text("Blend Mode", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
-    Spacer(modifier = Modifier.height(6.dp))
-    Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        BlendModeOption.entries.forEach { m ->
-            val sel = m == bl
-            Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { bl = m; onUpdate(op, m) }, shape = CircleShape, color = if (sel) MidnightPurple else SlateCard, border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)) {
-                Text(m.label, color = if (sel) Color.White else TextSecondary, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        listOf("Opacity", "Blend Mode").forEachIndexed { idx, lbl ->
+            val sel = tab == idx
+            Surface(
+                modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { tab = idx },
+                shape = CircleShape,
+                color = if (sel) MidnightPurple else SlateCard,
+                border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)
+            ) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp)) {
+                    Text(lbl, color = if (sel) Color.White else TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+    }
+    Spacer(modifier = Modifier.height(10.dp))
+    if (tab == 0) {
+        LabeledSlider("Opacity", "${(op * 100).toInt()}%", op, 0.1f..1f) { op = it; onUpdate(op, bl) }
+    } else {
+        Text("Blend Mode", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
+        Spacer(modifier = Modifier.height(6.dp))
+        Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            BlendModeOption.entries.forEach { m ->
+                val sel = m == bl
+                Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { bl = m; onUpdate(op, m) }, shape = CircleShape, color = if (sel) MidnightPurple else SlateCard, border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)) {
+                    Text(m.label, color = if (sel) Color.White else TextSecondary, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
+                }
             }
         }
     }

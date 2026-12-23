@@ -264,9 +264,10 @@ fun BackgroundSheetBody(
     mode: CanvasBackgroundMode,
     colorHex: Long,
     blurLevel: Int,
-    onUpdate: (CanvasBackgroundMode, Long, Int) -> Unit
+    onUpdate: (CanvasBackgroundMode, Long, Int) -> Unit,
+    initialMode: CanvasBackgroundMode? = null
 ) {
-    var m by remember(mode) { mutableStateOf(mode) }
+    var m by remember(mode, initialMode) { mutableStateOf(initialMode ?: mode) }
     var hex by remember(colorHex) { mutableLongStateOf(colorHex) }
     var blur by remember(blurLevel) { mutableIntStateOf(blurLevel) }
 

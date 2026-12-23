@@ -130,6 +130,7 @@ fun ProTextWorkstation(
     onSetCompareOriginal: (Boolean) -> Unit,
     onTogglePlay: () -> Unit,
     onSendToTts: (String) -> Unit,
+    onImportSrt: (String) -> Unit = {},
     onUndo: () -> Unit,
     onRedo: () -> Unit,
     onDismiss: () -> Unit,
@@ -437,7 +438,9 @@ fun ProTextWorkstation(
                         onTranslate = onTranslateSelected,
                         onToggleBehindSubject = onToggleBehindSubject,
                         onRunMotionTrack = onRunMotionTrack,
-                        onAddDictatedText = onAddDictatedText
+                        onAddDictatedText = onAddDictatedText,
+                        onImportSrt = onImportSrt,
+                        onUpdateTextItem = onUpdateTextItem
                     )
                     TextWorkstationTab.CONTROLS -> TextAnimControlsTab(
                         uiState = uiState,

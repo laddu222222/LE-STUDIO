@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import androidx.media3.exoplayer.ExoPlayer
 import com.lestudio.editor.model.AdjustSettings
 import com.lestudio.editor.model.AudioTrackItem
+import com.lestudio.editor.model.BlendModeOption
 import com.lestudio.editor.model.CanvasSelection
 import com.lestudio.editor.model.ColorScopeMode
 import com.lestudio.editor.model.DrawStroke
@@ -659,7 +660,41 @@ private fun DockedEffectsPanel(
                 }
             }
 
-            EffectsPanelSection.EFFECTS -> if (clip != null) {
+            EffectsPanelSection.EFFECTS -> if (overlayTarget != null) {
+                Text(
+                    text = "Overlay blend, mask, and filter effects are active on this PiP layer.",
+                    color = TextSecondary,
+                    fontSize = 11.sp
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    BlendModeOption.entries.forEach { mode ->
+                        val active = overlayTarget.blendMode == mode
+                        Surface(
+                            color = if (active) MidnightPurple.copy(alpha = 0.28f) else SlateCard,
+                            border = BorderStroke(1.dp, if (active) ElectricViolet else SlateBorder),
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .clickable { callbacks.onUpdateOverlay(overlayTarget.copy(blendMode = mode)) }
+                        ) {
+                            Text(
+                                text = mode.label,
+                                color = if (active) SoftLavender else TextPrimary,
+                                fontSize = 11.sp,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+                }
+                CompactPropertySlider("Overlay Opacity", overlayTarget.opacity, 0.1f..1f, "${(overlayTarget.opacity * 100).roundToInt()}%") {
+                    callbacks.onUpdateOverlay(overlayTarget.copy(opacity = it))
+                }
+            } else if (clip != null) {
                 Row(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)

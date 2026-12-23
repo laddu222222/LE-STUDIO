@@ -155,9 +155,12 @@ fun AudioWaveformTrack(
                 var trimDurSnapshot by remember(track.id) { mutableStateOf(0L) }
 
                 var decodedEnv by remember(track.uri) { mutableStateOf<CachedAudioEnvelope?>(WaveformCache.getCached(track.uri)) }
+                var decodeFinished by remember(track.uri) { mutableStateOf(decodedEnv != null) }
                 LaunchedEffect(track.uri, track.sourceTotalDurationMs) {
                     if (decodedEnv == null) {
-                        decodedEnv = WaveformCache.getOrDecode(context, track.uri, track.sourceTotalDurationMs)
+                        val env = WaveformCache.getOrDecode(context, track.uri, track.sourceTotalDurationMs)
+                        decodedEnv = env
+                        decodeFinished = true
                     }
                 }
 
@@ -301,21 +304,31 @@ fun AudioWaveformTrack(
                         val fadeOutFrac = (track.fadeOutMs.toFloat() / durF).coerceIn(0f, 0.45f)
                         val waveColor = if (track.isMuted || !track.isVisible) TextMuted.copy(alpha = 0.6f) else AudioWaveFill.copy(alpha = 0.84f)
 
-                        peaks.forEachIndexed { i, amp ->
-                            val frac = i.toFloat() / peaks.size.coerceAtLeast(1).toFloat()
-                            val fadeMult = when {
-                                fadeInFrac > 0.005f && frac < fadeInFrac -> (frac / fadeInFrac).coerceIn(0.15f, 1f)
-                                fadeOutFrac > 0.005f && frac > 1f - fadeOutFrac -> ((1f - frac) / fadeOutFrac).coerceIn(0.15f, 1f)
-                                else -> 1f
-                            }
-                            val h = (size.height * (amp * gainMult * fadeMult).coerceIn(0.08f, 1f))
-                            val y = (size.height - h) / 2f
-                            drawRoundRect(
-                                color = waveColor,
-                                topLeft = Offset(i * step, y),
-                                size = Size(barW, h),
-                                cornerRadius = CornerRadius(2.5f, 2.5f)
+                        if (peaks.isEmpty()) {
+                            val baselineAlpha = if (decodeFinished) 0.25f else 0.45f
+                            drawLine(
+                                color = waveColor.copy(alpha = baselineAlpha),
+                                start = Offset(0f, size.height / 2f),
+                                end = Offset(size.width, size.height / 2f),
+                                strokeWidth = 2.dp.toPx()
                             )
+                        } else {
+                            peaks.forEachIndexed { i, amp ->
+                                val frac = i.toFloat() / peaks.size.coerceAtLeast(1).toFloat()
+                                val fadeMult = when {
+                                    fadeInFrac > 0.005f && frac < fadeInFrac -> (frac / fadeInFrac).coerceIn(0.15f, 1f)
+                                    fadeOutFrac > 0.005f && frac > 1f - fadeOutFrac -> ((1f - frac) / fadeOutFrac).coerceIn(0.15f, 1f)
+                                    else -> 1f
+                                }
+                                val h = (size.height * (amp * gainMult * fadeMult).coerceIn(0.08f, 1f))
+                                val y = (size.height - h) / 2f
+                                drawRoundRect(
+                                    color = waveColor,
+                                    topLeft = Offset(i * step, y),
+                                    size = Size(barW, h),
+                                    cornerRadius = CornerRadius(2.5f, 2.5f)
+                                )
+                            }
                         }
 
                         // Fade-in & Fade-out diagonal overlay ramps
@@ -370,8 +383,13 @@ fun AudioWaveformTrack(
                             modifier = Modifier.size(11.dp)
                         )
                         Text(
-                            text = if (track.speed != 1f) "${track.title} · ${String.format("%.1f", track.speed)}×" else track.title,
-                            color = TextPrimary,
+                            text = when {
+                                peaks.isEmpty() && !decodeFinished -> "${track.title} · Decoding…"
+                                peaks.isEmpty() && decodeFinished -> "${track.title} · No audio data"
+                                track.speed != 1f -> "${track.title} · ${String.format("%.1f", track.speed)}×"
+                                else -> track.title
+                            },
+                            color = if (peaks.isEmpty() && decodeFinished) TextMuted else TextPrimary,
                             fontSize = 9.sp,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,

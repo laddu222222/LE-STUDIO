@@ -98,7 +98,9 @@ fun TextSmartTab(
     onTranslate: (SmartTextLang, Boolean) -> Unit,
     onToggleBehindSubject: (Boolean) -> Unit,
     onRunMotionTrack: () -> Unit,
-    onAddDictatedText: (String) -> Unit
+    onAddDictatedText: (String) -> Unit,
+    onImportSrt: (String) -> Unit = {},
+    onUpdateTextItem: (TextOverlayItem, Boolean) -> Unit = { _, _ -> }
 ) {
     val context = LocalContext.current
     var topic by remember { mutableStateOf("") }
@@ -146,6 +148,40 @@ fun TextSmartTab(
 
     val micPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) startDictation() else speechStatus = "Microphone permission required for Speech to Text."
+    }
+
+    var srtStatus by remember { mutableStateOf<String?>(null) }
+    val srtImportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        runCatching {
+            val content = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }.orEmpty()
+            val parsed = com.lestudio.editor.media.SrtCaptionEngine.parse(content)
+            if (parsed.cues.isEmpty()) {
+                srtStatus = "No valid SRT cues found in that file."
+            } else {
+                onImportSrt(content)
+                val skipNote = if (parsed.skippedBlocks > 0) " (${parsed.skippedBlocks} skipped)" else ""
+                srtStatus = "Imported ${parsed.cues.size} captions$skipNote."
+            }
+        }.onFailure {
+            srtStatus = "Failed to read .SRT file."
+        }
+    }
+    val srtExportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/x-subrip")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        runCatching {
+            val cues = uiState.textOverlays.sortedBy { it.startMs }.mapIndexed { idx, item ->
+                com.lestudio.editor.media.SrtCue(idx + 1, item.startMs, item.endMs, item.text)
+            }
+            val srtText = com.lestudio.editor.media.SrtCaptionEngine.export(cues)
+            context.contentResolver.openOutputStream(uri)?.use { out ->
+                out.write(srtText.toByteArray(Charsets.UTF_8))
+                out.flush()
+            }
+            srtStatus = "Exported ${cues.size} cues to .SRT."
+        }.onFailure {
+            srtStatus = "Failed to export .SRT file."
+        }
     }
 
     Column(
@@ -271,6 +307,82 @@ fun TextSmartTab(
                     Text("Replace Text", fontSize = 11.sp)
                 }
                 TxtPill("Add Translated Copy", false, { onTranslate(targetLang, true) })
+            }
+        }
+
+        TxtSectionCard("SRT Captions & Word Timing Editor") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Button(
+                    onClick = { srtImportLauncher.launch(arrayOf("*/*")) },
+                    colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
+                    shape = CircleShape
+                ) { Text("Import .SRT", fontSize = 11.sp) }
+                Button(
+                    onClick = { srtExportLauncher.launch("lstudio_captions.srt") },
+                    enabled = uiState.textOverlays.isNotEmpty(),
+                    colors = ButtonDefaults.buttonColors(containerColor = SlateElevated),
+                    shape = CircleShape
+                ) { Text("Export .SRT", color = TextPrimary, fontSize = 11.sp) }
+            }
+            srtStatus?.let { Text(it, color = SoftLavender, fontSize = 10.sp) }
+
+            if (active != null) {
+                Text(
+                    text = "Cue: ${com.lestudio.editor.media.SrtCaptionEngine.formatTimestamp(active.startMs)} → ${com.lestudio.editor.media.SrtCaptionEngine.formatTimestamp(active.endMs)}",
+                    color = TextSecondary,
+                    fontSize = 10.sp,
+                    fontFamily = JetBrainsMonoFamily
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
+                    TxtPill("-250ms Start", false, {
+                        val nextStart = (active.startMs - 250L).coerceAtLeast(0L)
+                        onUpdateTextItem(active.copy(startMs = nextStart), true)
+                    })
+                    TxtPill("+250ms Start", false, {
+                        val nextStart = (active.startMs + 250L).coerceAtMost((active.endMs - 250L).coerceAtLeast(0L))
+                        onUpdateTextItem(active.copy(startMs = nextStart), true)
+                    })
+                    TxtPill("-250ms End", false, {
+                        val nextEnd = (active.endMs - 250L).coerceAtLeast(active.startMs + 250L)
+                        onUpdateTextItem(active.copy(endMs = nextEnd), true)
+                    })
+                    TxtPill("+250ms End", false, {
+                        onUpdateTextItem(active.copy(endMs = active.endMs + 250L), true)
+                    })
+                    TxtPill("Auto Word Timing", false, {
+                        val words = com.lestudio.editor.media.SrtCaptionEngine.distributeWordTimings(
+                            active.text,
+                            (active.endMs - active.startMs).coerceAtLeast(250L)
+                        ).map { com.lestudio.editor.model.CaptionWordTiming(it.word, it.startOffsetMs, it.endOffsetMs) }
+                        onUpdateTextItem(active.copy(wordTimings = words, captionSource = "word_timed"), true)
+                    })
+                }
+                if (active.wordTimings.isNotEmpty()) {
+                    val localMs = (uiState.playheadMs - active.startMs).coerceAtLeast(0L)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
+                        active.wordTimings.forEachIndexed { idx, wt ->
+                            val isActiveWord = uiState.playheadMs in active.startMs..active.endMs &&
+                                localMs in wt.startOffsetMs..wt.endOffsetMs
+                            TxtPill(
+                                label = "${wt.word} (${wt.startOffsetMs}ms)",
+                                selected = isActiveWord,
+                                onClick = {
+                                    // Nudge word start earlier by 80ms on tap (clamped safely)
+                                    val updated = active.wordTimings.toMutableList()
+                                    val prevEnd = if (idx > 0) updated[idx - 1].endOffsetMs else 0L
+                                    val nextStart = (wt.startOffsetMs - 80L).coerceAtLeast(prevEnd)
+                                    updated[idx] = wt.copy(startOffsetMs = nextStart)
+                                    onUpdateTextItem(active.copy(wordTimings = updated), true)
+                                }
+                            )
+                        }
+                    }
+                    Text(
+                        text = "Tap any word chip to nudge its highlight timing earlier by 80ms.",
+                        color = TextSecondary,
+                        fontSize = 9.sp
+                    )
+                }
             }
         }
     }

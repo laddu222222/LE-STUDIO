@@ -46,14 +46,19 @@ import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.FaceRetouchingNatural
+import androidx.compose.material.icons.rounded.FiberManualRecord
 import androidx.compose.material.icons.rounded.FilterBAndW
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.HighQuality
 import androidx.compose.material.icons.rounded.MovieFilter
+import androidx.compose.material.icons.rounded.PlayCircleOutline
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.Videocam
+import com.lestudio.editor.ui.editor.components.CrashRecoveryBanner
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -129,6 +134,17 @@ fun LStudioHomeScreen(
     onDuplicateDraft: (String) -> Unit,
     onDeleteDraft: (String) -> Unit,
     onClearProject: () -> Unit,
+    pendingRecoveryTitle: String? = null,
+    onRestoreRecovery: () -> Unit = {},
+    onDiscardRecovery: () -> Unit = {},
+    onStartScreenRecord: () -> Unit = {},
+    onStopScreenRecord: () -> Unit = {},
+    isScreenRecording: Boolean = false,
+    screenRecordElapsedSec: Int = 0,
+    onLoadStarterProject: () -> Unit = {},
+    onOpenSampleMedia: () -> Unit = {},
+    onOpenCacheManager: () -> Unit = {},
+    onOpenCloudAiInfo: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var activeTab by rememberSaveable { mutableStateOf(HomeTab.EDIT) }
@@ -141,6 +157,7 @@ fun LStudioHomeScreen(
             containerColor = Color.Transparent,
             topBar = {
                 CapCutStyleHomeTopBar(
+                    onOpenCacheManager = onOpenCacheManager,
                     onOpenSettings = { onOpenEditorWithTool(EditorSheet.EXPORT_SETTINGS) }
                 )
             },
@@ -220,7 +237,17 @@ fun LStudioHomeScreen(
                     },
                     onDuplicateDraft = onDuplicateDraft,
                     onDeleteDraft = onDeleteDraft,
-                    onClearProject = onClearProject
+                    onClearProject = onClearProject,
+                    pendingRecoveryTitle = pendingRecoveryTitle,
+                    onRestoreRecovery = onRestoreRecovery,
+                    onDiscardRecovery = onDiscardRecovery,
+                    onStartScreenRecord = onStartScreenRecord,
+                    onStopScreenRecord = onStopScreenRecord,
+                    isScreenRecording = isScreenRecording,
+                    screenRecordElapsedSec = screenRecordElapsedSec,
+                    onLoadStarterProject = onLoadStarterProject,
+                    onOpenSampleMedia = onOpenSampleMedia,
+                    onOpenCloudAiInfo = onOpenCloudAiInfo
                 )
                 HomeTab.TEMPLATES -> TemplatesTabContent(onApplyRecipe = onApplyRecipe)
                 HomeTab.TOOLS -> ToolsTabContent(onOpenTool = onOpenEditorWithTool)
@@ -277,7 +304,10 @@ fun LStudioHomeScreen(
 }
 
 @Composable
-private fun CapCutStyleHomeTopBar(onOpenSettings: () -> Unit) {
+private fun CapCutStyleHomeTopBar(
+    onOpenCacheManager: () -> Unit,
+    onOpenSettings: () -> Unit
+) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -314,8 +344,13 @@ private fun CapCutStyleHomeTopBar(onOpenSettings: () -> Unit) {
                     letterSpacing = 1.4.sp
                 )
             }
-            IconButton(onClick = onOpenSettings, modifier = Modifier.testTag("home_settings_button")) {
-                Icon(Icons.Rounded.Settings, contentDescription = "Export settings", tint = TextPrimary)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onOpenCacheManager, modifier = Modifier.testTag("home_cache_manager_button")) {
+                    Icon(Icons.Rounded.Speed, contentDescription = "Proxy and cache manager", tint = SliderCyan)
+                }
+                IconButton(onClick = onOpenSettings, modifier = Modifier.testTag("home_settings_button")) {
+                    Icon(Icons.Rounded.Settings, contentDescription = "Export settings", tint = TextPrimary)
+                }
             }
         }
     }
@@ -332,16 +367,28 @@ private fun EditHomeTabContent(
     onStartRenameDraft: (String, String) -> Unit,
     onDuplicateDraft: (String) -> Unit,
     onDeleteDraft: (String) -> Unit,
-    onClearProject: () -> Unit
+    onClearProject: () -> Unit,
+    pendingRecoveryTitle: String?,
+    onRestoreRecovery: () -> Unit,
+    onDiscardRecovery: () -> Unit,
+    onStartScreenRecord: () -> Unit,
+    onStopScreenRecord: () -> Unit,
+    isScreenRecording: Boolean,
+    screenRecordElapsedSec: Int,
+    onLoadStarterProject: () -> Unit,
+    onOpenSampleMedia: () -> Unit,
+    onOpenCloudAiInfo: () -> Unit
 ) {
     val quickStrip = listOf(
-        Triple("Camera", Icons.Rounded.Videocam, null),
-        Triple("Voice", Icons.Rounded.RecordVoiceOver, EditorSheet.VOICE_CHARACTER),
-        Triple("AutoCut", Icons.Rounded.Subtitles, EditorSheet.AUTOCUT),
-        Triple("Cutout", Icons.Rounded.FilterBAndW, EditorSheet.CUTOUT_CHROMA),
-        Triple("Enhance", Icons.Rounded.HighQuality, EditorSheet.ENHANCE),
-        Triple("Retouch", Icons.Rounded.FaceRetouchingNatural, EditorSheet.RETOUCH),
-        Triple("SFX", Icons.Rounded.GraphicEq, EditorSheet.SFX)
+        Triple("Camera", Icons.Rounded.Videocam, "camera"),
+        Triple(if (isScreenRecording) "Stop Rec" else "Screen Rec", if (isScreenRecording) Icons.Rounded.Stop else Icons.Rounded.FiberManualRecord, "screen_rec"),
+        Triple("Voice", Icons.Rounded.RecordVoiceOver, EditorSheet.VOICE_CHARACTER.name),
+        Triple("AutoCut", Icons.Rounded.Subtitles, EditorSheet.AUTOCUT.name),
+        Triple("Cutout", Icons.Rounded.FilterBAndW, EditorSheet.CUTOUT_CHROMA.name),
+        Triple("Enhance", Icons.Rounded.HighQuality, EditorSheet.ENHANCE.name),
+        Triple("Retouch", Icons.Rounded.FaceRetouchingNatural, EditorSheet.RETOUCH.name),
+        Triple("SFX", Icons.Rounded.GraphicEq, EditorSheet.SFX.name),
+        Triple("AI Status", Icons.Rounded.AutoAwesome, "ai_status")
     )
 
     val drafts = uiState.savedDrafts
@@ -354,17 +401,66 @@ private fun EditHomeTabContent(
         verticalArrangement = Arrangement.spacedBy(14.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        if (isScreenRecording) {
+            item(key = "screen_rec_active_banner") {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = SlateCard,
+                    border = BorderStroke(1.dp, StatusRose.copy(alpha = 0.7f)),
+                    modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Rounded.FiberManualRecord, contentDescription = null, tint = StatusRose, modifier = Modifier.size(16.dp))
+                            Text(
+                                text = String.format("Recording Screen · %02d:%02d", screenRecordElapsedSec / 60, screenRecordElapsedSec % 60),
+                                color = TextPrimary,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        TextButton(
+                            onClick = onStopScreenRecord,
+                            modifier = Modifier.minimumInteractiveComponentSize().testTag("home_stop_screen_record")
+                        ) {
+                            Text("Stop & Import", color = StatusRose, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+        }
+        if (pendingRecoveryTitle != null) {
+            item(key = "crash_recovery_banner") {
+                CrashRecoveryBanner(
+                    projectTitle = pendingRecoveryTitle,
+                    onRestore = onRestoreRecovery,
+                    onDiscard = onDiscardRecovery,
+                    modifier = Modifier.widthIn(max = 640.dp)
+                )
+            }
+        }
         // 1. CapCut Quick Tool Strip
         item {
             Row(
                 modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp).horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                quickStrip.forEach { (label, icon, sheet) ->
+                quickStrip.forEach { (label, icon, actionKey) ->
                     QuickStripTile(
                         label = label,
                         icon = icon,
-                        onClick = { if (sheet == null) onOpenCamera() else onOpenTool(sheet) }
+                        onClick = {
+                            when (actionKey) {
+                                "camera" -> onOpenCamera()
+                                "screen_rec" -> if (isScreenRecording) onStopScreenRecord() else onStartScreenRecord()
+                                "ai_status" -> onOpenCloudAiInfo()
+                                else -> onOpenTool(EditorSheet.valueOf(actionKey))
+                            }
+                        }
                     )
                 }
             }
@@ -471,6 +567,52 @@ private fun EditHomeTabContent(
                             Text("TTS & Captions", color = TextSecondary, fontSize = 10.sp, maxLines = 1)
                         }
                         Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = SliderCyan, modifier = Modifier.size(18.dp))
+                    }
+                }
+            }
+        }
+
+        // 3b. Bundled Starter Media Quick Row (Video, Images & Beat Audio)
+        item {
+            Row(modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(
+                    modifier = Modifier
+                        .weight(1.3f)
+                        .minimumInteractiveComponentSize()
+                        .liquidGlassCard(cornerRadius = 14.dp, activeCyan = false)
+                        .clickable(onClick = onLoadStarterProject)
+                        .testTag("home_try_starter_project")
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(Icons.Rounded.PlayCircleOutline, contentDescription = null, tint = SliderCyan, modifier = Modifier.size(18.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Try Starter Project", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("Video · Photos · Beat WAV", color = TextMuted, fontSize = 10.sp, maxLines = 1)
+                        }
+                    }
+                }
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .minimumInteractiveComponentSize()
+                        .liquidGlassCard(cornerRadius = 14.dp, activeCyan = false)
+                        .clickable(onClick = onOpenSampleMedia)
+                        .testTag("home_sample_media_button")
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Sample Media", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("Add individual", color = TextMuted, fontSize = 10.sp, maxLines = 1)
+                        }
+                        Icon(Icons.Rounded.Add, contentDescription = null, tint = SoftLavender, modifier = Modifier.size(17.dp))
                     }
                 }
             }

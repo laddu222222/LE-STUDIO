@@ -52,13 +52,23 @@ import com.lestudio.editor.media.MultiCodecAudioExporter
 import com.lestudio.editor.media.OfflineMusicEngine
 import com.lestudio.editor.media.OfflineSfxEngine
 import com.lestudio.editor.media.ProAudioDspEngine
+import com.lestudio.editor.media.AudioFocusState
+import com.lestudio.editor.media.PlaybackAudioFocusController
+import com.lestudio.editor.data.local.CrashRecoveryStore
+import com.lestudio.editor.data.local.RecoverySnapshotRecord
+import com.lestudio.editor.media.ProxyAndCacheManager
+import com.lestudio.editor.media.SampleMediaCatalog
+import com.lestudio.editor.media.SampleMediaDescriptor
+import com.lestudio.editor.media.SampleMediaKind
 import com.lestudio.editor.media.SelfieCutoutProcessor
+import com.lestudio.editor.media.SrtCaptionEngine
 import com.lestudio.editor.media.TtsLanguageHelper
 import com.lestudio.editor.media.VocalStemSeparator
 import com.lestudio.editor.media.VoiceCharacterEngine
 import com.lestudio.editor.media.VoiceCloneEngine
 import com.lestudio.editor.media.WaveformCache
 import com.lestudio.editor.model.AdjustSettings
+import com.lestudio.editor.model.EffectCategory
 import com.lestudio.editor.model.DynamicTrackSlot
 import com.lestudio.editor.model.TimelineTrackCategory
 import com.lestudio.editor.model.AdjustWorkstationTab
@@ -83,6 +93,7 @@ import com.lestudio.editor.model.SoundLayerItem
 import com.lestudio.editor.model.VoiceProfileItem
 import com.lestudio.editor.model.BlendModeOption
 import com.lestudio.editor.model.CameraTrackingSettings
+import com.lestudio.editor.model.CaptionWordTiming
 import com.lestudio.editor.model.CanvasBackgroundMode
 import com.lestudio.editor.model.CanvasSelection
 import com.lestudio.editor.model.ClipAnimationPreset
@@ -250,6 +261,24 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     )
     val uiState: StateFlow<EditorUiState> = _uiState.asStateFlow()
 
+    private val _pendingRecoverySnapshot = MutableStateFlow<RecoverySnapshotRecord?>(null)
+    val pendingRecoverySnapshot: StateFlow<RecoverySnapshotRecord?> = _pendingRecoverySnapshot.asStateFlow()
+
+    private val _proxyEditingEnabled = MutableStateFlow(true)
+    val proxyEditingEnabled: StateFlow<Boolean> = _proxyEditingEnabled.asStateFlow()
+
+    private val _cloudAiGateFeature = MutableStateFlow<String?>(null)
+    val cloudAiGateFeature: StateFlow<String?> = _cloudAiGateFeature.asStateFlow()
+
+    private val _showProxyCacheDialog = MutableStateFlow(false)
+    val showProxyCacheDialog: StateFlow<Boolean> = _showProxyCacheDialog.asStateFlow()
+
+    private val _showSampleMediaDialog = MutableStateFlow(false)
+    val showSampleMediaDialog: StateFlow<Boolean> = _showSampleMediaDialog.asStateFlow()
+
+    private val _missingMediaClipIds = MutableStateFlow<Set<String>>(emptySet())
+    val missingMediaClipIds: StateFlow<Set<String>> = _missingMediaClipIds.asStateFlow()
+
     private val undoStack = ArrayDeque<EditorSnapshot>()
     private val redoStack = ArrayDeque<EditorSnapshot>()
     private var copiedColorPayload: FullColorClipboardPayload? = null
@@ -258,6 +287,37 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     private var copiedLayerPayload: LayerClipboardPayload? = null
     private var preEditToolbarSnapshot: EditorSnapshot? = null
     private var preEffectsSessionSnapshot: EditorSnapshot? = null
+    @Volatile private var audioFocusDuckMultiplier: Float = 1f
+    private val audioFocusController = PlaybackAudioFocusController(
+        context = context,
+        onStateChanged = { focusState ->
+            when (focusState) {
+                AudioFocusState.GAINED -> {
+                    audioFocusDuckMultiplier = 1f
+                    syncLiveAudioGainNow()
+                }
+                AudioFocusState.DUCKED -> {
+                    audioFocusDuckMultiplier = 0.25f
+                    syncLiveAudioGainNow()
+                }
+                AudioFocusState.LOST -> {
+                    audioFocusDuckMultiplier = 1f
+                    if (_uiState.value.isPlaying) {
+                        pausePlaybackForInteraction()
+                    }
+                }
+                AudioFocusState.RELEASED -> {
+                    audioFocusDuckMultiplier = 1f
+                }
+            }
+        },
+        onBecomingNoisy = {
+            if (_uiState.value.isPlaying) {
+                pausePlaybackForInteraction()
+                showToast("Playback paused — audio output disconnected")
+            }
+        }
+    )
     private var preEffectsColorAnalysis: ColorAnalysisState? = null
     private var copiedTimelineItem: TimelineClipboardItem? = null
 
@@ -293,6 +353,10 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     private var lastCoverThumb: Bitmap? = null
 
     init {
+        viewModelScope.launch(Dispatchers.IO) {
+            val rec = CrashRecoveryStore.readSnapshot(context)
+            if (rec != null) _pendingRecoverySnapshot.value = rec
+        }
         viewModelScope.launch {
             draftRepository.allDrafts.collect { drafts ->
                 _uiState.update { it.copy(savedDrafts = drafts) }
@@ -503,9 +567,20 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         autoSaveJob = viewModelScope.launch {
             delay(850L)
             val snap = _uiState.value
+            val hasContent = snap.clips.isNotEmpty() || snap.audioTracks.isNotEmpty() ||
+                snap.textOverlays.isNotEmpty() || snap.layers.isNotEmpty()
+            if (hasContent) {
+                runCatching {
+                    val json = ProjectSerializer.encode(snap)
+                    CrashRecoveryStore.saveSnapshot(context, snap.activeDraftId, snap.projectName, json)
+                }
+            }
             val firstThumb = lastCoverThumb
                 ?: snap.clips.firstOrNull()?.let { snap.thumbnailsByClip[it.id]?.firstOrNull() }
-            draftRepository.saveProjectState(snap.activeDraftId, snap, firstThumb)
+            runCatching {
+                draftRepository.saveProjectState(snap.activeDraftId, snap, firstThumb)
+                CrashRecoveryStore.clearSnapshot(context)
+            }
         }
     }
 
@@ -968,10 +1043,14 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             scheduleLiveEffectsSync(immediate = true)
             return
         }
+        val useProxy = _proxyEditingEnabled.value
         val mediaItems = videoClips.map { clip ->
+            val playbackUri = if (useProxy) {
+                ProxyAndCacheManager.resolveExistingProxy(context, clip.uri)?.let { Uri.fromFile(it) } ?: clip.uri
+            } else clip.uri
             MediaItem.Builder()
                 .setMediaId(clip.id)
-                .setUri(clip.uri)
+                .setUri(playbackUri)
                 .setClippingConfiguration(
                     MediaItem.ClippingConfiguration.Builder()
                         .setStartPositionMs(clip.trimStartMs.coerceAtLeast(0L))
@@ -1047,7 +1126,17 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         if (track.fadeOutMs > 0L && remaining < track.fadeOutMs) {
             gain *= (remaining.toFloat() / track.fadeOutMs.toFloat()).coerceIn(0f, 1f)
         }
-        return gain.coerceIn(0f, 1f)
+        return (gain * audioFocusDuckMultiplier).coerceIn(0f, 1f)
+    }
+
+    private fun syncLiveAudioGainNow() {
+        val s = _uiState.value
+        val activeClip = resolveClipAtPlayhead(s)
+        if (activeClip != null) {
+            val muted = s.isProjectMuted || activeClip.isMuted || !activeClip.isVisible
+            videoPlayer.volume = if (muted) 0f else (activeClip.volume * audioFocusDuckMultiplier).coerceIn(0f, 1f)
+        }
+        syncMultiTrackAudio(s.playheadMs, shouldPlay = s.isPlaying)
     }
 
     private fun syncMultiTrackAudio(playheadMs: Long, shouldPlay: Boolean, forceReload: Boolean = false) {
@@ -1129,12 +1218,13 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             ?: return
         videoPlayer.playbackParameters = PlaybackParameters(clip.speed.coerceIn(0.1f, 4.0f))
         val muted = _uiState.value.isProjectMuted || clip.isMuted || !clip.isVisible
-        videoPlayer.volume = if (muted) 0f else clip.volume.coerceIn(0f, 1f)
+        videoPlayer.volume = if (muted) 0f else (clip.volume * audioFocusDuckMultiplier).coerceIn(0f, 1f)
     }
 
     fun pausePlaybackForInteraction() {
         clockPlaybackActive = false
         tickerJob?.cancel()
+        audioFocusController.abandonFocus()
         if (videoPlayer.isPlaying) videoPlayer.pause()
         if (audioPlayer.isPlaying) audioPlayer.pause()
         auxAudioPlayers.forEach { if (it.isPlaying) it.pause() }
@@ -1156,6 +1246,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             pausePlaybackForInteraction()
             return
         }
+        audioFocusController.requestFocus()
         val total = s.totalDurationMs
         val startAt = if (total > 0L && s.playheadMs >= total - 60L) 0L else s.playheadMs
         _uiState.update { it.copy(isPlaying = true) }
@@ -1365,6 +1456,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             val restored = ProjectSerializer.toEditorUiState(payload, _uiState.value)
                 .copy(activeDraftId = entity.id, toastMessage = "Loaded ${entity.name}")
             _uiState.value = restored
+            validateClipUris(restored.clips)
             restored.audioTracks.forEach { WaveformCache.prefetch(context, it.uri, it.sourceTotalDurationMs) }
             rebuildExoPlayerPlaylist(0L)
             rebuildAudioPlayerPlaylist()
@@ -1599,9 +1691,9 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     fun openSheetWithSubAction(actionId: String, sheet: EditorSheet) {
         if (sheet == EditorSheet.EFFECTS) {
             val cat = when (actionId) {
-                "ef_video" -> "Video"
-                "ef_body" -> "Body"
-                "ef_photo" -> "Photo"
+                "ef_video" -> EffectCategory.VIDEO.label
+                "ef_body" -> EffectCategory.BODY.label
+                "ef_photo" -> EffectCategory.PHOTO.label
                 else -> "All"
             }
             _uiState.update { it.copy(effectsInitialCategory = cat) }
@@ -6634,6 +6726,11 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         scheduleAutoSave()
     }
 
+    fun commitLayerTimelineEdit() {
+        pushSnapshot()
+        scheduleAutoSave()
+    }
+
     fun saveLayerPreset(name: String, layerId: String) {
         val node = _uiState.value.layers.find { it.id == layerId } ?: return
         viewModelScope.launch {
@@ -7192,11 +7289,326 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         scheduleAutoSave()
     }
 
+    // ---- SRT Captions, Starter Media, Proxy/Cache, Crash Recovery & AI Gates ----
+
+    fun importSrtCaptions(rawSrt: String) {
+        val result = SrtCaptionEngine.parse(rawSrt)
+        val cues = result.cues
+        if (cues.isEmpty()) {
+            showToast("No valid SRT cues found")
+            return
+        }
+        pushSnapshot()
+        val imported = cues.map { cue ->
+            TextOverlayItem(
+                id = "srt_${UUID.randomUUID().toString().take(8)}",
+                text = cue.text,
+                startMs = cue.startMs,
+                endMs = cue.endMs,
+                verticalBias = 0.80f,
+                wordTimings = cue.words.map { w -> CaptionWordTiming(w.word, w.startOffsetMs, w.endOffsetMs) },
+                captionSource = "srt",
+                proText = ProTextProfile(
+                    isVisible = true,
+                    fontSizeSp = 22f
+                )
+            )
+        }
+        _uiState.update { s ->
+            s.copy(
+                textOverlays = (s.textOverlays + imported).sortedBy { it.startMs },
+                selectedTextId = imported.firstOrNull()?.id,
+                toastMessage = if (result.skippedBlocks > 0) {
+                    "Imported ${imported.size} captions (${result.skippedBlocks} skipped)"
+                } else "Imported ${imported.size} SRT captions"
+            )
+        }
+        scheduleAutoSave()
+    }
+
+    fun openProxyCacheDialog() { _showProxyCacheDialog.value = true }
+    fun dismissProxyCacheDialog() { _showProxyCacheDialog.value = false }
+    fun openSampleMediaDialog() { _showSampleMediaDialog.value = true }
+    fun dismissSampleMediaDialog() { _showSampleMediaDialog.value = false }
+    fun openCloudAiGate(featureName: String) { _cloudAiGateFeature.value = featureName }
+    fun dismissCloudAiGate() { _cloudAiGateFeature.value = null }
+
+    fun setProxyEditingEnabled(enabled: Boolean) {
+        _proxyEditingEnabled.value = enabled
+        rebuildExoPlayerPlaylist(_uiState.value.playheadMs)
+        showToast(if (enabled) "Proxy preview enabled (originals used on export)" else "Using original clips for preview")
+    }
+
+    fun generateProxyForSelectedClip() {
+        val clip = _uiState.value.selectedClip ?: run {
+            showToast("Select a video clip first")
+            return
+        }
+        if (clip.isPhoto || clip.isFreezeFrame) {
+            showToast("Proxies are only needed for video clips")
+            return
+        }
+        ProxyAndCacheManager.generateProxyAsync(
+            context = context,
+            clipId = clip.id,
+            sourceUri = clip.uri,
+            onReady = {
+                if (_proxyEditingEnabled.value) {
+                    rebuildExoPlayerPlaylist(_uiState.value.playheadMs)
+                }
+                showToast("540p editing proxy ready")
+            },
+            onFailed = { msg -> showToast(msg) }
+        )
+    }
+
+    fun cancelActiveProxyJob() {
+        ProxyAndCacheManager.cancelActiveProxy()
+    }
+
+    fun clearAllCaches() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val freed = ProxyAndCacheManager.clearAllCaches(context, includeProxies = true)
+            showToast("Cleared ${ProxyAndCacheManager.formatBytes(freed)} cache")
+        }
+    }
+
+    fun loadStarterProject(onLoaded: () -> Unit = {}) {
+        viewModelScope.launch {
+            val map = SampleMediaCatalog.materializeAll(context)
+            val videoDesc = SampleMediaCatalog.items.firstOrNull { it.kind == SampleMediaKind.VIDEO }
+            val imageDescs = SampleMediaCatalog.items.filter { it.kind == SampleMediaKind.IMAGE }
+            val audioDesc = SampleMediaCatalog.items.firstOrNull { it.kind == SampleMediaKind.AUDIO }
+            val videoUri = videoDesc?.let { map[it.id] }
+            if (videoUri == null) {
+                showToast("Unable to load bundled starter media")
+                return@launch
+            }
+            resetProject(keepDraftId = false)
+            rearmLiveEffectsIfNeeded()
+            val clipId = "clip_${UUID.randomUUID().toString().take(8)}"
+            val mainClip = VideoClipItem(
+                id = clipId,
+                uri = videoUri,
+                displayName = videoDesc.title,
+                sourceDurationMs = videoDesc.durationMs,
+                trimStartMs = 0L,
+                trimEndMs = videoDesc.durationMs,
+                width = videoDesc.width,
+                height = videoDesc.height,
+                isPhoto = false
+            )
+            val newClips = mutableListOf(mainClip)
+            val firstImg = imageDescs.firstOrNull()
+            val firstImgUri = firstImg?.let { map[it.id] }
+            if (firstImg != null && firstImgUri != null) {
+                newClips.add(
+                    VideoClipItem(
+                        id = "clip_${UUID.randomUUID().toString().take(8)}",
+                        uri = firstImgUri,
+                        displayName = firstImg.title,
+                        sourceDurationMs = 3_500L,
+                        trimStartMs = 0L,
+                        trimEndMs = 3_500L,
+                        width = firstImg.width,
+                        height = firstImg.height,
+                        isPhoto = true
+                    )
+                )
+            }
+            val newOverlays = mutableListOf<OverlayMediaItem>()
+            val secondImg = imageDescs.getOrNull(1)
+            val secondImgUri = secondImg?.let { map[it.id] }
+            if (secondImg != null && secondImgUri != null) {
+                newOverlays.add(
+                    OverlayMediaItem(
+                        id = "ov_${UUID.randomUUID().toString().take(6)}",
+                        uri = secondImgUri,
+                        displayName = secondImg.title,
+                        isVideo = false,
+                        startMs = 2_000L,
+                        endMs = 5_200L,
+                        sourceDurationMs = 3_200L,
+                        scale = 0.42f,
+                        xBias = 0.72f,
+                        yBias = 0.28f
+                    )
+                )
+            }
+            val newAudio = mutableListOf<AudioTrackItem>()
+            val audioUri = audioDesc?.let { map[it.id] }
+            if (audioDesc != null && audioUri != null) {
+                val wf = MediaMetadataHelper.extractWaveform(context, audioUri, bars = 64)
+                WaveformCache.prefetch(context, audioUri, audioDesc.durationMs)
+                newAudio.add(
+                    AudioTrackItem(
+                        id = "aud_${UUID.randomUUID().toString().take(8)}",
+                        uri = audioUri,
+                        title = audioDesc.title,
+                        durationMs = audioDesc.durationMs,
+                        sourceTotalDurationMs = audioDesc.durationMs,
+                        startOnTimelineMs = 0L,
+                        volume = 0.85f,
+                        isVoiceover = false,
+                        isTts = false,
+                        appliedCharacter = null,
+                        appliedFilter = null,
+                        waveform = wf
+                    )
+                )
+            }
+            val starterTitle = TextOverlayItem(
+                id = "txt_${UUID.randomUUID().toString().take(6)}",
+                text = "LSTUDIO Starter Cut",
+                startMs = 300L,
+                endMs = 3_600L,
+                verticalBias = 0.78f,
+                wordTimings = SrtCaptionEngine.distributeWordTimings("LSTUDIO Starter Cut", 3_300L)
+                    .map { w -> CaptionWordTiming(w.word, w.startOffsetMs, w.endOffsetMs) },
+                proText = ProTextProfile(isVisible = true, fontSizeSp = 28f)
+            )
+            _uiState.update {
+                it.copy(
+                    projectName = "Starter Cut",
+                    clips = newClips,
+                    selectedClipId = clipId,
+                    overlays = newOverlays,
+                    audioTracks = newAudio,
+                    textOverlays = listOf(starterTitle),
+                    aspectRatio = AspectRatioOption.RATIO_16_9,
+                    playheadMs = 0L,
+                    toastMessage = "Loaded Starter Project"
+                )
+            }
+            _missingMediaClipIds.value = emptySet()
+            rebuildExoPlayerPlaylist(0L)
+            rebuildAudioPlayerPlaylist()
+            onLoaded()
+            val thumbMap = mutableMapOf<String, List<Bitmap>>()
+            newClips.forEach { c ->
+                thumbMap[c.id] = MediaMetadataHelper.extractThumbnails(context, c.uri, c.sourceDurationMs, count = 8)
+            }
+            _uiState.update { it.copy(thumbnailsByClip = thumbMap) }
+            scheduleAutoSave()
+        }
+    }
+
+    fun importSampleMedia(descriptor: SampleMediaDescriptor, onImported: () -> Unit = {}) {
+        viewModelScope.launch {
+            val uri = SampleMediaCatalog.materialize(context, descriptor)
+            if (uri == null) {
+                showToast("Failed to load sample asset")
+                return@launch
+            }
+            when (descriptor.kind) {
+                SampleMediaKind.VIDEO, SampleMediaKind.IMAGE -> importVideoUri(uri)
+                SampleMediaKind.AUDIO -> importAudioUri(uri, titleOverride = descriptor.title)
+            }
+            onImported()
+        }
+    }
+
+    fun restoreRecoverySnapshot(onLoaded: () -> Unit = {}) {
+        val rec = _pendingRecoverySnapshot.value ?: return
+        viewModelScope.launch {
+            val payload = ProjectSerializer.decode(rec.payloadJson)
+            if (payload == null) {
+                CrashRecoveryStore.clearSnapshot(context)
+                _pendingRecoverySnapshot.value = null
+                showToast("Recovery snapshot was corrupted")
+                return@launch
+            }
+            pausePlaybackForInteraction()
+            rearmLiveEffectsIfNeeded()
+            undoStack.clear(); redoStack.clear()
+            lastEffectSignature = ""
+            val restored = ProjectSerializer.toEditorUiState(payload, _uiState.value)
+                .copy(
+                    activeDraftId = rec.draftId.ifBlank { _uiState.value.activeDraftId },
+                    toastMessage = "Restored snapshot: ${rec.projectTitle}"
+                )
+            _uiState.value = restored
+            validateClipUris(restored.clips)
+            CrashRecoveryStore.clearSnapshot(context)
+            _pendingRecoverySnapshot.value = null
+            restored.audioTracks.forEach { WaveformCache.prefetch(context, it.uri, it.sourceTotalDurationMs) }
+            rebuildExoPlayerPlaylist(0L)
+            rebuildAudioPlayerPlaylist()
+            scheduleLiveEffectsSync(immediate = true)
+            onLoaded()
+            val thumbMap = mutableMapOf<String, List<Bitmap>>()
+            restored.clips.forEach { c ->
+                thumbMap[c.id] = MediaMetadataHelper.extractThumbnails(context, c.uri, c.sourceDurationMs, count = 8)
+            }
+            if (thumbMap.isNotEmpty()) _uiState.update { it.copy(thumbnailsByClip = thumbMap) }
+        }
+    }
+
+    fun discardRecoverySnapshot() {
+        viewModelScope.launch(Dispatchers.IO) {
+            CrashRecoveryStore.clearSnapshot(context)
+            _pendingRecoverySnapshot.value = null
+        }
+    }
+
+    private fun validateClipUris(clips: List<VideoClipItem>) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val missing = mutableSetOf<String>()
+            for (clip in clips) {
+                val uri = clip.uri
+                val ok = try {
+                    if (uri.scheme == "file" && uri.path != null) {
+                        val f = File(uri.path!!)
+                        f.exists() && f.length() > 0L
+                    } else {
+                        context.contentResolver.openFileDescriptor(uri, "r")?.use { true } ?: false
+                    }
+                } catch (_: Throwable) {
+                    false
+                }
+                if (!ok) missing.add(clip.id)
+            }
+            _missingMediaClipIds.value = missing
+        }
+    }
+
+    fun relinkClipMedia(clipId: String, newUri: Uri) {
+        viewModelScope.launch {
+            val durableUri = draftRepository.persistMediaUri(newUri, "vid")
+            val isImg = MediaMetadataHelper.isImageUri(context, durableUri)
+            val meta = MediaMetadataHelper.extractVideoMetadata(context, durableUri)
+            pushSnapshot()
+            _uiState.update { s ->
+                s.copy(
+                    clips = s.clips.map {
+                        if (it.id == clipId) it.copy(
+                            uri = durableUri,
+                            displayName = meta.displayName,
+                            sourceDurationMs = meta.durationMs,
+                            trimStartMs = 0L,
+                            trimEndMs = meta.durationMs.coerceAtMost(it.trimEndMs.coerceAtLeast(meta.durationMs)),
+                            width = meta.width,
+                            height = meta.height,
+                            isPhoto = isImg
+                        ) else it
+                    },
+                    toastMessage = "Relinked ${meta.displayName}"
+                )
+            }
+            _missingMediaClipIds.value = _missingMediaClipIds.value - clipId
+            rebuildExoPlayerPlaylist(_uiState.value.playheadMs)
+            val thumbs = MediaMetadataHelper.extractThumbnails(context, durableUri, meta.durationMs, count = 8)
+            _uiState.update { it.copy(thumbnailsByClip = it.thumbnailsByClip + (clipId to thumbs)) }
+            scheduleAutoSave()
+        }
+    }
+
     override fun onCleared() {
         super.onCleared()
         workspaceSaveJob?.cancel()
         tickerJob?.cancel(); recordingTimerJob?.cancel(); autoSaveJob?.cancel(); previewEffectJob?.cancel(); scopeJob?.cancel(); meterJob?.cancel(); cutoutJob?.cancel()
-        exportEngine.cancelExport(); voiceEngine.release()
+        ProxyAndCacheManager.cancelActiveProxy()
+        exportEngine.cancelExport(); voiceEngine.release(); audioFocusController.release()
         videoPlayer.release(); audioPlayer.release(); auxAudioPlayers.forEach { it.release() }; previewAudioPlayer?.release()
     }
 

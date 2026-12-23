@@ -132,7 +132,8 @@ data class LayersCallbacks(
     val onClearLayerSelection: () -> Unit = {},
     val onDoubleTapLayer: (String) -> Unit = { onSelectLayer(it); onSelectTab(LayerStudioTab.PROPERTIES) },
     val onLongPressLayer: (String) -> Unit = {},
-    val onVerticalReorderLayer: (String, Int) -> Unit = { id, dir -> onMoveLayerOrder(id, dir) }
+    val onVerticalReorderLayer: (String, Int) -> Unit = { id, dir -> onMoveLayerOrder(id, dir) },
+    val onCommitLayerEdit: () -> Unit = {}
 )
 
 @Composable

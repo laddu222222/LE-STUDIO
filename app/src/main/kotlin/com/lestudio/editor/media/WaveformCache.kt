@@ -12,10 +12,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.DataInputStream
+import java.io.DataOutputStream
 import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
 import kotlin.math.max
@@ -35,9 +40,30 @@ data class CachedAudioEnvelope(
 object WaveformCache {
 
     private const val WINDOW_MS = 25
+    private const val DISK_CACHE_DIR = "waveform_envelopes"
+    private const val MAX_DISK_CACHE_BYTES = 24L * 1024L * 1024L
+    private const val CACHE_FORMAT_VERSION = 1
     private val cache = object : LruCache<String, CachedAudioEnvelope>(32) {}
     private val inFlight = ConcurrentHashMap<String, CompletableDeferred<CachedAudioEnvelope?>>()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    fun trimMemory(aggressive: Boolean = false) {
+        if (aggressive) cache.evictAll() else cache.trimToSize(12)
+    }
+
+    fun getCacheSizeBytes(context: Context): Long {
+        val dir = File(context.cacheDir, DISK_CACHE_DIR)
+        if (!dir.exists()) return 0L
+        return dir.listFiles()?.sumOf { if (it.isFile) it.length() else 0L } ?: 0L
+    }
+
+    fun clearDiskCache(context: Context) {
+        cache.evictAll()
+        val dir = File(context.cacheDir, DISK_CACHE_DIR)
+        if (dir.exists()) {
+            dir.listFiles()?.forEach { runCatching { it.delete() } }
+        }
+    }
 
     fun getCached(uri: Uri): CachedAudioEnvelope? = cache.get(uri.toString())
 
@@ -72,7 +98,15 @@ object WaveformCache {
 
         return try {
             val decoded = withContext(Dispatchers.IO) {
-                decodeEnvelope(context, uri, knownDurationMs)
+                val diskKey = buildDiskKey(context, uri)
+                readDiskEnvelope(context, diskKey)?.let { cached ->
+                    return@withContext cached
+                }
+                val fresh = decodeEnvelope(context, uri, knownDurationMs)
+                if (fresh != null && fresh.peaks.isNotEmpty()) {
+                    writeDiskEnvelope(context, diskKey, fresh)
+                }
+                fresh
             }
             if (decoded != null && decoded.peaks.isNotEmpty()) {
                 cache.put(key, decoded)
@@ -113,10 +147,7 @@ object WaveformCache {
             peaks = FloatArray(fallbackWaveform.size) { fallbackWaveform[it].coerceIn(0.05f, 1f) }
             totalMs = max(sourceTotalDurationMs, sourceTrimStartMs + sourceSpanMs).coerceAtLeast(200L)
         } else {
-            return List(safeBars) { idx ->
-                val pattern = floatArrayOf(0.24f, 0.48f, 0.82f, 0.58f, 0.36f, 0.90f, 0.68f, 0.42f)
-                pattern[idx % pattern.size]
-            }
+            return emptyList()
         }
 
         val startFrac = (sourceTrimStartMs.toFloat() / totalMs.toFloat()).coerceIn(0f, 0.98f)
@@ -399,5 +430,89 @@ object WaveformCache {
             pos += 8 + size.coerceAtLeast(0)
         }
         return 44L
+    }
+
+    private fun buildDiskKey(context: Context, uri: Uri): String {
+        var fingerprint = uri.toString()
+        if (uri.scheme == "file" && uri.path != null) {
+            val f = File(uri.path!!)
+            if (f.exists()) fingerprint += "|${f.length()}|${f.lastModified()}"
+        } else {
+            runCatching {
+                context.contentResolver.query(
+                    uri,
+                    arrayOf(android.provider.OpenableColumns.SIZE),
+                    null,
+                    null,
+                    null
+                )?.use { c ->
+                    if (c.moveToFirst() && !c.isNull(0)) {
+                        fingerprint += "|${c.getLong(0)}"
+                    }
+                }
+            }
+        }
+        val digest = MessageDigest.getInstance("SHA-256").digest(fingerprint.toByteArray(Charsets.UTF_8))
+        return digest.joinToString("") { "%02x".format(it) }.take(32)
+    }
+
+    private fun diskFile(context: Context, key: String): File {
+        val dir = File(context.cacheDir, DISK_CACHE_DIR)
+        if (!dir.exists()) dir.mkdirs()
+        return File(dir, "$key.env")
+    }
+
+    private fun readDiskEnvelope(context: Context, key: String): CachedAudioEnvelope? {
+        return try {
+            val file = diskFile(context, key)
+            if (!file.exists() || file.length() < 16L) return null
+            DataInputStream(FileInputStream(file).buffered()).use { input ->
+                val ver = input.readInt()
+                if (ver != CACHE_FORMAT_VERSION) return null
+                val winMs = input.readInt()
+                val totalMs = input.readLong()
+                val count = input.readInt()
+                if (count <= 0 || count > 200_000) return null
+                val peaks = FloatArray(count) { input.readFloat().coerceIn(0f, 1f) }
+                file.setLastModified(System.currentTimeMillis())
+                CachedAudioEnvelope(winMs, totalMs, peaks)
+            }
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    private fun writeDiskEnvelope(context: Context, key: String, env: CachedAudioEnvelope) {
+        try {
+            val dir = File(context.cacheDir, DISK_CACHE_DIR)
+            if (!dir.exists()) dir.mkdirs()
+            val target = File(dir, "$key.env")
+            val tmp = File(dir, "$key.env.tmp")
+            DataOutputStream(FileOutputStream(tmp).buffered()).use { out ->
+                out.writeInt(CACHE_FORMAT_VERSION)
+                out.writeInt(env.windowMs)
+                out.writeLong(env.totalDurationMs)
+                out.writeInt(env.peaks.size)
+                env.peaks.forEach { out.writeFloat(it) }
+                out.flush()
+            }
+            if (!tmp.renameTo(target)) {
+                tmp.copyTo(target, overwrite = true)
+                tmp.delete()
+            }
+            enforceDiskBudget(dir)
+        } catch (_: Throwable) {
+        }
+    }
+
+    private fun enforceDiskBudget(dir: File) {
+        val files = dir.listFiles()?.filter { it.isFile && it.name.endsWith(".env") } ?: return
+        var total = files.sumOf { it.length() }
+        if (total <= MAX_DISK_CACHE_BYTES) return
+        files.sortedBy { it.lastModified() }.forEach { f ->
+            if (total <= MAX_DISK_CACHE_BYTES * 3 / 4) return@forEach
+            val len = f.length()
+            if (f.delete()) total -= len
+        }
     }
 }

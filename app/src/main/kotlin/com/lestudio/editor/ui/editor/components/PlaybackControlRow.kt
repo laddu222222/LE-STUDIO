@@ -52,6 +52,14 @@ import com.lestudio.editor.ui.theme.liquidGlassSurface
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material.icons.rounded.RepeatOne
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
+import com.lestudio.editor.ui.theme.GlassActiveCyanBorder
+import com.lestudio.editor.ui.theme.GlassActiveCyanFill
+
 @Composable
 fun PlaybackControlRow(
     playheadMs: Long,
@@ -74,113 +82,201 @@ fun PlaybackControlRow(
     onOpenCover: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
             .liquidGlassBar(edgeTop = true, edgeBottom = true)
             .padding(horizontal = 4.dp)
-            .height(48.dp),
-        verticalAlignment = Alignment.CenterVertically
     ) {
-        // Left: Mute, Cover, and compact stacked tabular mono timecode (prevents clipping on narrow screens)
-        Row(
-            modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            Box(
+        val isWide = maxWidth >= 520.dp
+        if (isWide) {
+            Row(
                 modifier = Modifier
-                    .minimumInteractiveComponentSize()
-                    .size(48.dp)
-                    .clickable(onClick = onToggleMuteProject)
-                    .testTag("timeline_mute_clip_audio"),
-                contentAlignment = Alignment.Center
+                    .fillMaxWidth()
+                    .height(48.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(30.dp)
-                        .liquidGlassSurface(
-                            shape = RoundedCornerShape(9.dp),
-                            elevated = true,
-                            activeCyan = false
-                        )
-                        .then(
-                            if (isProjectMuted) Modifier.background(StatusRose.copy(alpha = 0.22f), RoundedCornerShape(9.dp))
-                            else Modifier
-                        ),
-                    contentAlignment = Alignment.Center
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    Icon(
-                        imageVector = if (isProjectMuted) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
+                    CompactTransportBadgeButton(
+                        onClick = onToggleMuteProject,
                         contentDescription = "Mute clip audio",
-                        tint = if (isProjectMuted) StatusRose else TextPrimary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-            }
-
-            Box(
-                modifier = Modifier
-                    .minimumInteractiveComponentSize()
-                    .size(48.dp)
-                    .clickable(onClick = onOpenCover)
-                    .testTag("timeline_cover_button"),
-                contentAlignment = Alignment.Center
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(30.dp)
-                        .liquidGlassSurface(
-                            shape = RoundedCornerShape(9.dp),
-                            elevated = true,
-                            activeCyan = hasCover
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Image,
+                        testTag = "timeline_mute_clip_audio",
+                        activeTint = if (isProjectMuted) StatusRose else null,
+                        isCyanActive = false
+                    ) {
+                        Icon(
+                            imageVector = if (isProjectMuted) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
+                            contentDescription = null,
+                            tint = if (isProjectMuted) StatusRose else TextPrimary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                    CompactTransportBadgeButton(
+                        onClick = onOpenCover,
                         contentDescription = "Edit cover",
-                        tint = if (hasCover) SliderCyan else TextSecondary,
-                        modifier = Modifier.size(16.dp)
-                    )
+                        testTag = "timeline_cover_button",
+                        activeTint = null,
+                        isCyanActive = hasCover
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Image,
+                            contentDescription = null,
+                            tint = if (hasCover) SliderCyan else TextSecondary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                    TimecodeReadout(playheadMs, totalDurationMs)
+                }
+
+                CenterTransportGroup(
+                    isPlaying = isPlaying,
+                    isLooping = isLooping,
+                    showLoop = true,
+                    onStepBack = onStepBack,
+                    onPlayPause = onPlayPause,
+                    onStepForward = onStepForward,
+                    onToggleLoop = onToggleLoop
+                )
+
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    IconButton(onClick = onUndo, enabled = canUndo, modifier = Modifier.testTag("undo_button")) {
+                        Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = "Undo", tint = if (canUndo) TextPrimary else TextMuted, modifier = Modifier.size(20.dp))
+                    }
+                    IconButton(onClick = onRedo, enabled = canRedo, modifier = Modifier.testTag("redo_button")) {
+                        Icon(Icons.AutoMirrored.Rounded.Redo, contentDescription = "Redo", tint = if (canRedo) TextPrimary else TextMuted, modifier = Modifier.size(20.dp))
+                    }
+                    IconButton(onClick = onToggleFullscreen, modifier = Modifier.testTag("fullscreen_button")) {
+                        Icon(if (isFullscreen) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen, contentDescription = "Fullscreen", tint = TextSecondary, modifier = Modifier.size(20.dp))
+                    }
                 }
             }
-
-            Column(
-                modifier = Modifier.padding(start = 2.dp),
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = EditorViewModel.formatTimecode(playheadMs),
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontFeatureSettings = "tnum",
-                        fontSize = 10.sp,
-                        lineHeight = 11.sp,
-                        fontWeight = FontWeight.SemiBold
-                    ),
-                    color = TextPrimary,
-                    maxLines = 1,
-                    softWrap = false
-                )
-                Text(
-                    text = "/ ${EditorViewModel.formatTimecode(totalDurationMs)}",
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontFeatureSettings = "tnum",
-                        fontSize = 9.sp,
-                        lineHeight = 10.sp
-                    ),
-                    color = TextMuted,
-                    maxLines = 1,
-                    softWrap = false
-                )
+        } else {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                // Row 1: Timecode | StepBack Play StepForward | Fullscreen
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    TimecodeReadout(
+                        playheadMs = playheadMs,
+                        totalDurationMs = totalDurationMs,
+                        modifier = Modifier.padding(start = 6.dp)
+                    )
+                    CenterTransportGroup(
+                        isPlaying = isPlaying,
+                        isLooping = isLooping,
+                        showLoop = false,
+                        onStepBack = onStepBack,
+                        onPlayPause = onPlayPause,
+                        onStepForward = onStepForward,
+                        onToggleLoop = onToggleLoop
+                    )
+                    IconButton(onClick = onToggleFullscreen, modifier = Modifier.testTag("fullscreen_button")) {
+                        Icon(
+                            imageVector = if (isFullscreen) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
+                            contentDescription = "Fullscreen",
+                            tint = TextSecondary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+                // Row 2: Mute, Cover, Loop | Undo, Redo (all 48dp touch targets)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CompactTransportBadgeButton(
+                            onClick = onToggleMuteProject,
+                            contentDescription = "Mute clip audio",
+                            testTag = "timeline_mute_clip_audio",
+                            activeTint = if (isProjectMuted) StatusRose else null,
+                            isCyanActive = false
+                        ) {
+                            Icon(
+                                imageVector = if (isProjectMuted) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
+                                contentDescription = null,
+                                tint = if (isProjectMuted) StatusRose else TextPrimary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                        CompactTransportBadgeButton(
+                            onClick = onOpenCover,
+                            contentDescription = "Edit cover",
+                            testTag = "timeline_cover_button",
+                            activeTint = null,
+                            isCyanActive = hasCover
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Image,
+                                contentDescription = null,
+                                tint = if (hasCover) SliderCyan else TextSecondary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                        CompactTransportBadgeButton(
+                            onClick = onToggleLoop,
+                            contentDescription = if (isLooping) "Disable loop playback" else "Enable loop playback",
+                            testTag = "loop_playback_button",
+                            activeTint = null,
+                            isCyanActive = isLooping
+                        ) {
+                            Icon(
+                                imageVector = if (isLooping) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
+                                contentDescription = null,
+                                tint = if (isLooping) SliderCyan else TextSecondary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = onUndo, enabled = canUndo, modifier = Modifier.testTag("undo_button")) {
+                            Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = "Undo", tint = if (canUndo) TextPrimary else TextMuted, modifier = Modifier.size(20.dp))
+                        }
+                        IconButton(onClick = onRedo, enabled = canRedo, modifier = Modifier.testTag("redo_button")) {
+                            Icon(Icons.AutoMirrored.Rounded.Redo, contentDescription = "Redo", tint = if (canRedo) TextPrimary else TextMuted, modifier = Modifier.size(20.dp))
+                        }
+                    }
+                }
             }
         }
+    }
+}
 
-        // Exact center: Play / Pause
-        IconButton(
-            onClick = onPlayPause,
-            modifier = Modifier.testTag("play_pause_button")
-        ) {
+@Composable
+private fun CenterTransportGroup(
+    isPlaying: Boolean,
+    isLooping: Boolean,
+    showLoop: Boolean,
+    onStepBack: () -> Unit,
+    onPlayPause: () -> Unit,
+    onStepForward: () -> Unit,
+    onToggleLoop: () -> Unit
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onStepBack, modifier = Modifier.testTag("step_back_button")) {
+            Icon(
+                imageVector = Icons.Rounded.SkipPrevious,
+                contentDescription = "Step back one frame",
+                tint = TextSecondary,
+                modifier = Modifier.size(21.dp)
+            )
+        }
+        IconButton(onClick = onPlayPause, modifier = Modifier.testTag("play_pause_button")) {
             Icon(
                 imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                 contentDescription = if (isPlaying) "Pause" else "Play",
@@ -188,48 +284,95 @@ fun PlaybackControlRow(
                 modifier = Modifier.size(28.dp)
             )
         }
+        IconButton(onClick = onStepForward, modifier = Modifier.testTag("step_forward_button")) {
+            Icon(
+                imageVector = Icons.Rounded.SkipNext,
+                contentDescription = "Step forward one frame",
+                tint = TextSecondary,
+                modifier = Modifier.size(21.dp)
+            )
+        }
+        if (showLoop) {
+            IconButton(onClick = onToggleLoop, modifier = Modifier.testTag("loop_playback_button")) {
+                Icon(
+                    imageVector = if (isLooping) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
+                    contentDescription = if (isLooping) "Disable loop playback" else "Enable loop playback",
+                    tint = if (isLooping) SliderCyan else TextSecondary,
+                    modifier = Modifier.size(19.dp)
+                )
+            }
+        }
+    }
+}
 
-        // Right: Undo, Redo, Fullscreen
-        Row(
-            modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.End
+@Composable
+private fun TimecodeReadout(
+    playheadMs: Long,
+    totalDurationMs: Long,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.padding(start = 2.dp), verticalArrangement = Arrangement.Center) {
+        Text(
+            text = EditorViewModel.formatTimecode(playheadMs),
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontFeatureSettings = "tnum",
+                fontSize = 10.sp,
+                lineHeight = 11.sp,
+                fontWeight = FontWeight.SemiBold
+            ),
+            color = TextPrimary,
+            maxLines = 1,
+            softWrap = false
+        )
+        Text(
+            text = "/ ${EditorViewModel.formatTimecode(totalDurationMs)}",
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontFeatureSettings = "tnum",
+                fontSize = 9.sp,
+                lineHeight = 10.sp
+            ),
+            color = TextMuted,
+            maxLines = 1,
+            softWrap = false
+        )
+    }
+}
+
+@Composable
+private fun CompactTransportBadgeButton(
+    onClick: () -> Unit,
+    contentDescription: String,
+    testTag: String,
+    activeTint: Color?,
+    isCyanActive: Boolean,
+    icon: @Composable () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .minimumInteractiveComponentSize()
+            .size(48.dp)
+            .clickable(onClick = onClick)
+            .testTag(testTag),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(30.dp)
+                .liquidGlassSurface(
+                    shape = RoundedCornerShape(9.dp),
+                    elevated = true,
+                    activeCyan = isCyanActive
+                )
+                .then(
+                    when {
+                        activeTint != null -> Modifier.background(activeTint.copy(alpha = 0.22f), RoundedCornerShape(9.dp))
+                        isCyanActive -> Modifier.background(GlassActiveCyanFill, RoundedCornerShape(9.dp))
+                        else -> Modifier
+                    }
+                ),
+            contentAlignment = Alignment.Center
         ) {
-            IconButton(
-                onClick = onUndo,
-                enabled = canUndo,
-                modifier = Modifier.testTag("undo_button")
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.Undo,
-                    contentDescription = "Undo",
-                    tint = if (canUndo) TextPrimary else TextMuted,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-            IconButton(
-                onClick = onRedo,
-                enabled = canRedo,
-                modifier = Modifier.testTag("redo_button")
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.Redo,
-                    contentDescription = "Redo",
-                    tint = if (canRedo) TextPrimary else TextMuted,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-            IconButton(
-                onClick = onToggleFullscreen,
-                modifier = Modifier.testTag("fullscreen_button")
-            ) {
-                Icon(
-                    imageVector = if (isFullscreen) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
-                    contentDescription = "Fullscreen",
-                    tint = TextSecondary,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
+            icon()
         }
     }
 }

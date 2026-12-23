@@ -513,7 +513,15 @@ data class TextOverlayItem(
     val animation: ClipAnimationPreset = ClipAnimationPreset.NONE,
     val proText: ProTextProfile = ProTextProfile(),
     val laneIndex: Int = 0,
-    val groupId: String? = null
+    val groupId: String? = null,
+    val wordTimings: List<CaptionWordTiming> = emptyList(),
+    val captionSource: String = "manual"
+)
+
+data class CaptionWordTiming(
+    val word: String,
+    val startOffsetMs: Long,
+    val endOffsetMs: Long
 )
 
 data class EditorSnapshot(

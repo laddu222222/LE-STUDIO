@@ -108,10 +108,12 @@ fun LStudioEditorScreen(
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val missingMediaIds by viewModel.missingMediaClipIds.collectAsStateWithLifecycle()
     var showRenameDialog by remember { mutableStateOf(false) }
     var renameDraft by remember(uiState.projectName) { mutableStateOf(uiState.projectName) }
     var contextMenuTarget by remember { mutableStateOf<SelectedTimelineTarget?>(null) }
     var renameLayerTarget by remember { mutableStateOf<SelectedTimelineTarget?>(null) }
+    var pendingRelinkClipId by remember { mutableStateOf<String?>(null) }
 
     val videoPickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) viewModel.importVideoUri(uri) }
     val replaceClipLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) viewModel.replaceSelectedClip(uri) }
@@ -141,6 +143,11 @@ fun LStudioEditorScreen(
     }
     val textVideoFillLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) viewModel.setVideoFillForSelectedText(uri)
+    }
+    val relinkMediaLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        val clipId = pendingRelinkClipId
+        pendingRelinkClipId = null
+        if (uri != null && clipId != null) viewModel.relinkClipMedia(clipId, uri)
     }
 
     BackHandler(
@@ -208,6 +215,40 @@ fun LStudioEditorScreen(
                     onOpenExportSettings = { viewModel.openSheet(EditorSheet.EXPORT_SETTINGS) },
                     onExportClick = { viewModel.startExport() }
                 )
+                if (missingMediaIds.isNotEmpty()) {
+                    val firstMissingId = missingMediaIds.first()
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = SlateCard,
+                        border = BorderStroke(1.dp, com.lestudio.editor.ui.theme.StatusRose.copy(alpha = 0.65f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 4.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "${missingMediaIds.size} missing clip(s) on disk",
+                                color = TextPrimary,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.weight(1f)
+                            )
+                            TextButton(
+                                onClick = {
+                                    pendingRelinkClipId = firstMissingId
+                                    relinkMediaLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
+                                },
+                                modifier = Modifier.minimumInteractiveComponentSize().testTag("relink_missing_media_button")
+                            ) {
+                                Text("Relink", color = SliderCyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
             }
 
             if (isDrawMode || isAnyStudioMode) {
@@ -410,6 +451,7 @@ private fun rememberSharedLayersCallbacks(
         onJumpKeyframe = { id, fwd -> viewModel.jumpLayerKeyframe(id, fwd) },
         onShiftLayerTime = { id, d, snap -> viewModel.shiftLayerTime(id, d, snap) },
         onResizeLayer = { id, l, r -> viewModel.resizeLayerTime(id, l, r) },
+        onCommitLayerEdit = { viewModel.commitLayerTimelineEdit() },
         onToggleSnap = { viewModel.toggleLayerSnap() },
         onSearchChange = { viewModel.setLayerSearchQuery(it) },
         onFilterChange = { viewModel.setLayerFilterCategory(it) },
@@ -621,6 +663,7 @@ private fun WorkspaceMainStageSection(
                 onColorMatch = { viewModel.matchColorToFirstClip() },
                 onDelete = { viewModel.deleteSelectedClip() },
                 onOpenSheet = { viewModel.openSheet(it) },
+                onOpenToolbarAction = { actionId, sheet -> viewModel.openSheetWithSubAction(actionId, sheet) },
                 onOpenVoiceTab = { tab -> viewModel.openVoiceStudio(tab) },
                 onClearLayerSelection = {
                     viewModel.clearTimelineSelection()
@@ -847,6 +890,7 @@ private fun DockedStudioHostSection(
             onSetCompareOriginal = { viewModel.setTextCompareOriginal(it) },
             onTogglePlay = { viewModel.togglePlayPause() },
             onSendToTts = { viewModel.sendTextToTts(it) },
+            onImportSrt = { viewModel.importSrtCaptions(it) },
             onUndo = { viewModel.undo() },
             onRedo = { viewModel.redo() },
             onDismiss = { viewModel.closeSheet() },
