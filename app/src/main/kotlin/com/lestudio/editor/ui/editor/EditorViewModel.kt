@@ -4949,10 +4949,17 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun toggleLockAudioTrack(trackId: String) {
+        pushSnapshot()
         _uiState.update { s ->
             s.copy(
                 audioTracks = s.audioTracks.map {
-                    if (it.id == trackId) it.copy(audioProfile = it.audioProfile.copy(isLocked = !it.audioProfile.isLocked)) else it
+                    if (it.id == trackId) {
+                        val nextLocked = !(it.isLocked || it.audioProfile.isLocked)
+                        it.copy(
+                            isLocked = nextLocked,
+                            audioProfile = it.audioProfile.copy(isLocked = nextLocked)
+                        )
+                    } else it
                 }
             )
         }
