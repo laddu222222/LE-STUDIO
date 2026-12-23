@@ -2,9 +2,9 @@ name: Build Debug APK
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, feature/builtin-media-library ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, feature/builtin-media-library ]
   workflow_dispatch:
 
 concurrency:
@@ -68,6 +68,28 @@ jobs:
               -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
           keytool -list -keystore debug.keystore -storepass android >/dev/null
+
+      - name: Run Unit Tests
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :app:testDebugUnitTest \
+            --no-daemon \
+            --no-configuration-cache \
+            --max-workers=2 \
+            --console=plain \
+            --stacktrace \
+            -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
+            -Dkotlin.daemon.jvm.options="-Xmx1536m"
+
+      - name: Upload Unit Test Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: LSTUDIO-unit-test-reports
+          path: |
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/test-results/testDebugUnitTest/
+          if-no-files-found: warn
 
       - name: Build Debug APK
         run: |
