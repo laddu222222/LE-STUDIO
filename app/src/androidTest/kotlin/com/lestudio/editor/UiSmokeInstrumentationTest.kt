@@ -36,7 +36,7 @@ class UiSmokeInstrumentationTest {
         composeTestRule.setContent {
             LStudioTheme {
                 ExportStatusDialog(
-                    exportState = ExportUiState.Exporting(progressPercent = 45),
+                    exportState = ExportUiState.Exporting(progressPercent = 45, stage = "Encoding video…"),
                     onCancel = { cancelled = true },
                     onDismiss = {}
                 )

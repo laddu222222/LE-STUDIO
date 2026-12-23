@@ -183,7 +183,14 @@ class StudioEnginesUnitTest {
 
         val l1 = LayerNode(
             id = "l1", name = "L1", type = LayerType.SHAPE,
-            propertyLinks = listOf(LayerPropertyLink("l2", LayerLinkProperty.POS_X, LayerLinkProperty.POS_X))
+            propertyLinks = listOf(
+                LayerPropertyLink(
+                    id = "link_1",
+                    targetProperty = LayerLinkProperty.POS_X,
+                    sourceLayerId = "l2",
+                    sourceProperty = LayerLinkProperty.POS_X
+                )
+            )
         )
         val l2 = LayerNode(id = "l2", name = "L2", type = LayerType.SHAPE)
         assertTrue(LayerGraphEvaluator.wouldCreateLinkCycle("l2", "l1", listOf(l1, l2)))
@@ -195,7 +202,7 @@ class StudioEnginesUnitTest {
         val parent = LayerNode(
             id = "p",
             name = "Parent",
-            type = LayerType.NULL_OBJ,
+            type = LayerType.NULL_OBJECT,
             transform = LayerTransform3D(posX = 0.2f, posY = 0.1f, scaleX = 2f, scaleY = 2f, opacity = 0.5f)
         )
         val child = LayerNode(
