@@ -4,8 +4,12 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.lestudio.editor.model.ExportUiState
+import com.lestudio.editor.ui.editor.components.ExportStatusDialog
 import com.lestudio.editor.ui.theme.LStudioTheme
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,5 +28,38 @@ class UiSmokeInstrumentationTest {
             }
         }
         composeTestRule.onNodeWithText("LE-STUDIO Smoke Test").assertIsDisplayed()
+    }
+
+    @Test
+    fun exportDialogCancelButtonInvokesCallback() {
+        var cancelled = false
+        composeTestRule.setContent {
+            LStudioTheme {
+                ExportStatusDialog(
+                    exportState = ExportUiState.Exporting(progressPercent = 45),
+                    onCancel = { cancelled = true },
+                    onDismiss = {}
+                )
+            }
+        }
+        composeTestRule.onNodeWithText("Cancel", ignoreCase = true).performClick()
+        assertTrue(cancelled)
+    }
+
+    @Test
+    fun exportDialogErrorDismissInvokesCallback() {
+        var dismissed = false
+        composeTestRule.setContent {
+            LStudioTheme {
+                ExportStatusDialog(
+                    exportState = ExportUiState.Error(message = "Test export failure"),
+                    onCancel = {},
+                    onDismiss = { dismissed = true }
+                )
+            }
+        }
+        composeTestRule.onNodeWithText("Test export failure").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Close", ignoreCase = true).performClick()
+        assertTrue(dismissed)
     }
 }
