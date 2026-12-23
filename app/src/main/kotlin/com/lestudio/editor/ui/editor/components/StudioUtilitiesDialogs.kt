@@ -1,5 +1,7 @@
 package com.lestudio.editor.ui.editor.components
 
+import androidx.compose.foundation.verticalScroll
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -270,9 +272,9 @@ fun SampleMediaPickerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = SlateSurface,
-        title = { Text("Bundled Starter Media", color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+        title = { Text("Built-in Media Library", color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(modifier = Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     onClick = { onLoadStarterProject(); onDismiss() },
                     colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),

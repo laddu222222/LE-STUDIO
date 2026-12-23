@@ -34,6 +34,11 @@ data class SampleMediaDescriptor(
 object SampleMediaCatalog {
 
     val items: List<SampleMediaDescriptor> = listOf(
+        SampleMediaDescriptor(id = "builtin_bg_0", title = "Violet Waves", subtitle = "Original background · 256 × 256", kind = SampleMediaKind.IMAGE, resId = R.drawable.builtin_bg_0, fileName = "builtin_bg_0.png", durationMs = 4000L, width = 256, height = 256),
+        SampleMediaDescriptor(id = "builtin_bg_1", title = "Warm Gradient", subtitle = "Original background · 256 × 256", kind = SampleMediaKind.IMAGE, resId = R.drawable.builtin_bg_1, fileName = "builtin_bg_1.png", durationMs = 4000L, width = 256, height = 256),
+        SampleMediaDescriptor(id = "builtin_sfx_0", title = "Sweep Whoosh", subtitle = "Original SFX · 2s", kind = SampleMediaKind.AUDIO, resId = R.raw.builtin_sfx_0, fileName = "builtin_sfx_0.wav", durationMs = 2000L, width = 0, height = 0),
+        SampleMediaDescriptor(id = "builtin_sfx_1", title = "Bass Impact", subtitle = "Original SFX · 2s", kind = SampleMediaKind.AUDIO, resId = R.raw.builtin_sfx_1, fileName = "builtin_sfx_1.wav", durationMs = 2000L, width = 0, height = 0),
+        SampleMediaDescriptor(id = "builtin_sfx_2", title = "Cinematic Riser", subtitle = "Original SFX · 2s", kind = SampleMediaKind.AUDIO, resId = R.raw.builtin_sfx_2, fileName = "builtin_sfx_2.wav", durationMs = 2000L, width = 0, height = 0),
         SampleMediaDescriptor(
             id = "sample_city_video",
             title = "Twilight Skyline",
