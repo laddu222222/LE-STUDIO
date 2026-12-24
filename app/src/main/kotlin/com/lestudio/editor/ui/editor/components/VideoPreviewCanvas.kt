@@ -192,6 +192,7 @@ fun VideoPreviewCanvas(
     onImportVideo: () -> Unit,
     onRecordCamera: () -> Unit = {},
     onExitFullscreen: () -> Unit,
+    onSeekTimeline: (Long) -> Unit = {},
     onSelectCanvasItem: (CanvasSelection) -> Unit = {},
     onBeginGesture: () -> Unit = {},
     onUpdateTextTransform: (id: String, xBias: Float, yBias: Float, scale: Float, rotDeg: Float) -> Unit = { _, _, _, _, _ -> },
@@ -1441,6 +1442,40 @@ fun VideoPreviewCanvas(
                             contentDescription = "Play",
                             tint = Color.White,
                             modifier = Modifier.size(32.dp)
+                        )
+                    }
+                }
+
+                // Fullscreen preview transport: seek the same timeline used by the editor.
+                if (uiState.isFullscreen && !isDrawMode && uiState.totalDurationMs > 0L) {
+                    val duration = uiState.totalDurationMs
+                    Row(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .padding(12.dp)
+                            .background(Color.Black.copy(alpha = 0.75f), RoundedCornerShape(12.dp))
+                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                            .testTag("fullscreen_transport"),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        IconButton(onClick = onTogglePlay) {
+                            Icon(
+                                imageVector = if (uiState.isPlaying) androidx.compose.material.icons.Icons.Rounded.Pause else androidx.compose.material.icons.Icons.Rounded.PlayArrow,
+                                contentDescription = if (uiState.isPlaying) "Pause" else "Play",
+                                tint = Color.White
+                            )
+                        }
+                        androidx.compose.material3.Slider(
+                            value = (uiState.playheadMs.toFloat() / duration.toFloat()).coerceIn(0f, 1f),
+                            onValueChange = { fraction -> onSeekTimeline((fraction * duration).toLong().coerceIn(0L, duration)) },
+                            modifier = Modifier.weight(1f).testTag("fullscreen_seek")
+                        )
+                        Text(
+                            text = "${uiState.playheadMs / 1000}s / ${duration / 1000}s",
+                            color = Color.White,
+                            fontSize = 11.sp,
+                            modifier = Modifier.padding(horizontal = 6.dp)
                         )
                     }
                 }
