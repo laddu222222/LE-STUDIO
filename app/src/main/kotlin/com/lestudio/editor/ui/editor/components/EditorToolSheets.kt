@@ -691,7 +691,7 @@ private fun ExportPreflightDialog(
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val freeBytes = remember { context.filesDir.usableSpace }
-    val sources = uiState.clips.map { it.uri }.distinct()
+    val sources = (uiState.clips.map { it.uri } + uiState.audioTracks.map { it.uri }).distinct()
     val missingSources by androidx.compose.runtime.produceState<Int?>(initialValue = null, key1 = sources) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             sources.count { uri ->
@@ -720,10 +720,10 @@ private fun ExportPreflightDialog(
                 Text("App storage: $storageLabel", color = TextSecondary)
                 Text("Source media: ${when (missingSources) {
                     null -> "Checking…"
-                    0 -> "All video sources readable"
+                    0 -> "All video and audio sources readable"
                     else -> "$missingSources unavailable"
                 }}", color = if (missingSources != null && missingSources != 0) StatusRose else TextSecondary)
-                Text("Audio, overlay and codec compatibility are checked during export.", color = TextSecondary, fontSize = 12.sp)
+                Text("Overlay and codec compatibility are checked during export.", color = TextSecondary, fontSize = 12.sp)
             }
         },
         confirmButton = {
