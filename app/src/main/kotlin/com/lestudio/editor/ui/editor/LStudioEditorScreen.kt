@@ -1367,26 +1367,28 @@ private fun EditorTopBar(
             Box(
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
-                    .liquidGlassPill(activeCyan = exportEnabled)
+                    .clip(CircleShape)
+                    .background(if (exportEnabled) Color.White else Color.White.copy(alpha = 0.14f))
                     .clickable(enabled = exportEnabled, onClick = onExportClick)
                     .testTag("top_export_button"),
                 contentAlignment = Alignment.Center
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
                         Icons.Rounded.FileUpload,
                         contentDescription = null,
-                        tint = if (exportEnabled) SliderCyan else TextPrimary.copy(alpha = 0.4f),
+                        tint = if (exportEnabled) PureBlack else TextPrimary.copy(alpha = 0.4f),
                         modifier = Modifier.size(15.dp)
                     )
-                    Spacer(modifier = Modifier.width(3.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         "Export",
                         style = MaterialTheme.typography.labelLarge,
-                        color = if (exportEnabled) TextPrimary else TextPrimary.copy(alpha = 0.4f),
+                        color = if (exportEnabled) PureBlack else TextPrimary.copy(alpha = 0.4f),
+                        fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         softWrap = false
                     )
