@@ -42,6 +42,8 @@ import com.lestudio.editor.ui.editor.LStudioEditorScreen
 import com.lestudio.editor.ui.editor.components.CloudAiGateDialog
 import com.lestudio.editor.ui.editor.components.ProxyAndCacheDialog
 import com.lestudio.editor.ui.editor.components.SampleMediaPickerDialog
+import com.lestudio.editor.ui.home.NewProjectConfig
+import com.lestudio.editor.ui.home.NewProjectConfigDialog
 import com.lestudio.editor.ui.home.AppRoute
 import com.lestudio.editor.ui.home.LStudioHomeScreen
 import com.lestudio.editor.ui.theme.LStudioTheme
@@ -83,16 +85,45 @@ class MainActivity : ComponentActivity() {
                     var lastImportedRecordPath by rememberSaveable { mutableStateOf<String?>(null) }
                     var cacheUsage by remember { mutableStateOf(CacheUsageSnapshot()) }
 
+                    var showNewProjectConfig by rememberSaveable { mutableStateOf(false) }
+                    var pendingNewProjectConfig by remember { mutableStateOf<NewProjectConfig?>(null) }
                     val launchNewProjectPicker = rememberLauncherForActivityResult(
                         contract = ActivityResultContracts.PickVisualMedia()
                     ) { uri ->
                         if (uri != null) {
-                            if (uiState.clips.isNotEmpty() || uiState.audioTracks.isNotEmpty()) {
-                                editorViewModel.resetProject(keepDraftId = false)
+                            val config = pendingNewProjectConfig
+                            editorViewModel.resetProject(keepDraftId = false)
+                            if (config != null) {
+                                editorViewModel.setAspectRatio(config.ratio)
+                                editorViewModel.setResolution(config.resolution)
+                                editorViewModel.setExportSettings(uiState.exportSettings.copy(frameRate = config.frameRate))
                             }
-                            editorViewModel.importVideoUri(uri)
+                            editorViewModel.importVideoUri(uri, config?.name)
                             currentRoute = AppRoute.EDITOR
                         }
+                        pendingNewProjectConfig = null
+                    }
+
+                    if (showNewProjectConfig) {
+                        NewProjectConfigDialog(
+                            onDismiss = { showNewProjectConfig = false },
+                            onCreate = { config, importMedia ->
+                                showNewProjectConfig = false
+                                if (importMedia) {
+                                    pendingNewProjectConfig = config
+                                    launchNewProjectPicker.launch(
+                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)
+                                    )
+                                } else {
+                                    editorViewModel.resetProject(keepDraftId = false)
+                                    editorViewModel.setProjectName(config.name)
+                                    editorViewModel.setAspectRatio(config.ratio)
+                                    editorViewModel.setResolution(config.resolution)
+                                    editorViewModel.setExportSettings(uiState.exportSettings.copy(frameRate = config.frameRate))
+                                    currentRoute = AppRoute.EDITOR
+                                }
+                            }
+                        )
                     }
 
                     val screenCaptureLauncher = rememberLauncherForActivityResult(
@@ -166,11 +197,7 @@ class MainActivity : ComponentActivity() {
                         when (route) {
                             AppRoute.HOME -> LStudioHomeScreen(
                                 uiState = uiState,
-                                onNewProjectPickVideo = {
-                                    launchNewProjectPicker.launch(
-                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)
-                                    )
-                                },
+                                onNewProjectPickVideo = { showNewProjectConfig = true },
                                 onOpenCamera = { currentRoute = AppRoute.CAMERA },
                                 onOpenEditor = { currentRoute = AppRoute.EDITOR },
                                 onOpenEditorWithTool = { sheet ->
