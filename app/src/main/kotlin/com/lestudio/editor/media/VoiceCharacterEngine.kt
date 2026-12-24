@@ -597,8 +597,9 @@ class VoiceCharacterEngine(private val context: Context) {
     private class PcmData(val samples: FloatArray, val sampleRate: Int)
 
     private fun decodeToMonoPcm16(uri: Uri, maxDurationSec: Int = 60): PcmData? {
-        if (uri.scheme == "file" && uri.path?.endsWith(".wav", ignoreCase = true) == true) {
-            val file = File(uri.path!!)
+        val filePath = uri.path
+        if (uri.scheme == "file" && filePath != null && filePath.endsWith(".wav", ignoreCase = true)) {
+            val file = File(filePath)
             if (file.exists()) {
                 val full = readWavToFloats(file) ?: return null
                 val maxFrames = full.sampleRate * maxDurationSec

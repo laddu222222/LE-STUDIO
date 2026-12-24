@@ -279,6 +279,9 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     private val _missingMediaClipIds = MutableStateFlow<Set<String>>(emptySet())
     val missingMediaClipIds: StateFlow<Set<String>> = _missingMediaClipIds.asStateFlow()
 
+    private val _mediaLibrarySnapshot = MutableStateFlow(com.lestudio.editor.model.MediaLibrarySnapshot())
+    val mediaLibrarySnapshot: StateFlow<com.lestudio.editor.model.MediaLibrarySnapshot> = _mediaLibrarySnapshot.asStateFlow()
+
     private val undoStack = ArrayDeque<EditorSnapshot>()
     private val redoStack = ArrayDeque<EditorSnapshot>()
     private var copiedColorPayload: FullColorClipboardPayload? = null
@@ -1246,7 +1249,10 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             pausePlaybackForInteraction()
             return
         }
-        audioFocusController.requestFocus()
+        if (!audioFocusController.requestFocus()) {
+            showToast("Audio is currently in use by another app")
+            return
+        }
         val total = s.totalDurationMs
         val startAt = if (total > 0L && s.playheadMs >= total - 60L) 0L else s.playheadMs
         _uiState.update { it.copy(isPlaying = true) }
@@ -7558,24 +7564,35 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    private fun isUriReadable(uri: Uri): Boolean = try {
+        val filePath = uri.path
+        if (uri.scheme == "file" && !filePath.isNullOrBlank()) {
+            val f = File(filePath)
+            f.exists() && f.length() > 0L
+        } else {
+            context.contentResolver.openFileDescriptor(uri, "r")?.use { true } ?: false
+        }
+    } catch (_: Throwable) {
+        false
+    }
+
     private fun validateClipUris(clips: List<VideoClipItem>) {
+        val snap = _uiState.value
         viewModelScope.launch(Dispatchers.IO) {
             val missing = mutableSetOf<String>()
             for (clip in clips) {
-                val uri = clip.uri
-                val ok = try {
-                    if (uri.scheme == "file" && uri.path != null) {
-                        val f = File(uri.path!!)
-                        f.exists() && f.length() > 0L
-                    } else {
-                        context.contentResolver.openFileDescriptor(uri, "r")?.use { true } ?: false
-                    }
-                } catch (_: Throwable) {
-                    false
-                }
-                if (!ok) missing.add(clip.id)
+                if (!isUriReadable(clip.uri)) missing.add(clip.id)
             }
             _missingMediaClipIds.value = missing
+            val missingAudio = snap.audioTracks.count { !isUriReadable(it.uri) }
+            val missingOverlays = snap.overlays.count { !isUriReadable(it.uri) }
+            if (missingAudio > 0 || missingOverlays > 0) {
+                val parts = buildList {
+                    if (missingAudio > 0) add("$missingAudio audio track(s)")
+                    if (missingOverlays > 0) add("$missingOverlays overlay(s)")
+                }
+                showToast("Missing media: ${parts.joinToString(", ")}")
+            }
         }
     }
 
@@ -7607,6 +7624,237 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             val thumbs = MediaMetadataHelper.extractThumbnails(context, durableUri, meta.durationMs, count = 8)
             _uiState.update { it.copy(thumbnailsByClip = it.thumbnailsByClip + (clipId to thumbs)) }
             scheduleAutoSave()
+        }
+    }
+
+    // ---- Built-in Media Library (33 Royalty-Free Assets) ----
+
+    fun refreshMediaLibrarySnapshot(downloadingIds: Set<String> = _mediaLibrarySnapshot.value.downloadingIds) {
+        viewModelScope.launch(Dispatchers.IO) {
+            _mediaLibrarySnapshot.value = com.lestudio.editor.media.MediaLibraryRepository.inspectSnapshot(
+                context = context,
+                downloadingIds = downloadingIds
+            )
+        }
+    }
+
+    fun toggleLibraryFavorite(assetId: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val next = com.lestudio.editor.data.local.MediaLibraryStore.toggleFavorite(context, assetId)
+            _mediaLibrarySnapshot.value = _mediaLibrarySnapshot.value.copy(userState = next)
+        }
+    }
+
+    fun downloadLibraryAsset(asset: com.lestudio.editor.model.LibraryAsset) {
+        viewModelScope.launch {
+            _mediaLibrarySnapshot.value = _mediaLibrarySnapshot.value.copy(
+                downloadingIds = _mediaLibrarySnapshot.value.downloadingIds + asset.id
+            )
+            val uri = com.lestudio.editor.media.MediaLibraryRepository.materialize(context, asset)
+            val remaining = _mediaLibrarySnapshot.value.downloadingIds - asset.id
+            refreshMediaLibrarySnapshot(remaining)
+            showToast(if (uri != null) "Cached ${asset.title}" else "Failed to cache ${asset.title}")
+        }
+    }
+
+    fun removeCachedLibraryAsset(asset: com.lestudio.editor.model.LibraryAsset) {
+        viewModelScope.launch {
+            com.lestudio.editor.media.MediaLibraryRepository.removeCachedAsset(context, asset)
+            refreshMediaLibrarySnapshot()
+            showToast("Removed cached copy of ${asset.title}")
+        }
+    }
+
+    fun prepareAllLibraryAssets() {
+        viewModelScope.launch {
+            val allIds = com.lestudio.editor.media.BuiltInMediaCatalog.assets.map { it.id }.toSet()
+            _mediaLibrarySnapshot.value = _mediaLibrarySnapshot.value.copy(downloadingIds = allIds)
+            var count = 0
+            for (asset in com.lestudio.editor.media.BuiltInMediaCatalog.assets) {
+                if (com.lestudio.editor.media.MediaLibraryRepository.materialize(context, asset) != null) {
+                    count++
+                }
+            }
+            refreshMediaLibrarySnapshot(emptySet())
+            showToast("Cached $count/${allIds.size} assets offline")
+        }
+    }
+
+    fun clearLibraryCache() {
+        viewModelScope.launch {
+            val deleted = com.lestudio.editor.media.MediaLibraryRepository.clearAllCachedAssets(context)
+            refreshMediaLibrarySnapshot(emptySet())
+            showToast("Cleared $deleted cached asset file(s)")
+        }
+    }
+
+    fun insertLibraryAsset(
+        asset: com.lestudio.editor.model.LibraryAsset,
+        preferOverlay: Boolean = false,
+        onReady: (() -> Unit)? = null
+    ) {
+        insertLibraryAssetsBatch(listOf(asset), preferOverlay = preferOverlay, onReady = onReady)
+    }
+
+    fun insertLibraryAssetsBatch(
+        assets: List<com.lestudio.editor.model.LibraryAsset>,
+        preferOverlay: Boolean = false,
+        onReady: (() -> Unit)? = null
+    ) {
+        if (assets.isEmpty()) return
+        viewModelScope.launch {
+            val materialized = mutableListOf<Pair<com.lestudio.editor.model.LibraryAsset, Uri>>()
+            for (asset in assets) {
+                val uri = com.lestudio.editor.media.MediaLibraryRepository.materialize(context, asset)
+                if (uri != null) {
+                    materialized.add(asset to uri)
+                    withContext(Dispatchers.IO) {
+                        com.lestudio.editor.data.local.MediaLibraryStore.recordRecent(context, asset.id)
+                    }
+                }
+            }
+            if (materialized.isEmpty()) {
+                showToast("Failed to load selected asset(s)")
+                return@launch
+            }
+
+            pushSnapshot()
+            val curState = _uiState.value
+            val nextClips = curState.clips.toMutableList()
+            val nextOverlays = curState.overlays.toMutableList()
+            val nextAudio = curState.audioTracks.toMutableList()
+            var selectedClipId = curState.selectedClipId
+            var selectedOverlayId = curState.selectedOverlayId
+            var selectedAudioId = curState.selectedAudioId
+            var addedChroma = false
+            var audioCursorMs = curState.playheadMs.coerceAtLeast(0L)
+            var overlayCursorMs = curState.playheadMs.coerceAtLeast(0L)
+
+            val newClipsToThumb = mutableListOf<VideoClipItem>()
+            val newAudioToPrefetch = mutableListOf<Pair<Uri, Long>>()
+
+            for ((asset, uri) in materialized) {
+                when {
+                    asset.type == com.lestudio.editor.model.LibraryAssetType.AUDIO -> {
+                        val wf = withContext(Dispatchers.IO) {
+                            MediaMetadataHelper.extractWaveform(context, uri, bars = 64)
+                        }
+                        newAudioToPrefetch.add(uri to asset.durationMs)
+                        val trackId = "aud_${UUID.randomUUID().toString().take(8)}"
+                        nextAudio.add(
+                            AudioTrackItem(
+                                id = trackId,
+                                uri = uri,
+                                title = asset.title,
+                                durationMs = asset.durationMs,
+                                sourceTotalDurationMs = asset.durationMs,
+                                startOnTimelineMs = audioCursorMs,
+                                volume = 0.85f,
+                                isVoiceover = false,
+                                isTts = false,
+                                appliedCharacter = null,
+                                appliedFilter = null,
+                                waveform = wf
+                            )
+                        )
+                        selectedAudioId = trackId
+                        audioCursorMs += (asset.durationMs / 2L).coerceAtLeast(250L)
+                    }
+                    asset.insertionTarget == com.lestudio.editor.model.LibraryInsertionTarget.OVERLAY_ALPHA ||
+                        asset.insertionTarget == com.lestudio.editor.model.LibraryInsertionTarget.OVERLAY_MOTION ||
+                        (preferOverlay && asset.type != com.lestudio.editor.model.LibraryAssetType.AUDIO) -> {
+                        val ovId = "ov_${UUID.randomUUID().toString().take(8)}"
+                        val isGreen = asset.insertionTarget == com.lestudio.editor.model.LibraryInsertionTarget.GREEN_SCREEN_CHROMA
+                        if (isGreen) addedChroma = true
+                        val fullFrameOverlay = asset.hasAlpha ||
+                            asset.insertionTarget == com.lestudio.editor.model.LibraryInsertionTarget.OVERLAY_MOTION
+                        nextOverlays.add(
+                            OverlayMediaItem(
+                                id = ovId,
+                                uri = uri,
+                                displayName = asset.title,
+                                isVideo = asset.type == com.lestudio.editor.model.LibraryAssetType.VIDEO,
+                                opacity = if (asset.defaultBlendMode == BlendModeOption.OVERLAY) 0.72f else 0.95f,
+                                blendMode = asset.defaultBlendMode,
+                                scale = if (fullFrameOverlay) 1.0f else 0.62f,
+                                xBias = 0.5f,
+                                yBias = 0.5f,
+                                zIndex = nextOverlays.size + 1,
+                                startMs = overlayCursorMs,
+                                endMs = overlayCursorMs + asset.durationMs,
+                                sourceTrimStartMs = 0L,
+                                sourceDurationMs = asset.durationMs,
+                                chromaEnabled = isGreen,
+                                chromaColorHex = asset.chromaColorHex ?: 0xFF00FF00,
+                                chromaIntensity = 0.42f
+                            )
+                        )
+                        selectedOverlayId = ovId
+                        overlayCursorMs += 400L
+                    }
+                    else -> {
+                        val isGreen = asset.insertionTarget == com.lestudio.editor.model.LibraryInsertionTarget.GREEN_SCREEN_CHROMA
+                        if (isGreen) addedChroma = true
+                        val clipId = "clip_${UUID.randomUUID().toString().take(8)}"
+                        val newClip = VideoClipItem(
+                            id = clipId,
+                            uri = uri,
+                            displayName = asset.title,
+                            sourceDurationMs = asset.durationMs,
+                            trimStartMs = 0L,
+                            trimEndMs = asset.durationMs,
+                            width = asset.width.coerceAtLeast(384),
+                            height = asset.height.coerceAtLeast(216),
+                            isPhoto = asset.type == com.lestudio.editor.model.LibraryAssetType.IMAGE,
+                            cutoutMode = CutoutMode.NONE,
+                            chromaEnabled = isGreen,
+                            chromaColorHex = asset.chromaColorHex ?: 0xFF00FF00,
+                            chromaIntensity = 0.42f
+                        )
+                        nextClips.add(newClip)
+                        newClipsToThumb.add(newClip)
+                        selectedClipId = clipId
+                    }
+                }
+            }
+
+            val toast = when {
+                materialized.size > 1 -> "Added ${materialized.size} assets to timeline"
+                addedChroma -> "Added ${materialized.first().first.title} with Chroma Key"
+                else -> "Added ${materialized.first().first.title} (${materialized.first().first.insertionTarget.label})"
+            }
+
+            _uiState.update { s ->
+                s.copy(
+                    clips = nextClips,
+                    selectedClipId = selectedClipId,
+                    overlays = nextOverlays,
+                    selectedOverlayId = selectedOverlayId,
+                    audioTracks = nextAudio,
+                    selectedAudioId = selectedAudioId,
+                    toastMessage = toast
+                )
+            }
+            if (newClipsToThumb.isNotEmpty()) {
+                rebuildExoPlayerPlaylist(_uiState.value.playheadMs)
+            }
+            if (newAudioToPrefetch.isNotEmpty()) {
+                rebuildAudioPlayerPlaylist()
+                newAudioToPrefetch.forEach { (u, d) -> WaveformCache.prefetch(context, u, d) }
+            }
+            refreshMediaLibrarySnapshot()
+            onReady?.invoke()
+            scheduleAutoSave()
+
+            if (newClipsToThumb.isNotEmpty()) {
+                viewModelScope.launch(Dispatchers.IO) {
+                    val thumbUpdates = mutableMapOf<String, List<Bitmap>>()
+                    for (c in newClipsToThumb) {
+                        thumbUpdates[c.id] = MediaMetadataHelper.extractThumbnails(context, c.uri, c.sourceDurationMs, count = 8)
+                    }
+                    _uiState.update { it.copy(thumbnailsByClip = it.thumbnailsByClip + thumbUpdates) }
+                }
+            }
         }
     }
 

@@ -382,6 +382,7 @@ enum class EditorSheet {
     SFX,
     AUTOCUT,
     LAYERS_STUDIO,
+    ASSETS,
     EXPORT_SETTINGS
 }
 

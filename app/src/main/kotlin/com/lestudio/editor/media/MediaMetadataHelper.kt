@@ -379,8 +379,9 @@ object MediaMetadataHelper {
         windowMs: Int = 25,
         maxDurationSec: Int = 90
     ): List<Float> {
-        if (uri.scheme == "file" && uri.path?.endsWith(".wav", ignoreCase = true) == true) {
-            val file = File(uri.path!!)
+        val filePath = uri.path
+        if (uri.scheme == "file" && filePath != null && filePath.endsWith(".wav", ignoreCase = true)) {
+            val file = File(filePath)
             if (file.exists() && file.length() > 44L) {
                 return readWavRmsEnvelope(file, windowMs, maxDurationSec)
             }

@@ -248,7 +248,10 @@ data class OverlayMediaItem(
     val isVisible: Boolean = true,
     val isLocked: Boolean = false,
     val groupId: String? = null,
-    val keyframes: List<KeyframePoint> = emptyList()
+    val keyframes: List<KeyframePoint> = emptyList(),
+    val chromaEnabled: Boolean = false,
+    val chromaColorHex: Long = 0xFF00FF00,
+    val chromaIntensity: Float = 0.42f
 )
 
 sealed interface CanvasSelection {

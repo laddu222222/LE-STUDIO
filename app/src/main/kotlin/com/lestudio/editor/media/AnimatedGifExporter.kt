@@ -74,10 +74,12 @@ object AnimatedGifExporter {
             setShadowLayer(4f, 0f, 2f, Color.argb(180, 0, 0, 0))
         }
 
+        var canvasBitmap: Bitmap? = null
         try {
             onState(ExportUiState.Exporting(2, "Sampling frames for animated GIF…"))
-            val canvasBitmap = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(canvasBitmap)
+            val frameBmp = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888)
+            canvasBitmap = frameBmp
+            val canvas = Canvas(frameBmp)
             val pixels = IntArray(outW * outH)
             val indices = ByteArray(outW * outH)
             val palette = buildRgb332Palette()
@@ -100,27 +102,32 @@ object AnimatedGifExporter {
                             paint.colorFilter = buildColorFilter(clip)
                             drawCenterCrop(canvas, srcBmp, outW, outH, paint)
                             paint.colorFilter = null
-                            if (clip.isPhoto) {
-                                // Cached/decoded image owned by FrameCacheManager should not be recycled here
-                            } else {
+                            if (!clip.isPhoto) {
                                 srcBmp.recycle()
                             }
                         }
                     }
 
-                    // Burn visible text / SRT captions synced to this timestamp
+                    // Burn visible text / multi-line SRT captions synced to this timestamp
                     textOverlays.forEach { txt ->
                         if (txt.proText.isVisible && timelineMs in txt.startMs..txt.endMs && txt.text.isNotBlank()) {
+                            val lines = splitCaptionLines(txt.text)
                             val activeSize = (txt.proText.fontSizeSp * (outW / 360f)).coerceIn(14f, 44f)
                             textPaint.textSize = activeSize
                             textPaint.color = (txt.proText.style.solidColorHex.toInt() or 0xFF000000.toInt())
+                            val lineHeight = activeSize * 1.22f
+                            val blockHeight = lineHeight * lines.size
                             val x = outW * txt.xBias.coerceIn(0.08f, 0.92f)
-                            val y = outH * txt.verticalBias.coerceIn(0.10f, 0.92f)
-                            canvas.drawText(txt.text, x, y, textPaint)
+                            val centerY = outH * txt.verticalBias.coerceIn(0.10f, 0.92f)
+                            val fm = textPaint.fontMetrics
+                            val firstBaseline = centerY - (blockHeight / 2f) - fm.ascent
+                            lines.forEachIndexed { lineIdx, line ->
+                                canvas.drawText(line, x, firstBaseline + (lineIdx * lineHeight), textPaint)
+                            }
                         }
                     }
 
-                    canvasBitmap.getPixels(pixels, 0, outW, 0, 0, outW, outH)
+                    frameBmp.getPixels(pixels, 0, outW, 0, 0, outW, outH)
                     quantizeToRgb332(pixels, indices)
                     writeGraphicControlExtension(out, frameDelayCs)
                     writeImageDescriptorAndLzw(out, outW, outH, indices)
@@ -131,7 +138,6 @@ object AnimatedGifExporter {
                 out.write(0x3B) // GIF trailer
                 out.flush()
             }
-            canvasBitmap.recycle()
 
             if (cancelFlag.get()) {
                 outputFile.delete()
@@ -154,10 +160,17 @@ object AnimatedGifExporter {
             outputFile.delete()
             onState(ExportUiState.Error(e.localizedMessage ?: "Animated GIF export failed."))
         } finally {
+            canvasBitmap?.let { if (!it.isRecycled) it.recycle() }
             retrievers.values.forEach { runCatching { it.release() } }
             retrievers.clear()
         }
     }
+
+    internal fun splitCaptionLines(text: String): List<String> =
+        text.replace("\r\n", "\n").replace('\r', '\n')
+            .split('\n')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
 
     private fun computeGifSize(ratio: AspectRatioOption, firstClip: VideoClipItem): Pair<Int, Int> {
         val r = if (ratio == AspectRatioOption.ORIGINAL) {
@@ -173,11 +186,14 @@ object AnimatedGifExporter {
         return (w - (w % 2)).coerceIn(120, MAX_DIMENSION) to (h - (h % 2)).coerceIn(120, MAX_DIMENSION)
     }
 
-    private fun resolveClipAndLocalMs(clips: List<VideoClipItem>, timelineMs: Long): Pair<VideoClipItem?, Long> {
+    internal fun resolveClipAndLocalMs(clips: List<VideoClipItem>, timelineMs: Long): Pair<VideoClipItem?, Long> {
         var acc = 0L
         for (clip in clips) {
             val eff = clip.effectiveDurationMs
             if (timelineMs < acc + eff) {
+                if (clip.isFreezeFrame) {
+                    return clip to clip.trimStartMs.coerceAtLeast(0L)
+                }
                 val localTimeline = (timelineMs - acc).coerceAtLeast(0L)
                 val srcMs = (clip.trimStartMs + (localTimeline * clip.speed).toLong())
                     .coerceIn(clip.trimStartMs, clip.trimEndMs.coerceAtLeast(clip.trimStartMs))
@@ -186,7 +202,8 @@ object AnimatedGifExporter {
             acc += eff
         }
         val last = clips.lastOrNull()
-        return last to (last?.trimEndMs ?: 0L)
+        val lastTime = if (last?.isFreezeFrame == true) last.trimStartMs.coerceAtLeast(0L) else (last?.trimEndMs ?: 0L)
+        return last to lastTime
     }
 
     private fun loadFrameBitmap(

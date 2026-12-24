@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.lestudio.editor.media.CacheUsageSnapshot
 import com.lestudio.editor.media.ProxyAndCacheManager
 import com.lestudio.editor.media.ScreenRecordService
 import com.lestudio.editor.media.ScreenRecordState
@@ -45,6 +46,8 @@ import com.lestudio.editor.ui.home.AppRoute
 import com.lestudio.editor.ui.home.LStudioHomeScreen
 import com.lestudio.editor.ui.theme.LStudioTheme
 import com.lestudio.editor.ui.theme.PureBlack
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     override fun onTrimMemory(level: Int) {
@@ -71,7 +74,14 @@ class MainActivity : ComponentActivity() {
                     val cloudAiGate by editorViewModel.cloudAiGateFeature.collectAsStateWithLifecycle()
                     val proxyJob by ProxyAndCacheManager.jobState.collectAsStateWithLifecycle()
                     val recordState by ScreenRecordService.state.collectAsStateWithLifecycle()
+                    val mediaLibrarySnapshot by editorViewModel.mediaLibrarySnapshot.collectAsStateWithLifecycle()
                     var currentRoute by rememberSaveable { mutableStateOf(AppRoute.HOME) }
+
+                    LaunchedEffect(Unit) {
+                        editorViewModel.refreshMediaLibrarySnapshot()
+                    }
+                    var lastImportedRecordPath by rememberSaveable { mutableStateOf<String?>(null) }
+                    var cacheUsage by remember { mutableStateOf(CacheUsageSnapshot()) }
 
                     val launchNewProjectPicker = rememberLauncherForActivityResult(
                         contract = ActivityResultContracts.PickVisualMedia()
@@ -121,15 +131,26 @@ class MainActivity : ComponentActivity() {
                     LaunchedEffect(recordState) {
                         when (val s = recordState) {
                             is ScreenRecordState.Completed -> {
-                                editorViewModel.importVideoUri(s.outputUri)
+                                if (lastImportedRecordPath != s.filePath) {
+                                    lastImportedRecordPath = s.filePath
+                                    editorViewModel.importVideoUri(s.outputUri)
+                                    currentRoute = AppRoute.EDITOR
+                                }
                                 ScreenRecordService.clearTerminalState()
-                                currentRoute = AppRoute.EDITOR
                             }
                             is ScreenRecordState.Error -> {
                                 editorViewModel.showToast(s.message)
                                 ScreenRecordService.clearTerminalState()
                             }
                             else -> Unit
+                        }
+                    }
+
+                    LaunchedEffect(showProxyCache, proxyJob) {
+                        if (showProxyCache) {
+                            cacheUsage = withContext(Dispatchers.IO) {
+                                ProxyAndCacheManager.inspectCacheUsage(context)
+                            }
                         }
                     }
 
@@ -201,7 +222,24 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onOpenSampleMedia = { editorViewModel.openSampleMediaDialog() },
                                 onOpenCacheManager = { editorViewModel.openProxyCacheDialog() },
-                                onOpenCloudAiInfo = { editorViewModel.openCloudAiGate("AI Studio Status") }
+                                onOpenCloudAiInfo = { editorViewModel.openCloudAiGate("AI Studio Status") },
+                                mediaLibrarySnapshot = mediaLibrarySnapshot,
+                                onInsertLibraryAsset = { asset, preferOverlay ->
+                                    editorViewModel.insertLibraryAsset(asset, preferOverlay) {
+                                        currentRoute = AppRoute.EDITOR
+                                    }
+                                },
+                                onInsertLibraryBatch = { batch ->
+                                    editorViewModel.insertLibraryAssetsBatch(batch) {
+                                        currentRoute = AppRoute.EDITOR
+                                    }
+                                },
+                                onToggleLibraryFavorite = { editorViewModel.toggleLibraryFavorite(it) },
+                                onDownloadLibraryAsset = { editorViewModel.downloadLibraryAsset(it) },
+                                onRemoveCachedLibraryAsset = { editorViewModel.removeCachedLibraryAsset(it) },
+                                onPrepareAllLibraryAssets = { editorViewModel.prepareAllLibraryAssets() },
+                                onClearLibraryCache = { editorViewModel.clearLibraryCache() },
+                                onCopyLibraryAttribution = { editorViewModel.showToast("Copied license note") }
                             )
                             AppRoute.EDITOR -> LStudioEditorScreen(
                                 viewModel = editorViewModel,
@@ -221,9 +259,6 @@ class MainActivity : ComponentActivity() {
                     }
 
                     if (showProxyCache) {
-                        val cacheUsage = remember(showProxyCache, proxyJob) {
-                            ProxyAndCacheManager.inspectCacheUsage(context)
-                        }
                         ProxyAndCacheDialog(
                             usage = cacheUsage,
                             proxyEditingEnabled = proxyEnabled,

@@ -275,7 +275,16 @@ data class SavedTextOverlay(
     val animation: String = ClipAnimationPreset.NONE.name,
     val proText: com.lestudio.editor.model.ProTextProfile = com.lestudio.editor.model.ProTextProfile(),
     val laneIndex: Int = 0,
-    val groupId: String? = null
+    val groupId: String? = null,
+    val wordTimings: List<SavedWordTiming> = emptyList(),
+    val captionSource: String = "manual"
+)
+
+@Serializable
+data class SavedWordTiming(
+    val word: String,
+    val startOffsetMs: Long,
+    val endOffsetMs: Long
 )
 
 @Serializable
@@ -339,7 +348,10 @@ data class SavedOverlayMedia(
     val colorGrade: ColorGradeProfile = ColorGradeProfile(),
     val isVisible: Boolean = true,
     val isLocked: Boolean = false,
-    val groupId: String? = null
+    val groupId: String? = null,
+    val chromaEnabled: Boolean = false,
+    val chromaColorHex: Long = 0xFF00FF00,
+    val chromaIntensity: Float = 0.42f
 )
 
 @Serializable
@@ -532,7 +544,11 @@ object ProjectSerializer {
                 animation = t.animation.name,
                 proText = t.proText,
                 laneIndex = t.laneIndex,
-                groupId = t.groupId
+                groupId = t.groupId,
+                wordTimings = t.wordTimings.map { w ->
+                    SavedWordTiming(w.word, w.startOffsetMs, w.endOffsetMs)
+                },
+                captionSource = t.captionSource
             )
         },
         stickers = state.stickers.map { s ->
@@ -593,7 +609,10 @@ object ProjectSerializer {
                 colorGrade = o.colorGrade,
                 isVisible = o.isVisible,
                 isLocked = o.isLocked,
-                groupId = o.groupId
+                groupId = o.groupId,
+                chromaEnabled = o.chromaEnabled,
+                chromaColorHex = o.chromaColorHex,
+                chromaIntensity = o.chromaIntensity
             )
         },
         drawStrokes = state.drawStrokes.map { d ->
@@ -810,7 +829,11 @@ object ProjectSerializer {
                 animation = enumOrDefault(t.animation, ClipAnimationPreset.NONE),
                 proText = t.proText,
                 laneIndex = t.laneIndex,
-                groupId = t.groupId
+                groupId = t.groupId,
+                wordTimings = t.wordTimings.map { w ->
+                    com.lestudio.editor.model.CaptionWordTiming(w.word, w.startOffsetMs, w.endOffsetMs)
+                },
+                captionSource = t.captionSource
             )
         }
 
@@ -873,7 +896,10 @@ object ProjectSerializer {
                 colorGrade = o.colorGrade,
                 isVisible = o.isVisible,
                 isLocked = o.isLocked,
-                groupId = o.groupId
+                groupId = o.groupId,
+                chromaEnabled = o.chromaEnabled,
+                chromaColorHex = o.chromaColorHex,
+                chromaIntensity = o.chromaIntensity
             )
         }
 

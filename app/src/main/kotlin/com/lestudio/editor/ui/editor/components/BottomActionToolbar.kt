@@ -63,6 +63,7 @@ import androidx.compose.material.icons.rounded.RotateRight
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material.icons.rounded.Transform
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Undo
@@ -380,6 +381,7 @@ fun BottomActionToolbar(
     val defaultMenuActions = when (activeMenu) {
         ToolbarMenu.MAIN -> listOf(
             ToolbarActionItem("cat_edit", "Edit", Icons.Rounded.ContentCut, nextMenu = ToolbarMenu.EDIT),
+            ToolbarActionItem("studio_assets", "Assets", Icons.Rounded.VideoLibrary, isAccent = true, sheet = EditorSheet.ASSETS),
             ToolbarActionItem("studio_layers", "Layers", Icons.Rounded.Layers, isAccent = true, sheet = EditorSheet.LAYERS_STUDIO),
             ToolbarActionItem("studio_color", "Color Studio", Icons.Rounded.Tune, isAccent = true, sheet = EditorSheet.ADJUST),
             ToolbarActionItem("studio_audio", "Audio Studio", Icons.Rounded.GraphicEq, isAccent = true, sheet = EditorSheet.AUDIO_STUDIO),

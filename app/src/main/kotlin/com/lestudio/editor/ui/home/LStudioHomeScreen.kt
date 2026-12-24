@@ -35,10 +35,12 @@ import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material.icons.outlined.ContentCut
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -145,6 +147,15 @@ fun LStudioHomeScreen(
     onOpenSampleMedia: () -> Unit = {},
     onOpenCacheManager: () -> Unit = {},
     onOpenCloudAiInfo: () -> Unit = {},
+    mediaLibrarySnapshot: com.lestudio.editor.model.MediaLibrarySnapshot = com.lestudio.editor.model.MediaLibrarySnapshot(),
+    onInsertLibraryAsset: (com.lestudio.editor.model.LibraryAsset, Boolean) -> Unit = { _, _ -> },
+    onInsertLibraryBatch: (List<com.lestudio.editor.model.LibraryAsset>) -> Unit = {},
+    onToggleLibraryFavorite: (String) -> Unit = {},
+    onDownloadLibraryAsset: (com.lestudio.editor.model.LibraryAsset) -> Unit = {},
+    onRemoveCachedLibraryAsset: (com.lestudio.editor.model.LibraryAsset) -> Unit = {},
+    onPrepareAllLibraryAssets: () -> Unit = {},
+    onClearLibraryCache: () -> Unit = {},
+    onCopyLibraryAttribution: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var activeTab by rememberSaveable { mutableStateOf(HomeTab.EDIT) }
@@ -183,6 +194,7 @@ fun LStudioHomeScreen(
                             val selected = tab == activeTab
                             val icon = when (tab) {
                                 HomeTab.EDIT -> if (selected) Icons.Filled.ContentCut else Icons.Outlined.ContentCut
+                                HomeTab.ASSETS -> if (selected) Icons.Filled.VideoLibrary else Icons.Outlined.VideoLibrary
                                 HomeTab.TEMPLATES -> if (selected) Icons.Filled.GridView else Icons.Outlined.GridView
                                 HomeTab.TOOLS -> if (selected) Icons.Filled.Tune else Icons.Outlined.Tune
                                 HomeTab.PROJECTS -> if (selected) Icons.Filled.Folder else Icons.Outlined.Folder
@@ -211,10 +223,11 @@ fun LStudioHomeScreen(
                                 Text(
                                     text = tab.label,
                                     color = if (selected) TextPrimary else tint,
-                                    fontSize = 10.5.sp,
+                                    fontSize = 10.sp,
                                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                                     maxLines = 1,
-                                    softWrap = false
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
@@ -248,6 +261,19 @@ fun LStudioHomeScreen(
                     onLoadStarterProject = onLoadStarterProject,
                     onOpenSampleMedia = onOpenSampleMedia,
                     onOpenCloudAiInfo = onOpenCloudAiInfo
+                )
+                HomeTab.ASSETS -> com.lestudio.editor.ui.library.MediaLibraryBrowser(
+                    snapshot = mediaLibrarySnapshot,
+                    isInsideEditor = false,
+                    onInsertAsset = onInsertLibraryAsset,
+                    onInsertBatch = onInsertLibraryBatch,
+                    onToggleFavorite = onToggleLibraryFavorite,
+                    onDownloadAsset = onDownloadLibraryAsset,
+                    onRemoveCachedAsset = onRemoveCachedLibraryAsset,
+                    onPrepareAll = onPrepareAllLibraryAssets,
+                    onClearAllCache = onClearLibraryCache,
+                    onCopyAttribution = onCopyLibraryAttribution,
+                    modifier = Modifier.fillMaxSize()
                 )
                 HomeTab.TEMPLATES -> TemplatesTabContent(onApplyRecipe = onApplyRecipe)
                 HomeTab.TOOLS -> ToolsTabContent(onOpenTool = onOpenEditorWithTool)
