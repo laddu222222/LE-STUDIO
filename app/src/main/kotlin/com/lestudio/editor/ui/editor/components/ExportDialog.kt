@@ -84,48 +84,22 @@ fun ExportStatusDialog(
             ) {
                 when (exportState) {
                     is ExportUiState.Exporting -> {
-                        Box(
-                            modifier = Modifier.size(72.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CircularProgressIndicator(
-                                progress = { exportState.progressPercent / 100f },
-                                color = MidnightPurple,
-                                trackColor = SlateBorder,
-                                strokeWidth = 5.dp,
-                                modifier = Modifier.size(72.dp)
-                            )
-                            Text(
-                                text = "${exportState.progressPercent}%",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = TextPrimary
-                            )
+                        val progress = (exportState.progressPercent / 100f).coerceIn(0f, 1f)
+                        Text("Render & Export", style = MaterialTheme.typography.titleLarge, color = TextPrimary, fontWeight = FontWeight.Bold)
+                        Spacer(modifier = Modifier.height(18.dp))
+                        Surface(color = SlateSurface, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, SlateBorder), modifier = Modifier.fillMaxWidth()) {
+                            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                    Text("Exporting video", color = TextPrimary, fontWeight = FontWeight.SemiBold)
+                                    Text("${exportState.progressPercent.coerceIn(0, 100)}%", color = TextPrimary)
+                                }
+                                LinearProgressIndicator(progress = { progress }, color = Color.White, trackColor = SlateBorder, modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape))
+                                Text(text = exportState.stage, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                            }
                         }
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = "Exporting with Media3…",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = TextPrimary
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = exportState.stage,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = TextSecondary
-                        )
-                        Spacer(modifier = Modifier.height(14.dp))
-                        LinearProgressIndicator(
-                            progress = { exportState.progressPercent / 100f },
-                            color = ElectricViolet,
-                            trackColor = SlateBorder,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(6.dp)
-                                .clip(CircleShape)
-                        )
                         Spacer(modifier = Modifier.height(14.dp))
                         TextButton(onClick = onCancel) {
-                            Text("Cancel", color = StatusRose)
+                            Text("Cancel Render", color = StatusRose)
                         }
                     }
 
