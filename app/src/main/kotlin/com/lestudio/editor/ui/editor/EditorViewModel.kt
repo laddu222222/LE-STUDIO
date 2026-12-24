@@ -833,7 +833,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
 
     // ---- Media Import & Replace ----
 
-    fun importVideoUri(uri: Uri) {
+    fun importVideoUri(uri: Uri, projectNameOverride: String? = null) {
         viewModelScope.launch {
             rearmLiveEffectsIfNeeded()
             val durableUri = draftRepository.persistMediaUri(uri, "vid")
@@ -863,6 +863,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     selectedClipId = clipId,
                     projectName = when {
                         applyPending -> pending!!.title
+                        projectNameOverride != null && it.clips.isEmpty() -> projectNameOverride
                         it.clips.isEmpty() -> meta.displayName.substringBeforeLast('.')
                         else -> it.projectName
                     },
