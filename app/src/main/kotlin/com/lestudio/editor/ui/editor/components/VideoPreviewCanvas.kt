@@ -1499,88 +1499,58 @@ private fun EmptyCanvasState(onImportVideo: () -> Unit, onRecordCamera: () -> Un
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(
-                Brush.radialGradient(
-                    colors = listOf(DeepPlum.copy(alpha = 0.6f), SlateSurface)
-                )
-            )
-            .border(1.dp, SlateBorder, RoundedCornerShape(20.dp))
-            .padding(vertical = 26.dp, horizontal = 20.dp),
+            .padding(horizontal = 12.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color(0xFF1B1B1B))
+            .border(1.dp, Color(0xFF474747), RoundedCornerShape(16.dp))
+            .padding(vertical = 20.dp, horizontal = 12.dp)
+            .testTag("empty_canvas_state"),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Box(
-            modifier = Modifier
-                .size(64.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .background(MidnightPurple.copy(alpha = 0.2f))
-                .border(1.dp, MidnightPurple.copy(alpha = 0.55f), RoundedCornerShape(18.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.MovieFilter,
-                contentDescription = null,
-                tint = ElectricViolet,
-                modifier = Modifier.size(32.dp)
-            )
-        }
-        Spacer(modifier = Modifier.height(14.dp))
+        Icon(
+            imageVector = Icons.Rounded.MovieFilter,
+            contentDescription = null,
+            tint = Color(0xFFE2E2E2),
+            modifier = Modifier.size(30.dp)
+        )
+        Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "Start your cut",
-            style = MaterialTheme.typography.titleLarge,
-            color = TextPrimary
+            text = "No Media on Timeline",
+            style = MaterialTheme.typography.titleMedium,
+            color = Color.White,
+            textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "Import real videos from your gallery or shoot with the teleprompter camera offline.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = TextSecondary,
+            text = "Add a video clip, photo, or audio track to unlock timeline editing and export.",
+            style = MaterialTheme.typography.bodySmall,
+            color = Color(0xFFC6C6C6),
             textAlign = TextAlign.Center
         )
-        Spacer(modifier = Modifier.height(20.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Spacer(modifier = Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Button(
                 onClick = onImportVideo,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MidnightPurple,
-                    contentColor = Color.White
-                ),
+                colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF1B1B1B)),
                 shape = CircleShape,
-                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                 modifier = Modifier.testTag("empty_import_video_button")
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Add,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "Import Video",
-                    style = MaterialTheme.typography.labelLarge
-                )
+                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(4.dp))
+                Text("Import Media", style = MaterialTheme.typography.labelMedium)
             }
             OutlinedButton(
                 onClick = onRecordCamera,
-                border = BorderStroke(1.dp, ElectricViolet.copy(alpha = 0.65f)),
+                border = BorderStroke(1.dp, Color(0xFF474747)),
                 shape = CircleShape,
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 modifier = Modifier.testTag("empty_record_camera_button")
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Videocam,
-                    contentDescription = null,
-                    tint = SoftLavender,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "Camera",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = SoftLavender
-                )
+                Icon(Icons.Rounded.Videocam, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(4.dp))
+                Text("Record", style = MaterialTheme.typography.labelMedium, color = Color.White)
             }
         }
     }
