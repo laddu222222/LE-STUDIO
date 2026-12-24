@@ -49,6 +49,14 @@ jobs:
             adb shell am start -W -n com.lestudio.editor/.MainActivity
             sleep 15
             adb shell pidof com.lestudio.editor
+            adb shell uiautomator dump /sdcard/window.xml
+            adb pull /sdcard/window.xml window.xml
+            adb shell monkey -p com.lestudio.editor -s 42 --throttle 250 --ignore-security-exceptions 150 || true
+            adb logcat -d -b crash > crash-log.txt
+            if grep -q "FATAL EXCEPTION" crash-log.txt; then cat crash-log.txt; exit 1; fi
+            adb shell am start -W -n com.lestudio.editor/.MainActivity
+            sleep 5
+            adb shell pidof com.lestudio.editor
             adb logcat -d -b crash > crash-log.txt
             if grep -q 'FATAL EXCEPTION' crash-log.txt; then cat crash-log.txt; exit 1; fi
       - name: Upload test reports and crash log
@@ -59,4 +67,5 @@ jobs:
           path: |
             app/build/reports/tests/
             crash-log.txt
+            window.xml
           if-no-files-found: warn
