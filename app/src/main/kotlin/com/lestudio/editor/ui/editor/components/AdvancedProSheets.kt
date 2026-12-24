@@ -316,7 +316,7 @@ fun CoverSheetBody(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         color = Color(0xFF181818),
-        border = BorderStroke(1.dp, SlateBorder)
+        border = BorderStroke(1.dp, StitchBorderSubtle)
     ) {
         Box(
             modifier = Modifier.fillMaxWidth().height(120.dp).padding(12.dp),
@@ -336,7 +336,7 @@ fun CoverSheetBody(
             }
         }
     }
-    Text("Title style preview · not the rendered frame", color = TextSecondary, fontSize = 10.sp)
+    Text("Title style preview · not the rendered frame", color = StitchOnSurfaceVariant, fontSize = 10.sp)
     Spacer(modifier = Modifier.height(10.dp))
     OutlinedTextField(
         value = title,

@@ -112,6 +112,7 @@ import com.lestudio.editor.ui.theme.StitchPrimary
 import com.lestudio.editor.ui.theme.StitchSecondaryContainer
 import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
 import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
 import com.lestudio.editor.ui.theme.liquidGlassSheet
 import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
 import kotlin.math.abs
@@ -709,29 +710,29 @@ private fun ExportPreflightDialog(
     } else "Storage availability unknown"
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = SlateSurface,
-        title = { Text("Export pre-flight", color = TextPrimary, fontWeight = FontWeight.Bold) },
+        containerColor = StitchSurfaceLowOpaque,
+        title = { Text("Export pre-flight", color = StitchOnSurface, fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Review render settings", color = TextPrimary, fontWeight = FontWeight.SemiBold)
-                Text("Resolution: ${if (uiState.exportSettings.ultraHd) "4K" else uiState.resolution.label}", color = TextSecondary)
-                Text("Frame rate: ${uiState.exportSettings.frameRate.fps} fps", color = TextSecondary)
-                Text("Codec: ${uiState.exportSettings.codec.label} · ${uiState.exportSettings.format.label}", color = TextSecondary)
-                Text("Timeline: ${if (hasDuration) "Ready" else "Empty"}", color = if (hasDuration) TextPrimary else StatusRose)
-                Text("App storage: $storageLabel", color = TextSecondary)
+                Text("Review render settings", color = StitchOnSurface, fontWeight = FontWeight.SemiBold)
+                Text("Resolution: ${if (uiState.exportSettings.ultraHd) "4K" else uiState.resolution.label}", color = StitchOnSurfaceVariant)
+                Text("Frame rate: ${uiState.exportSettings.frameRate.fps} fps", color = StitchOnSurfaceVariant)
+                Text("Codec: ${uiState.exportSettings.codec.label} · ${uiState.exportSettings.format.label}", color = StitchOnSurfaceVariant)
+                Text("Timeline: ${if (hasDuration) "Ready" else "Empty"}", color = if (hasDuration) StitchOnSurface else StatusRose)
+                Text("App storage: $storageLabel", color = StitchOnSurfaceVariant)
                 Text("Source media: ${when (missingSources) {
                     null -> "Checking…"
                     0 -> "All video and audio sources readable"
                     else -> "$missingSources unavailable"
-                }}", color = if (missingSources != null && missingSources != 0) StatusRose else TextSecondary)
-                Text("Overlay and codec compatibility are checked during export.", color = TextSecondary, fontSize = 12.sp)
+                }}", color = if (missingSources != null && missingSources != 0) StatusRose else StitchOnSurfaceVariant)
+                Text("Overlay and codec compatibility are checked during export.", color = StitchOnSurfaceVariant, fontSize = 12.sp)
             }
         },
         confirmButton = {
-            Button(onClick = onConfirm, enabled = hasDuration && missingSources == 0, colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple)) {
+            Button(onClick = onConfirm, enabled = hasDuration && missingSources == 0, colors = ButtonDefaults.buttonColors(containerColor = StitchSecondaryContainer, contentColor = StitchOnSurface)) {
                 Text("Start Export")
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Back", color = TextPrimary) } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Back", color = StitchOnSurface) } }
     )
 }
