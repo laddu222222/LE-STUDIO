@@ -1523,7 +1523,7 @@ private fun EmptyCanvasState(onImportVideo: () -> Unit, onRecordCamera: () -> Un
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "Add a video clip, photo, or audio track to unlock timeline editing and export.",
+            text = "Import a video or photo to start editing your timeline.",
             style = MaterialTheme.typography.bodySmall,
             color = Color(0xFFC6C6C6),
             textAlign = TextAlign.Center
