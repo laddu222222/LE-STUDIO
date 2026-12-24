@@ -270,6 +270,7 @@ fun LStudioEditorScreen(
                     onImportVideo = { videoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) },
                     onRecordCamera = onOpenCamera,
                     onExitFullscreen = { viewModel.toggleFullscreen() },
+                    onSeekTimeline = { viewModel.seekTimeline(it) },
                     onSelectCanvasItem = { viewModel.selectCanvasItem(it) },
                     onBeginGesture = { viewModel.beginGestureUndo() },
                     onUpdateTextTransform = { id, xb, yb, sc, rot -> viewModel.updateTextTransform(id, xb, yb, sc, rot) },
