@@ -60,17 +60,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lestudio.editor.model.WorkspacePanelId
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.PureBlack
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SlateHairline
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.SlateVoid
-import com.lestudio.editor.ui.theme.SoftLavender
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchHairline
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurface
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowest
 import com.lestudio.editor.ui.theme.TextMuted
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
@@ -100,9 +97,9 @@ fun WorkspaceVerticalSplitDivider(
     )
     val handleColor by animateColorAsState(
         targetValue = when {
-            isDragging -> ElectricViolet
-            isMaximized -> SoftLavender
-            else -> SlateBorder
+            isDragging -> StitchPrimary
+            isMaximized -> StitchPrimary.copy(alpha = 0.72f)
+            else -> StitchBorderSubtle
         },
         label = "v_divider_c"
     )
@@ -111,7 +108,7 @@ fun WorkspaceVerticalSplitDivider(
         modifier = modifier
             .fillMaxWidth()
             .height(16.dp)
-            .background(PureBlack)
+            .background(StitchSurfaceLowest)
             .pointerInput(panelId) {
                 detectTapGestures(
                     onDoubleTap = { doubleTapCallback() }
@@ -137,7 +134,7 @@ fun WorkspaceVerticalSplitDivider(
             .testTag("workspace_v_divider_${panelId.name.lowercase()}"),
         contentAlignment = Alignment.Center
     ) {
-        HorizontalDivider(color = SlateHairline, thickness = 1.dp)
+        HorizontalDivider(color = StitchHairline, thickness = 1.dp)
         Box(
             modifier = Modifier
                 .width(handleWidth)
@@ -171,9 +168,9 @@ fun WorkspaceHorizontalSplitDivider(
     )
     val handleColor by animateColorAsState(
         targetValue = when {
-            isDragging -> ElectricViolet
-            isMaximized -> SoftLavender
-            else -> SlateBorder
+            isDragging -> StitchPrimary
+            isMaximized -> StitchPrimary.copy(alpha = 0.72f)
+            else -> StitchBorderSubtle
         },
         label = "h_divider_c"
     )
@@ -182,7 +179,7 @@ fun WorkspaceHorizontalSplitDivider(
         modifier = modifier
             .width(16.dp)
             .fillMaxHeight()
-            .background(PureBlack)
+            .background(StitchSurfaceLowest)
             .pointerInput("h_split") {
                 detectTapGestures(
                     onDoubleTap = { doubleTapCallback() }
@@ -212,7 +209,7 @@ fun WorkspaceHorizontalSplitDivider(
             modifier = Modifier
                 .width(1.dp)
                 .fillMaxHeight()
-                .background(SlateHairline)
+                .background(StitchHairline)
         )
         Box(
             modifier = Modifier
@@ -243,9 +240,9 @@ fun WorkspacePanelFrame(
     content: @Composable () -> Unit
 ) {
     Surface(
-        color = SlateVoid,
+        color = StitchSurface,
         shape = RoundedCornerShape(8.dp),
-        border = BorderStroke(1.dp, if (isMaximized) ElectricViolet.copy(alpha = 0.65f) else SlateHairline),
+        border = BorderStroke(1.dp, if (isMaximized) StitchPrimary.copy(alpha = 0.7f) else StitchHairline),
         modifier = modifier
             .fillMaxWidth()
             .testTag("workspace_panel_${panelId.name.lowercase()}")
@@ -256,7 +253,7 @@ fun WorkspacePanelFrame(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(34.dp)
-                        .background(SlateElevated)
+                        .background(StitchSurfaceHighOpaque)
                         .padding(start = 8.dp, end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
@@ -276,13 +273,13 @@ fun WorkspacePanelFrame(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Surface(
-                            color = MidnightPurple.copy(alpha = 0.25f),
+                            color = StitchSecondaryContainer,
                             shape = RoundedCornerShape(4.dp)
                         ) {
                             Text(
                                 text = panelId.badge,
-                                color = SoftLavender,
-                                fontFamily = JetBrainsMonoFamily,
+                                color = StitchPrimary,
+                                fontFamily = SplineSansMonoFamily,
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
@@ -327,14 +324,14 @@ fun WorkspacePanelFrame(
                         PanelChromeActionButton(
                             icon = if (isMaximized) Icons.Rounded.CloseFullscreen else Icons.Rounded.OpenInFull,
                             contentDescription = if (isMaximized) "Restore ${panelId.title}" else "Maximize ${panelId.title}",
-                            tint = if (isMaximized) SoftLavender else TextSecondary,
+                            tint = if (isMaximized) StitchPrimary else TextSecondary,
                             tag = "panel_maximize_${panelId.name.lowercase()}",
                             onClick = onToggleMaximize
                         )
                         PanelChromeActionButton(
                             icon = if (isFullscreen) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
                             contentDescription = if (isFullscreen) "Exit fullscreen ${panelId.title}" else "Fullscreen ${panelId.title}",
-                            tint = if (isFullscreen) ElectricViolet else TextSecondary,
+                            tint = if (isFullscreen) StitchPrimary else TextSecondary,
                             tag = "panel_fullscreen_${panelId.name.lowercase()}",
                             onClick = onToggleFullscreen
                         )

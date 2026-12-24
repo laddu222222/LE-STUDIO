@@ -73,22 +73,26 @@ import androidx.compose.ui.unit.sp
 import com.lestudio.editor.model.EditorSheet
 import com.lestudio.editor.model.EditorUiState
 import com.lestudio.editor.ui.editor.EditorViewModel
-import com.lestudio.editor.ui.theme.DeepPlum
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.SoftLavender
+import com.lestudio.editor.ui.theme.AlataFamily
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
 import com.lestudio.editor.ui.theme.StatusEmerald
 import com.lestudio.editor.ui.theme.StatusRose
-import com.lestudio.editor.ui.theme.SliderCyan
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowest
+import com.lestudio.editor.ui.theme.TrackAudio
+import com.lestudio.editor.ui.theme.TrackEffect
+import com.lestudio.editor.ui.theme.TrackOverlay
+import com.lestudio.editor.ui.theme.TrackText
+import com.lestudio.editor.ui.theme.TrackVideo
 import com.lestudio.editor.ui.theme.liquidGlassCard
-import com.lestudio.editor.ui.theme.liquidGlassPill
-import com.lestudio.editor.ui.theme.TextMuted
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
 
 @Composable
 fun TemplatesTabContent(
@@ -109,8 +113,8 @@ fun TemplatesTabContent(
                     modifier = Modifier.fillMaxWidth().widthIn(max = 760.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    Text("Style Presets", style = MaterialTheme.typography.headlineSmall, color = TextPrimary, fontWeight = FontWeight.Bold)
-                    Text("Apply a curated ratio, filter, effect & speed recipe offline.", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                    Text("Style Presets", fontFamily = AlataFamily, style = MaterialTheme.typography.headlineSmall, color = StitchOnSurface)
+                    Text("Apply a curated ratio, filter, effect & speed recipe offline.", style = MaterialTheme.typography.bodySmall, color = StitchOnSurfaceVariant)
                 }
             }
             items(rows.size) { rowIdx ->
@@ -169,21 +173,21 @@ private fun TemplateRecipeCard(
                 }
                 Surface(
                     shape = RoundedCornerShape(6.dp),
-                    color = Color.Black.copy(alpha = 0.62f),
+                    color = StitchSurfaceLowest.copy(alpha = 0.84f),
                     modifier = Modifier.align(Alignment.BottomEnd).padding(9.dp)
                 ) {
-                    Text("${recipe.ratio.label} · ${recipe.durationLabel}", color = TextPrimary, fontSize = 10.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                    Text("${recipe.ratio.label} · ${recipe.durationLabel}", color = StitchOnSurface, fontFamily = SplineSansMonoFamily, fontSize = 10.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
                 }
                 Box(
-                    modifier = Modifier.align(Alignment.Center).size(42.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.4f)),
+                    modifier = Modifier.align(Alignment.Center).size(42.dp).clip(CircleShape).background(StitchSurfaceLowest.copy(alpha = 0.6f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+                    Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = StitchPrimary, modifier = Modifier.size(24.dp))
                 }
             }
             Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(recipe.title, color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(recipe.subtitle, color = TextSecondary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(recipe.title, color = StitchOnSurface, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(recipe.subtitle, color = StitchOnSurfaceVariant, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -198,34 +202,34 @@ fun ToolsTabContent(
 ) {
     val groups = listOf(
         "Video & Cut" to listOf(
-            ToolTileData("Speed", Icons.Rounded.Speed, EditorSheet.SPEED, SoftLavender),
-            ToolTileData("Transitions", Icons.Rounded.SwapHoriz, EditorSheet.TRANSITION, ElectricViolet),
-            ToolTileData("Cutout", Icons.Rounded.FilterBAndW, EditorSheet.CUTOUT_CHROMA, Color(0xFF38BDF8)),
-            ToolTileData("Stabilize", Icons.Rounded.MotionPhotosOn, EditorSheet.STABILIZE, StatusEmerald),
-            ToolTileData("Track", Icons.Rounded.GpsFixed, EditorSheet.CAMERA_TRACKING, Color(0xFF34D399)),
-            ToolTileData("AutoCut", Icons.Rounded.Subtitles, EditorSheet.AUTOCUT, Color(0xFFFBBF24))
+            ToolTileData("Speed", Icons.Rounded.Speed, EditorSheet.SPEED, TrackVideo),
+            ToolTileData("Transitions", Icons.Rounded.SwapHoriz, EditorSheet.TRANSITION, TrackEffect),
+            ToolTileData("Cutout", Icons.Rounded.FilterBAndW, EditorSheet.CUTOUT_CHROMA, TrackOverlay),
+            ToolTileData("Stabilize", Icons.Rounded.MotionPhotosOn, EditorSheet.STABILIZE, TrackAudio),
+            ToolTileData("Track", Icons.Rounded.GpsFixed, EditorSheet.CAMERA_TRACKING, TrackVideo),
+            ToolTileData("AutoCut", Icons.Rounded.Subtitles, EditorSheet.AUTOCUT, TrackText)
         ),
         "Audio & Voice" to listOf(
-            ToolTileData("Voice", Icons.Rounded.RecordVoiceOver, EditorSheet.VOICE_CHARACTER, ElectricViolet),
-            ToolTileData("Audio", Icons.Rounded.MusicNote, EditorSheet.AUDIO, SoftLavender),
-            ToolTileData("SFX", Icons.Rounded.GraphicEq, EditorSheet.SFX, Color(0xFFF472B6)),
-            ToolTileData("Beats", Icons.Rounded.GraphicEq, EditorSheet.BEAT_SYNC, Color(0xFFFBBF24))
+            ToolTileData("Voice", Icons.Rounded.RecordVoiceOver, EditorSheet.VOICE_CHARACTER, TrackAudio),
+            ToolTileData("Audio", Icons.Rounded.MusicNote, EditorSheet.AUDIO, TrackAudio),
+            ToolTileData("SFX", Icons.Rounded.GraphicEq, EditorSheet.SFX, TrackEffect),
+            ToolTileData("Beats", Icons.Rounded.GraphicEq, EditorSheet.BEAT_SYNC, TrackText)
         ),
         "Color & Light" to listOf(
-            ToolTileData("Filters", Icons.Rounded.Tune, EditorSheet.FILTERS, SoftLavender),
-            ToolTileData("Adjust", Icons.Rounded.ColorLens, EditorSheet.ADJUST, ElectricViolet),
-            ToolTileData("Relight", Icons.Rounded.WbSunny, EditorSheet.RELIGHT, Color(0xFFF59E0B)),
-            ToolTileData("Enhance", Icons.Rounded.HighQuality, EditorSheet.ENHANCE, Color(0xFF38BDF8)),
-            ToolTileData("Effects", Icons.Rounded.AutoAwesome, EditorSheet.EFFECTS, Color(0xFFA855F7)),
-            ToolTileData("Retouch", Icons.Rounded.FaceRetouchingNatural, EditorSheet.RETOUCH, Color(0xFFF472B6))
+            ToolTileData("Filters", Icons.Rounded.Tune, EditorSheet.FILTERS, StitchPrimary),
+            ToolTileData("Adjust", Icons.Rounded.ColorLens, EditorSheet.ADJUST, TrackVideo),
+            ToolTileData("Relight", Icons.Rounded.WbSunny, EditorSheet.RELIGHT, TrackText),
+            ToolTileData("Enhance", Icons.Rounded.HighQuality, EditorSheet.ENHANCE, TrackVideo),
+            ToolTileData("Effects", Icons.Rounded.AutoAwesome, EditorSheet.EFFECTS, TrackEffect),
+            ToolTileData("Retouch", Icons.Rounded.FaceRetouchingNatural, EditorSheet.RETOUCH, TrackOverlay)
         ),
         "Creative & Export" to listOf(
-            ToolTileData("Text", Icons.Rounded.TextFields, EditorSheet.TEXT, SoftLavender),
-            ToolTileData("Stickers", Icons.Rounded.EmojiEmotions, EditorSheet.STICKERS, Color(0xFFFBBF24)),
-            ToolTileData("Overlay", Icons.Rounded.Layers, EditorSheet.OVERLAY, Color(0xFF38BDF8)),
-            ToolTileData("Draw", Icons.Rounded.Brush, EditorSheet.DRAW, ElectricViolet),
+            ToolTileData("Text", Icons.Rounded.TextFields, EditorSheet.TEXT, TrackText),
+            ToolTileData("Stickers", Icons.Rounded.EmojiEmotions, EditorSheet.STICKERS, TrackOverlay),
+            ToolTileData("Overlay", Icons.Rounded.Layers, EditorSheet.OVERLAY, TrackOverlay),
+            ToolTileData("Draw", Icons.Rounded.Brush, EditorSheet.DRAW, TrackEffect),
             ToolTileData("Cover", Icons.Rounded.Image, EditorSheet.COVER, StatusEmerald),
-            ToolTileData("Style", Icons.Rounded.AutoFixHigh, EditorSheet.STYLE, Color(0xFFC084FC))
+            ToolTileData("Style", Icons.Rounded.AutoFixHigh, EditorSheet.STYLE, StitchPrimary)
         )
     )
 
@@ -240,8 +244,8 @@ fun ToolsTabContent(
                 modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                Text("Studio Tools", style = MaterialTheme.typography.headlineSmall, color = TextPrimary, fontWeight = FontWeight.Bold)
-                Text("Jump straight into any offline editing module.", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                Text("Studio Tools", fontFamily = AlataFamily, style = MaterialTheme.typography.headlineSmall, color = StitchOnSurface)
+                Text("Jump straight into any offline editing module.", style = MaterialTheme.typography.bodySmall, color = StitchOnSurfaceVariant)
             }
         }
         groups.forEach { (heading, tiles) ->
@@ -250,7 +254,7 @@ fun ToolsTabContent(
                     modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text(heading, style = MaterialTheme.typography.titleSmall, color = TextSecondary, fontWeight = FontWeight.SemiBold)
+                    Text(heading, style = MaterialTheme.typography.titleSmall, color = StitchOnSurfaceVariant, fontWeight = FontWeight.SemiBold)
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         tiles.chunked(3).forEach { row ->
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -269,12 +273,12 @@ fun ToolsTabContent(
                                             verticalArrangement = Arrangement.spacedBy(6.dp)
                                         ) {
                                             Box(
-                                                modifier = Modifier.size(38.dp).clip(RoundedCornerShape(11.dp)).background(tile.tint.copy(alpha = 0.16f)),
+                                                modifier = Modifier.size(38.dp).clip(RoundedCornerShape(11.dp)).background(StitchSurfaceHighOpaque),
                                                 contentAlignment = Alignment.Center
                                             ) {
                                                 Icon(tile.icon, contentDescription = tile.label, tint = tile.tint, modifier = Modifier.size(20.dp))
                                             }
-                                            Text(tile.label, color = TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text(tile.label, color = StitchOnSurface, fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         }
                                     }
                                 }
@@ -313,61 +317,62 @@ fun ProjectsLibraryTabContent(
                 modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                Text("Workspace", style = MaterialTheme.typography.headlineSmall, color = TextPrimary, fontWeight = FontWeight.Bold)
-                Text("100% offline Media3 engine · Auto-saved Room drafts.", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                Text("Workspace", fontFamily = AlataFamily, style = MaterialTheme.typography.headlineSmall, color = StitchOnSurface)
+                Text("100% offline Media3 engine · Auto-saved Room drafts.", style = MaterialTheme.typography.bodySmall, color = StitchOnSurfaceVariant)
             }
         }
 
         item {
-            Surface(shape = RoundedCornerShape(18.dp), color = SlateCard, border = BorderStroke(1.dp, SlateBorder), modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp)) {
+            Surface(shape = RoundedCornerShape(18.dp), color = StitchSurfaceContainerOpaque, border = BorderStroke(1.dp, StitchBorderSubtle), modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp)) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Box(modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(DeepPlum), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Rounded.MovieFilter, contentDescription = null, tint = ElectricViolet, modifier = Modifier.size(24.dp))
+                            Box(modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(StitchSurfaceHighOpaque), contentAlignment = Alignment.Center) {
+                                Icon(Icons.Rounded.MovieFilter, contentDescription = null, tint = StitchPrimary, modifier = Modifier.size(24.dp))
                             }
                             Column {
-                                Text(uiState.projectName, color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                                Text(uiState.projectName, color = StitchOnSurface, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                                 Text(
                                     text = if (uiState.clips.isEmpty()) "No clips yet" else "${uiState.clips.size} clips · ${EditorViewModel.formatTimecode(uiState.totalDurationMs)}",
-                                    color = TextSecondary,
-                                    fontSize = 12.sp
+                                    color = StitchOnSurfaceVariant,
+                                    fontFamily = SplineSansMonoFamily,
+                                    fontSize = 11.5.sp
                                 )
                             }
                         }
-                        Surface(shape = CircleShape, color = StatusEmerald.copy(alpha = 0.14f)) {
+                        Surface(shape = CircleShape, color = StatusEmerald.copy(alpha = 0.16f)) {
                             Text("LOCAL", color = StatusEmerald, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
                         }
                     }
 
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        StatPill("Audio", "${uiState.audioTracks.size}", Modifier.weight(1f))
-                        StatPill("Text", "${uiState.textOverlays.size}", Modifier.weight(1f))
-                        StatPill("Stickers", "${uiState.stickers.size}", Modifier.weight(1f))
-                        StatPill("Beats", "${uiState.beatMarkersMs.size}", Modifier.weight(1f))
+                        StatPill("Audio", "${uiState.audioTracks.size}", TrackAudio, Modifier.weight(1f))
+                        StatPill("Text", "${uiState.textOverlays.size}", TrackText, Modifier.weight(1f))
+                        StatPill("Stickers", "${uiState.stickers.size}", TrackOverlay, Modifier.weight(1f))
+                        StatPill("Beats", "${uiState.beatMarkersMs.size}", TrackText, Modifier.weight(1f))
                     }
 
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
                             onClick = if (uiState.clips.isEmpty()) onNewProject else onContinueEditing,
-                            colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple, contentColor = Color.White),
-                            shape = CircleShape,
+                            colors = stitchPrimaryButtonColors(),
+                            shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(if (uiState.clips.isEmpty()) "Start New Cut" else "Open Editor", fontWeight = FontWeight.Bold)
                         }
                         OutlinedButton(
                             onClick = onOpenCamera,
-                            border = BorderStroke(1.dp, ElectricViolet.copy(alpha = 0.6f)),
-                            shape = CircleShape
+                            border = BorderStroke(1.dp, StitchBorderSubtle),
+                            shape = RoundedCornerShape(12.dp)
                         ) {
-                            Icon(Icons.Rounded.Videocam, contentDescription = "Record with camera", tint = SoftLavender, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.Videocam, contentDescription = "Record with camera", tint = StitchOnSurface, modifier = Modifier.size(18.dp))
                         }
                         if (uiState.clips.isNotEmpty() || uiState.audioTracks.isNotEmpty()) {
                             OutlinedButton(
                                 onClick = onClearProject,
                                 border = BorderStroke(1.dp, StatusRose.copy(alpha = 0.5f)),
-                                shape = CircleShape
+                                shape = RoundedCornerShape(12.dp)
                             ) {
                                 Icon(Icons.Rounded.DeleteOutline, contentDescription = "Clear draft", tint = StatusRose, modifier = Modifier.size(18.dp))
                             }
@@ -384,8 +389,8 @@ fun ProjectsLibraryTabContent(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Saved Drafts", style = MaterialTheme.typography.titleSmall, color = TextSecondary, fontWeight = FontWeight.SemiBold)
-                    Text("${uiState.savedDrafts.size} projects", color = TextMuted, fontSize = 11.sp)
+                    Text("Saved Drafts", style = MaterialTheme.typography.titleSmall, color = StitchOnSurfaceVariant, fontWeight = FontWeight.SemiBold)
+                    Text("${uiState.savedDrafts.size} projects", color = StitchOnSurfaceVariant, fontFamily = SplineSansMonoFamily, fontSize = 11.sp)
                 }
             }
             items(uiState.savedDrafts, key = { "ws_${it.id}" }) { draft ->
@@ -395,7 +400,8 @@ fun ProjectsLibraryTabContent(
                 } else null
                 ProjectDraftCard(
                     title = draft.name,
-                    subtitle = "${EditorViewModel.formatTimecode(draft.durationMs)} · ${draft.clipCount} clips · ${draft.resolutionLabel} · ${draft.aspectRatioLabel}",
+                    durationLabel = EditorViewModel.formatTimecode(draft.durationMs),
+                    subtitle = "${draft.resolutionLabel} • ${draft.aspectRatioLabel} • ${draft.clipCount} clips",
                     isActive = isCurrent,
                     fallbackBitmap = activeThumb,
                     thumbPath = draft.coverThumbPath,
@@ -410,16 +416,16 @@ fun ProjectsLibraryTabContent(
         item {
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = SlateElevated,
-                border = BorderStroke(1.dp, SlateBorder),
+                color = StitchSurfaceHighOpaque,
+                border = BorderStroke(1.dp, StitchBorderSubtle),
                 modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp).minimumInteractiveComponentSize().clickable(onClick = onOpenExportSettings)
             ) {
                 Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text("Default Export Preset", color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                        Text("${uiState.resolution.label} · ${uiState.exportSettings.frameRate.fps}fps · ${uiState.exportSettings.codec.label} · ${uiState.exportSettings.format.label}", color = SoftLavender, fontSize = 12.sp)
+                        Text("Default Export Preset", color = StitchOnSurface, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Text("${uiState.resolution.label} · ${uiState.exportSettings.frameRate.fps}fps · ${uiState.exportSettings.codec.label} · ${uiState.exportSettings.format.label}", color = StitchOnSurfaceVariant, fontFamily = SplineSansMonoFamily, fontSize = 11.5.sp)
                     }
-                    Text("Change", color = ElectricViolet, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("Change", color = StitchPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -427,11 +433,11 @@ fun ProjectsLibraryTabContent(
 }
 
 @Composable
-private fun StatPill(label: String, value: String, modifier: Modifier = Modifier) {
-    Surface(modifier = modifier, shape = RoundedCornerShape(10.dp), color = SlateSurface, border = BorderStroke(1.dp, SlateBorder)) {
+private fun StatPill(label: String, value: String, valueColor: Color, modifier: Modifier = Modifier) {
+    Surface(modifier = modifier, shape = RoundedCornerShape(10.dp), color = StitchSurfaceLowOpaque, border = BorderStroke(1.dp, StitchBorderSubtle)) {
         Column(modifier = Modifier.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(value, color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            Text(label, color = TextMuted, fontSize = 10.sp)
+            Text(value, color = valueColor, fontFamily = SplineSansMonoFamily, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text(label, color = StitchOnSurfaceVariant, fontSize = 10.sp)
         }
     }
 }

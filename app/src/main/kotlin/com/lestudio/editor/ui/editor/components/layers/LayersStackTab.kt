@@ -47,6 +47,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -67,14 +68,21 @@ import com.lestudio.editor.model.LayerFilterCategory
 import com.lestudio.editor.model.LayerNode
 import com.lestudio.editor.model.LayerType
 import com.lestudio.editor.model.TrackMatteMode
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.KeyframeGold
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchDelete
+import com.lestudio.editor.ui.theme.StitchMuted
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchWarning
+import com.lestudio.editor.ui.theme.TrackAudio
+import com.lestudio.editor.ui.theme.TrackOverlay
 
 @Composable
 fun LayersStackTab(
@@ -110,13 +118,13 @@ fun LayersStackTab(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(ElectricViolet.copy(alpha = 0.14f))
+                    .background(StitchSurfaceContainerOpaque)
                     .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 12.dp, vertical = 6.dp)
             ) {
                 Text(
                     text = "${uiState.multiSelectedLayerIds.size} selected:",
-                    color = SoftLavender,
+                    color = TrackOverlay,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -128,6 +136,7 @@ fun LayersStackTab(
                 LayerColorLabel.entries.drop(1).take(5).forEach { label ->
                     Box(
                         modifier = Modifier
+                            .minimumInteractiveComponentSize()
                             .size(22.dp)
                             .clip(CircleShape)
                             .background(Color(label.argbHex))
@@ -148,21 +157,21 @@ fun LayersStackTab(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = if (allActive.isEmpty()) "No layers in ${uiState.activeCompName} yet" else "No layers match filter",
-                        color = TextPrimary,
+                        color = StitchOnSurface,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
                         text = "Add Text, Adjustment, Null Object, 3D Model, Camera, Light, Particles, Masks, or Sync your timeline clips.",
-                        color = TextSecondary,
+                        color = StitchOnSurfaceVariant,
                         fontSize = 12.sp
                     )
                     Spacer(Modifier.height(14.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Surface(
                             shape = RoundedCornerShape(14.dp),
-                            color = ElectricViolet,
+                            color = StitchPrimary,
                             onClick = onRequestAddLayer,
                             modifier = Modifier.testTag("empty_add_layer_btn")
                         ) {
@@ -170,22 +179,22 @@ fun LayersStackTab(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
                             ) {
-                                Icon(Icons.Rounded.Add, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Rounded.Add, contentDescription = null, tint = StitchOnPrimary, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Add Layer", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text("Add Layer", color = StitchOnPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                         if (uiState.clips.isNotEmpty() || uiState.textOverlays.isNotEmpty() || uiState.audioTracks.isNotEmpty()) {
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
-                                color = SlateCard,
-                                border = BorderStroke(1.dp, SlateBorder),
+                                color = StitchSurfaceHighOpaque,
+                                border = BorderStroke(1.dp, StitchBorderSubtle),
                                 onClick = callbacks.onSyncMediaLayers,
                                 modifier = Modifier.testTag("empty_sync_layers_btn")
                             ) {
                                 Text(
                                     text = "Sync Clips",
-                                    color = SoftLavender,
+                                    color = StitchPrimary,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
@@ -242,8 +251,8 @@ private fun BatchChip(
 ) {
     Surface(
         shape = RoundedCornerShape(10.dp),
-        color = SlateCard,
-        border = BorderStroke(1.dp, SlateBorder),
+        color = StitchSurfaceHighOpaque,
+        border = BorderStroke(1.dp, StitchBorderSubtle),
         onClick = onClick,
         modifier = Modifier.testTag(tag)
     ) {
@@ -251,9 +260,9 @@ private fun BatchChip(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
         ) {
-            Icon(icon, contentDescription = label, tint = TextPrimary, modifier = Modifier.size(13.dp))
+            Icon(icon, contentDescription = label, tint = StitchOnSurface, modifier = Modifier.size(13.dp))
             Spacer(Modifier.width(3.dp))
-            Text(label, color = TextPrimary, fontSize = 11.sp, maxLines = 1)
+            Text(label, color = StitchOnSurface, fontSize = 11.sp, maxLines = 1)
         }
     }
 }
@@ -289,10 +298,10 @@ private fun LayerRowCard(
 
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = if (isSelected) SlateElevated else SlateCard,
+        color = if (isSelected) StitchSecondaryContainer.copy(alpha = 0.48f) else StitchSurfaceContainerOpaque,
         border = BorderStroke(
             width = if (isSelected) 1.5.dp else 1.dp,
-            color = if (isSelected) ElectricViolet else SlateBorder
+            color = if (isSelected) StitchPrimary else StitchBorderSubtle
         ),
         onClick = onSelect,
         modifier = Modifier
@@ -323,7 +332,7 @@ private fun LayerRowCard(
                 Icon(
                     imageVector = if (isMultiSelected) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank,
                     contentDescription = "Multi-select ${layer.name}",
-                    tint = if (isMultiSelected) ElectricViolet else TextSecondary.copy(alpha = 0.7f),
+                    tint = if (isMultiSelected) StitchPrimary else StitchMuted,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -341,14 +350,14 @@ private fun LayerRowCard(
                             text = layer.type.badge,
                             color = accent,
                             fontSize = 9.sp,
-                            fontFamily = JetBrainsMonoFamily,
+                            fontFamily = SplineSansMonoFamily,
                             fontWeight = FontWeight.Bold
                         )
                     }
                     Spacer(Modifier.width(6.dp))
                     Text(
                         text = layer.name,
-                        color = if (layer.isVisible) TextPrimary else TextSecondary.copy(alpha = 0.55f),
+                        color = if (layer.isVisible) StitchOnSurface else StitchMuted,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
@@ -362,31 +371,31 @@ private fun LayerRowCard(
                 ) {
                     Text(
                         text = "${formatShortSec(layer.startMs)}–${formatShortSec(layer.endMs)}",
-                        color = TextSecondary,
+                        color = StitchOnSurfaceVariant,
                         fontSize = 10.sp,
-                        fontFamily = JetBrainsMonoFamily
+                        fontFamily = SplineSansMonoFamily
                     )
                     if (parentName != null) {
-                        Text("↳ $parentName", color = SoftLavender, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("↳ $parentName", color = TrackOverlay, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     if (layer.propertyLinks.isNotEmpty()) {
-                        Text("LINK", color = Color(0xFF22D3EE), fontSize = 9.sp, fontFamily = JetBrainsMonoFamily, fontWeight = FontWeight.Bold)
+                        Text("LINK", color = TrackOverlay, fontSize = 9.sp, fontFamily = SplineSansMonoFamily, fontWeight = FontWeight.Bold)
                     }
                     if (layer.trackMatteMode != TrackMatteMode.NONE) {
-                        Text("MATTE", color = Color(0xFF34D399), fontSize = 9.sp, fontFamily = JetBrainsMonoFamily, fontWeight = FontWeight.Bold)
+                        Text("MATTE", color = TrackAudio, fontSize = 9.sp, fontFamily = SplineSansMonoFamily, fontWeight = FontWeight.Bold)
                     }
                     if (layer.is3DEnabled) {
-                        Text("3D", color = Color(0xFFC084FC), fontSize = 9.sp, fontFamily = JetBrainsMonoFamily, fontWeight = FontWeight.Bold)
+                        Text("3D", color = StitchPrimary, fontSize = 9.sp, fontFamily = SplineSansMonoFamily, fontWeight = FontWeight.Bold)
                     }
                     if (layer.keyframes.isNotEmpty()) {
-                        Text("◆${layer.keyframes.size}", color = Color(0xFFFDE047), fontSize = 9.sp, fontFamily = JetBrainsMonoFamily)
+                        Text("◆${layer.keyframes.size}", color = KeyframeGold, fontSize = 9.sp, fontFamily = SplineSansMonoFamily)
                     }
                 }
             }
 
             if (layer.type == LayerType.NESTED_COMP && layer.preCompId != null) {
                 IconButton(onClick = onOpenComp, modifier = Modifier.testTag("layer_open_comp_${layer.id}")) {
-                    Icon(Icons.Rounded.OpenInNew, contentDescription = "Open nested comp", tint = SoftLavender, modifier = Modifier.size(17.dp))
+                    Icon(Icons.Rounded.OpenInNew, contentDescription = "Open nested comp", tint = TrackOverlay, modifier = Modifier.size(17.dp))
                 }
             }
 
@@ -398,7 +407,7 @@ private fun LayerRowCard(
                 Icon(
                     imageVector = if (layer.isVisible) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
                     contentDescription = if (layer.isVisible) "Hide layer" else "Show layer",
-                    tint = if (layer.isVisible) TextPrimary else TextSecondary.copy(alpha = 0.45f),
+                    tint = if (layer.isVisible) StitchOnSurface else StitchMuted,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -411,7 +420,7 @@ private fun LayerRowCard(
                 Icon(
                     imageVector = if (layer.isLocked) Icons.Rounded.Lock else Icons.Rounded.LockOpen,
                     contentDescription = if (layer.isLocked) "Unlock layer" else "Lock layer",
-                    tint = if (layer.isLocked) Color(0xFFF59E0B) else TextSecondary.copy(alpha = 0.55f),
+                    tint = if (layer.isLocked) StitchWarning else StitchMuted,
                     modifier = Modifier.size(17.dp)
                 )
             }
@@ -422,33 +431,34 @@ private fun LayerRowCard(
                     onClick = { menuOpen = true },
                     modifier = Modifier.testTag("layer_menu_${layer.id}")
                 ) {
-                    Icon(Icons.Rounded.MoreVert, contentDescription = "Layer options", tint = TextSecondary, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.MoreVert, contentDescription = "Layer options", tint = StitchOnSurfaceVariant, modifier = Modifier.size(18.dp))
                 }
                 DropdownMenu(
                     expanded = menuOpen,
                     onDismissRequest = { menuOpen = false },
-                    containerColor = SlateElevated
+                    containerColor = StitchSurfaceHighOpaque
                 ) {
-                    DropdownMenuItem(text = { Text("Rename", color = TextPrimary) }, leadingIcon = { Icon(Icons.Rounded.Edit, null, tint = TextSecondary) }, onClick = { menuOpen = false; onRename() })
-                    DropdownMenuItem(text = { Text("Move Up", color = TextPrimary) }, leadingIcon = { Icon(Icons.Rounded.ArrowUpward, null, tint = TextSecondary) }, onClick = { menuOpen = false; onMoveUp() })
-                    DropdownMenuItem(text = { Text("Move Down", color = TextPrimary) }, leadingIcon = { Icon(Icons.Rounded.ArrowDownward, null, tint = TextSecondary) }, onClick = { menuOpen = false; onMoveDown() })
-                    DropdownMenuItem(text = { Text("Duplicate", color = TextPrimary) }, leadingIcon = { Icon(Icons.Rounded.ContentCopy, null, tint = TextSecondary) }, onClick = { menuOpen = false; onDuplicate() })
-                    DropdownMenuItem(text = { Text("Split at Playhead", color = TextPrimary) }, leadingIcon = { Icon(Icons.Rounded.ContentCut, null, tint = TextSecondary) }, onClick = { menuOpen = false; onSplit() })
-                    DropdownMenuItem(text = { Text("Copy Properties", color = TextPrimary) }, leadingIcon = { Icon(Icons.Rounded.ContentCopy, null, tint = SoftLavender) }, onClick = { menuOpen = false; onCopyProps() })
+                    DropdownMenuItem(text = { Text("Rename", color = StitchOnSurface) }, leadingIcon = { Icon(Icons.Rounded.Edit, null, tint = StitchOnSurfaceVariant) }, onClick = { menuOpen = false; onRename() })
+                    DropdownMenuItem(text = { Text("Move Up", color = StitchOnSurface) }, leadingIcon = { Icon(Icons.Rounded.ArrowUpward, null, tint = StitchOnSurfaceVariant) }, onClick = { menuOpen = false; onMoveUp() })
+                    DropdownMenuItem(text = { Text("Move Down", color = StitchOnSurface) }, leadingIcon = { Icon(Icons.Rounded.ArrowDownward, null, tint = StitchOnSurfaceVariant) }, onClick = { menuOpen = false; onMoveDown() })
+                    DropdownMenuItem(text = { Text("Duplicate", color = StitchOnSurface) }, leadingIcon = { Icon(Icons.Rounded.ContentCopy, null, tint = StitchOnSurfaceVariant) }, onClick = { menuOpen = false; onDuplicate() })
+                    DropdownMenuItem(text = { Text("Split at Playhead", color = StitchOnSurface) }, leadingIcon = { Icon(Icons.Rounded.ContentCut, null, tint = StitchOnSurfaceVariant) }, onClick = { menuOpen = false; onSplit() })
+                    DropdownMenuItem(text = { Text("Copy Properties", color = StitchOnSurface) }, leadingIcon = { Icon(Icons.Rounded.ContentCopy, null, tint = TrackOverlay) }, onClick = { menuOpen = false; onCopyProps() })
                     if (hasCopiedProps) {
-                        DropdownMenuItem(text = { Text("Paste Properties", color = SoftLavender) }, leadingIcon = { Icon(Icons.Rounded.ContentPaste, null, tint = SoftLavender) }, onClick = { menuOpen = false; onPasteProps() })
+                        DropdownMenuItem(text = { Text("Paste Properties", color = TrackOverlay) }, leadingIcon = { Icon(Icons.Rounded.ContentPaste, null, tint = TrackOverlay) }, onClick = { menuOpen = false; onPasteProps() })
                     }
                     if (layer.type == LayerType.GROUP) {
-                        DropdownMenuItem(text = { Text("Ungroup Children", color = TextPrimary) }, leadingIcon = { Icon(Icons.Rounded.GroupWork, null, tint = TextSecondary) }, onClick = { menuOpen = false; onUngroup() })
+                        DropdownMenuItem(text = { Text("Ungroup Children", color = StitchOnSurface) }, leadingIcon = { Icon(Icons.Rounded.GroupWork, null, tint = StitchOnSurfaceVariant) }, onClick = { menuOpen = false; onUngroup() })
                     }
-                    DropdownMenuItem(text = { Text("Save as Preset", color = TextPrimary) }, leadingIcon = { Icon(Icons.Rounded.Save, null, tint = SoftLavender) }, onClick = { menuOpen = false; onSavePreset() })
+                    DropdownMenuItem(text = { Text("Save as Preset", color = StitchOnSurface) }, leadingIcon = { Icon(Icons.Rounded.Save, null, tint = TrackOverlay) }, onClick = { menuOpen = false; onSavePreset() })
                     DropdownMenuItem(
                         text = {
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text("Label:", color = TextSecondary, fontSize = 11.sp)
+                            Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text("Label:", color = StitchOnSurfaceVariant, fontSize = 11.sp)
                                 LayerColorLabel.entries.drop(1).forEach { lbl ->
                                     Box(
                                         modifier = Modifier
+                                            .minimumInteractiveComponentSize()
                                             .size(18.dp)
                                             .clip(CircleShape)
                                             .background(Color(lbl.argbHex))
@@ -462,7 +472,7 @@ private fun LayerRowCard(
                         },
                         onClick = { menuOpen = false }
                     )
-                    DropdownMenuItem(text = { Text("Delete Layer", color = Color(0xFFF43F5E)) }, leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = Color(0xFFF43F5E)) }, onClick = { menuOpen = false; onDelete() })
+                    DropdownMenuItem(text = { Text("Delete Layer", color = StitchDelete) }, leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = StitchDelete) }, onClick = { menuOpen = false; onDelete() })
                 }
             }
         }

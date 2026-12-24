@@ -59,25 +59,27 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.lestudio.editor.ui.theme.BeatMarkerGold
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.MidnightPurple
+import com.lestudio.editor.ui.theme.KeyframeGold
 import com.lestudio.editor.ui.theme.PureBlack
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SlateHairline
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.StatusEmerald
-import com.lestudio.editor.ui.theme.StatusRose
-import com.lestudio.editor.ui.theme.TextMuted
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchDelete
+import com.lestudio.editor.ui.theme.StitchHairline
+import com.lestudio.editor.ui.theme.StitchMuted
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowest
+import com.lestudio.editor.ui.theme.TrackAudio
+import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sin
@@ -93,7 +95,7 @@ fun AnimatedWaveformVisualizer(
     isBusy: Boolean,
     isRecording: Boolean,
     statusLabel: String,
-    accentColor: Color = ElectricViolet,
+    accentColor: Color = TrackAudio,
     modifier: Modifier = Modifier
 ) {
     val active = isPreviewing || isBusy || isRecording
@@ -121,16 +123,16 @@ fun AnimatedWaveformVisualizer(
     )
 
     val barColorPrimary = when {
-        isRecording -> StatusRose
-        isBusy -> BeatMarkerGold
+        isRecording -> StitchDelete
+        isBusy -> KeyframeGold
         isPreviewing -> accentColor
-        else -> SoftLavender.copy(alpha = 0.45f)
+        else -> StitchOnSurfaceVariant.copy(alpha = 0.45f)
     }
     val barColorSecondary = when {
-        isRecording -> StatusRose.copy(alpha = 0.45f)
-        isBusy -> ElectricViolet.copy(alpha = 0.65f)
-        isPreviewing -> MidnightPurple
-        else -> SlateBorder
+        isRecording -> StitchDelete.copy(alpha = 0.45f)
+        isBusy -> StitchPrimary.copy(alpha = 0.65f)
+        isPreviewing -> StitchSecondaryContainer
+        else -> StitchBorderSubtle
     }
 
     Row(
@@ -138,7 +140,7 @@ fun AnimatedWaveformVisualizer(
             .fillMaxWidth()
             .height(34.dp)
             .clip(RoundedCornerShape(10.dp))
-            .background(PureBlack.copy(alpha = 0.58f))
+            .background(StitchSurfaceLowest.copy(alpha = 0.85f))
             .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -150,10 +152,10 @@ fun AnimatedWaveformVisualizer(
                 .clip(CircleShape)
                 .background(
                     when {
-                        isRecording -> StatusRose
-                        isBusy -> BeatMarkerGold
-                        isPreviewing -> StatusEmerald
-                        else -> TextMuted
+                        isRecording -> StitchDelete
+                        isBusy -> KeyframeGold
+                        isPreviewing -> TrackAudio
+                        else -> StitchMuted
                     }
                 )
         )
@@ -199,14 +201,14 @@ fun AnimatedWaveformVisualizer(
         Text(
             text = statusLabel,
             color = when {
-                isRecording -> StatusRose
-                isBusy -> BeatMarkerGold
-                isPreviewing -> StatusEmerald
-                else -> TextMuted
+                isRecording -> StitchDelete
+                isBusy -> KeyframeGold
+                isPreviewing -> TrackAudio
+                else -> StitchMuted
             },
             fontSize = 9.sp,
             fontWeight = FontWeight.Bold,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = SplineSansMonoFamily,
             maxLines = 1,
             softWrap = false
         )
@@ -238,10 +240,10 @@ fun ProMeterDialRack(
 ) {
     Surface(
         shape = RoundedCornerShape(12.dp),
-        color = SlateElevated,
+        color = StitchSurfaceHighOpaque,
         border = BorderStroke(
             1.dp,
-            if (isCustomized) ElectricViolet.copy(alpha = 0.72f) else SlateBorder
+            if (isCustomized) StitchPrimary.copy(alpha = 0.72f) else StitchBorderSubtle
         ),
         modifier = modifier.fillMaxWidth()
     ) {
@@ -268,16 +270,16 @@ fun ProMeterDialRack(
                 ) {
                     Text(
                         text = if (isCustomized) "$presetLabel*" else presetLabel,
-                        color = if (isCustomized) SoftLavender else TextSecondary,
+                        color = if (isCustomized) StitchPrimary else StitchOnSurfaceVariant,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
                     )
-                    DspTelemetryChip("P", "${String.format("%.2f", pitch)}×", ElectricViolet)
-                    DspTelemetryChip("S", "${String.format("%.2f", speed)}×", StatusEmerald)
-                    DspTelemetryChip("E", "${(echo * 100).toInt()}%", BeatMarkerGold)
+                    DspTelemetryChip("P", "${String.format("%.2f", pitch)}×", StitchPrimary)
+                    DspTelemetryChip("S", "${String.format("%.2f", speed)}×", TrackAudio)
+                    DspTelemetryChip("E", "${(echo * 100).toInt()}%", KeyframeGold)
                 }
 
                 Row(
@@ -298,14 +300,14 @@ fun ProMeterDialRack(
                             Icon(
                                 imageVector = Icons.Rounded.RestartAlt,
                                 contentDescription = "Reset dials",
-                                tint = ElectricViolet,
+                                tint = StitchPrimary,
                                 modifier = Modifier.size(13.dp)
                             )
                         }
                     }
                     Text(
                         text = if (expanded) "Hide ▴" else "Tune ▾",
-                        color = ElectricViolet,
+                        color = StitchPrimary,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -326,7 +328,7 @@ fun ProMeterDialRack(
                         defaultValue = defaultPitch,
                         stepSize = 0.05f,
                         range = 0.5f..2.0f,
-                        accentColor = ElectricViolet,
+                        accentColor = StitchPrimary,
                         onChange = onPitch,
                         modifier = Modifier.weight(1f).testTag("dial_pitch")
                     )
@@ -337,7 +339,7 @@ fun ProMeterDialRack(
                         defaultValue = defaultSpeed,
                         stepSize = 0.05f,
                         range = 0.6f..1.8f,
-                        accentColor = StatusEmerald,
+                        accentColor = TrackAudio,
                         onChange = onSpeed,
                         modifier = Modifier.weight(1f).testTag("dial_speed")
                     )
@@ -348,7 +350,7 @@ fun ProMeterDialRack(
                         defaultValue = defaultEcho,
                         stepSize = 0.05f,
                         range = 0f..0.8f,
-                        accentColor = BeatMarkerGold,
+                        accentColor = KeyframeGold,
                         onChange = onEcho,
                         modifier = Modifier.weight(1f).testTag("dial_echo")
                     )
@@ -362,7 +364,7 @@ fun ProMeterDialRack(
 private fun DspTelemetryChip(prefix: String, value: String, color: Color) {
     Surface(
         shape = RoundedCornerShape(6.dp),
-        color = SlateCard
+        color = StitchSurfaceContainerOpaque
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
@@ -370,7 +372,7 @@ private fun DspTelemetryChip(prefix: String, value: String, color: Color) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(prefix, color = color, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold)
-            Text(value, color = TextPrimary, fontSize = 9.sp, fontFamily = FontFamily.Monospace, maxLines = 1)
+            Text(value, color = StitchOnSurface, fontSize = 9.sp, fontFamily = SplineSansMonoFamily, maxLines = 1)
         }
     }
 }
@@ -415,7 +417,7 @@ private fun MeterArcDial(
     ) {
         Text(
             text = label,
-            color = TextMuted,
+            color = StitchMuted,
             fontSize = 9.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 0.6.sp,
@@ -435,7 +437,7 @@ private fun MeterArcDial(
                 val topLeft = Offset(inset, inset)
 
                 drawArc(
-                    color = SlateCard,
+                    color = StitchSurfaceContainerOpaque,
                     startAngle = startAngle,
                     sweepAngle = maxSweep,
                     useCenter = false,
@@ -457,10 +459,10 @@ private fun MeterArcDial(
             }
             Text(
                 text = valueText,
-                color = TextPrimary,
+                color = StitchOnSurface,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = SplineSansMonoFamily,
                 maxLines = 1,
                 softWrap = false
             )
@@ -480,12 +482,12 @@ private fun MeterArcDial(
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = SlateCard,
-                    border = BorderStroke(0.8.dp, SlateBorder),
+                    color = StitchSurfaceContainerOpaque,
+                    border = BorderStroke(0.8.dp, StitchBorderSubtle),
                     modifier = Modifier.size(20.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Text("−", color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("−", color = StitchOnSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -500,8 +502,8 @@ private fun MeterArcDial(
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = SlateCard,
-                    border = BorderStroke(0.8.dp, SlateBorder),
+                    color = StitchSurfaceContainerOpaque,
+                    border = BorderStroke(0.8.dp, StitchBorderSubtle),
                     modifier = Modifier.size(20.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -534,24 +536,24 @@ fun PinnedStudioActionDock(
             .windowInsetsPadding(WindowInsets.navigationBars)
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            HorizontalDivider(color = SlateHairline, thickness = 0.8.dp)
+            HorizontalDivider(color = StitchHairline, thickness = 0.8.dp)
             if (!progressLabel.isNullOrBlank()) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(MidnightPurple.copy(alpha = 0.16f))
+                        .background(StitchSecondaryContainer.copy(alpha = 0.45f))
                         .padding(horizontal = 14.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     CircularProgressIndicator(
-                        color = ElectricViolet,
+                        color = StitchPrimary,
                         strokeWidth = 2.dp,
                         modifier = Modifier.size(13.dp)
                     )
                     Text(
                         text = progressLabel,
-                        color = SoftLavender,
+                        color = StitchOnSurface,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
@@ -570,20 +572,20 @@ fun PinnedStudioActionDock(
                     onClick = onPreviewClick,
                     enabled = canApply || isPreviewing,
                     shape = CircleShape,
-                    border = BorderStroke(1.dp, if (isPreviewing) StatusRose else ElectricViolet),
+                    border = BorderStroke(1.dp, if (isPreviewing) StitchDelete else StitchBorderSubtle),
                     contentPadding = PaddingValues(vertical = 11.dp, horizontal = 12.dp),
                     modifier = Modifier.weight(1f).testTag("voice_preview_sample_button")
                 ) {
                     Icon(
                         imageVector = if (isPreviewing) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
                         contentDescription = null,
-                        tint = if (isPreviewing) StatusRose else SoftLavender,
+                        tint = if (isPreviewing) StitchDelete else StitchPrimary,
                         modifier = Modifier.size(17.dp)
                     )
                     Spacer(modifier = Modifier.width(5.dp))
                     Text(
                         text = if (isPreviewing) "Stop" else "Preview",
-                        color = if (isPreviewing) StatusRose else SoftLavender,
+                        color = if (isPreviewing) StitchDelete else StitchOnSurface,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1
@@ -593,19 +595,14 @@ fun PinnedStudioActionDock(
                 Button(
                     onClick = onApplyClick,
                     enabled = canApply,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MidnightPurple,
-                        contentColor = Color.White,
-                        disabledContainerColor = SlateElevated,
-                        disabledContentColor = TextMuted
-                    ),
+                    colors = stitchPrimaryButtonColors(),
                     shape = CircleShape,
                     contentPadding = PaddingValues(vertical = 11.dp, horizontal = 12.dp),
                     modifier = Modifier.weight(1.45f).testTag("generate_tts_button")
                 ) {
                     if (isBusy) {
                         CircularProgressIndicator(
-                            color = Color.White,
+                            color = StitchOnPrimary,
                             strokeWidth = 2.dp,
                             modifier = Modifier.size(15.dp)
                         )

@@ -68,16 +68,15 @@ import com.lestudio.editor.ui.editor.components.PlaybackControlRow
 import com.lestudio.editor.ui.editor.components.VideoPreviewCanvas
 import com.lestudio.editor.ui.editor.components.layers.LayersCallbacks
 import com.lestudio.editor.ui.editor.components.layers.LayersWorkstation
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.TextMuted
 import com.lestudio.editor.ui.editor.components.PrecisionSliderRow
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurface
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.TextMuted
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
 import kotlin.math.roundToInt
@@ -360,7 +359,7 @@ private fun DockedPropertiesPanel(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(SlateSurface)
+            .background(StitchSurface)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 12.dp, vertical = 8.dp)
             .testTag("docked_properties_panel"),
@@ -372,7 +371,7 @@ private fun DockedPropertiesPanel(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Tune, contentDescription = null, tint = SoftLavender, modifier = Modifier.size(16.dp))
+                Icon(Icons.Rounded.Tune, contentDescription = null, tint = StitchPrimary, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = if (kind == SelectedLayerKind.NONE) "Layer Properties" else "${kind.displayName} Inspector",
@@ -390,8 +389,8 @@ private fun DockedPropertiesPanel(
                 else -> EditorSheet.ADJUST
             }
             Surface(
-                color = MidnightPurple.copy(alpha = 0.24f),
-                border = BorderStroke(1.dp, ElectricViolet),
+                color = StitchSecondaryContainer,
+                border = BorderStroke(1.dp, StitchBorderSubtle),
                 shape = RoundedCornerShape(8.dp),
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
@@ -402,9 +401,9 @@ private fun DockedPropertiesPanel(
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Rounded.OpenInFull, contentDescription = "Open full studio", tint = SoftLavender, modifier = Modifier.size(13.dp))
+                    Icon(Icons.Rounded.OpenInFull, contentDescription = "Open full studio", tint = StitchPrimary, modifier = Modifier.size(13.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Pro Studio", color = SoftLavender, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                    Text("Pro Studio", color = StitchPrimary, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                 }
             }
         }
@@ -436,8 +435,8 @@ private fun DockedPropertiesPanel(
         ) {
             quickPanels.forEach { panel ->
                 Surface(
-                    color = SlateCard,
-                    border = BorderStroke(1.dp, SlateBorder),
+                    color = StitchSurfaceContainerOpaque,
+                    border = BorderStroke(1.dp, StitchBorderSubtle),
                     shape = RoundedCornerShape(8.dp),
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
@@ -563,7 +562,7 @@ private fun DockedEffectsPanel(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(SlateSurface)
+            .background(StitchSurface)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 12.dp, vertical = 8.dp)
             .testTag("docked_effects_panel"),
@@ -579,8 +578,8 @@ private fun DockedEffectsPanel(
             EffectsPanelSection.entries.forEach { sec ->
                 val selected = sec == section
                 Surface(
-                    color = if (selected) MidnightPurple.copy(alpha = 0.28f) else SlateCard,
-                    border = BorderStroke(1.dp, if (selected) ElectricViolet else SlateBorder),
+                    color = if (selected) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+                    border = BorderStroke(1.dp, if (selected) StitchPrimary else StitchBorderSubtle),
                     shape = RoundedCornerShape(8.dp),
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
@@ -589,7 +588,7 @@ private fun DockedEffectsPanel(
                 ) {
                     Text(
                         text = sec.label,
-                        color = if (selected) SoftLavender else TextSecondary,
+                        color = if (selected) StitchPrimary else TextSecondary,
                         fontSize = 11.sp,
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                         maxLines = 1,
@@ -600,8 +599,8 @@ private fun DockedEffectsPanel(
             }
 
             Surface(
-                color = SlateElevated,
-                border = BorderStroke(1.dp, SlateBorder),
+                color = StitchSurfaceHighOpaque,
+                border = BorderStroke(1.dp, StitchBorderSubtle),
                 shape = RoundedCornerShape(8.dp),
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
@@ -612,9 +611,9 @@ private fun DockedEffectsPanel(
                     modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Rounded.ColorLens, contentDescription = "Open full color studio", tint = SoftLavender, modifier = Modifier.size(13.dp))
+                    Icon(Icons.Rounded.ColorLens, contentDescription = "Open full color studio", tint = StitchPrimary, modifier = Modifier.size(13.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Full Grade", color = SoftLavender, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                    Text("Full Grade", color = StitchPrimary, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                 }
             }
         }
@@ -637,8 +636,8 @@ private fun DockedEffectsPanel(
                     VideoFilterPreset.entries.take(14).forEach { preset ->
                         val active = activeFilter == preset
                         Surface(
-                            color = if (active) MidnightPurple.copy(alpha = 0.28f) else SlateCard,
-                            border = BorderStroke(1.dp, if (active) ElectricViolet else SlateBorder),
+                            color = if (active) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+                            border = BorderStroke(1.dp, if (active) StitchPrimary else StitchBorderSubtle),
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
@@ -646,7 +645,7 @@ private fun DockedEffectsPanel(
                         ) {
                             Text(
                                 text = preset.displayName,
-                                color = if (active) SoftLavender else TextPrimary,
+                                color = if (active) StitchPrimary else TextPrimary,
                                 fontSize = 11.sp,
                                 maxLines = 1,
                                 softWrap = false,
@@ -673,8 +672,8 @@ private fun DockedEffectsPanel(
                     BlendModeOption.entries.forEach { mode ->
                         val active = overlayTarget.blendMode == mode
                         Surface(
-                            color = if (active) MidnightPurple.copy(alpha = 0.28f) else SlateCard,
-                            border = BorderStroke(1.dp, if (active) ElectricViolet else SlateBorder),
+                            color = if (active) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+                            border = BorderStroke(1.dp, if (active) StitchPrimary else StitchBorderSubtle),
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
@@ -682,7 +681,7 @@ private fun DockedEffectsPanel(
                         ) {
                             Text(
                                 text = mode.label,
-                                color = if (active) SoftLavender else TextPrimary,
+                                color = if (active) StitchPrimary else TextPrimary,
                                 fontSize = 11.sp,
                                 maxLines = 1,
                                 softWrap = false,
@@ -702,8 +701,8 @@ private fun DockedEffectsPanel(
                     VideoEffectPreset.entries.take(14).forEach { preset ->
                         val active = clip.effect == preset
                         Surface(
-                            color = if (active) MidnightPurple.copy(alpha = 0.28f) else SlateCard,
-                            border = BorderStroke(1.dp, if (active) ElectricViolet else SlateBorder),
+                            color = if (active) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+                            border = BorderStroke(1.dp, if (active) StitchPrimary else StitchBorderSubtle),
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
@@ -713,9 +712,9 @@ private fun DockedEffectsPanel(
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = if (active) SoftLavender else TextMuted, modifier = Modifier.size(12.dp))
+                                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = if (active) StitchPrimary else TextMuted, modifier = Modifier.size(12.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text(preset.displayName, color = if (active) SoftLavender else TextPrimary, fontSize = 11.sp, maxLines = 1, softWrap = false)
+                                Text(preset.displayName, color = if (active) StitchPrimary else TextPrimary, fontSize = 11.sp, maxLines = 1, softWrap = false)
                             }
                         }
                     }
@@ -741,14 +740,14 @@ private fun DockedEffectsPanel(
                         fontWeight = FontWeight.SemiBold
                     )
                     Surface(
-                        color = SlateCard,
-                        border = BorderStroke(1.dp, SlateBorder),
+                        color = StitchSurfaceHighOpaque,
+                        border = BorderStroke(1.dp, StitchBorderSubtle),
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
                             .clickable(onClick = callbacks.onAutoAdjust)
                     ) {
-                        Text("Auto Grade", color = SoftLavender, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                        Text("Auto Grade", color = StitchPrimary, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
                     }
                 }
                 CompactPropertySlider("Brightness", activeAdjust.brightness, -0.5f..0.5f, "${(activeAdjust.brightness * 100).roundToInt()}") {
@@ -772,19 +771,19 @@ private fun DockedEffectsPanel(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = SoftLavender, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = StitchPrimary, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("Bypass Audio FX", color = TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
                     }
                     Switch(
                         checked = uiState.audioBypassEnabled,
                         onCheckedChange = callbacks.onSetAudioBypass,
-                        colors = SwitchDefaults.colors(checkedThumbColor = SoftLavender, checkedTrackColor = MidnightPurple)
+                        colors = SwitchDefaults.colors(checkedThumbColor = StitchOnPrimary, checkedTrackColor = StitchPrimary)
                     )
                 }
                 Surface(
-                    color = SlateCard,
-                    border = BorderStroke(1.dp, SlateBorder),
+                    color = StitchSurfaceHighOpaque,
+                    border = BorderStroke(1.dp, StitchBorderSubtle),
                     shape = RoundedCornerShape(8.dp),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -793,7 +792,7 @@ private fun DockedEffectsPanel(
                 ) {
                     Text(
                         text = "Open Full Pro Audio Mixer & FX Rack",
-                        color = SoftLavender,
+                        color = StitchPrimary,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)

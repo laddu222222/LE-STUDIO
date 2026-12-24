@@ -80,62 +80,67 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.lestudio.editor.model.LayerType
 import com.lestudio.editor.model.SelectedTimelineTarget
 import com.lestudio.editor.model.TimelineTrackCategory
-import com.lestudio.editor.ui.theme.SliderCyan
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.PureBlack
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchMuted
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowest
 import com.lestudio.editor.ui.theme.StatusRose
-import com.lestudio.editor.ui.theme.TextMuted
+import com.lestudio.editor.ui.theme.TrackAudio
+import com.lestudio.editor.ui.theme.TrackEffect
+import com.lestudio.editor.ui.theme.TrackOverlay
+import com.lestudio.editor.ui.theme.TrackText
+import com.lestudio.editor.ui.theme.TrackVideo
 import com.lestudio.editor.ui.theme.liquidGlassBar
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
 
 enum class DynamicLayerTypeIcon(val label: String, val icon: ImageVector, val tintColor: Color) {
-    MAIN_VIDEO("Main Video", Icons.Rounded.Movie, Color(0xFF38BDF8)),
-    OVERLAY_VIDEO("Overlay Video", Icons.Rounded.Videocam, Color(0xFF60A5FA)),
-    IMAGE("Image", Icons.Rounded.Image, Color(0xFF34D399)),
-    TEXT("Text", Icons.Rounded.Title, Color(0xFFF472B6)),
-    AUTO_CAPTIONS("Auto Captions", Icons.Rounded.ClosedCaption, Color(0xFFEC4899)),
-    MANUAL_CAPTIONS("Manual Captions", Icons.Rounded.Subtitles, Color(0xFFDB2777)),
-    STICKER("Sticker", Icons.Rounded.StickyNote2, Color(0xFFFBBF24)),
-    SHAPE("Shape", Icons.Rounded.ShapeLine, Color(0xFFFB7185)),
-    DRAWING("Drawing", Icons.Rounded.Create, Color(0xFFE879F9)),
-    BRUSH("Brush", Icons.Rounded.Brush, Color(0xFFC084FC)),
-    MASK("Mask", Icons.Rounded.Tune, Color(0xFF4ADE80)),
-    ADJUSTMENT_LAYER("Adjustment Layer", Icons.Rounded.Adjust, Color(0xFFA855F7)),
-    VIDEO_EFFECTS("Video Effects", Icons.Rounded.MovieFilter, Color(0xFF818CF8)),
-    AI_EFFECTS("AI Effects", Icons.Rounded.AutoAwesome, Color(0xFF6366F1)),
-    COLOR_GRADING("Color Grading", Icons.Rounded.ColorLens, Color(0xFF22D3EE)),
-    BLUR("Blur", Icons.Rounded.BlurOn, Color(0xFF94A3B8)),
-    CHROMA_KEY("Chroma Key", Icons.Rounded.Transform, Color(0xFF10B981)),
-    LIGHTING_EFFECTS("Lighting Effects", Icons.Rounded.LightMode, Color(0xFFFACC15)),
-    MOTION_GRAPHICS("Motion Graphics", Icons.Rounded.Animation, Color(0xFFFB923C)),
-    ANIMATION("Animation", Icons.Rounded.Star, Color(0xFFF87171)),
-    OBJECTS_3D("3D Objects", Icons.Rounded.ViewInAr, Color(0xFFC084FC)),
-    AI_AVATAR("AI Avatar", Icons.Rounded.Person, Color(0xFF818CF8)),
-    FACE_EFFECTS("Face Effects", Icons.Rounded.Face, Color(0xFFF472B6)),
-    CAMERA_RECORDING("Camera Recording", Icons.Rounded.PhotoCamera, Color(0xFF38BDF8)),
-    SCREEN_RECORDING("Screen Recording", Icons.Rounded.ScreenShare, Color(0xFF34D399)),
-    AUDIO("Audio", Icons.Rounded.VolumeUp, Color(0xFF2DD4BF)),
-    MUSIC("Music", Icons.Rounded.MusicNote, Color(0xFF14B8A6)),
-    VOICEOVER("Voiceover", Icons.Rounded.RecordVoiceOver, Color(0xFF0D9488)),
-    SOUND_EFFECTS("Sound Effects", Icons.Rounded.GraphicEq, Color(0xFF20B2AA)),
-    AUDIO_EFFECTS("Audio Effects", Icons.Rounded.Speaker, Color(0xFF008B8B)),
-    BACKGROUND_REMOVAL("Background Removal", Icons.Rounded.AutoAwesome, Color(0xFF38BDF8)),
-    PARTICLE_EFFECTS("Particle Effects", Icons.Rounded.Star, Color(0xFFFFD700)),
-    TRANSITION("Transition", Icons.Rounded.Transform, Color(0xFFBA55D3)),
-    FILTER("Filter", Icons.Rounded.Filter, Color(0xFF9370DB)),
-    GRADIENT("Gradient", Icons.Rounded.Gradient, Color(0xFFFF69B4)),
-    CUSTOM_LAYER("Custom Layer", Icons.Rounded.Layers, Color(0xFF64748B));
+    MAIN_VIDEO("Main Video", Icons.Rounded.Movie, TrackVideo),
+    OVERLAY_VIDEO("Overlay Video", Icons.Rounded.Videocam, TrackOverlay),
+    IMAGE("Image", Icons.Rounded.Image, TrackOverlay),
+    TEXT("Text", Icons.Rounded.Title, TrackText),
+    AUTO_CAPTIONS("Auto Captions", Icons.Rounded.ClosedCaption, TrackText),
+    MANUAL_CAPTIONS("Manual Captions", Icons.Rounded.Subtitles, TrackText),
+    STICKER("Sticker", Icons.Rounded.StickyNote2, TrackVideo),
+    SHAPE("Shape", Icons.Rounded.ShapeLine, TrackOverlay),
+    DRAWING("Drawing", Icons.Rounded.Create, TrackEffect),
+    BRUSH("Brush", Icons.Rounded.Brush, TrackOverlay),
+    MASK("Mask", Icons.Rounded.Tune, TrackAudio),
+    ADJUSTMENT_LAYER("Adjustment Layer", Icons.Rounded.Adjust, TrackEffect),
+    VIDEO_EFFECTS("Video Effects", Icons.Rounded.MovieFilter, TrackEffect),
+    AI_EFFECTS("AI Effects", Icons.Rounded.AutoAwesome, TrackEffect),
+    COLOR_GRADING("Color Grading", Icons.Rounded.ColorLens, TrackVideo),
+    BLUR("Blur", Icons.Rounded.BlurOn, StitchOnSurfaceVariant),
+    CHROMA_KEY("Chroma Key", Icons.Rounded.Transform, TrackAudio),
+    LIGHTING_EFFECTS("Lighting Effects", Icons.Rounded.LightMode, TrackText),
+    MOTION_GRAPHICS("Motion Graphics", Icons.Rounded.Animation, TrackOverlay),
+    ANIMATION("Animation", Icons.Rounded.Star, TrackEffect),
+    OBJECTS_3D("3D Objects", Icons.Rounded.ViewInAr, TrackOverlay),
+    AI_AVATAR("AI Avatar", Icons.Rounded.Person, TrackOverlay),
+    FACE_EFFECTS("Face Effects", Icons.Rounded.Face, TrackEffect),
+    CAMERA_RECORDING("Camera Recording", Icons.Rounded.PhotoCamera, TrackVideo),
+    SCREEN_RECORDING("Screen Recording", Icons.Rounded.ScreenShare, TrackAudio),
+    AUDIO("Audio", Icons.Rounded.VolumeUp, TrackAudio),
+    MUSIC("Music", Icons.Rounded.MusicNote, TrackAudio),
+    VOICEOVER("Voiceover", Icons.Rounded.RecordVoiceOver, TrackAudio),
+    SOUND_EFFECTS("Sound Effects", Icons.Rounded.GraphicEq, TrackAudio),
+    AUDIO_EFFECTS("Audio Effects", Icons.Rounded.Speaker, TrackAudio),
+    BACKGROUND_REMOVAL("Background Removal", Icons.Rounded.AutoAwesome, TrackVideo),
+    PARTICLE_EFFECTS("Particle Effects", Icons.Rounded.Star, TrackText),
+    TRANSITION("Transition", Icons.Rounded.Transform, TrackEffect),
+    FILTER("Filter", Icons.Rounded.Filter, TrackEffect),
+    GRADIENT("Gradient", Icons.Rounded.Gradient, TrackEffect),
+    CUSTOM_LAYER("Custom Layer", Icons.Rounded.Layers, StitchOnSurfaceVariant);
 
     companion object {
         fun fromString(name: String): DynamicLayerTypeIcon {
@@ -243,19 +248,19 @@ fun TimelineLayerIconColumn(
                 var menuExpanded by remember(track.id) { mutableStateOf(false) }
                 val borderColor by animateColorAsState(
                     targetValue = when {
-                        track.isSelected -> ElectricViolet
-                        track.isMultiSelected -> ElectricViolet.copy(alpha = 0.65f)
-                        track.isMuted -> StatusRose.copy(alpha = 0.6f)
-                        else -> SlateBorder
+                        track.isSelected -> StitchPrimary
+                        track.isMultiSelected -> TrackVideo
+                        track.isMuted -> StatusRose.copy(alpha = 0.65f)
+                        else -> StitchBorderSubtle
                     },
                     label = "track_icon_border"
                 )
                 val bgColor by animateColorAsState(
                     targetValue = when {
-                        track.isSelected -> MidnightPurple.copy(alpha = 0.45f)
-                        track.isMultiSelected -> MidnightPurple.copy(alpha = 0.25f)
-                        track.isDisabled -> PureBlack
-                        else -> SlateCard
+                        track.isSelected -> StitchSecondaryContainer
+                        track.isMultiSelected -> StitchSecondaryContainer.copy(alpha = 0.6f)
+                        track.isDisabled -> StitchSurfaceLowest
+                        else -> StitchSurfaceContainerOpaque
                     },
                     label = "track_icon_bg"
                 )
@@ -292,8 +297,8 @@ fun TimelineLayerIconColumn(
                 ) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         val iconTint = when {
-                            track.isDisabled -> TextMuted.copy(alpha = 0.35f)
-                            track.isHidden || track.isMuted -> TextSecondary.copy(alpha = 0.45f)
+                            track.isDisabled -> StitchMuted.copy(alpha = 0.35f)
+                            track.isHidden || track.isMuted -> StitchOnSurfaceVariant.copy(alpha = 0.45f)
                             else -> track.type.tintColor
                         }
                         Icon(
@@ -310,13 +315,13 @@ fun TimelineLayerIconColumn(
                                     .align(Alignment.TopEnd)
                                     .padding(2.dp)
                                     .size(9.dp)
-                                    .background(PureBlack.copy(alpha = 0.85f), CircleShape),
+                                    .background(StitchSurfaceLowest.copy(alpha = 0.9f), CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Lock,
                                     contentDescription = "Locked",
-                                    tint = ElectricViolet,
+                                    tint = StitchPrimary,
                                     modifier = Modifier.size(7.dp)
                                 )
                             }
@@ -326,13 +331,13 @@ fun TimelineLayerIconColumn(
                                     .align(Alignment.TopEnd)
                                     .padding(2.dp)
                                     .size(9.dp)
-                                    .background(PureBlack.copy(alpha = 0.85f), CircleShape),
+                                    .background(StitchSurfaceLowest.copy(alpha = 0.9f), CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.VisibilityOff,
                                     contentDescription = "Hidden",
-                                    tint = TextMuted,
+                                    tint = StitchMuted,
                                     modifier = Modifier.size(7.dp)
                                 )
                             }
@@ -360,21 +365,21 @@ fun TimelineLayerIconColumn(
                 DropdownMenu(
                     expanded = menuExpanded,
                     onDismissRequest = { menuExpanded = false },
-                    modifier = Modifier.background(SlateElevated)
+                    modifier = Modifier.background(StitchSurfaceHighOpaque)
                 ) {
                     DropdownMenuItem(
-                        text = { Text("Layer Properties", color = TextPrimary) },
+                        text = { Text("Layer Properties", color = StitchOnSurface) },
                         onClick = { menuExpanded = false; onDoubleTapTrack(track) }
                     )
                     if (track.canDuplicate) {
                         DropdownMenuItem(
-                            text = { Text("Duplicate", color = TextPrimary) },
+                            text = { Text("Duplicate", color = StitchOnSurface) },
                             onClick = { menuExpanded = false; onDuplicateTrack(track) }
                         )
                     }
                     if (track.canRename) {
                         DropdownMenuItem(
-                            text = { Text("Rename", color = TextPrimary) },
+                            text = { Text("Rename", color = StitchOnSurface) },
                             onClick = {
                                 menuExpanded = false
                                 renameDraft = track.name
@@ -384,41 +389,41 @@ fun TimelineLayerIconColumn(
                     }
                     if (track.target != SelectedTimelineTarget.None) {
                         DropdownMenuItem(
-                            text = { Text("Copy", color = TextPrimary) },
+                            text = { Text("Copy", color = StitchOnSurface) },
                             onClick = { menuExpanded = false; onCopyTrack(track) }
                         )
                         if (hasClipboard) {
                             DropdownMenuItem(
-                                text = { Text("Paste", color = TextPrimary) },
+                                text = { Text("Paste", color = StitchOnSurface) },
                                 onClick = { menuExpanded = false; onPasteTrack(track) }
                             )
                         }
                         DropdownMenuItem(
-                            text = { Text(if (track.isLocked) "Unlock" else "Lock", color = TextPrimary) },
+                            text = { Text(if (track.isLocked) "Unlock" else "Lock", color = StitchOnSurface) },
                             onClick = { menuExpanded = false; onToggleLockTrack(track) }
                         )
                         DropdownMenuItem(
-                            text = { Text(if (track.isHidden) "Show" else "Hide", color = TextPrimary) },
+                            text = { Text(if (track.isHidden) "Show" else "Hide", color = StitchOnSurface) },
                             onClick = { menuExpanded = false; onToggleHideTrack(track) }
                         )
                         DropdownMenuItem(
-                            text = { Text(if (track.isMultiSelected) "Unselect" else "Multi-select", color = TextPrimary) },
+                            text = { Text(if (track.isMultiSelected) "Unselect" else "Multi-select", color = StitchOnSurface) },
                             onClick = { menuExpanded = false; onToggleMultiSelect(track) }
                         )
                     }
                     if (track.canMute) {
                         DropdownMenuItem(
-                            text = { Text(if (track.isMuted) "Unmute" else "Mute", color = TextPrimary) },
+                            text = { Text(if (track.isMuted) "Unmute" else "Mute", color = StitchOnSurface) },
                             onClick = { menuExpanded = false; onToggleMuteTrack(track) }
                         )
                     }
                     if (track.canReorder) {
                         DropdownMenuItem(
-                            text = { Text("Move Up", color = TextPrimary) },
+                            text = { Text("Move Up", color = StitchOnSurface) },
                             onClick = { menuExpanded = false; onMoveTrackUp(track) }
                         )
                         DropdownMenuItem(
-                            text = { Text("Move Down", color = TextPrimary) },
+                            text = { Text("Move Down", color = StitchOnSurface) },
                             onClick = { menuExpanded = false; onMoveTrackDown(track) }
                         )
                     }
@@ -446,8 +451,8 @@ fun TimelineLayerIconColumn(
         ) {
             Surface(
                 shape = RoundedCornerShape(7.dp),
-                color = SlateElevated.copy(alpha = 0.92f),
-                border = BorderStroke(1.dp, SliderCyan.copy(alpha = 0.55f)),
+                color = StitchSurfaceHighOpaque,
+                border = BorderStroke(1.dp, StitchBorderSubtle),
                 modifier = Modifier
                     .padding(top = 3.dp)
                     .size(width = 36.dp, height = 22.dp)
@@ -456,7 +461,7 @@ fun TimelineLayerIconColumn(
                     Icon(
                         imageVector = Icons.Rounded.Add,
                         contentDescription = "Add track",
-                        tint = SliderCyan,
+                        tint = StitchPrimary,
                         modifier = Modifier.size(15.dp)
                     )
                 }
@@ -464,7 +469,7 @@ fun TimelineLayerIconColumn(
             DropdownMenu(
                 expanded = addTrackMenuExpanded,
                 onDismissRequest = { addTrackMenuExpanded = false },
-                modifier = Modifier.background(SlateElevated)
+                modifier = Modifier.background(StitchSurfaceHighOpaque)
             ) {
                 listOf(
                     TimelineTrackCategory.OVERLAY to DynamicLayerTypeIcon.OVERLAY_VIDEO,
@@ -483,7 +488,7 @@ fun TimelineLayerIconColumn(
                                 modifier = Modifier.size(18.dp)
                             )
                         },
-                        text = { Text("Add ${category.label} Track", color = TextPrimary) },
+                        text = { Text("Add ${category.label} Track", color = StitchOnSurface) },
                         onClick = {
                             addTrackMenuExpanded = false
                             onAddTrackCategory(category)
@@ -498,7 +503,7 @@ fun TimelineLayerIconColumn(
     if (editing != null) {
         AlertDialog(
             onDismissRequest = { renameTarget = null },
-            title = { Text("Rename Layer", color = TextPrimary) },
+            title = { Text("Rename Layer", color = StitchOnSurface) },
             text = {
                 OutlinedTextField(
                     value = renameDraft,
@@ -515,15 +520,15 @@ fun TimelineLayerIconColumn(
                         renameTarget = null
                     }
                 ) {
-                    Text("Save", color = ElectricViolet)
+                    Text("Save", color = StitchPrimary, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { renameTarget = null }) {
-                    Text("Cancel", color = TextSecondary)
+                    Text("Cancel", color = StitchOnSurfaceVariant)
                 }
             },
-            containerColor = SlateElevated
+            containerColor = StitchSurfaceHighOpaque
         )
     }
 }

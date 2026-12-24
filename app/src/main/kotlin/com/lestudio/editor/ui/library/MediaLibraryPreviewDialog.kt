@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
+import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.annotation.OptIn
@@ -75,31 +76,36 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import com.lestudio.editor.R
 import com.lestudio.editor.media.MediaLibraryRepository
 import com.lestudio.editor.media.ProxyAndCacheManager
 import com.lestudio.editor.model.LibraryAsset
 import com.lestudio.editor.model.LibraryAssetType
 import com.lestudio.editor.model.LibraryInsertionTarget
-import com.lestudio.editor.ui.theme.AudioWaveFill
 import com.lestudio.editor.ui.theme.BeatMarkerGold
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.SliderCyan
-import com.lestudio.editor.ui.theme.SoftLavender
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
 import com.lestudio.editor.ui.theme.StatusEmerald
 import com.lestudio.editor.ui.theme.StatusRose
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowest
 import com.lestudio.editor.ui.theme.TextMuted
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.TrackAudio
+import com.lestudio.editor.ui.theme.TrackOverlay
+import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
+import com.lestudio.editor.ui.theme.stitchSecondaryButtonColors
 import kotlinx.coroutines.delay
 
 @OptIn(UnstableApi::class)
@@ -147,6 +153,11 @@ fun MediaLibraryPreviewDialog(
         val uri = materializedUri
         if (uri != null && (asset.type == LibraryAssetType.VIDEO || asset.type == LibraryAssetType.AUDIO)) {
             ExoPlayer.Builder(context).build().apply {
+                if (asset.type == LibraryAssetType.AUDIO) {
+                    trackSelectionParameters = trackSelectionParameters.buildUpon()
+                        .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true)
+                        .build()
+                }
                 setMediaItem(MediaItem.fromUri(uri))
                 repeatMode = Player.REPEAT_MODE_ONE
                 volume = 1f
@@ -176,9 +187,9 @@ fun MediaLibraryPreviewDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = SlateSurface,
-            border = BorderStroke(1.dp, SlateBorder),
+            shape = RoundedCornerShape(22.dp),
+            color = StitchSurfaceHighOpaque,
+            border = BorderStroke(1.dp, StitchBorderSubtle),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 24.dp)
@@ -200,15 +211,15 @@ fun MediaLibraryPreviewDialog(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = asset.title,
-                            color = TextPrimary,
+                            color = StitchOnSurface,
                             fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.SemiBold
                         )
                         Text(
                             text = "${asset.subcategory.label} · ${asset.insertionTarget.label} · ${MediaLibraryRepository.formatDuration(asset.durationMs)}",
-                            color = SliderCyan,
+                            color = StitchOnSurfaceVariant,
                             fontSize = 11.sp,
-                            fontFamily = JetBrainsMonoFamily
+                            fontFamily = SplineSansMonoFamily
                         )
                     }
                     IconButton(
@@ -218,7 +229,7 @@ fun MediaLibraryPreviewDialog(
                         Icon(
                             imageVector = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                             contentDescription = if (isFavorite) "Remove from favorites" else "Add to favorites",
-                            tint = if (isFavorite) StatusRose else TextSecondary,
+                            tint = if (isFavorite) StatusRose else StitchOnSurfaceVariant,
                             modifier = Modifier.size(22.dp)
                         )
                     }
@@ -226,7 +237,7 @@ fun MediaLibraryPreviewDialog(
                         onClick = onDismiss,
                         modifier = Modifier.testTag("preview_close_button")
                     ) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Close preview", tint = TextSecondary)
+                        Icon(Icons.Rounded.Close, contentDescription = "Close preview", tint = StitchOnSurfaceVariant)
                     }
                 }
 
@@ -236,14 +247,14 @@ fun MediaLibraryPreviewDialog(
                         .fillMaxWidth()
                         .height(210.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .background(SlateCard),
+                        .background(StitchSurfaceLowest),
                     contentAlignment = Alignment.Center
                 ) {
                     if (asset.hasAlpha) {
                         CheckerboardBackdrop(modifier = Modifier.fillMaxSize())
                     }
                     when {
-                        isLoading -> CircularProgressIndicator(color = SliderCyan, modifier = Modifier.size(28.dp))
+                        isLoading -> CircularProgressIndicator(color = StitchPrimary, modifier = Modifier.size(28.dp))
                         asset.type == LibraryAssetType.IMAGE && imageBmp != null -> {
                             Image(
                                 bitmap = imageBmp!!.asImageBitmap(),
@@ -255,16 +266,23 @@ fun MediaLibraryPreviewDialog(
                         asset.type == LibraryAssetType.VIDEO && previewPlayer != null -> {
                             AndroidView(
                                 factory = { ctx ->
-                                    PlayerView(ctx).apply {
+                                    (LayoutInflater.from(ctx).inflate(R.layout.view_texture_player, null, false) as PlayerView).apply {
                                         player = previewPlayer
                                         useController = false
+                                        resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                                        setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
                                         layoutParams = FrameLayout.LayoutParams(
                                             ViewGroup.LayoutParams.MATCH_PARENT,
                                             ViewGroup.LayoutParams.MATCH_PARENT
                                         )
                                     }
                                 },
-                                update = { view -> view.player = previewPlayer },
+                                update = { view ->
+                                    if (view.player !== previewPlayer) view.player = previewPlayer
+                                },
+                                onRelease = { view ->
+                                    view.player = null
+                                },
                                 modifier = Modifier.fillMaxSize()
                             )
                         }
@@ -287,9 +305,9 @@ fun MediaLibraryPreviewDialog(
                                 Spacer(Modifier.height(10.dp))
                                 Text(
                                     text = "${MediaLibraryRepository.formatDuration(positionMs)} / ${MediaLibraryRepository.formatDuration(asset.durationMs)}",
-                                    color = SoftLavender,
+                                    color = StitchPrimary,
                                     fontSize = 11.sp,
-                                    fontFamily = JetBrainsMonoFamily
+                                    fontFamily = SplineSansMonoFamily
                                 )
                             }
                         }
@@ -358,7 +376,7 @@ fun MediaLibraryPreviewDialog(
 
                 Text(
                     text = asset.description,
-                    color = TextSecondary,
+                    color = StitchOnSurfaceVariant,
                     fontSize = 12.sp
                 )
 
@@ -374,7 +392,7 @@ fun MediaLibraryPreviewDialog(
                         text = "$dims${asset.mimeType} · $sizeLabel",
                         color = TextMuted,
                         fontSize = 10.5.sp,
-                        fontFamily = JetBrainsMonoFamily
+                        fontFamily = SplineSansMonoFamily
                     )
                     if (isCached) {
                         TextButton(
@@ -394,9 +412,9 @@ fun MediaLibraryPreviewDialog(
                                 .minimumInteractiveComponentSize()
                                 .testTag("preview_download_button")
                         ) {
-                            Icon(Icons.Rounded.Download, contentDescription = null, tint = SliderCyan, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.Download, contentDescription = null, tint = StitchPrimary, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Cache", color = SliderCyan, fontSize = 11.sp)
+                            Text("Cache", color = StitchPrimary, fontSize = 11.sp)
                         }
                     }
                 }
@@ -404,8 +422,8 @@ fun MediaLibraryPreviewDialog(
                 // License & Attribution Card
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = SlateElevated,
-                    border = BorderStroke(1.dp, SlateBorder),
+                    color = StitchSurfaceContainerOpaque,
+                    border = BorderStroke(1.dp, StitchBorderSubtle),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -426,7 +444,7 @@ fun MediaLibraryPreviewDialog(
                         }
                         Text(
                             text = "Author: ${asset.license.author} · Commercial use: ${if (asset.license.commercialUseAllowed) "Allowed" else "Restricted"}",
-                            color = TextSecondary,
+                            color = StitchOnSurfaceVariant,
                             fontSize = 10.5.sp
                         )
                         Text(
@@ -442,9 +460,9 @@ fun MediaLibraryPreviewDialog(
                             },
                             modifier = Modifier.minimumInteractiveComponentSize()
                         ) {
-                            Icon(Icons.Rounded.ContentCopy, contentDescription = null, tint = SoftLavender, modifier = Modifier.size(14.dp))
+                            Icon(Icons.Rounded.ContentCopy, contentDescription = null, tint = StitchOnSurface, modifier = Modifier.size(14.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Copy License Note", color = SoftLavender, fontSize = 10.5.sp)
+                            Text("Copy License Note", color = StitchOnSurface, fontSize = 10.5.sp)
                         }
                     }
                 }
@@ -457,30 +475,31 @@ fun MediaLibraryPreviewDialog(
                     if (asset.type != LibraryAssetType.AUDIO) {
                         Button(
                             onClick = { onInsert(true) },
-                            colors = ButtonDefaults.buttonColors(containerColor = SlateElevated),
-                            shape = CircleShape,
+                            colors = stitchSecondaryButtonColors(),
+                            border = BorderStroke(1.dp, StitchBorderSubtle),
+                            shape = RoundedCornerShape(10.dp),
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp)
                                 .testTag("preview_add_overlay_button")
                         ) {
-                            Icon(Icons.Rounded.Layers, contentDescription = null, tint = SliderCyan, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.Layers, contentDescription = null, tint = TrackOverlay, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("As Overlay", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("As Overlay", color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                     Button(
                         onClick = { onInsert(false) },
-                        colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
-                        shape = CircleShape,
+                        colors = stitchPrimaryButtonColors(),
+                        shape = RoundedCornerShape(10.dp),
                         modifier = Modifier
                             .weight(1.2f)
                             .height(48.dp)
                             .testTag("preview_add_timeline_button")
                     ) {
-                        Icon(Icons.Rounded.Add, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Add, contentDescription = null, tint = StitchOnPrimary, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Add to Timeline", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("Add to Timeline", color = StitchOnPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -494,8 +513,8 @@ internal fun CheckerboardBackdrop(modifier: Modifier = Modifier) {
         val cell = 14.dp.toPx()
         val cols = (size.width / cell).toInt() + 1
         val rows = (size.height / cell).toInt() + 1
-        val dark = Color(0xFF1A1E28)
-        val light = Color(0xFF282F3D)
+        val dark = Color(0xFF141414)
+        val light = Color(0xFF242424)
         for (r in 0..rows) {
             for (c in 0..cols) {
                 drawRect(
@@ -523,7 +542,7 @@ internal fun AudioPreviewWaveformCanvas(
             val h = (size.height * amp.coerceIn(0.12f, 1f))
             val y = (size.height - h) / 2f
             drawRoundRect(
-                color = if (frac <= progress) SliderCyan else AudioWaveFill.copy(alpha = 0.52f),
+                color = if (frac <= progress) StitchPrimary else TrackAudio.copy(alpha = 0.72f),
                 topLeft = Offset(idx * step, y),
                 size = Size(barW, h),
                 cornerRadius = CornerRadius(3f, 3f)

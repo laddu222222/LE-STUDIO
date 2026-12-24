@@ -277,6 +277,7 @@ object Media3VideoEffects {
         }
 
         private fun uploadTexture2D(bmp: Bitmap): Int {
+            if (bmp.isRecycled) return 0
             val ids = IntArray(1)
             GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
             GLES20.glGenTextures(1, ids, 0)
@@ -287,6 +288,7 @@ object Media3VideoEffects {
             GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)
             GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)
             GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bmp, 0)
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, 0)
             return id
         }
 

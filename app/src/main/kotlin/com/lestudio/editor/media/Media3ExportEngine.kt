@@ -69,6 +69,7 @@ class Media3ExportEngine(private val context: Context) {
     private var gifThread: Thread? = null
     private val gifCancelFlag = AtomicBoolean(false)
     private val tempGapFiles = mutableListOf<File>()
+    private val overlayCleanupCallbacks = mutableListOf<() -> Unit>()
 
     fun exportProject(
         clips: List<VideoClipItem>,
@@ -127,15 +128,7 @@ class Media3ExportEngine(private val context: Context) {
 
         var timelineAccMs = 0L
         val editedVideoItems = clips.mapIndexed { idx, clip ->
-            val clipping = MediaItem.ClippingConfiguration.Builder()
-                .setStartPositionMs(clip.trimStartMs.coerceAtLeast(0L))
-                .setEndPositionMs(clip.trimEndMs.coerceAtLeast(clip.trimStartMs + 100L))
-                .build()
-
-            val mediaItem = MediaItem.Builder()
-                .setUri(clip.uri)
-                .setClippingConfiguration(clipping)
-                .build()
+            val mediaItem = buildClipMediaItem(clip, exportDir)
 
             val transitionIn = if (idx > 0) clips[idx - 1].transitionAfter else null
             val videoEffects = Media3VideoEffects.buildClipExportEffects(
@@ -161,7 +154,8 @@ class Media3ExportEngine(private val context: Context) {
                 customFonts = customFonts,
                 clipUri = clip.uri,
                 clipTrimStartMs = clip.trimStartMs,
-                layers = layers
+                layers = layers,
+                onCleanupRegister = { cb -> overlayCleanupCallbacks.add(cb) }
             )?.let { videoEffects.add(it) }
 
             val audioProcessors = mutableListOf<AudioProcessor>()
@@ -177,7 +171,7 @@ class Media3ExportEngine(private val context: Context) {
             }
 
             val builder = EditedMediaItem.Builder(mediaItem)
-                .setRemoveAudio(clip.isMuted || clip.volume <= 0.01f)
+                .setRemoveAudio(clip.isPhoto || clip.isFreezeFrame || clip.isMuted || clip.volume <= 0.01f)
                 .setFrameRate(exportSettings.frameRate.fps)
                 .setEffects(Effects(audioProcessors, videoEffects))
 
@@ -519,7 +513,62 @@ class Media3ExportEngine(private val context: Context) {
         cleanupTempGapFiles()
     }
 
+    private fun buildClipMediaItem(clip: VideoClipItem, exportDir: File): MediaItem {
+        val durationMs = clip.effectiveDurationMs.coerceAtLeast(200L)
+        if (clip.isPhoto || MediaMetadataHelper.isImageUri(context, clip.uri)) {
+            return MediaItem.Builder()
+                .setUri(clip.uri)
+                .setImageDurationMs(durationMs)
+                .build()
+        }
+        if (clip.isFreezeFrame) {
+            val frameFile = extractFreezeFramePng(clip, exportDir)
+            if (frameFile != null) {
+                tempGapFiles.add(frameFile)
+                return MediaItem.Builder()
+                    .setUri(Uri.fromFile(frameFile))
+                    .setImageDurationMs(durationMs)
+                    .build()
+            }
+        }
+        val clipping = MediaItem.ClippingConfiguration.Builder()
+            .setStartPositionMs(clip.trimStartMs.coerceAtLeast(0L))
+            .setEndPositionMs(clip.trimEndMs.coerceAtLeast(clip.trimStartMs + 100L))
+            .build()
+        return MediaItem.Builder()
+            .setUri(clip.uri)
+            .setClippingConfiguration(clipping)
+            .build()
+    }
+
+    private fun extractFreezeFramePng(clip: VideoClipItem, exportDir: File): File? {
+        val retriever = android.media.MediaMetadataRetriever()
+        return try {
+            retriever.setDataSource(context, clip.uri)
+            val bmp = retriever.getFrameAtTime(
+                clip.trimStartMs.coerceAtLeast(0L) * 1_000L,
+                android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC
+            ) ?: return null
+            val outFile = File(exportDir, "freeze_${clip.id}_${System.nanoTime()}.png")
+            try {
+                java.io.FileOutputStream(outFile).use { out ->
+                    bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
+                    out.flush()
+                }
+            } finally {
+                bmp.recycle()
+            }
+            if (outFile.exists() && outFile.length() > 0L) outFile else null
+        } catch (_: Exception) {
+            null
+        } finally {
+            runCatching { retriever.release() }
+        }
+    }
+
     private fun cleanupTempGapFiles() {
+        overlayCleanupCallbacks.forEach { cb -> runCatching { cb() } }
+        overlayCleanupCallbacks.clear()
         tempGapFiles.forEach { runCatching { it.delete() } }
         tempGapFiles.clear()
     }

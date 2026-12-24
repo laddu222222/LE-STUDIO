@@ -26,17 +26,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.DashboardCustomize
 import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -54,10 +52,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.lestudio.editor.model.AdjustWorkstationTab
 import com.lestudio.editor.model.EditorSheet
 import com.lestudio.editor.model.ExportResolution
 import com.lestudio.editor.model.FullscreenPanelMode
@@ -73,8 +71,6 @@ import com.lestudio.editor.ui.editor.components.EditorToolSheetHost
 import com.lestudio.editor.ui.editor.components.ExportStatusDialog
 import com.lestudio.editor.ui.editor.components.LayerLongPressContextMenuDialog
 import com.lestudio.editor.ui.editor.components.LayerRenameDialog
-import com.lestudio.editor.ui.editor.components.MultiTrackTimeline
-import com.lestudio.editor.ui.editor.components.PlaybackControlRow
 import com.lestudio.editor.ui.editor.components.VideoPreviewCanvas
 import com.lestudio.editor.ui.editor.components.VoiceStudioDockedConsole
 import com.lestudio.editor.ui.editor.components.adjust.ColorGradingWorkstation
@@ -86,19 +82,24 @@ import com.lestudio.editor.ui.editor.components.text.ProTextWorkstation
 import com.lestudio.editor.ui.editor.components.workspace.WorkspaceLayoutHost
 import com.lestudio.editor.ui.editor.components.workspace.WorkspacePanelCallbacks
 import com.lestudio.editor.ui.editor.components.workspace.WorkspaceSettingsSheet
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.PureBlack
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.SoftLavender
+import com.lestudio.editor.ui.theme.AlataFamily
 import com.lestudio.editor.ui.theme.LiquidGlassBackdrop
-import com.lestudio.editor.ui.theme.SliderCyan
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchGlassIconButton
+import com.lestudio.editor.ui.theme.StitchMuted
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSuccess
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
+import com.lestudio.editor.ui.theme.StitchWarning
 import com.lestudio.editor.ui.theme.liquidGlassBar
 import com.lestudio.editor.ui.theme.liquidGlassPill
 import com.lestudio.editor.ui.theme.liquidGlassSheet
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
 import kotlinx.coroutines.delay
 
 @Composable
@@ -216,6 +217,7 @@ fun LStudioEditorScreen(
                 EditorTopBar(
                     projectName = uiState.projectName,
                     resolution = uiState.resolution,
+                    fps = uiState.exportSettings.frameRate.fps,
                     workspaceName = uiState.workspaceLayout.presetName,
                     exportEnabled = uiState.clips.isNotEmpty(),
                     onCloseClick = onNavigateHome,
@@ -228,8 +230,8 @@ fun LStudioEditorScreen(
                     val firstMissingId = missingMediaIds.first()
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = SlateCard,
-                        border = BorderStroke(1.dp, com.lestudio.editor.ui.theme.StatusRose.copy(alpha = 0.65f)),
+                        color = StitchSurfaceHighOpaque,
+                        border = BorderStroke(1.dp, StitchWarning.copy(alpha = 0.65f)),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 12.dp, vertical = 4.dp)
@@ -241,7 +243,7 @@ fun LStudioEditorScreen(
                         ) {
                             Text(
                                 text = "${missingMediaIds.size} missing clip(s) on disk",
-                                color = TextPrimary,
+                                color = StitchOnSurface,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.weight(1f)
@@ -253,7 +255,7 @@ fun LStudioEditorScreen(
                                 },
                                 modifier = Modifier.minimumInteractiveComponentSize().testTag("relink_missing_media_button")
                             ) {
-                                Text("Relink", color = SliderCyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text("Relink", color = StitchPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -376,8 +378,8 @@ fun LStudioEditorScreen(
             exit = fadeOut(),
             modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 62.dp)
         ) {
-            Surface(shape = CircleShape, color = SlateCard.copy(alpha = 0.94f), border = BorderStroke(1.dp, MidnightPurple.copy(alpha = 0.65f)), shadowElevation = 6.dp) {
-                Text(uiState.toastMessage ?: "", color = TextPrimary, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            Surface(shape = CircleShape, color = StitchSurfaceHighOpaque.copy(alpha = 0.96f), border = BorderStroke(1.dp, StitchBorderSubtle), shadowElevation = 6.dp) {
+                Text(uiState.toastMessage ?: "", color = StitchOnSurface, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             }
         }
 
@@ -385,8 +387,8 @@ fun LStudioEditorScreen(
             val armed = draggedLibraryOffsetY < -64f
             Surface(
                 shape = RoundedCornerShape(14.dp),
-                color = SlateSurface.copy(alpha = 0.94f),
-                border = BorderStroke(2.dp, if (armed) com.lestudio.editor.ui.theme.StatusEmerald else SliderCyan),
+                color = StitchSurfaceHighOpaque.copy(alpha = 0.96f),
+                border = BorderStroke(1.5.dp, if (armed) StitchSuccess else StitchPrimary),
                 shadowElevation = 10.dp,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
@@ -395,7 +397,7 @@ fun LStudioEditorScreen(
             ) {
                 Text(
                     text = if (armed) "Release to drop \"${asset.title}\" onto timeline" else "Drag up to drop \"${asset.title}\"",
-                    color = if (armed) com.lestudio.editor.ui.theme.StatusEmerald else TextPrimary,
+                    color = if (armed) StitchSuccess else StitchOnSurface,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
@@ -998,11 +1000,11 @@ private fun DockedStudioHostSection(
                 ) {
                     Text(
                         text = "Long-press & drag up to drop onto timeline",
-                        color = TextSecondary,
+                        color = StitchOnSurfaceVariant,
                         fontSize = 10.5.sp
                     )
                     TextButton(onClick = { viewModel.closeSheet() }) {
-                        Text("Done", color = SliderCyan, fontWeight = FontWeight.Bold)
+                        Text("Done", color = StitchPrimary, fontWeight = FontWeight.Bold)
                     }
                 }
                 com.lestudio.editor.ui.library.MediaLibraryBrowser(
@@ -1037,8 +1039,8 @@ private fun DockedStudioHostSection(
         ) {
             Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Draw on Canvas", style = MaterialTheme.typography.titleSmall, color = TextPrimary, fontWeight = FontWeight.Bold)
-                    TextButton(onClick = { viewModel.closeSheet() }) { Text("Done", color = SliderCyan, fontWeight = FontWeight.Bold) }
+                    Text("Draw on Canvas", style = MaterialTheme.typography.titleSmall, color = StitchOnSurface, fontWeight = FontWeight.Bold)
+                    TextButton(onClick = { viewModel.closeSheet() }) { Text("Done", color = StitchPrimary, fontWeight = FontWeight.Bold) }
                 }
                 DrawSheetBody(uiState.activeDrawColor, uiState.activeDrawWidth, uiState.activeDrawNeon, uiState.drawStrokes.size, { c, w, n -> viewModel.setDrawBrush(c, w, n) }, { viewModel.undoDrawStroke() }, { viewModel.clearDrawStrokes() })
             }
@@ -1164,11 +1166,24 @@ private fun EditorDialogsSection(
     if (showRenameDialog) {
         AlertDialog(
             onDismissRequest = onDismissRename,
-            containerColor = SlateSurface,
-            title = { Text("Rename Project", color = TextPrimary) },
-            text = { OutlinedTextField(value = renameDraft, onValueChange = onRenameDraftChange, singleLine = true, modifier = Modifier.fillMaxWidth()) },
-            confirmButton = { TextButton(onClick = onConfirmProjectRename) { Text("Save", color = SoftLavender, fontWeight = FontWeight.Bold) } },
-            dismissButton = { TextButton(onClick = onDismissRename) { Text("Cancel", color = TextSecondary) } }
+            containerColor = StitchSurfaceLowOpaque,
+            title = { Text("Rename Project", color = StitchOnSurface) },
+            text = {
+                OutlinedTextField(
+                    value = renameDraft,
+                    onValueChange = onRenameDraftChange,
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = StitchPrimary,
+                        unfocusedBorderColor = StitchBorderSubtle,
+                        focusedTextColor = StitchOnSurface,
+                        unfocusedTextColor = StitchOnSurface
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = { TextButton(onClick = onConfirmProjectRename) { Text("Save", color = StitchPrimary, fontWeight = FontWeight.Bold) } },
+            dismissButton = { TextButton(onClick = onDismissRename) { Text("Cancel", color = StitchOnSurfaceVariant) } }
         )
     }
 
@@ -1273,6 +1288,7 @@ private fun EditorDialogsSection(
 private fun EditorTopBar(
     projectName: String,
     resolution: ExportResolution,
+    fps: Int,
     workspaceName: String,
     exportEnabled: Boolean,
     onCloseClick: () -> Unit,
@@ -1286,8 +1302,8 @@ private fun EditorTopBar(
             .fillMaxWidth()
             .liquidGlassBar(edgeBottom = true)
             .statusBarsPadding()
-            .padding(start = 4.dp, end = 10.dp, top = 8.dp, bottom = 4.dp)
-            .height(50.dp),
+            .padding(start = 4.dp, end = 10.dp, top = 6.dp, bottom = 4.dp)
+            .height(52.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
@@ -1295,24 +1311,37 @@ private fun EditorTopBar(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.weight(1f).padding(end = 6.dp)
         ) {
-            IconButton(onClick = onCloseClick, modifier = Modifier.testTag("top_close_button")) {
-                Icon(Icons.Rounded.Close, contentDescription = "Back to home", tint = TextPrimary, modifier = Modifier.size(23.dp))
-            }
-            Box(
+            StitchGlassIconButton(
+                icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                contentDescription = "Back to home",
+                onClick = onCloseClick,
+                visualSize = 36.dp,
+                cornerRadius = 10.dp,
+                modifier = Modifier.testTag("top_close_button")
+            )
+            Column(
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
                     .clickable(onClick = onRenameProject)
-                    .padding(horizontal = 4.dp, vertical = 6.dp)
+                    .padding(horizontal = 6.dp, vertical = 4.dp)
                     .testTag("top_project_title"),
-                contentAlignment = Alignment.CenterStart
+                verticalArrangement = Arrangement.Center
             ) {
                 Text(
                     text = projectName.ifBlank { "Untitled Edit" },
-                    style = MaterialTheme.typography.titleSmall,
-                    color = TextPrimary,
-                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = AlataFamily,
+                    fontSize = 14.sp,
+                    color = StitchOnSurface,
                     maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "${resolution.label} · ${fps}fps",
+                    fontFamily = SplineSansMonoFamily,
+                    fontSize = 10.sp,
+                    color = StitchMuted,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
@@ -1331,13 +1360,14 @@ private fun EditorTopBar(
                     modifier = Modifier.padding(horizontal = 9.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Rounded.DashboardCustomize, contentDescription = "Workspace layout settings", tint = SliderCyan, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Rounded.DashboardCustomize, contentDescription = "Workspace layout settings", tint = StitchOnSurfaceVariant, modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = workspaceName.substringBefore(" ").take(9),
                         style = MaterialTheme.typography.labelSmall,
-                        color = TextPrimary,
-                        fontWeight = FontWeight.Bold,
+                        fontFamily = SplineSansMonoFamily,
+                        color = StitchOnSurface,
+                        fontWeight = FontWeight.Medium,
                         maxLines = 1,
                         softWrap = false
                     )
@@ -1351,46 +1381,48 @@ private fun EditorTopBar(
                     .testTag("resolution_dropdown_button")
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = resolution.label,
                         style = MaterialTheme.typography.labelSmall,
-                        color = TextPrimary,
-                        fontWeight = FontWeight.Bold,
+                        fontFamily = SplineSansMonoFamily,
+                        color = StitchOnSurface,
+                        fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         softWrap = false
                     )
                     Spacer(modifier = Modifier.width(2.dp))
-                    Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Open export settings", tint = TextSecondary, modifier = Modifier.size(15.dp))
+                    Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Open export settings", tint = StitchOnSurfaceVariant, modifier = Modifier.size(15.dp))
                 }
             }
-            Box(
+            Surface(
+                shape = CircleShape,
+                color = if (exportEnabled) StitchPrimary else StitchSurfaceHighOpaque,
+                border = if (exportEnabled) null else BorderStroke(1.dp, StitchBorderSubtle),
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
                     .clip(CircleShape)
-                    .background(if (exportEnabled) Color.White else Color.White.copy(alpha = 0.14f))
                     .clickable(enabled = exportEnabled, onClick = onExportClick)
-                    .testTag("top_export_button"),
-                contentAlignment = Alignment.Center
+                    .testTag("top_export_button")
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+                    modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
                         Icons.Rounded.FileUpload,
                         contentDescription = null,
-                        tint = if (exportEnabled) PureBlack else TextPrimary.copy(alpha = 0.4f),
+                        tint = if (exportEnabled) StitchOnPrimary else StitchMuted,
                         modifier = Modifier.size(15.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         "Export",
                         style = MaterialTheme.typography.labelLarge,
-                        color = if (exportEnabled) PureBlack else TextPrimary.copy(alpha = 0.4f),
-                        fontWeight = FontWeight.SemiBold,
+                        color = if (exportEnabled) StitchOnPrimary else StitchMuted,
+                        fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         softWrap = false
                     )

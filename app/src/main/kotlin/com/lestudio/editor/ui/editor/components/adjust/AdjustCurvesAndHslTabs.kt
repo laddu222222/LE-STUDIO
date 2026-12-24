@@ -52,14 +52,11 @@ import com.lestudio.editor.model.HslColorChannel
 import com.lestudio.editor.model.HslCurveType
 import com.lestudio.editor.model.HslCurvesSettings
 import com.lestudio.editor.model.ProRgbCurvesSettings
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SoftLavender
 import com.lestudio.editor.ui.theme.StatusRose
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
 import kotlin.math.abs
 
 @Composable
@@ -117,12 +114,12 @@ fun RgbCurvesTab(
     ) {
         Text(
             text = "Tap grid to add point · Drag knot · Double-tap knot to remove",
-            color = TextSecondary,
+            color = StitchOnSurfaceVariant,
             fontSize = 10.sp
         )
         Row {
             TextButton(onClick = { pushPoints(listOf(CurvePoint(0f, 0f), CurvePoint(1f, 1f))) }) {
-                Text("Reset Ch", color = SoftLavender, fontSize = 11.sp)
+                Text("Reset Ch", color = StitchPrimary, fontSize = 11.sp)
             }
             TextButton(onClick = { onUpdateProfile(profile.copy(rgbCurves = ProRgbCurvesSettings())) }) {
                 Text("Reset All", color = StatusRose, fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -147,7 +144,7 @@ fun HslMixerTab(
         Text("${activeChannel.label} Channel", color = activeChannel.color, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         Row {
             TextButton(onClick = { onUpdateHsl(activeChannel, HslAdjust()) }) {
-                Text("Reset ${activeChannel.label}", color = SoftLavender, fontSize = 11.sp)
+                Text("Reset ${activeChannel.label}", color = StitchPrimary, fontSize = 11.sp)
             }
             TextButton(onClick = onResetAll) {
                 Text("Reset All", color = StatusRose, fontSize = 11.sp)
@@ -248,7 +245,7 @@ fun HslCurvesTab(
 
     InteractiveSplineEditor(
         points = currentPoints,
-        lineColor = ElectricViolet,
+        lineColor = StitchPrimary,
         isFlatDefault = true,
         showSpectrumBar = activeType in listOf(HslCurveType.HUE_VS_HUE, HslCurveType.HUE_VS_SAT, HslCurveType.HUE_VS_LUM),
         onPointsChange = { pushPoints(it) }
@@ -259,10 +256,10 @@ fun HslCurvesTab(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text("${activeType.xLabel} → ${activeType.yLabel}", color = TextSecondary, fontSize = 11.sp)
+        Text("${activeType.xLabel} → ${activeType.yLabel}", color = StitchOnSurfaceVariant, fontSize = 11.sp)
         Row {
             TextButton(onClick = { pushPoints(HslCurvesSettings.flatHslCurve()) }) {
-                Text("Reset Curve", color = SoftLavender, fontSize = 11.sp)
+                Text("Reset Curve", color = StitchPrimary, fontSize = 11.sp)
             }
             TextButton(onClick = { onUpdateProfile(profile.copy(hslCurves = HslCurvesSettings())) }) {
                 Text("Reset All", color = StatusRose, fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -284,8 +281,8 @@ fun InteractiveSplineEditor(
 
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = SlateElevated,
-        border = BorderStroke(1.dp, SlateBorder),
+        color = StitchSurfaceHighOpaque.copy(alpha = 0.72f),
+        border = BorderStroke(1.dp, StitchBorderSubtle),
         modifier = Modifier
             .fillMaxWidth()
             .height(176.dp)

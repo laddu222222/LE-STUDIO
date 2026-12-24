@@ -420,7 +420,7 @@ fun SliderPanelHeaderBar(
                 if (!subtitle.isNullOrBlank()) {
                     Text(
                         text = subtitle,
-                        color = SliderCyan,
+                        color = TextSecondary,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
@@ -432,16 +432,16 @@ fun SliderPanelHeaderBar(
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             if (onReset != null) {
                 Surface(
-                    shape = CircleShape,
-                    color = Color.Transparent,
-                    border = BorderStroke(1.dp, SliderTrackBg),
+                    shape = RoundedCornerShape(8.dp),
+                    color = com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque,
+                    border = BorderStroke(1.dp, com.lestudio.editor.ui.theme.StitchBorderSubtle),
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
-                        .clip(CircleShape)
+                        .clip(RoundedCornerShape(8.dp))
                         .clickable(onClick = onReset)
                         .testTag(resetTestTag)
                 ) {
@@ -469,29 +469,28 @@ fun SliderPanelHeaderBar(
             }
             if (applyLabel != null) {
                 Surface(
-                    shape = CircleShape,
-                    color = SliderCyan.copy(alpha = 0.16f),
-                    border = BorderStroke(1.dp, SliderCyan.copy(alpha = 0.7f)),
+                    shape = RoundedCornerShape(8.dp),
+                    color = com.lestudio.editor.ui.theme.StitchPrimary,
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
-                        .clip(CircleShape)
+                        .clip(RoundedCornerShape(8.dp))
                         .clickable(onClick = onApply)
                         .testTag(applyTestTag)
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Check,
                             contentDescription = "Apply $title",
-                            tint = SliderCyan,
+                            tint = com.lestudio.editor.ui.theme.StitchOnPrimary,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = applyLabel,
-                            color = SliderCyan,
+                            color = com.lestudio.editor.ui.theme.StitchOnPrimary,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -500,21 +499,25 @@ fun SliderPanelHeaderBar(
                     }
                 }
             } else {
-                IconButton(
-                    onClick = onApply,
-                    modifier = Modifier.testTag(applyTestTag)
+                Box(
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .size(48.dp)
+                        .clickable(onClick = onApply)
+                        .testTag(applyTestTag),
+                    contentAlignment = Alignment.Center
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(30.dp)
+                            .size(32.dp)
                             .clip(RoundedCornerShape(10.dp))
-                            .background(SliderCyan.copy(alpha = 0.16f)),
+                            .background(com.lestudio.editor.ui.theme.StitchPrimary),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Check,
                             contentDescription = "Apply $title",
-                            tint = SliderCyan,
+                            tint = com.lestudio.editor.ui.theme.StitchOnPrimary,
                             modifier = Modifier.size(18.dp)
                         )
                     }

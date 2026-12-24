@@ -81,16 +81,17 @@ import com.lestudio.editor.model.MotionBlurSettings
 import com.lestudio.editor.model.RetouchSettings
 import com.lestudio.editor.model.StabilizeLevel
 import com.lestudio.editor.model.VideoClipItem
-import com.lestudio.editor.ui.theme.DeepPlum
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SoftLavender
 import com.lestudio.editor.ui.theme.StatusRose
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchHairline
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
 
 @Composable
 fun AnimationSheetBody(
@@ -137,7 +138,7 @@ fun AnimationSheetBody(
     if (selectedTab == "Favs" && filtered.isEmpty()) {
         EmptyFavoritesNotice("animation")
     } else if (filtered.isEmpty()) {
-        Text("No animations match \"$trimmed\".", color = TextSecondary, fontSize = 11.sp, modifier = Modifier.padding(vertical = 8.dp))
+        Text("No animations match \"$trimmed\".", color = StitchOnSurfaceVariant, fontSize = 11.sp, modifier = Modifier.padding(vertical = 8.dp))
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             filtered.chunked(3).forEach { rowItems ->
@@ -145,7 +146,7 @@ fun AnimationSheetBody(
                     rowItems.forEach { anim ->
                         PresetSwatchCard(
                             label = anim.label,
-                            accentColor = if (anim == ClipAnimationPreset.NONE) SlateCard else Color(anim.accentHex),
+                            accentColor = if (anim == ClipAnimationPreset.NONE) StitchSurfaceContainerOpaque else Color(anim.accentHex),
                             isSelected = anim == preset,
                             isFavorite = anim.name in favs,
                             badge = if (anim == ClipAnimationPreset.NONE) "OFF" else anim.category.label.take(3).uppercase(),
@@ -215,12 +216,12 @@ fun EditTransformSheetBody(
         }
         if ((clip?.keyframes?.size ?: 0) > 0) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                FilledTonalButton(onClick = onPrevKeyframe, shape = CircleShape, colors = ButtonDefaults.filledTonalButtonColors(containerColor = SlateCard, contentColor = SoftLavender)) { Text("◀ KF", fontSize = 11.sp) }
-                FilledTonalButton(onClick = onNextKeyframe, shape = CircleShape, colors = ButtonDefaults.filledTonalButtonColors(containerColor = SlateCard, contentColor = SoftLavender)) { Text("KF ▶", fontSize = 11.sp) }
+                FilledTonalButton(onClick = onPrevKeyframe, shape = CircleShape, colors = ButtonDefaults.filledTonalButtonColors(containerColor = StitchSurfaceContainerOpaque, contentColor = StitchPrimary)) { Text("◀ KF", fontSize = 11.sp) }
+                FilledTonalButton(onClick = onNextKeyframe, shape = CircleShape, colors = ButtonDefaults.filledTonalButtonColors(containerColor = StitchSurfaceContainerOpaque, contentColor = StitchPrimary)) { Text("KF ▶", fontSize = 11.sp) }
                 Row(modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     KeyframeEase.entries.forEach { ease ->
-                        Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { onKeyframeEase(ease) }, shape = CircleShape, color = SlateCard, border = BorderStroke(1.dp, SlateBorder)) {
-                            Text(ease.label, color = TextSecondary, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+                        Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { onKeyframeEase(ease) }, shape = CircleShape, color = StitchSurfaceContainerOpaque, border = BorderStroke(1.dp, StitchHairline)) {
+                            Text(ease.label, color = StitchOnSurfaceVariant, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
                         }
                     }
                 }
@@ -237,18 +238,18 @@ private fun QuickChipButton(
     icon: ImageVector,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    tint: Color = SoftLavender
+    tint: Color = StitchPrimary
 ) {
     Surface(
         modifier = modifier.minimumInteractiveComponentSize().clickable(onClick = onClick),
         shape = RoundedCornerShape(12.dp),
-        color = SlateCard,
-        border = BorderStroke(1.dp, SlateBorder)
+        color = StitchSurfaceHighOpaque.copy(alpha = 0.72f),
+        border = BorderStroke(1.dp, StitchHairline)
     ) {
         Column(modifier = Modifier.padding(vertical = 9.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.height(3.dp))
-            Text(label, color = if (tint == StatusRose) StatusRose else TextPrimary, fontSize = 10.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+            Text(label, color = if (tint == StatusRose) StatusRose else StitchOnSurface, fontSize = 10.sp, fontWeight = FontWeight.Medium, maxLines = 1)
         }
     }
 }
@@ -288,7 +289,7 @@ fun StyleSheetBody(active: ClipStylePreset, onSelect: (ClipStylePreset) -> Unit)
     if (selectedTag == "Favs" && filtered.isEmpty()) {
         EmptyFavoritesNotice("style")
     } else if (filtered.isEmpty()) {
-        Text("No styles match \"$trimmed\".", color = TextSecondary, fontSize = 11.sp, modifier = Modifier.padding(vertical = 8.dp))
+        Text("No styles match \"$trimmed\".", color = StitchOnSurfaceVariant, fontSize = 11.sp, modifier = Modifier.padding(vertical = 8.dp))
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             filtered.chunked(3).forEach { rowItems ->
@@ -296,7 +297,7 @@ fun StyleSheetBody(active: ClipStylePreset, onSelect: (ClipStylePreset) -> Unit)
                     rowItems.forEach { preset ->
                         PresetSwatchCard(
                             label = preset.label,
-                            accentColor = if (preset == ClipStylePreset.NONE) SlateCard else preset.tint,
+                            accentColor = if (preset == ClipStylePreset.NONE) StitchSurfaceContainerOpaque else preset.tint,
                             isSelected = preset == active,
                             isFavorite = preset.name in favs,
                             badge = if (preset == ClipStylePreset.NONE) "OFF" else preset.tag.take(3).uppercase(),
@@ -334,11 +335,11 @@ fun AdjustSheetBody(
             Surface(
                 modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { tab = i },
                 shape = CircleShape,
-                color = if (sel) MidnightPurple else SlateCard,
-                border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)
+                color = if (sel) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+                border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchHairline)
             ) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp)) {
-                    Text(lbl, color = if (sel) Color.White else TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(lbl, color = if (sel) StitchPrimary else StitchOnSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -348,12 +349,12 @@ fun AdjustSheetBody(
     when (tab) {
         0 -> {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                FilledTonalButton(onClick = onAutoAdjust, shape = CircleShape, modifier = Modifier.weight(1f), colors = ButtonDefaults.filledTonalButtonColors(containerColor = SlateCard, contentColor = SoftLavender)) {
+                FilledTonalButton(onClick = onAutoAdjust, shape = CircleShape, modifier = Modifier.weight(1f), colors = ButtonDefaults.filledTonalButtonColors(containerColor = StitchSurfaceHighOpaque, contentColor = StitchPrimary)) {
                     Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text("Auto Adjust", fontSize = 11.sp)
                 }
-                FilledTonalButton(onClick = onMatchColor, shape = CircleShape, modifier = Modifier.weight(1f), colors = ButtonDefaults.filledTonalButtonColors(containerColor = SlateCard, contentColor = SoftLavender)) {
+                FilledTonalButton(onClick = onMatchColor, shape = CircleShape, modifier = Modifier.weight(1f), colors = ButtonDefaults.filledTonalButtonColors(containerColor = StitchSurfaceHighOpaque, contentColor = StitchPrimary)) {
                     Text("Color Match", fontSize = 11.sp)
                 }
             }
@@ -372,7 +373,7 @@ fun AdjustSheetBody(
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = { val reset = AdjustSettings(); adj = reset; onUpdate(reset) }) { Text("Reset", color = StatusRose) }
                 Spacer(modifier = Modifier.weight(1f))
-                Button(onClick = { onApplyAll(adj) }, colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple, contentColor = Color.White), shape = CircleShape, contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp)) {
+                Button(onClick = { onApplyAll(adj) }, colors = stitchPrimaryButtonColors(), shape = CircleShape, contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp)) {
                     Text("Apply to All", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                 }
             }
@@ -407,7 +408,7 @@ fun AdjustSheetBody(
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                 chNames.forEachIndexed { idx, name ->
                     val sel = curveChannel == idx
-                    Surface(modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { curveChannel = idx }, shape = CircleShape, color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) chColors[idx] else SlateBorder)) {
+                    Surface(modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { curveChannel = idx }, shape = CircleShape, color = if (sel) StitchSecondaryContainer else StitchSurfaceContainerOpaque, border = BorderStroke(1.dp, if (sel) chColors[idx] else StitchHairline)) {
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp)) {
                             Text(name, color = chColors[idx], fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
@@ -438,7 +439,7 @@ fun AdjustSheetBody(
 
 @Composable
 private fun CurveMiniGraph(vals: CurveChannelValues, lineColor: Color) {
-    Surface(shape = RoundedCornerShape(10.dp), color = SlateElevated, border = BorderStroke(1.dp, SlateBorder), modifier = Modifier.fillMaxWidth().height(84.dp)) {
+    Surface(shape = RoundedCornerShape(10.dp), color = StitchSurfaceHighOpaque, border = BorderStroke(1.dp, StitchBorderSubtle), modifier = Modifier.fillMaxWidth().height(84.dp)) {
         Canvas(modifier = Modifier.fillMaxWidth().height(84.dp).padding(10.dp)) {
             drawLine(Color.White.copy(alpha = 0.15f), Offset(0f, size.height), Offset(size.width, 0f), strokeWidth = 2f)
             val p0 = Offset(0f, size.height * (1f - (0.05f + vals.shadows * 0.4f).coerceIn(0f, 1f)))
@@ -475,11 +476,11 @@ fun CutoutAndChromaSheetBody(
             Surface(
                 modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { focusTab = idx },
                 shape = CircleShape,
-                color = if (sel) MidnightPurple else SlateCard,
-                border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)
+                color = if (sel) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+                border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchHairline)
             ) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp)) {
-                    Text(lbl, color = if (sel) Color.White else TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(lbl, color = if (sel) StitchPrimary else StitchOnSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -487,29 +488,29 @@ fun CutoutAndChromaSheetBody(
     Spacer(modifier = Modifier.height(10.dp))
 
     if (focusTab == 0) {
-    Text("Remove Background", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
+    Text("Remove Background", style = MaterialTheme.typography.titleSmall, color = StitchOnSurface)
     Spacer(modifier = Modifier.height(6.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         CutoutMode.entries.forEach { m ->
             val sel = m == mode
-            Surface(modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { mode = m; onUpdate(mode, chromaOn, chromaColor, intensity, shadow) }, shape = RoundedCornerShape(10.dp), color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)) {
+            Surface(modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { mode = m; onUpdate(mode, chromaOn, chromaColor, intensity, shadow) }, shape = RoundedCornerShape(10.dp), color = if (sel) StitchSecondaryContainer else StitchSurfaceContainerOpaque, border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchHairline)) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 10.dp)) {
-                    Text(m.label, color = TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                    Text(m.label, color = if (sel) StitchPrimary else StitchOnSurface, fontSize = 11.sp, fontWeight = FontWeight.Medium)
                 }
             }
         }
     }
     Spacer(modifier = Modifier.height(10.dp))
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Text("Cutout Stroke / Outline", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
-        Switch(checked = stroke.enabled, onCheckedChange = { stroke = stroke.copy(enabled = it); onUpdateStroke(stroke) }, colors = SwitchDefaults.colors(checkedTrackColor = MidnightPurple))
+        Text("Cutout Stroke / Outline", style = MaterialTheme.typography.titleSmall, color = StitchOnSurface)
+        Switch(checked = stroke.enabled, onCheckedChange = { stroke = stroke.copy(enabled = it); onUpdateStroke(stroke) }, colors = SwitchDefaults.colors(checkedThumbColor = StitchOnPrimary, checkedTrackColor = StitchPrimary))
     }
     if (stroke.enabled) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
             listOf("Solid", "Dashed", "Neon", "Double").forEach { st ->
                 val sel = stroke.style == st
-                Surface(modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { stroke = stroke.copy(style = st); onUpdateStroke(stroke) }, shape = CircleShape, color = if (sel) MidnightPurple else SlateCard, border = BorderStroke(1.dp, SlateBorder)) {
-                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 7.dp)) { Text(st, color = Color.White, fontSize = 11.sp) }
+                Surface(modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { stroke = stroke.copy(style = st); onUpdateStroke(stroke) }, shape = CircleShape, color = if (sel) StitchSecondaryContainer else StitchSurfaceContainerOpaque, border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchHairline)) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 7.dp)) { Text(st, color = if (sel) StitchPrimary else StitchOnSurfaceVariant, fontSize = 11.sp) }
                 }
             }
         }
@@ -533,8 +534,8 @@ fun CutoutAndChromaSheetBody(
     }
     } else {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Text("Chroma Key (Green/Blue Screen)", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
-        Switch(checked = chromaOn, onCheckedChange = { chromaOn = it; onUpdate(mode, chromaOn, chromaColor, intensity, shadow) }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = MidnightPurple))
+        Text("Chroma Key (Green/Blue Screen)", style = MaterialTheme.typography.titleSmall, color = StitchOnSurface)
+        Switch(checked = chromaOn, onCheckedChange = { chromaOn = it; onUpdate(mode, chromaOn, chromaColor, intensity, shadow) }, colors = SwitchDefaults.colors(checkedThumbColor = StitchOnPrimary, checkedTrackColor = StitchPrimary))
     }
     if (chromaOn) {
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(vertical = 4.dp)) {
@@ -566,15 +567,15 @@ fun MaskSheetBody(clip: VideoClipItem?, onUpdate: (MaskShape, Boolean, Float) ->
     Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         MaskShape.entries.forEach { m ->
             val sel = m == shape
-            Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { shape = m; onUpdate(shape, invert, feather) }, shape = RoundedCornerShape(12.dp), color = if (sel) DeepPlum else SlateCard, border = BorderStroke(if (sel) 1.5.dp else 1.dp, if (sel) MidnightPurple else SlateBorder)) {
-                Text(m.label, color = if (sel) Color.White else TextSecondary, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp))
+            Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { shape = m; onUpdate(shape, invert, feather) }, shape = RoundedCornerShape(12.dp), color = if (sel) StitchSecondaryContainer else StitchSurfaceContainerOpaque, border = BorderStroke(if (sel) 1.5.dp else 1.dp, if (sel) StitchPrimary else StitchHairline)) {
+                Text(m.label, color = if (sel) StitchPrimary else StitchOnSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp))
             }
         }
     }
     Spacer(modifier = Modifier.height(10.dp))
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Text("Invert Mask", color = TextPrimary, fontSize = 13.sp)
-        Switch(checked = invert, onCheckedChange = { invert = it; onUpdate(shape, invert, feather) }, colors = SwitchDefaults.colors(checkedTrackColor = MidnightPurple))
+        Text("Invert Mask", color = StitchOnSurface, fontSize = 13.sp)
+        Switch(checked = invert, onCheckedChange = { invert = it; onUpdate(shape, invert, feather) }, colors = SwitchDefaults.colors(checkedThumbColor = StitchOnPrimary, checkedTrackColor = StitchPrimary))
     }
     LabeledSlider("Feather", pct(feather), feather, 0f..1f) { feather = it; onUpdate(shape, invert, feather) }
 }
@@ -591,9 +592,9 @@ fun RetouchSheetBody(
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         listOf("Face", "Makeup", "Body").forEachIndexed { idx, lbl ->
             val sel = tab == idx
-            Surface(modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { tab = idx }, shape = CircleShape, color = if (sel) MidnightPurple else SlateCard, border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)) {
+            Surface(modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { tab = idx }, shape = CircleShape, color = if (sel) StitchSecondaryContainer else StitchSurfaceContainerOpaque, border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchHairline)) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp)) {
-                    Text(lbl, color = if (sel) Color.White else TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(lbl, color = if (sel) StitchPrimary else StitchOnSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -626,7 +627,7 @@ fun RetouchSheetBody(
     }
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         TextButton(onClick = { val reset = RetouchSettings(); r = reset; onUpdate(reset) }) { Text("Reset", color = StatusRose) }
-        Button(onClick = { onApplyAll(r) }, colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple, contentColor = Color.White), shape = CircleShape) { Text("Apply to All", fontSize = 12.sp) }
+        Button(onClick = { onApplyAll(r) }, colors = stitchPrimaryButtonColors(), shape = CircleShape) { Text("Apply to All", fontSize = 12.sp) }
     }
 }
 
@@ -635,9 +636,9 @@ fun StabilizeSheetBody(active: StabilizeLevel, onSelect: (StabilizeLevel) -> Uni
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         StabilizeLevel.entries.forEach { lvl ->
             val sel = lvl == active
-            Surface(modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { onSelect(lvl) }, shape = RoundedCornerShape(12.dp), color = if (sel) DeepPlum else SlateCard, border = BorderStroke(if (sel) 1.5.dp else 1.dp, if (sel) MidnightPurple else SlateBorder)) {
+            Surface(modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { onSelect(lvl) }, shape = RoundedCornerShape(12.dp), color = if (sel) StitchSecondaryContainer else StitchSurfaceContainerOpaque, border = BorderStroke(if (sel) 1.5.dp else 1.dp, if (sel) StitchPrimary else StitchHairline)) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 12.dp, horizontal = 4.dp)) {
-                    Text(lvl.label, color = if (sel) Color.White else TextSecondary, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Text(lvl.label, color = if (sel) StitchPrimary else StitchOnSurfaceVariant, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
             }
         }
@@ -660,11 +661,11 @@ fun OpacityBlendSheetBody(
             Surface(
                 modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { tab = idx },
                 shape = CircleShape,
-                color = if (sel) MidnightPurple else SlateCard,
-                border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)
+                color = if (sel) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+                border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchHairline)
             ) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp)) {
-                    Text(lbl, color = if (sel) Color.White else TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(lbl, color = if (sel) StitchPrimary else StitchOnSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -673,13 +674,13 @@ fun OpacityBlendSheetBody(
     if (tab == 0) {
         LabeledSlider("Opacity", "${(op * 100).toInt()}%", op, 0.1f..1f) { op = it; onUpdate(op, bl) }
     } else {
-        Text("Blend Mode", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
+        Text("Blend Mode", style = MaterialTheme.typography.titleSmall, color = StitchOnSurface)
         Spacer(modifier = Modifier.height(6.dp))
         Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             BlendModeOption.entries.forEach { m ->
                 val sel = m == bl
-                Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { bl = m; onUpdate(op, m) }, shape = CircleShape, color = if (sel) MidnightPurple else SlateCard, border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)) {
-                    Text(m.label, color = if (sel) Color.White else TextSecondary, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
+                Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { bl = m; onUpdate(op, m) }, shape = CircleShape, color = if (sel) StitchSecondaryContainer else StitchSurfaceContainerOpaque, border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchHairline)) {
+                    Text(m.label, color = if (sel) StitchPrimary else StitchOnSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
                 }
             }
         }
@@ -695,7 +696,7 @@ fun MotionBlurSheetBody(initial: MotionBlurSettings, onUpdate: (MotionBlurSettin
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf("Forward", "Backward", "Both").forEach { dir ->
             val sel = mb.direction == dir
-            FilledTonalButton(onClick = { mb = mb.copy(direction = dir); onUpdate(mb) }, colors = ButtonDefaults.filledTonalButtonColors(containerColor = if (sel) MidnightPurple else SlateCard, contentColor = Color.White), shape = CircleShape) { Text(dir, fontSize = 12.sp) }
+            FilledTonalButton(onClick = { mb = mb.copy(direction = dir); onUpdate(mb) }, colors = ButtonDefaults.filledTonalButtonColors(containerColor = if (sel) StitchSecondaryContainer else StitchSurfaceContainerOpaque, contentColor = if (sel) StitchPrimary else StitchOnSurfaceVariant), shape = CircleShape) { Text(dir, fontSize = 12.sp) }
         }
     }
 }

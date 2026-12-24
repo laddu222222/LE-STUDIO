@@ -67,16 +67,20 @@ import com.lestudio.editor.model.AudioExportConfig
 import com.lestudio.editor.model.AudioExportUiState
 import com.lestudio.editor.model.AudioSampleRate
 import com.lestudio.editor.model.EditorUiState
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.StatusEmerald
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.KeyframeGold
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchDelete
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowest
+import com.lestudio.editor.ui.theme.TrackAudio
+import com.lestudio.editor.ui.theme.TrackVideo
+import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -126,7 +130,7 @@ internal fun AudioControlsTab(
                 title = "Graph Editor · ${param.label} (${kfs.size} pts)",
                 trailing = {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        AudioCompactPill("+ Add Point", true, StatusEmerald) {
+                        AudioCompactPill("+ Add Point", true, TrackAudio) {
                             val relMs = (uiState.playheadMs - track.startOnTimelineMs).coerceIn(0L, durMs)
                             val curVal = ProAudioDspEngine.evaluateAutomation(kfs, param, relMs, param.defaultVal)
                             onAddKeyframe(param, curVal, activeEase)
@@ -139,7 +143,7 @@ internal fun AudioControlsTab(
                         .fillMaxWidth()
                         .height(126.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(SlateSurface)
+                        .background(StitchSurfaceLowest)
                         .pointerInput(track.id, param, durMs, activeEase) {
                             detectTapGestures(
                                 onTap = { offset ->
@@ -182,7 +186,7 @@ internal fun AudioControlsTab(
                     // Grid
                     for (g in 1..3) {
                         val y = size.height * (g / 4f)
-                        drawLine(SlateBorder.copy(alpha = 0.5f), Offset(0f, y), Offset(size.width, y), strokeWidth = 1f)
+                        drawLine(StitchBorderSubtle.copy(alpha = 0.6f), Offset(0f, y), Offset(size.width, y), strokeWidth = 1f)
                     }
                     // Curve Path sampled via ProAudioDspEngine
                     val path = Path()
@@ -195,19 +199,19 @@ internal fun AudioControlsTab(
                         val y = size.height * (1f - normY)
                         if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
                     }
-                    drawPath(path, SoftLavender, style = Stroke(width = 3f))
+                    drawPath(path, TrackAudio, style = Stroke(width = 3f))
 
                     // Playhead line
                     val playP = ((uiState.playheadMs - track.startOnTimelineMs).toFloat() / durMs).coerceIn(0f, 1f)
-                    drawLine(Color(0xFFF59E0B), Offset(size.width * playP, 0f), Offset(size.width * playP, size.height), strokeWidth = 2f)
+                    drawLine(KeyframeGold, Offset(size.width * playP, 0f), Offset(size.width * playP, size.height), strokeWidth = 2f)
 
                     // Keyframe nodes
                     kfs.forEach { kf ->
                         val px = (kf.timeMs.toFloat() / durMs).coerceIn(0f, 1f) * size.width
                         val normY = ((kf.value - param.minVal) / (param.maxVal - param.minVal).coerceAtLeast(0.01f)).coerceIn(0f, 1f)
                         val py = size.height * (1f - normY)
-                        drawCircle(ElectricViolet, radius = 7.dp.toPx(), center = Offset(px, py))
-                        drawCircle(Color.White, radius = 3.dp.toPx(), center = Offset(px, py))
+                        drawCircle(KeyframeGold, radius = 7.dp.toPx(), center = Offset(px, py))
+                        drawCircle(StitchPrimary, radius = 3.dp.toPx(), center = Offset(px, py))
                     }
                 }
                 Spacer(Modifier.height(6.dp))
@@ -216,21 +220,21 @@ internal fun AudioControlsTab(
                         AudioPresetChip(e.label, activeEase == e) { activeEase = e }
                     }
                 }
-                Text("Tap graph to add point · Drag to sculpt · Double-tap node to delete.", color = TextSecondary, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp))
+                Text("Tap graph to add point · Drag to sculpt · Double-tap node to delete.", color = StitchOnSurfaceVariant, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp))
             }
         }
 
         // Multitrack Lane Controls (Solo, Mute, Track Lock)
         AudioSectionCard(title = "Multitrack Controls · Solo · Mute · Lock (${uiState.audioTracks.size})") {
             if (uiState.audioTracks.isEmpty()) {
-                Text("No audio tracks on the timeline yet.", color = TextSecondary, fontSize = 11.sp)
+                Text("No audio tracks on the timeline yet.", color = StitchOnSurfaceVariant, fontSize = 11.sp)
             } else {
                 uiState.audioTracks.forEach { t ->
                     val isSel = t.id == track?.id
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = if (isSel) MidnightPurple.copy(alpha = 0.2f) else SlateSurface,
-                        border = BorderStroke(1.dp, if (isSel) ElectricViolet else SlateBorder),
+                        color = if (isSel) StitchSecondaryContainer.copy(alpha = 0.5f) else StitchSurfaceContainerOpaque,
+                        border = BorderStroke(1.dp, if (isSel) StitchPrimary else StitchBorderSubtle),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 3.dp)
@@ -245,22 +249,22 @@ internal fun AudioControlsTab(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Column(modifier = Modifier.weight(1f).padding(end = 6.dp)) {
-                                Text(t.title, color = TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                Text(t.title, color = StitchOnSurface, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                                 Text(
                                     "${t.startOnTimelineMs / 1000f}s · ${t.durationMs / 1000f}s · ${t.audioProfile.keyframes.size} kf",
-                                    fontFamily = JetBrainsMonoFamily,
-                                    color = TextSecondary,
+                                    fontFamily = SplineSansMonoFamily,
+                                    color = StitchOnSurfaceVariant,
                                     fontSize = 9.sp
                                 )
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                AudioCompactPill("S", t.audioProfile.isSolo, Color(0xFFF59E0B)) { onToggleSoloTrack(t.id) }
+                                AudioCompactPill("S", t.audioProfile.isSolo, KeyframeGold) { onToggleSoloTrack(t.id) }
                                 Spacer(Modifier.width(4.dp))
                                 IconButton(onClick = { onToggleMuteTrack(t.id) }) {
                                     Icon(
                                         if (t.isMuted) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
                                         contentDescription = "Mute track",
-                                        tint = if (t.isMuted) Color(0xFFF43F5E) else TextSecondary,
+                                        tint = if (t.isMuted) StitchDelete else StitchOnSurfaceVariant,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
@@ -268,7 +272,7 @@ internal fun AudioControlsTab(
                                     Icon(
                                         if (t.audioProfile.isLocked) Icons.Rounded.Lock else Icons.Rounded.LockOpen,
                                         contentDescription = "Lock track",
-                                        tint = if (t.audioProfile.isLocked) StatusEmerald else TextSecondary,
+                                        tint = if (t.audioProfile.isLocked) TrackAudio else StitchOnSurfaceVariant,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
@@ -309,33 +313,33 @@ internal fun AudioExportTab(
         AudioSectionCard(
             title = "Codec & Format",
             trailing = {
-                Text("≈ ${String.format("%.2f", estMb)} MB", fontFamily = JetBrainsMonoFamily, color = StatusEmerald, fontSize = 11.sp)
+                Text("≈ ${String.format("%.2f", estMb)} MB", fontFamily = SplineSansMonoFamily, color = TrackAudio, fontSize = 11.sp)
             }
         ) {
             Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 AudioExportCodec.entries.forEach { codec ->
-                    AudioPresetChip(codec.label, cfg.codec == codec, MidnightPurple) {
+                    AudioPresetChip(codec.label, cfg.codec == codec, StitchPrimary) {
                         onUpdateExportConfig(cfg.copy(codec = codec))
                     }
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Text("Sample Rate", color = TextSecondary, fontSize = 11.sp)
+            Text("Sample Rate", color = StitchOnSurfaceVariant, fontSize = 11.sp)
             Spacer(Modifier.height(4.dp))
             Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 AudioSampleRate.entries.forEach { sr ->
-                    AudioPresetChip(sr.label, cfg.sampleRate == sr, Color(0xFF38BDF8)) {
+                    AudioPresetChip(sr.label, cfg.sampleRate == sr, TrackVideo) {
                         onUpdateExportConfig(cfg.copy(sampleRate = sr))
                     }
                 }
             }
             if (cfg.codec.supportsBitrate) {
                 Spacer(Modifier.height(8.dp))
-                Text("Bitrate", color = TextSecondary, fontSize = 11.sp)
+                Text("Bitrate", color = StitchOnSurfaceVariant, fontSize = 11.sp)
                 Spacer(Modifier.height(4.dp))
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(96, 128, 192, 256, 320).forEach { br ->
-                        AudioPresetChip("$br kbps", cfg.bitrateKbps == br, Color(0xFFF59E0B)) {
+                        AudioPresetChip("$br kbps", cfg.bitrateKbps == br, KeyframeGold) {
                             onUpdateExportConfig(cfg.copy(bitrateKbps = br))
                         }
                     }
@@ -343,8 +347,8 @@ internal fun AudioExportTab(
             }
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AudioPresetChip("Stereo", cfg.stereo, StatusEmerald) { onUpdateExportConfig(cfg.copy(stereo = true)) }
-                AudioPresetChip("Mono", !cfg.stereo, StatusEmerald) { onUpdateExportConfig(cfg.copy(stereo = false)) }
+                AudioPresetChip("Stereo", cfg.stereo, TrackAudio) { onUpdateExportConfig(cfg.copy(stereo = true)) }
+                AudioPresetChip("Mono", !cfg.stereo, TrackAudio) { onUpdateExportConfig(cfg.copy(stereo = false)) }
             }
             Spacer(Modifier.height(6.dp))
             AudioToggleRow("Normalize Output", "Balance loudness to ${cfg.targetLufs.roundToInt()} LUFS", cfg.normalizeOutput) {
@@ -377,9 +381,13 @@ internal fun AudioExportTab(
                         Checkbox(
                             checked = checked,
                             onCheckedChange = null,
-                            colors = CheckboxDefaults.colors(checkedColor = ElectricViolet)
+                            colors = CheckboxDefaults.colors(
+                                checkedColor = StitchPrimary,
+                                checkmarkColor = StitchOnPrimary,
+                                uncheckedColor = StitchOnSurfaceVariant
+                            )
                         )
-                        Text(t.title, color = TextPrimary, fontSize = 12.sp)
+                        Text(t.title, color = StitchOnSurface, fontSize = 12.sp)
                     }
                 }
             }
@@ -391,38 +399,38 @@ internal fun AudioExportTab(
                 AudioSectionCard(title = expState.stage) {
                     LinearProgressIndicator(
                         progress = { (expState.progressPercent / 100f).coerceIn(0f, 1f) },
-                        color = SoftLavender,
-                        trackColor = SlateBorder,
+                        color = StitchPrimary,
+                        trackColor = StitchBorderSubtle,
                         modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape)
                     )
-                    Text("${expState.progressPercent}%", fontFamily = JetBrainsMonoFamily, color = SoftLavender, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+                    Text("${expState.progressPercent}%", fontFamily = SplineSansMonoFamily, color = StitchPrimary, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
                 }
             }
             is AudioExportUiState.Success -> {
                 AudioSectionCard(title = "Saved to Music/LSTUDIO") {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = StatusEmerald, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = TrackAudio, modifier = Modifier.size(20.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(expState.summaryLabel, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Text("${String.format("%.2f", expState.totalSizeBytes / (1024.0 * 1024.0))} MB", fontFamily = JetBrainsMonoFamily, color = TextSecondary, fontSize = 10.sp)
+                            Text(expState.summaryLabel, color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text("${String.format("%.2f", expState.totalSizeBytes / (1024.0 * 1024.0))} MB", fontFamily = SplineSansMonoFamily, color = StitchOnSurfaceVariant, fontSize = 10.sp)
                         }
                     }
                     Spacer(Modifier.height(6.dp))
-                    AudioCompactPill("Export Again", true, SoftLavender, onClick = onResetExportState)
+                    AudioCompactPill("Export Again", true, TrackAudio, onClick = onResetExportState)
                 }
             }
             is AudioExportUiState.Error -> {
                 AudioSectionCard(title = "Export Error") {
-                    Text(expState.message, color = Color(0xFFF43F5E), fontSize = 11.sp)
+                    Text(expState.message, color = StitchDelete, fontSize = 11.sp)
                     Spacer(Modifier.height(6.dp))
-                    AudioCompactPill("Dismiss", true, Color(0xFFF43F5E), onClick = onResetExportState)
+                    AudioCompactPill("Dismiss", true, StitchDelete, onClick = onResetExportState)
                 }
             }
             AudioExportUiState.Idle -> {
                 Button(
                     enabled = uiState.audioTracks.isNotEmpty(),
                     onClick = onStartAudioExport,
-                    colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
+                    colors = stitchPrimaryButtonColors(),
                     shape = CircleShape,
                     modifier = Modifier.fillMaxWidth().height(48.dp).testTag("audio_export_start_btn")
                 ) {

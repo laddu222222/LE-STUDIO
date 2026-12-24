@@ -56,7 +56,8 @@ object Media3OverlayRenderer {
         customFonts: List<FontCatalogItem> = emptyList(),
         clipUri: Uri? = null,
         clipTrimStartMs: Long = 0L,
-        layers: List<LayerNode> = emptyList()
+        layers: List<LayerNode> = emptyList(),
+        onCleanupRegister: (((() -> Unit)) -> Unit)? = null
     ): OverlayEffect? {
         val photoOverlays = overlays.filter { !it.isVideo && it.isVisible }
         if (textOverlays.isEmpty() && stickers.isEmpty() && photoOverlays.isEmpty() && drawStrokes.isEmpty() && layers.isEmpty()) {
@@ -78,6 +79,18 @@ object Media3OverlayRenderer {
             private var cachedBitmap: Bitmap? = null
             private var lastCutoutBucket: Long = -1L
             private var cachedCutout: Bitmap? = null
+
+            fun releaseResources() {
+                cachedBitmap?.let { if (!it.isRecycled) it.recycle() }
+                cachedBitmap = null
+                cachedCutout?.let { if (!it.isRecycled) it.recycle() }
+                cachedCutout = null
+                photoBitmaps.values.forEach { bmp ->
+                    if (bmp != null && !bmp.isRecycled) bmp.recycle()
+                }
+                lastKey = ""
+                lastCutoutBucket = -1L
+            }
 
             override fun getBitmap(presentationTimeUs: Long): Bitmap {
                 val localTimeMs = presentationTimeUs / 1_000L
@@ -209,6 +222,8 @@ object Media3OverlayRenderer {
                 return frameBmp
             }
         }
+
+        onCleanupRegister?.invoke { dynamicOverlay.releaseResources() }
 
         val list: ImmutableList<TextureOverlay> = ImmutableList.of(dynamicOverlay)
         return OverlayEffect(list)

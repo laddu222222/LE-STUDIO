@@ -67,15 +67,16 @@ import com.lestudio.editor.model.TextCaseExtended
 import com.lestudio.editor.model.TextDirectionMode
 import com.lestudio.editor.model.TextOverlayItem
 import com.lestudio.editor.model.TextVerticalAlign
-import com.lestudio.editor.ui.theme.BeatMarkerGold
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.StatusRose
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.KeyframeGold
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchDelete
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.TrackText
+import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
 
 // ---- Tab 1: Basic Text Tools ----
 @Composable
@@ -110,14 +111,15 @@ fun TextBasicTab(
             OutlinedTextField(
                 value = active.text,
                 onValueChange = { onUpdateTextItem(active.copy(text = it), false) },
-                label = { Text("Text Content", color = TextSecondary, fontSize = 11.sp) },
+                label = { Text("Text Content", color = StitchOnSurfaceVariant, fontSize = 11.sp) },
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = ElectricViolet,
-                    unfocusedBorderColor = SlateBorder,
-                    focusedTextColor = TextPrimary,
-                    unfocusedTextColor = TextPrimary,
-                    focusedContainerColor = SlateElevated,
-                    unfocusedContainerColor = SlateElevated
+                    focusedBorderColor = StitchPrimary,
+                    unfocusedBorderColor = StitchBorderSubtle,
+                    focusedTextColor = StitchOnSurface,
+                    unfocusedTextColor = StitchOnSurface,
+                    focusedContainerColor = StitchSurfaceHighOpaque,
+                    unfocusedContainerColor = StitchSurfaceHighOpaque,
+                    cursorColor = StitchPrimary
                 ),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -127,13 +129,18 @@ fun TextBasicTab(
                 OutlinedTextField(
                     value = replaceDraft,
                     onValueChange = { replaceDraft = it },
-                    placeholder = { Text("Replace with…", color = TextSecondary, fontSize = 11.sp) },
+                    placeholder = { Text("Replace with…", color = StitchOnSurfaceVariant, fontSize = 11.sp) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { repFocus.clearFocus(); repKb?.hide() }),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = ElectricViolet, unfocusedBorderColor = SlateBorder,
-                        focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary
+                        focusedBorderColor = StitchPrimary,
+                        unfocusedBorderColor = StitchBorderSubtle,
+                        focusedTextColor = StitchOnSurface,
+                        unfocusedTextColor = StitchOnSurface,
+                        focusedContainerColor = StitchSurfaceHighOpaque,
+                        unfocusedContainerColor = StitchSurfaceHighOpaque,
+                        cursorColor = StitchPrimary
                     ),
                     modifier = Modifier.weight(1f)
                 )
@@ -144,9 +151,10 @@ fun TextBasicTab(
                             replaceDraft = ""
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
+                    colors = stitchPrimaryButtonColors(),
+                    shape = CircleShape,
                     modifier = Modifier.align(Alignment.CenterVertically)
-                ) { Text("Replace", fontSize = 11.sp) }
+                ) { Text("Replace", fontSize = 11.sp, fontWeight = FontWeight.Bold) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
                 TxtPill("Send to TTS", false, { onSendToTts(active.text) })
@@ -160,7 +168,7 @@ fun TextBasicTab(
                 ActionIconPill("Copy", Icons.Rounded.ContentCopy, onCopy)
                 ActionIconPill("Paste", Icons.Rounded.ContentPaste, onPaste, enabled = uiState.hasCopiedTextOverlay)
                 ActionIconPill("Split", Icons.Rounded.ContentCut, onSplit)
-                ActionIconPill("Delete", Icons.Rounded.DeleteOutline, onDelete, tint = StatusRose)
+                ActionIconPill("Delete", Icons.Rounded.DeleteOutline, onDelete, tint = StitchDelete)
             }
         }
 
@@ -214,20 +222,20 @@ private fun ActionIconPill(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     onClick: () -> Unit,
     enabled: Boolean = true,
-    tint: Color = TextPrimary
+    tint: Color = StitchOnSurface
 ) {
     Surface(
         shape = RoundedCornerShape(10.dp),
-        color = SlateElevated,
-        border = BorderStroke(1.dp, SlateBorder),
+        color = StitchSurfaceHighOpaque,
+        border = BorderStroke(1.dp, StitchBorderSubtle),
         modifier = Modifier
             .minimumInteractiveComponentSize()
             .clickable(enabled = enabled, onClick = onClick)
     ) {
         Row(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, label, tint = if (enabled) tint else TextSecondary.copy(alpha = 0.4f), modifier = Modifier.size(15.dp))
+            Icon(icon, label, tint = if (enabled) tint else StitchOnSurfaceVariant.copy(alpha = 0.4f), modifier = Modifier.size(15.dp))
             Spacer(Modifier.width(4.dp))
-            Text(label, color = if (enabled) tint else TextSecondary.copy(alpha = 0.4f), fontSize = 11.sp, fontWeight = FontWeight.Medium)
+            Text(label, color = if (enabled) tint else StitchOnSurfaceVariant.copy(alpha = 0.4f), fontSize = 11.sp, fontWeight = FontWeight.Medium)
         }
     }
 }
@@ -274,21 +282,29 @@ fun TextFontTab(
                 OutlinedTextField(
                     value = search,
                     onValueChange = { search = it },
-                    placeholder = { Text("Search fonts…", color = TextSecondary, fontSize = 11.sp) },
+                    placeholder = { Text("Search fonts…", color = StitchOnSurfaceVariant, fontSize = 11.sp) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { fontFocus.clearFocus(); fontKb?.hide() }),
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = ElectricViolet, unfocusedBorderColor = SlateBorder, focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = StitchPrimary,
+                        unfocusedBorderColor = StitchBorderSubtle,
+                        focusedTextColor = StitchOnSurface,
+                        unfocusedTextColor = StitchOnSurface,
+                        focusedContainerColor = StitchSurfaceHighOpaque,
+                        unfocusedContainerColor = StitchSurfaceHighOpaque,
+                        cursorColor = StitchPrimary
+                    ),
                     modifier = Modifier.weight(1f)
                 )
                 OutlinedButton(
                     onClick = onImportFont,
-                    border = BorderStroke(1.dp, ElectricViolet),
+                    border = BorderStroke(1.dp, StitchBorderSubtle),
                     shape = CircleShape
                 ) {
-                    Icon(Icons.Rounded.FileUpload, null, tint = SoftLavender, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.FileUpload, null, tint = StitchPrimary, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Import", color = SoftLavender, fontSize = 11.sp)
+                    Text("Import", color = StitchOnSurface, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -300,27 +316,27 @@ fun TextFontTab(
                     val sel = p.fontId == font.id
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = if (sel) MidnightPurple.copy(alpha = 0.45f) else SlateElevated,
-                        border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder),
+                        color = if (sel) StitchSecondaryContainer else StitchSurfaceHighOpaque,
+                        border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchBorderSubtle),
                         modifier = Modifier.width(126.dp).clickable {
                             onUpdateProfile(p.copy(fontId = font.id, fontWeight = font.defaultWeight), true)
                         }
                     ) {
                         Column(Modifier.padding(8.dp)) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text(font.category, color = SoftLavender, fontSize = 9.sp)
+                                Text(font.category, color = TrackText, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                                 IconButton(onClick = { onToggleFavorite(font.id) }, modifier = Modifier.size(48.dp)) {
                                     Icon(
                                         if (font.isFavorite) Icons.Rounded.Star else Icons.Rounded.StarOutline,
                                         "Favorite font",
-                                        tint = if (font.isFavorite) BeatMarkerGold else TextSecondary,
+                                        tint = if (font.isFavorite) KeyframeGold else StitchOnSurfaceVariant,
                                         modifier = Modifier.size(15.dp)
                                     )
                                 }
                             }
                             Text(
                                 "Aa Bb",
-                                color = TextPrimary,
+                                color = if (sel) StitchPrimary else StitchOnSurface,
                                 fontSize = 20.sp,
                                 fontFamily = when (font.systemFamily) {
                                     "serif" -> FontFamily.Serif
@@ -330,9 +346,9 @@ fun TextFontTab(
                                 },
                                 fontWeight = FontWeight.Bold
                             )
-                            Text(font.displayName, color = TextSecondary, fontSize = 10.sp, maxLines = 1)
+                            Text(font.displayName, color = StitchOnSurfaceVariant, fontSize = 10.sp, maxLines = 1)
                             if (font.isCustom) {
-                                Text("Remove", color = StatusRose, fontSize = 9.sp, modifier = Modifier.clickable { onDeleteCustomFont(font) }.padding(top = 2.dp))
+                                Text("Remove", color = StitchDelete, fontSize = 9.sp, modifier = Modifier.clickable { onDeleteCustomFont(font) }.padding(top = 2.dp))
                             }
                         }
                     }

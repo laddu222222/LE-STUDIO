@@ -76,12 +76,22 @@ import com.lestudio.editor.ui.theme.SlateSurface
 import com.lestudio.editor.ui.theme.SoftLavender
 import com.lestudio.editor.ui.theme.StatusRose
 import com.lestudio.editor.ui.editor.components.PrecisionSliderRow
-import com.lestudio.editor.ui.theme.SliderCyan
-import com.lestudio.editor.ui.theme.SliderPanelDark
+import com.lestudio.editor.ui.theme.KeyframeGold
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchDelete
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighest
+import com.lestudio.editor.ui.theme.TrackText
 import com.lestudio.editor.ui.theme.liquidGlassBar
 import com.lestudio.editor.ui.theme.liquidGlassSheet
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
 
 /**
  * Docked 10-Tab Pro Text Studio Workstation sitting below VideoPreviewCanvas.
@@ -162,13 +172,28 @@ fun ProTextWorkstation(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(onClick = onUndo, enabled = uiState.canUndo, modifier = Modifier.testTag("text_undo_btn")) {
-                        Icon(Icons.AutoMirrored.Rounded.Undo, "Undo", tint = if (uiState.canUndo) TextPrimary else TextSecondary.copy(alpha = 0.4f), modifier = Modifier.size(19.dp))
+                        Icon(
+                            Icons.AutoMirrored.Rounded.Undo,
+                            "Undo",
+                            tint = if (uiState.canUndo) StitchOnSurface else StitchOnSurfaceVariant.copy(alpha = 0.4f),
+                            modifier = Modifier.size(19.dp)
+                        )
                     }
                     IconButton(onClick = onRedo, enabled = uiState.canRedo, modifier = Modifier.testTag("text_redo_btn")) {
-                        Icon(Icons.AutoMirrored.Rounded.Redo, "Redo", tint = if (uiState.canRedo) TextPrimary else TextSecondary.copy(alpha = 0.4f), modifier = Modifier.size(19.dp))
+                        Icon(
+                            Icons.AutoMirrored.Rounded.Redo,
+                            "Redo",
+                            tint = if (uiState.canRedo) StitchOnSurface else StitchOnSurfaceVariant.copy(alpha = 0.4f),
+                            modifier = Modifier.size(19.dp)
+                        )
                     }
                     IconButton(onClick = onTogglePlay, modifier = Modifier.testTag("text_play_btn")) {
-                        Icon(if (uiState.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, "Play or pause", tint = SoftLavender, modifier = Modifier.size(20.dp))
+                        Icon(
+                            if (uiState.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                            "Play or pause",
+                            tint = StitchPrimary,
+                            modifier = Modifier.size(20.dp)
+                        )
                     }
                     if (active != null) {
                         IconButton(
@@ -178,7 +203,7 @@ fun ProTextWorkstation(
                             Icon(
                                 if (active.proText.isLocked) Icons.Rounded.Lock else Icons.Rounded.LockOpen,
                                 "Lock layer",
-                                tint = if (active.proText.isLocked) BeatMarkerGold else TextSecondary,
+                                tint = if (active.proText.isLocked) KeyframeGold else StitchOnSurfaceVariant,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -189,7 +214,7 @@ fun ProTextWorkstation(
                             Icon(
                                 if (active.proText.isVisible) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
                                 "Toggle visibility",
-                                tint = if (active.proText.isVisible) TextSecondary else StatusRose,
+                                tint = if (active.proText.isVisible) StitchOnSurfaceVariant else StitchDelete,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -198,7 +223,7 @@ fun ProTextWorkstation(
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
                             .clip(CircleShape)
-                            .background(if (uiState.textCompareOriginal) BeatMarkerGold.copy(alpha = 0.25f) else Color.Transparent)
+                            .background(if (uiState.textCompareOriginal) KeyframeGold.copy(alpha = 0.25f) else Color.Transparent)
                             .pointerInput(Unit) {
                                 detectTapGestures(
                                     onPress = {
@@ -212,7 +237,12 @@ fun ProTextWorkstation(
                             .testTag("text_compare_btn"),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.Compare, "Hold to compare raw text", tint = if (uiState.textCompareOriginal) BeatMarkerGold else TextSecondary, modifier = Modifier.size(18.dp))
+                        Icon(
+                            Icons.Rounded.Compare,
+                            "Hold to compare raw text",
+                            tint = if (uiState.textCompareOriginal) KeyframeGold else StitchOnSurfaceVariant,
+                            modifier = Modifier.size(18.dp)
+                        )
                     }
                 }
                 if (active != null) {
@@ -234,7 +264,7 @@ fun ProTextWorkstation(
                         Icon(
                             Icons.Rounded.RestartAlt,
                             contentDescription = "Reset text style",
-                            tint = TextSecondary,
+                            tint = StitchOnSurfaceVariant,
                             modifier = Modifier.size(19.dp)
                         )
                     }
@@ -242,8 +272,7 @@ fun ProTextWorkstation(
                 Spacer(Modifier.width(2.dp))
                 Surface(
                     shape = CircleShape,
-                    color = SliderCyan.copy(alpha = 0.16f),
-                    border = BorderStroke(1.dp, SliderCyan.copy(alpha = 0.75f)),
+                    color = StitchPrimary,
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
                         .clip(CircleShape)
@@ -252,12 +281,12 @@ fun ProTextWorkstation(
                         .testTag("text_done_btn")
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Icon(Icons.Rounded.Check, contentDescription = "Apply text", tint = SliderCyan, modifier = Modifier.size(16.dp))
-                        Text("Apply", color = SliderCyan, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                        Icon(Icons.Rounded.Check, contentDescription = "Apply text", tint = StitchOnPrimary, modifier = Modifier.size(16.dp))
+                        Text("Apply", color = StitchOnPrimary, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                     }
                 }
             }
@@ -266,7 +295,7 @@ fun ProTextWorkstation(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(SlateSurface)
+                    .background(StitchSurfaceLowOpaque)
                     .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 10.dp, vertical = 5.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -274,45 +303,46 @@ fun ProTextWorkstation(
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = MidnightPurple.copy(alpha = 0.28f),
-                    border = BorderStroke(1.dp, ElectricViolet),
+                    color = StitchSurfaceHighOpaque,
+                    border = BorderStroke(1.dp, TrackText.copy(alpha = 0.7f)),
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
                         .clickable { onAddText("NEW TITLE") }
                         .testTag("text_quick_add_btn")
                 ) {
                     Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Add, null, tint = SoftLavender, modifier = Modifier.size(14.dp))
+                        Icon(Icons.Rounded.Add, null, tint = TrackText, modifier = Modifier.size(14.dp))
                         Spacer(Modifier.width(3.dp))
-                        Text("Add Text", color = SoftLavender, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Add Text", color = StitchOnSurface, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
                 uiState.textOverlays.sortedBy { it.proText.zOrder }.forEach { item ->
                     val sel = active?.id == item.id
                     Surface(
                         shape = CircleShape,
-                        color = if (sel) MidnightPurple else SlateCard,
-                        border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder),
+                        color = if (sel) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+                        border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchBorderSubtle),
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
                             .clickable { onSelectText(item.id) }
                     ) {
                         Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                             if (item.proText.groupId != null) {
-                                Text("G ", color = BeatMarkerGold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Text("G ", color = KeyframeGold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             }
                             if (item.proText.isLocked) {
-                                Icon(Icons.Rounded.Lock, null, tint = BeatMarkerGold, modifier = Modifier.size(11.dp))
+                                Icon(Icons.Rounded.Lock, null, tint = KeyframeGold, modifier = Modifier.size(11.dp))
                                 Spacer(Modifier.width(3.dp))
                             }
                             if (!item.proText.isVisible) {
-                                Icon(Icons.Rounded.VisibilityOff, null, tint = StatusRose, modifier = Modifier.size(11.dp))
+                                Icon(Icons.Rounded.VisibilityOff, null, tint = StitchDelete, modifier = Modifier.size(11.dp))
                                 Spacer(Modifier.width(3.dp))
                             }
                             Text(
                                 item.text.replace('\n', ' ').take(14).ifBlank { "Text" },
-                                color = if (sel) Color.White else TextSecondary,
+                                color = if (sel) StitchPrimary else StitchOnSurfaceVariant,
                                 fontSize = 11.sp,
+                                fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Medium,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -325,7 +355,7 @@ fun ProTextWorkstation(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(SlateElevated)
+                    .background(StitchSurfaceLowOpaque)
                     .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 8.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(5.dp)
@@ -334,15 +364,20 @@ fun ProTextWorkstation(
                     val sel = uiState.textTab == tab
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = if (sel) MidnightPurple else SlateCard,
-                        border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder),
+                        color = if (sel) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+                        border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchBorderSubtle),
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
                             .clickable { onSelectTab(tab) }
                             .testTag("text_tab_${tab.name.lowercase()}")
                     ) {
                         Box(Modifier.padding(horizontal = 11.dp, vertical = 7.dp), contentAlignment = Alignment.Center) {
-                            Text(tab.shortTitle, color = if (sel) Color.White else TextSecondary, fontSize = 11.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium)
+                            Text(
+                                tab.shortTitle,
+                                color = if (sel) StitchPrimary else StitchOnSurfaceVariant,
+                                fontSize = 11.sp,
+                                fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium
+                            )
                         }
                     }
                 }
@@ -462,12 +497,12 @@ fun ProTextWorkstation(
 fun TxtSectionCard(title: String, content: @Composable () -> Unit) {
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = SlateCard,
-        border = BorderStroke(1.dp, SlateBorder),
+        color = StitchSurfaceContainerOpaque,
+        border = BorderStroke(1.dp, StitchBorderSubtle),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title.uppercase(), color = SoftLavender, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
+            Text(title.uppercase(), color = TrackText, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
             content()
         }
     }
@@ -495,11 +530,17 @@ fun TxtSliderRow(
 @Composable
 fun TxtToggleRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Text(label, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+        Text(label, color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.Medium)
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
-            colors = SwitchDefaults.colors(checkedTrackColor = MidnightPurple, checkedThumbColor = Color.White)
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = StitchOnPrimary,
+                checkedTrackColor = TrackText,
+                uncheckedThumbColor = StitchOnSurfaceVariant,
+                uncheckedTrackColor = StitchSurfaceHighest,
+                uncheckedBorderColor = StitchBorderSubtle
+            )
         )
     }
 }
@@ -509,17 +550,24 @@ fun TxtPill(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
-    accentHex: Long = 0xFF7C3AED,
+    accentHex: Long = 0xFFFFFFFF,
     modifier: Modifier = Modifier
 ) {
+    val activeBorder = if (accentHex == 0xFFFFFFFFL || accentHex == 0xFF7C3AEDL) StitchPrimary else Color(accentHex)
     Surface(
         shape = CircleShape,
-        color = if (selected) Color(accentHex).copy(alpha = 0.9f) else SlateElevated,
-        border = BorderStroke(1.dp, if (selected) Color(accentHex) else SlateBorder),
+        color = if (selected) StitchSecondaryContainer else StitchSurfaceHighOpaque,
+        border = BorderStroke(1.dp, if (selected) activeBorder else StitchBorderSubtle),
         modifier = modifier.minimumInteractiveComponentSize().clickable(onClick = onClick)
     ) {
         Box(Modifier.padding(horizontal = 12.dp, vertical = 7.dp), contentAlignment = Alignment.Center) {
-            Text(label, color = if (selected) Color.White else TextSecondary, fontSize = 11.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+            Text(
+                label,
+                color = if (selected) StitchPrimary else StitchOnSurfaceVariant,
+                fontSize = 11.sp,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 1
+            )
         }
     }
 }
@@ -538,18 +586,24 @@ fun TxtColorSwatchRow(selectedHex: Long, onSelect: (Long) -> Unit) {
     ) {
         textPaletteSwatches.forEach { hex ->
             val sel = (selectedHex and 0xFFFFFFL) == (hex and 0xFFFFFFL)
-            Box(
+            Surface(
+                shape = CircleShape,
+                color = Color(hex),
+                border = BorderStroke(if (sel) 2.dp else 1.dp, if (sel) StitchPrimary else StitchBorderSubtle),
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
                     .size(32.dp)
-                    .clip(CircleShape)
-                    .background(Color(hex))
                     .clickable { onSelect(hex) }
-                    .padding(2.dp),
-                contentAlignment = Alignment.Center
             ) {
-                if (sel) {
-                    Icon(Icons.Rounded.Check, null, tint = if (hex == 0xFFFFFFFFL || hex == 0xFFFDE047L) Color.Black else Color.White, modifier = Modifier.size(16.dp))
+                Box(contentAlignment = Alignment.Center) {
+                    if (sel) {
+                        Icon(
+                            Icons.Rounded.Check,
+                            contentDescription = "Selected color",
+                            tint = if (hex == 0xFFFFFFFFL || hex == 0xFFFDE047L) Color.Black else Color.White,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
                 }
             }
         }
@@ -560,12 +614,12 @@ fun TxtColorSwatchRow(selectedHex: Long, onSelect: (Long) -> Unit) {
 fun EmptyTextPrompt(onAdd: () -> Unit) {
     Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("No text layer selected", color = TextPrimary, style = MaterialTheme.typography.titleSmall)
-            Text("Tap below to add a cinematic title, caption, or lyric.", color = TextSecondary, fontSize = 12.sp)
-            Button(onClick = onAdd, colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple), shape = CircleShape) {
+            Text("No text layer selected", color = StitchOnSurface, style = MaterialTheme.typography.titleSmall)
+            Text("Tap below to add a cinematic title, caption, or lyric.", color = StitchOnSurfaceVariant, fontSize = 12.sp)
+            Button(onClick = onAdd, colors = stitchPrimaryButtonColors(), shape = CircleShape) {
                 Icon(Icons.Rounded.Add, null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Add Text Layer")
+                Text("Add Text Layer", fontWeight = FontWeight.Bold)
             }
         }
     }

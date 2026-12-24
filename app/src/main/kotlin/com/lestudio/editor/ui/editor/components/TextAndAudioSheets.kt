@@ -77,18 +77,20 @@ import com.lestudio.editor.model.TextOverlayItem
 import com.lestudio.editor.model.TextStyleOption
 import com.lestudio.editor.model.TextTemplatePreset
 import com.lestudio.editor.model.VoiceIsolationMode
-import com.lestudio.editor.ui.theme.DeepPlum
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.StatusEmerald
-import com.lestudio.editor.ui.theme.StatusRose
-import com.lestudio.editor.ui.theme.TextMuted
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchDelete
+import com.lestudio.editor.ui.theme.StitchMuted
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.TrackAudio
+import com.lestudio.editor.ui.theme.TrackText
+import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
+import com.lestudio.editor.ui.theme.stitchSecondaryButtonColors
 import java.util.UUID
 
 @Composable
@@ -112,33 +114,33 @@ fun AudioSheetBody(
     var clipMuted by remember(clip?.id) { mutableStateOf(clip?.isMuted ?: false) }
 
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(onClick = onImportAudio, colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple, contentColor = Color.White), shape = CircleShape, modifier = Modifier.weight(1f).testTag("audio_sheet_import_button")) {
+        Button(onClick = onImportAudio, colors = stitchPrimaryButtonColors(), shape = CircleShape, modifier = Modifier.weight(1f).testTag("audio_sheet_import_button")) {
             Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(4.dp))
-            Text("Sounds", fontSize = 11.sp, maxLines = 1)
+            Text("Sounds", fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
-        FilledTonalButton(onClick = onOpenSfx, colors = ButtonDefaults.filledTonalButtonColors(containerColor = SlateCard, contentColor = SoftLavender), shape = CircleShape, modifier = Modifier.weight(1f)) {
-            Icon(Icons.Rounded.GraphicEq, contentDescription = null, modifier = Modifier.size(15.dp))
+        FilledTonalButton(onClick = onOpenSfx, colors = ButtonDefaults.filledTonalButtonColors(containerColor = StitchSurfaceHighOpaque, contentColor = StitchOnSurface), shape = CircleShape, modifier = Modifier.weight(1f)) {
+            Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = TrackAudio, modifier = Modifier.size(15.dp))
             Spacer(modifier = Modifier.width(4.dp))
             Text("SFX", fontSize = 11.sp, maxLines = 1)
         }
-        FilledTonalButton(onClick = onOpenVoiceover, colors = ButtonDefaults.filledTonalButtonColors(containerColor = SlateCard, contentColor = ElectricViolet), shape = CircleShape, modifier = Modifier.weight(1f)) {
-            Icon(Icons.Rounded.Mic, contentDescription = null, modifier = Modifier.size(15.dp))
+        FilledTonalButton(onClick = onOpenVoiceover, colors = ButtonDefaults.filledTonalButtonColors(containerColor = StitchSurfaceHighOpaque, contentColor = StitchOnSurface), shape = CircleShape, modifier = Modifier.weight(1f)) {
+            Icon(Icons.Rounded.Mic, contentDescription = null, tint = StitchPrimary, modifier = Modifier.size(15.dp))
             Spacer(modifier = Modifier.width(4.dp))
             Text("Record", fontSize = 11.sp, maxLines = 1)
         }
     }
     Spacer(modifier = Modifier.height(6.dp))
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        FilledTonalButton(onClick = onExtractAudio, enabled = clip != null, colors = ButtonDefaults.filledTonalButtonColors(containerColor = SlateCard, contentColor = SoftLavender), shape = CircleShape, modifier = Modifier.weight(1f)) {
+        FilledTonalButton(onClick = onExtractAudio, enabled = clip != null, colors = ButtonDefaults.filledTonalButtonColors(containerColor = StitchSurfaceHighOpaque, contentColor = StitchOnSurface), shape = CircleShape, modifier = Modifier.weight(1f)) {
             Icon(Icons.Rounded.AudioFile, contentDescription = null, modifier = Modifier.size(15.dp))
             Spacer(modifier = Modifier.width(4.dp))
             Text("Extract Audio", fontSize = 11.sp)
         }
-        Surface(shape = CircleShape, color = StatusEmerald.copy(alpha = 0.14f), border = BorderStroke(1.dp, StatusEmerald.copy(alpha = 0.45f))) {
+        Surface(shape = CircleShape, color = TrackAudio.copy(alpha = 0.14f), border = BorderStroke(1.dp, TrackAudio.copy(alpha = 0.45f))) {
             Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Icon(Icons.Rounded.VerifiedUser, contentDescription = "Copyright check", tint = StatusEmerald, modifier = Modifier.size(14.dp))
-                Text("Local / Safe", color = StatusEmerald, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                Icon(Icons.Rounded.VerifiedUser, contentDescription = "Copyright check", tint = TrackAudio, modifier = Modifier.size(14.dp))
+                Text("Local / Safe", color = TrackAudio, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -147,20 +149,20 @@ fun AudioSheetBody(
         Spacer(modifier = Modifier.height(10.dp))
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { clipMuted = !clipMuted; onSetClipAudio(clipVol, clipMuted) }) {
-                Icon(if (clipMuted) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp, contentDescription = "Mute clip", tint = if (clipMuted) StatusRose else SoftLavender)
+                Icon(if (clipMuted) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp, contentDescription = "Mute clip", tint = if (clipMuted) StitchDelete else StitchOnSurface)
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text("Original Video Audio · ${(clipVol * 100).toInt()}%", fontSize = 12.sp, color = TextSecondary)
+                Text("Original Video Audio · ${(clipVol * 100).toInt()}%", fontSize = 12.sp, color = StitchOnSurfaceVariant)
                 PrecisionCyanSlider(value = clipVol, onValueChange = { clipVol = it; onSetClipAudio(it, clipMuted) })
             }
         }
-        Text("Voice Isolation", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
+        Text("Voice Isolation", style = MaterialTheme.typography.titleSmall, color = StitchOnSurface)
         Spacer(modifier = Modifier.height(6.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             VoiceIsolationMode.entries.forEach { mode ->
                 val sel = mode == clip.voiceIsolation
-                Surface(modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { onSetVoiceIsolation(mode) }, shape = CircleShape, color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)) {
-                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp)) { Text(mode.label, color = if (sel) Color.White else TextSecondary, fontSize = 11.sp, maxLines = 1) }
+                Surface(modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { onSetVoiceIsolation(mode) }, shape = CircleShape, color = if (sel) StitchSecondaryContainer else StitchSurfaceContainerOpaque, border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchBorderSubtle)) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp)) { Text(mode.label, color = if (sel) StitchPrimary else StitchOnSurfaceVariant, fontSize = 11.sp, maxLines = 1) }
                 }
             }
         }
@@ -169,20 +171,20 @@ fun AudioSheetBody(
 
     if (uiState.audioTracks.isNotEmpty()) {
         Spacer(modifier = Modifier.height(8.dp))
-        Text("Added Tracks", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
+        Text("Added Tracks", style = MaterialTheme.typography.titleSmall, color = StitchOnSurface)
         uiState.audioTracks.forEach { track ->
-            Surface(shape = RoundedCornerShape(12.dp), color = SlateElevated, border = BorderStroke(1.dp, SlateBorder), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+            Surface(shape = RoundedCornerShape(12.dp), color = StitchSurfaceHighOpaque, border = BorderStroke(1.dp, StitchBorderSubtle), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                 Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = SoftLavender, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = TrackAudio, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(track.title, fontSize = 12.sp, color = TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                        IconButton(onClick = { onSplitAudio(track.id) }) { Icon(Icons.Rounded.ContentCut, contentDescription = "Split audio", tint = SoftLavender, modifier = Modifier.size(16.dp)) }
-                        IconButton(onClick = { onDuplicateAudio(track.id) }) { Icon(Icons.Rounded.ContentCopy, contentDescription = "Duplicate audio", tint = SoftLavender, modifier = Modifier.size(16.dp)) }
+                        Text(track.title, fontSize = 12.sp, color = StitchOnSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        IconButton(onClick = { onSplitAudio(track.id) }) { Icon(Icons.Rounded.ContentCut, contentDescription = "Split audio", tint = StitchOnSurfaceVariant, modifier = Modifier.size(16.dp)) }
+                        IconButton(onClick = { onDuplicateAudio(track.id) }) { Icon(Icons.Rounded.ContentCopy, contentDescription = "Duplicate audio", tint = StitchOnSurfaceVariant, modifier = Modifier.size(16.dp)) }
                         IconButton(onClick = { onSetAudioTrackProps(track.id, track.volume, !track.isMuted, track.fadeInMs, track.fadeOutMs, track.speed) }) {
-                            Icon(if (track.isMuted) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp, contentDescription = "Mute track", tint = if (track.isMuted) StatusRose else SoftLavender, modifier = Modifier.size(16.dp))
+                            Icon(if (track.isMuted) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp, contentDescription = "Mute track", tint = if (track.isMuted) StitchDelete else TrackAudio, modifier = Modifier.size(16.dp))
                         }
-                        IconButton(onClick = { onDeleteAudioTrack(track.id) }) { Icon(Icons.Rounded.DeleteOutline, contentDescription = "Remove audio", tint = StatusRose, modifier = Modifier.size(16.dp)) }
+                        IconButton(onClick = { onDeleteAudioTrack(track.id) }) { Icon(Icons.Rounded.DeleteOutline, contentDescription = "Remove audio", tint = StitchDelete, modifier = Modifier.size(16.dp)) }
                     }
                     LabeledSlider("Volume", "${(track.volume * 100).toInt()}%", track.volume, 0f..1f) { onSetAudioTrackProps(track.id, it, track.isMuted, track.fadeInMs, track.fadeOutMs, track.speed) }
                     LabeledSlider("Fade In", "${track.fadeInMs / 1000f}s", track.fadeInMs.toFloat(), 0f..3000f) { onSetAudioTrackProps(track.id, track.volume, track.isMuted, it.toLong(), track.fadeOutMs, track.speed) }
@@ -192,8 +194,8 @@ fun AudioSheetBody(
                     Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         AudioEqPreset.entries.forEach { eq ->
                             val sel = eq == track.eqPreset
-                            Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { onSetAudioExtras(track.id, eq, track.channelMode, track.normalizeLoudness, track.pitchSemitones, track.isReversed) }, shape = CircleShape, color = if (sel) MidnightPurple else SlateCard) {
-                                Text(eq.label, color = Color.White, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+                            Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { onSetAudioExtras(track.id, eq, track.channelMode, track.normalizeLoudness, track.pitchSemitones, track.isReversed) }, shape = CircleShape, color = if (sel) StitchSecondaryContainer else StitchSurfaceContainerOpaque, border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchBorderSubtle)) {
+                                Text(eq.label, color = if (sel) StitchPrimary else StitchOnSurfaceVariant, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
                             }
                         }
                     }
@@ -201,14 +203,23 @@ fun AudioSheetBody(
                     Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         AudioChannelMode.entries.forEach { ch ->
                             val sel = ch == track.channelMode
-                            Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { onSetAudioExtras(track.id, track.eqPreset, ch, track.normalizeLoudness, track.pitchSemitones, track.isReversed) }, shape = CircleShape, color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)) {
-                                Text(ch.label, color = TextSecondary, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+                            Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { onSetAudioExtras(track.id, track.eqPreset, ch, track.normalizeLoudness, track.pitchSemitones, track.isReversed) }, shape = CircleShape, color = if (sel) StitchSecondaryContainer else StitchSurfaceContainerOpaque, border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchBorderSubtle)) {
+                                Text(ch.label, color = if (sel) StitchPrimary else StitchOnSurfaceVariant, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
                             }
                         }
                     }
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Normalize Loudness", color = TextSecondary, fontSize = 11.sp)
-                        Switch(checked = track.normalizeLoudness, onCheckedChange = { onSetAudioExtras(track.id, track.eqPreset, track.channelMode, it, track.pitchSemitones, track.isReversed) }, colors = SwitchDefaults.colors(checkedTrackColor = MidnightPurple))
+                        Text("Normalize Loudness", color = StitchOnSurfaceVariant, fontSize = 11.sp)
+                        Switch(
+                            checked = track.normalizeLoudness,
+                            onCheckedChange = { onSetAudioExtras(track.id, track.eqPreset, track.channelMode, it, track.pitchSemitones, track.isReversed) },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = StitchOnPrimary,
+                                checkedTrackColor = TrackAudio,
+                                uncheckedThumbColor = StitchOnSurfaceVariant,
+                                uncheckedTrackColor = StitchSurfaceContainerOpaque
+                            )
+                        )
                     }
                 }
             }
@@ -245,17 +256,17 @@ fun TextSheetBody(
     OutlinedTextField(
         value = input,
         onValueChange = { input = it },
-        placeholder = { Text("Enter title, lyric, or caption…", color = TextMuted) },
+        placeholder = { Text("Enter title, lyric, or caption…", color = StitchMuted) },
         shape = RoundedCornerShape(14.dp),
-        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = MidnightPurple, unfocusedBorderColor = SlateBorder, focusedContainerColor = SlateElevated, unfocusedContainerColor = SlateElevated, focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary),
+        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = StitchPrimary, unfocusedBorderColor = StitchBorderSubtle, focusedContainerColor = StitchSurfaceHighOpaque, unfocusedContainerColor = StitchSurfaceHighOpaque, focusedTextColor = StitchOnSurface, unfocusedTextColor = StitchOnSurface),
         modifier = Modifier.fillMaxWidth().testTag("overlay_text_input")
     )
     Spacer(modifier = Modifier.height(8.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
         listOf("Style", "Templates", "Anim", "Captions").forEachIndexed { i, lbl ->
             val sel = tab == i
-            Surface(modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { tab = i }, shape = CircleShape, color = if (sel) MidnightPurple else SlateCard, border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)) {
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 7.dp)) { Text(lbl, color = if (sel) Color.White else TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold) }
+            Surface(modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { tab = i }, shape = CircleShape, color = if (sel) StitchSecondaryContainer else StitchSurfaceContainerOpaque, border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchBorderSubtle)) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 7.dp)) { Text(lbl, color = if (sel) StitchPrimary else StitchOnSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.SemiBold) }
             }
         }
     }
@@ -266,7 +277,7 @@ fun TextSheetBody(
             Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextStyleOption.entries.forEach { opt ->
                     val selected = opt == style
-                    Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { style = opt }, shape = CircleShape, color = opt.backgroundColor ?: if (selected) DeepPlum else SlateCard, border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) ElectricViolet else SlateBorder)) {
+                    Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { style = opt }, shape = CircleShape, color = opt.backgroundColor ?: if (selected) StitchSecondaryContainer else StitchSurfaceContainerOpaque, border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) StitchPrimary else StitchBorderSubtle)) {
                         Text(opt.label, color = opt.textColor, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
                     }
                 }
@@ -275,14 +286,14 @@ fun TextSheetBody(
             Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 TextFontOption.entries.forEach { f ->
                     val sel = f == font
-                    Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { font = f }, shape = RoundedCornerShape(8.dp), color = if (sel) DeepPlum else SlateCard, border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)) {
-                        Text(f.label, color = if (sel) Color.White else TextSecondary, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+                    Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { font = f }, shape = RoundedCornerShape(8.dp), color = if (sel) StitchSecondaryContainer else StitchSurfaceContainerOpaque, border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchBorderSubtle)) {
+                        Text(f.label, color = if (sel) StitchPrimary else StitchOnSurfaceVariant, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
                     }
                 }
                 TextCaseOption.entries.forEach { tc ->
                     val sel = tc == textCase
-                    Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { textCase = tc }, shape = RoundedCornerShape(8.dp), color = if (sel) MidnightPurple else SlateCard) {
-                        Text(tc.label, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+                    Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { textCase = tc }, shape = RoundedCornerShape(8.dp), color = if (sel) StitchSecondaryContainer else StitchSurfaceContainerOpaque, border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchBorderSubtle)) {
+                        Text(tc.label, color = if (sel) StitchPrimary else StitchOnSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
                     }
                 }
             }
@@ -309,10 +320,10 @@ fun TextSheetBody(
         1 -> {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 TextTemplatePreset.entries.forEach { tpl ->
-                    Surface(modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().clickable { input = tpl.sampleText; style = tpl.style }, shape = RoundedCornerShape(10.dp), color = SlateCard, border = BorderStroke(1.dp, SlateBorder)) {
+                    Surface(modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().clickable { input = tpl.sampleText; style = tpl.style }, shape = RoundedCornerShape(10.dp), color = StitchSurfaceContainerOpaque, border = BorderStroke(1.dp, StitchBorderSubtle)) {
                         Row(modifier = Modifier.padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text(tpl.label, color = SoftLavender, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Text(tpl.sampleText, color = TextPrimary, fontSize = 11.sp)
+                            Text(tpl.label, color = TrackText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(tpl.sampleText, color = StitchOnSurface, fontSize = 11.sp)
                         }
                     }
                 }
@@ -352,7 +363,7 @@ fun TextSheetBody(
                             rowItems.forEach { preset ->
                                 PresetSwatchCard(
                                     label = preset.label,
-                                    accentColor = if (preset == ClipAnimationPreset.NONE) SlateCard else Color(preset.accentHex),
+                                    accentColor = if (preset == ClipAnimationPreset.NONE) StitchSurfaceContainerOpaque else Color(preset.accentHex),
                                     isSelected = preset == anim,
                                     isFavorite = preset.name in animFavs,
                                     badge = if (preset == ClipAnimationPreset.NONE) "OFF" else preset.category.label.take(3).uppercase(),
@@ -368,11 +379,11 @@ fun TextSheetBody(
             }
         }
         else -> {
-            Text("Generate captions, lyrics, or convert this text straight into an offline voiceover.", color = TextSecondary, fontSize = 12.sp)
+            Text("Generate captions, lyrics, or convert this text straight into an offline voiceover.", color = StitchOnSurfaceVariant, fontSize = 12.sp)
             Spacer(modifier = Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                FilledTonalButton(onClick = { onSendToTts(input) }, shape = CircleShape, colors = ButtonDefaults.filledTonalButtonColors(containerColor = DeepPlum, contentColor = ElectricViolet), modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Rounded.RecordVoiceOver, contentDescription = null, modifier = Modifier.size(16.dp))
+                FilledTonalButton(onClick = { onSendToTts(input) }, shape = CircleShape, colors = stitchSecondaryButtonColors(), modifier = Modifier.weight(1f)) {
+                    Icon(Icons.Rounded.RecordVoiceOver, contentDescription = null, tint = StitchPrimary, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text("Text-to-Speech", fontSize = 11.sp)
                 }
@@ -381,7 +392,7 @@ fun TextSheetBody(
                     val maxEnd = uiState.totalDurationMs.coerceAtLeast(start + 2500L)
                     onAddTextFull(TextOverlayItem(id = "txt_${UUID.randomUUID().toString().take(6)}", text = input.ifBlank { "Auto Caption" }, startMs = start, endMs = (start + 2500L).coerceAtMost(maxEnd), style = TextStyleOption.DARK_BOX, animation = ClipAnimationPreset.FADE))
                     input = ""
-                }, shape = CircleShape, colors = ButtonDefaults.filledTonalButtonColors(containerColor = SlateCard, contentColor = SoftLavender), modifier = Modifier.weight(1f)) {
+                }, shape = CircleShape, colors = stitchSecondaryButtonColors(), modifier = Modifier.weight(1f)) {
                     Text("Auto Caption", fontSize = 11.sp)
                 }
             }
@@ -421,18 +432,18 @@ fun TextSheetBody(
             }
         },
         enabled = input.isNotBlank(),
-        colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple, contentColor = Color.White),
+        colors = stitchPrimaryButtonColors(),
         shape = CircleShape,
         modifier = Modifier.fillMaxWidth().testTag("add_text_confirm_button")
-    ) { Text("Add Text to Timeline") }
+    ) { Text("Add Text to Timeline", fontWeight = FontWeight.Bold) }
 
     if (uiState.textOverlays.isNotEmpty()) {
         Spacer(modifier = Modifier.height(8.dp))
         uiState.textOverlays.forEach { t ->
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(t.text, color = TextSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                IconButton(onClick = { onDuplicateText(t.id) }) { Icon(Icons.Rounded.ContentCopy, contentDescription = "Duplicate text", tint = SoftLavender, modifier = Modifier.size(16.dp)) }
-                IconButton(onClick = { onRemoveText(t.id) }) { Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete text", tint = StatusRose, modifier = Modifier.size(16.dp)) }
+                Text(t.text, color = StitchOnSurfaceVariant, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                IconButton(onClick = { onDuplicateText(t.id) }) { Icon(Icons.Rounded.ContentCopy, contentDescription = "Duplicate text", tint = StitchOnSurface, modifier = Modifier.size(16.dp)) }
+                IconButton(onClick = { onRemoveText(t.id) }) { Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete text", tint = StitchDelete, modifier = Modifier.size(16.dp)) }
             }
         }
     }
@@ -440,14 +451,14 @@ fun TextSheetBody(
 
 @Composable
 private fun IconToggleChip(icon: androidx.compose.ui.graphics.vector.ImageVector, desc: String, active: Boolean, onClick: () -> Unit) {
-    Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable(onClick = onClick), shape = RoundedCornerShape(8.dp), color = if (active) MidnightPurple else SlateCard, border = BorderStroke(1.dp, if (active) ElectricViolet else SlateBorder)) {
-        Box(modifier = Modifier.padding(8.dp)) { Icon(icon, contentDescription = desc, tint = Color.White, modifier = Modifier.size(16.dp)) }
+    Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable(onClick = onClick), shape = RoundedCornerShape(8.dp), color = if (active) StitchSecondaryContainer else StitchSurfaceContainerOpaque, border = BorderStroke(1.dp, if (active) StitchPrimary else StitchBorderSubtle)) {
+        Box(modifier = Modifier.padding(8.dp)) { Icon(icon, contentDescription = desc, tint = if (active) StitchPrimary else StitchOnSurfaceVariant, modifier = Modifier.size(16.dp)) }
     }
 }
 
 @Composable
 private fun TextToggleChip(label: String, active: Boolean, onClick: () -> Unit) {
-    Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable(onClick = onClick), shape = CircleShape, color = if (active) MidnightPurple else SlateCard, border = BorderStroke(1.dp, if (active) ElectricViolet else SlateBorder)) {
-        Text(label, color = Color.White, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
+    Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable(onClick = onClick), shape = CircleShape, color = if (active) StitchSecondaryContainer else StitchSurfaceContainerOpaque, border = BorderStroke(1.dp, if (active) StitchPrimary else StitchBorderSubtle)) {
+        Text(label, color = if (active) StitchPrimary else StitchOnSurfaceVariant, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
     }
 }

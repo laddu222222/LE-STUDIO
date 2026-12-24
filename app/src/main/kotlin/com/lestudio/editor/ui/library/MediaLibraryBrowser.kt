@@ -84,20 +84,28 @@ import com.lestudio.editor.model.LibraryCollectionFilter
 import com.lestudio.editor.model.LibraryInsertionTarget
 import com.lestudio.editor.model.LibrarySubcategory
 import com.lestudio.editor.model.MediaLibrarySnapshot
+import com.lestudio.editor.ui.theme.AlataFamily
 import com.lestudio.editor.ui.theme.BeatMarkerGold
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.SliderCyan
-import com.lestudio.editor.ui.theme.SoftLavender
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
 import com.lestudio.editor.ui.theme.StatusEmerald
 import com.lestudio.editor.ui.theme.StatusRose
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowest
 import com.lestudio.editor.ui.theme.TextMuted
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.TrackAudio
+import com.lestudio.editor.ui.theme.TrackOverlay
+import com.lestudio.editor.ui.theme.TrackVideo
+import com.lestudio.editor.ui.theme.liquidGlassCard
+import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
+import com.lestudio.editor.ui.theme.stitchSecondaryButtonColors
 
 @Composable
 fun MediaLibraryBrowser(
@@ -121,9 +129,14 @@ fun MediaLibraryBrowser(
     var selectedSubcategoryName by rememberSaveable { mutableStateOf<String?>(null) }
     var collectionFilter by rememberSaveable { mutableStateOf(LibraryCollectionFilter.ALL) }
     var multiSelectMode by rememberSaveable { mutableStateOf(false) }
-    var selectedIds by remember { mutableStateOf(setOf<String>()) }
-    var previewAssetId by remember { mutableStateOf<String?>(null) }
-    var showStorageDialog by remember { mutableStateOf(false) }
+    var selectedIds by rememberSaveable(
+        stateSaver = androidx.compose.runtime.saveable.Saver(
+            save = { ArrayList(it) },
+            restore = { it.toSet() }
+        )
+    ) { mutableStateOf(setOf<String>()) }
+    var previewAssetId by rememberSaveable { mutableStateOf<String?>(null) }
+    var showStorageDialog by rememberSaveable { mutableStateOf(false) }
 
     val selectedSubcategory = remember(selectedSubcategoryName) {
         selectedSubcategoryName?.let { name -> LibrarySubcategory.entries.find { it.name == name } }
@@ -172,20 +185,21 @@ fun MediaLibraryBrowser(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Built-in Media Library",
-                        color = TextPrimary,
-                        fontSize = if (isInsideEditor) 14.sp else 17.sp,
-                        fontWeight = FontWeight.Bold
+                        fontFamily = AlataFamily,
+                        color = StitchOnSurface,
+                        fontSize = if (isInsideEditor) 15.sp else 18.sp
                     )
                     Text(
                         text = "${BuiltInMediaCatalog.assets.size} original royalty-free assets · ${filteredAssets.size} shown",
-                        color = TextSecondary,
+                        color = StitchOnSurfaceVariant,
+                        fontFamily = SplineSansMonoFamily,
                         fontSize = 10.5.sp
                     )
                 }
                 Surface(
-                    shape = CircleShape,
-                    color = SlateElevated,
-                    border = BorderStroke(1.dp, SlateBorder),
+                    shape = RoundedCornerShape(10.dp),
+                    color = StitchSurfaceHighOpaque,
+                    border = BorderStroke(1.dp, StitchBorderSubtle),
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
                         .clickable { showStorageDialog = true }
@@ -196,12 +210,12 @@ fun MediaLibraryBrowser(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Icon(Icons.Rounded.Storage, contentDescription = "Manage storage", tint = SliderCyan, modifier = Modifier.size(14.dp))
+                        Icon(Icons.Rounded.Storage, contentDescription = "Manage storage", tint = StitchPrimary, modifier = Modifier.size(14.dp))
                         Text(
                             text = ProxyAndCacheManager.formatBytes(snapshot.totalCachedBytes),
-                            color = TextPrimary,
+                            color = StitchOnSurface,
                             fontSize = 10.sp,
-                            fontFamily = JetBrainsMonoFamily
+                            fontFamily = SplineSansMonoFamily
                         )
                     }
                 }
@@ -215,34 +229,34 @@ fun MediaLibraryBrowser(
                     Icon(
                         imageVector = Icons.Rounded.LibraryAddCheck,
                         contentDescription = "Toggle multi-select",
-                        tint = if (multiSelectMode) SliderCyan else TextSecondary,
+                        tint = if (multiSelectMode) StitchPrimary else StitchOnSurfaceVariant,
                         modifier = Modifier.size(20.dp)
                     )
                 }
             }
 
-            // Search bar
+            // Stitch Search bar
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = { Text("Search nature, green screen, whoosh, CC0…", color = TextMuted, fontSize = 12.sp) },
-                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = SliderCyan, modifier = Modifier.size(18.dp)) },
+                placeholder = { Text("Search clips, audio, green screen, CC0…", color = TextMuted, fontSize = 12.sp) },
+                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = StitchOnSurfaceVariant, modifier = Modifier.size(18.dp)) },
                 trailingIcon = {
                     if (searchQuery.isNotEmpty()) {
                         IconButton(onClick = { searchQuery = "" }) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Clear search", tint = TextSecondary, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.Close, contentDescription = "Clear search", tint = StitchOnSurfaceVariant, modifier = Modifier.size(16.dp))
                         }
                     }
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = SliderCyan,
-                    unfocusedBorderColor = SlateBorder,
-                    focusedContainerColor = SlateElevated,
-                    unfocusedContainerColor = SlateElevated,
-                    focusedTextColor = TextPrimary,
-                    unfocusedTextColor = TextPrimary
+                    focusedBorderColor = StitchPrimary,
+                    unfocusedBorderColor = StitchBorderSubtle,
+                    focusedContainerColor = StitchSurfaceContainerOpaque,
+                    unfocusedContainerColor = StitchSurfaceContainerOpaque,
+                    focusedTextColor = StitchOnSurface,
+                    unfocusedTextColor = StitchOnSurface
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -262,9 +276,9 @@ fun MediaLibraryBrowser(
                 LibraryAssetType.entries.forEach { type ->
                     val active = selectedType == type
                     Surface(
-                        shape = CircleShape,
-                        color = if (active) SliderCyan.copy(alpha = 0.2f) else SlateCard,
-                        border = BorderStroke(1.dp, if (active) SliderCyan else SlateBorder),
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (active) StitchSecondaryContainer else StitchSurfaceHighOpaque,
+                        border = BorderStroke(1.dp, if (active) StitchPrimary else StitchBorderSubtle),
                         modifier = Modifier
                             .weight(1f)
                             .minimumInteractiveComponentSize()
@@ -279,9 +293,9 @@ fun MediaLibraryBrowser(
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp)) {
                             Text(
                                 text = type.label,
-                                color = if (active) SliderCyan else TextSecondary,
+                                color = if (active) StitchPrimary else StitchOnSurfaceVariant,
                                 fontSize = 11.5.sp,
-                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
                                 maxLines = 1
                             )
                         }
@@ -307,8 +321,8 @@ fun MediaLibraryBrowser(
                     }
                     Surface(
                         shape = CircleShape,
-                        color = if (active) MidnightPurple else SlateElevated,
-                        border = BorderStroke(1.dp, if (active) SoftLavender else SlateBorder),
+                        color = if (active) StitchSecondaryContainer else StitchSurfaceLowOpaque,
+                        border = BorderStroke(1.dp, if (active) StitchPrimary else StitchBorderSubtle),
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
                             .clickable { collectionFilter = filter }
@@ -316,7 +330,7 @@ fun MediaLibraryBrowser(
                     ) {
                         Text(
                             text = if (count != null) "${filter.label} ($count)" else filter.label,
-                            color = if (active) Color.White else TextSecondary,
+                            color = if (active) StitchPrimary else StitchOnSurfaceVariant,
                             fontSize = 11.sp,
                             fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
@@ -325,7 +339,7 @@ fun MediaLibraryBrowser(
                 }
             }
 
-            // Subcategory chips (all 33 requested!)
+            // Subcategory chips (all 33 requested)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -335,16 +349,17 @@ fun MediaLibraryBrowser(
             ) {
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = if (selectedSubcategory == null) SliderCyan.copy(alpha = 0.16f) else SlateCard,
-                    border = BorderStroke(1.dp, if (selectedSubcategory == null) SliderCyan else SlateBorder),
+                    color = if (selectedSubcategory == null) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+                    border = BorderStroke(1.dp, if (selectedSubcategory == null) StitchPrimary else StitchBorderSubtle),
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
                         .clickable { selectedSubcategoryName = null }
                 ) {
                     Text(
                         text = "All Categories",
-                        color = if (selectedSubcategory == null) SliderCyan else TextSecondary,
+                        color = if (selectedSubcategory == null) StitchPrimary else StitchOnSurfaceVariant,
                         fontSize = 10.5.sp,
+                        fontWeight = if (selectedSubcategory == null) FontWeight.SemiBold else FontWeight.Normal,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                     )
                 }
@@ -352,8 +367,8 @@ fun MediaLibraryBrowser(
                     val active = selectedSubcategory == sub
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = if (active) SliderCyan.copy(alpha = 0.18f) else SlateCard,
-                        border = BorderStroke(1.dp, if (active) SliderCyan else SlateBorder),
+                        color = if (active) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+                        border = BorderStroke(1.dp, if (active) StitchPrimary else StitchBorderSubtle),
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
                             .clickable { selectedSubcategoryName = if (active) null else sub.name }
@@ -361,8 +376,9 @@ fun MediaLibraryBrowser(
                     ) {
                         Text(
                             text = sub.label,
-                            color = if (active) SliderCyan else TextSecondary,
+                            color = if (active) StitchPrimary else StitchOnSurfaceVariant,
                             fontSize = 10.5.sp,
+                            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                         )
                     }
@@ -381,9 +397,9 @@ fun MediaLibraryBrowser(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    Text("No matching assets", color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text("No matching assets", color = StitchOnSurface, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(4.dp))
-                    Text("Try clearing filters or searching another tag.", color = TextSecondary, fontSize = 12.sp)
+                    Text("Try clearing filters or searching another tag.", color = StitchOnSurfaceVariant, fontSize = 12.sp)
                     Spacer(Modifier.height(10.dp))
                     Button(
                         onClick = {
@@ -392,10 +408,10 @@ fun MediaLibraryBrowser(
                             selectedSubcategoryName = null
                             collectionFilter = LibraryCollectionFilter.ALL
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
-                        shape = CircleShape
+                        colors = stitchPrimaryButtonColors(),
+                        shape = RoundedCornerShape(10.dp)
                     ) {
-                        Text("Reset Filters", fontSize = 12.sp)
+                        Text("Reset Filters", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             } else {
@@ -453,8 +469,8 @@ fun MediaLibraryBrowser(
         ) {
             Surface(
                 shape = CircleShape,
-                color = MidnightPurple,
-                border = BorderStroke(1.dp, SliderCyan),
+                color = StitchSecondaryContainer,
+                border = BorderStroke(1.dp, StitchPrimary),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp)
@@ -468,13 +484,14 @@ fun MediaLibraryBrowser(
                 ) {
                     Text(
                         text = "${selectedIds.size} selected",
-                        color = Color.White,
+                        color = StitchPrimary,
+                        fontFamily = SplineSansMonoFamily,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         TextButton(onClick = { selectedIds = emptySet() }) {
-                            Text("Clear", color = SoftLavender, fontSize = 12.sp)
+                            Text("Clear", color = StitchOnSurfaceVariant, fontSize = 12.sp)
                         }
                         Button(
                             onClick = {
@@ -483,11 +500,11 @@ fun MediaLibraryBrowser(
                                 selectedIds = emptySet()
                                 multiSelectMode = false
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = SliderCyan),
+                            colors = stitchPrimaryButtonColors(),
                             shape = CircleShape,
                             modifier = Modifier.testTag("assets_batch_insert_button")
                         ) {
-                            Text("Add (${selectedIds.size})", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text("Add (${selectedIds.size})", color = StitchOnPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -519,13 +536,13 @@ fun MediaLibraryBrowser(
     if (showStorageDialog) {
         AlertDialog(
             onDismissRequest = { showStorageDialog = false },
-            containerColor = SlateSurface,
-            title = { Text("Library Cache & Storage", color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+            containerColor = StitchSurfaceContainerOpaque,
+            title = { Text("Library Cache & Storage", color = StitchOnSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
                         text = "${snapshot.cachedBytesById.size} of ${BuiltInMediaCatalog.assets.size} assets cached on disk (${ProxyAndCacheManager.formatBytes(snapshot.totalCachedBytes)}).",
-                        color = TextSecondary,
+                        color = StitchOnSurfaceVariant,
                         fontSize = 12.sp
                     )
                     Text(
@@ -535,20 +552,20 @@ fun MediaLibraryBrowser(
                     )
                     Button(
                         onClick = { onPrepareAll(); showStorageDialog = false },
-                        colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
-                        shape = CircleShape,
+                        colors = stitchPrimaryButtonColors(),
+                        shape = RoundedCornerShape(10.dp),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)
                     ) {
                         Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Cache All 33 Assets Offline", fontSize = 12.sp)
+                        Text("Cache All 33 Assets Offline", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                     Button(
                         onClick = { onClearAllCache(); showStorageDialog = false },
-                        colors = ButtonDefaults.buttonColors(containerColor = SlateCard),
-                        shape = CircleShape,
+                        colors = stitchSecondaryButtonColors(),
+                        shape = RoundedCornerShape(10.dp),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)
@@ -556,13 +573,13 @@ fun MediaLibraryBrowser(
                     ) {
                         Icon(Icons.Rounded.CleaningServices, contentDescription = null, tint = StatusRose, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Clear Cached Assets", color = StatusRose, fontSize = 12.sp)
+                        Text("Clear Cached Assets", color = StatusRose, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             },
             confirmButton = {
                 TextButton(onClick = { showStorageDialog = false }) {
-                    Text("Done", color = SliderCyan, fontWeight = FontWeight.Bold)
+                    Text("Done", color = StitchPrimary, fontWeight = FontWeight.Bold)
                 }
             }
         )
@@ -610,15 +627,10 @@ private fun MediaAssetCard(
         }
     } else Modifier
 
-    Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = SlateCard,
-        border = BorderStroke(
-            width = if (isSelected) 2.dp else 1.dp,
-            color = if (isSelected) SliderCyan else SlateBorder
-        ),
+    Box(
         modifier = Modifier
             .fillMaxWidth()
+            .liquidGlassCard(cornerRadius = 14.dp, activeCyan = isSelected)
             .then(dragModifier)
             .clickable(onClick = onClick)
             .testTag("asset_card_${asset.id}")
@@ -629,7 +641,7 @@ private fun MediaAssetCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(104.dp)
-                    .background(SlateElevated),
+                    .background(StitchSurfaceLowest),
                 contentAlignment = Alignment.Center
             ) {
                 if (asset.hasAlpha) {
@@ -644,7 +656,7 @@ private fun MediaAssetCard(
                             verticalArrangement = Arrangement.Center,
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = SliderCyan, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = TrackAudio, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.height(6.dp))
                             AudioPreviewWaveformCanvas(
                                 peaks = waveform,
@@ -664,7 +676,7 @@ private fun MediaAssetCard(
                         )
                     }
                     else -> {
-                        CircularProgressIndicator(color = SliderCyan, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
+                        CircularProgressIndicator(color = StitchPrimary, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
                     }
                 }
 
@@ -695,8 +707,8 @@ private fun MediaAssetCard(
                         shape = RoundedCornerShape(6.dp),
                         color = when (asset.insertionTarget) {
                             LibraryInsertionTarget.GREEN_SCREEN_CHROMA -> BeatMarkerGold
-                            LibraryInsertionTarget.OVERLAY_ALPHA -> StatusEmerald
-                            else -> Color.Black.copy(alpha = 0.68f)
+                            LibraryInsertionTarget.OVERLAY_ALPHA -> TrackOverlay
+                            else -> StitchSurfaceLowest.copy(alpha = 0.85f)
                         },
                         modifier = Modifier
                             .align(Alignment.TopStart)
@@ -708,7 +720,7 @@ private fun MediaAssetCard(
                             horizontalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             if (asset.type == LibraryAssetType.VIDEO && asset.insertionTarget == LibraryInsertionTarget.VIDEO_CLIP) {
-                                Icon(Icons.Rounded.Videocam, contentDescription = null, tint = Color.White, modifier = Modifier.size(10.dp))
+                                Icon(Icons.Rounded.Videocam, contentDescription = null, tint = TrackVideo, modifier = Modifier.size(10.dp))
                             }
                             Text(
                                 text = badgeText,
@@ -730,18 +742,18 @@ private fun MediaAssetCard(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(5.dp),
-                        color = Color.Black.copy(alpha = 0.72f)
+                        color = StitchSurfaceLowest.copy(alpha = 0.86f)
                     ) {
                         Text(
                             text = MediaLibraryRepository.formatDuration(asset.durationMs),
-                            color = Color.White,
+                            color = StitchPrimary,
                             fontSize = 9.sp,
-                            fontFamily = JetBrainsMonoFamily,
+                            fontFamily = SplineSansMonoFamily,
                             modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
                         )
                     }
                     when {
-                        isDownloading -> CircularProgressIndicator(color = SliderCyan, strokeWidth = 1.5.dp, modifier = Modifier.size(12.dp))
+                        isDownloading -> CircularProgressIndicator(color = StitchPrimary, strokeWidth = 1.5.dp, modifier = Modifier.size(12.dp))
                         isCached -> Icon(Icons.Rounded.DownloadDone, contentDescription = "Cached", tint = StatusEmerald, modifier = Modifier.size(13.dp))
                     }
                 }
@@ -750,7 +762,7 @@ private fun MediaAssetCard(
                     Icon(
                         imageVector = Icons.Rounded.CheckCircle,
                         contentDescription = if (isSelected) "Selected" else "Not selected",
-                        tint = if (isSelected) SliderCyan else Color.White.copy(alpha = 0.4f),
+                        tint = if (isSelected) StitchPrimary else Color.White.copy(alpha = 0.4f),
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
                             .padding(6.dp)
@@ -779,7 +791,7 @@ private fun MediaAssetCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = asset.title,
-                        color = TextPrimary,
+                        color = StitchOnSurface,
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
@@ -797,11 +809,11 @@ private fun MediaAssetCard(
                     onClick = onAddClick,
                     modifier = Modifier.testTag("asset_add_${asset.id}")
                 ) {
-                    Surface(shape = CircleShape, color = MidnightPurple) {
+                    Surface(shape = CircleShape, color = StitchPrimary) {
                         Icon(
                             imageVector = Icons.Rounded.Add,
                             contentDescription = "Add ${asset.title} to timeline",
-                            tint = Color.White,
+                            tint = StitchOnPrimary,
                             modifier = Modifier
                                 .padding(4.dp)
                                 .size(16.dp)

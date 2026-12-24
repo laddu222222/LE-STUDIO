@@ -58,16 +58,18 @@ import com.lestudio.editor.model.AudioFxType
 import com.lestudio.editor.model.AudioTrackItem
 import com.lestudio.editor.model.ProAudioProfile
 import com.lestudio.editor.model.SavedAudioPresetItem
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.StatusEmerald
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.KeyframeGold
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchDelete
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
+import com.lestudio.editor.ui.theme.TrackAudio
 import kotlin.math.roundToInt
 
 // ---- Module 1: Audio Editing ----
@@ -114,9 +116,9 @@ internal fun AudioEditTab(
             trailing = {
                 Text(
                     "${edit.trimStartMs / 1000f}s – ${effectiveEnd / 1000f}s",
-                    fontFamily = JetBrainsMonoFamily,
+                    fontFamily = SplineSansMonoFamily,
                     fontSize = 10.sp,
-                    color = SoftLavender
+                    color = StitchPrimary
                 )
             }
         ) {
@@ -144,7 +146,7 @@ internal fun AudioEditTab(
                     val x = i * barGap + barGap * 0.5f
                     val amp = wf[i].coerceIn(0.06f, 1f) * (size.height * 0.44f)
                     drawLine(
-                        color = if (active) Color(profile.colorTagHex) else SlateBorder,
+                        color = if (active) Color(profile.colorTagHex) else StitchBorderSubtle,
                         start = Offset(x, midY - amp),
                         end = Offset(x, midY + amp),
                         strokeWidth = (barGap * 0.55f).coerceIn(2f, 6f),
@@ -152,9 +154,9 @@ internal fun AudioEditTab(
                     )
                 }
                 // Trim markers & Playhead
-                drawLine(Color(0xFFF59E0B), Offset(size.width * trimS, 0f), Offset(size.width * trimS, size.height), strokeWidth = 3f)
-                drawLine(Color(0xFFF59E0B), Offset(size.width * trimE, 0f), Offset(size.width * trimE, size.height), strokeWidth = 3f)
-                drawLine(Color.White, Offset(size.width * playFrac, 0f), Offset(size.width * playFrac, size.height), strokeWidth = 2.5f)
+                drawLine(KeyframeGold, Offset(size.width * trimS, 0f), Offset(size.width * trimS, size.height), strokeWidth = 3f)
+                drawLine(KeyframeGold, Offset(size.width * trimE, 0f), Offset(size.width * trimE, size.height), strokeWidth = 3f)
+                drawLine(StitchPrimary, Offset(size.width * playFrac, 0f), Offset(size.width * playFrac, size.height), strokeWidth = 2.5f)
             }
             Spacer(Modifier.height(6.dp))
             AudioSliderRow(
@@ -190,16 +192,16 @@ internal fun AudioEditTab(
             EditActionTile("Cut", Icons.Rounded.ContentCut, onCut, "audio_edit_cut")
             EditActionTile("Copy", Icons.Rounded.ContentCopy, onCopy, "audio_edit_copy")
             if (hasClipboard) {
-                EditActionTile("Paste", Icons.Rounded.ContentPaste, onPaste, "audio_edit_paste", StatusEmerald)
+                EditActionTile("Paste", Icons.Rounded.ContentPaste, onPaste, "audio_edit_paste", TrackAudio)
             }
             EditActionTile("Duplicate", Icons.Rounded.ContentCopy, onDuplicate, "audio_edit_dup")
             EditActionTile("Reverse", Icons.Rounded.SwapHoriz, {
                 onUpdateProfile(profile.copy(edit = edit.copy(isReversed = !edit.isReversed)), true)
-            }, "audio_edit_reverse", if (edit.isReversed) Color(0xFFF59E0B) else SoftLavender)
+            }, "audio_edit_reverse", if (edit.isReversed) KeyframeGold else StitchOnSurface)
             EditActionTile("Loop", Icons.Rounded.Loop, {
                 onUpdateProfile(profile.copy(edit = edit.copy(loopEnabled = !edit.loopEnabled, loopCount = if (edit.loopCount < 2) 2 else edit.loopCount)), true)
-            }, "audio_edit_loop", if (edit.loopEnabled) StatusEmerald else SoftLavender)
-            EditActionTile("Delete", Icons.Rounded.Delete, onDelete, "audio_edit_delete", Color(0xFFF43F5E))
+            }, "audio_edit_loop", if (edit.loopEnabled) TrackAudio else StitchOnSurface)
+            EditActionTile("Delete", Icons.Rounded.Delete, onDelete, "audio_edit_delete", StitchDelete)
         }
 
         // Time Stretch & Loop Count
@@ -228,7 +230,7 @@ internal fun AudioEditTab(
                     range = 1f..6f,
                     defaultVal = 2f,
                     valueLabel = "${edit.loopCount}×",
-                    accent = StatusEmerald,
+                    accent = TrackAudio,
                     onValueChange = { onUpdateProfile(profile.copy(edit = edit.copy(loopCount = it.roundToInt().coerceIn(1, 6))), false) }
                 )
             }
@@ -274,14 +276,14 @@ internal fun AudioEditTab(
                 range = -24f..-6f,
                 defaultVal = -14f,
                 valueLabel = "${String.format("%.1f", edit.normalizeTargetLufs)} LUFS",
-                accent = StatusEmerald,
+                accent = TrackAudio,
                 onValueChange = { onUpdateProfile(profile.copy(edit = edit.copy(normalizeTargetLufs = it)), false) }
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AudioPresetChip(
                     label = if (edit.normalizeEnabled) "Normalized (${String.format("%+.1f", edit.normalizedGainDb)} dB)" else "Auto Normalize",
                     selected = edit.normalizeEnabled,
-                    accent = StatusEmerald,
+                    accent = TrackAudio,
                     onClick = { onNormalize(edit.normalizeTargetLufs) }
                 )
                 AudioPresetChip(
@@ -305,15 +307,15 @@ internal fun AudioEditTab(
     if (showSaveDialog) {
         AlertDialog(
             onDismissRequest = { showSaveDialog = false },
-            containerColor = SlateSurface,
-            title = { Text("Save Audio Preset", color = TextPrimary) },
+            containerColor = StitchSurfaceLowOpaque,
+            title = { Text("Save Audio Preset", color = StitchOnSurface) },
             text = { OutlinedTextField(value = presetName, onValueChange = { presetName = it }, singleLine = true) },
             confirmButton = {
                 TextButton(onClick = { onSavePreset(presetName); showSaveDialog = false }) {
-                    Text("Save", color = SoftLavender, fontWeight = FontWeight.Bold)
+                    Text("Save", color = StitchPrimary, fontWeight = FontWeight.Bold)
                 }
             },
-            dismissButton = { TextButton(onClick = { showSaveDialog = false }) { Text("Cancel", color = TextSecondary) } }
+            dismissButton = { TextButton(onClick = { showSaveDialog = false }) { Text("Cancel", color = StitchOnSurfaceVariant) } }
         )
     }
 }
@@ -324,12 +326,12 @@ private fun EditActionTile(
     icon: ImageVector,
     onClick: () -> Unit,
     tag: String,
-    tint: Color = SoftLavender
+    tint: Color = StitchOnSurface
 ) {
     Surface(
         shape = RoundedCornerShape(12.dp),
-        color = SlateCard,
-        border = BorderStroke(1.dp, SlateBorder),
+        color = StitchSurfaceHighOpaque,
+        border = BorderStroke(1.dp, StitchBorderSubtle),
         modifier = Modifier
             .minimumInteractiveComponentSize()
             .clickable(onClick = onClick)
@@ -341,7 +343,7 @@ private fun EditActionTile(
         ) {
             Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(18.dp))
             Spacer(Modifier.height(2.dp))
-            Text(label, color = TextPrimary, fontSize = 10.sp, maxLines = 1, softWrap = false)
+            Text(label, color = StitchOnSurface, fontSize = 10.sp, maxLines = 1, softWrap = false)
         }
     }
 }
@@ -393,7 +395,7 @@ internal fun AudioFxTab(
             AudioPresetChip("Wide Stereo", false) {
                 onUpdateProfile(profile.copy(fx = fx.copy(stereoWidth = fx.stereoWidth.copy(enabled = true, width = 1.75f), chorus = fx.chorus.copy(enabled = true, wetMix = 0.28f))), true)
             }
-            AudioPresetChip("Save FX", false, StatusEmerald) { showSaveDialog = true }
+            AudioPresetChip("Save FX", false, TrackAudio) { showSaveDialog = true }
             savedPresets.forEach { p ->
                 AudioPresetChip(p.name, false, Color(p.accentHex)) { onApplyPreset(p.id) }
             }
@@ -409,7 +411,7 @@ internal fun AudioFxTab(
                 AudioPresetChip(
                     label = (if (enabled) "● " else "") + type.label,
                     selected = selectedFx == type,
-                    accent = if (enabled) StatusEmerald else MidnightPurple,
+                    accent = if (enabled) TrackAudio else StitchPrimary,
                     onClick = { selectedFx = type }
                 )
             }
@@ -514,11 +516,11 @@ internal fun AudioFxTab(
     if (showSaveDialog) {
         AlertDialog(
             onDismissRequest = { showSaveDialog = false },
-            containerColor = SlateSurface,
-            title = { Text("Save FX Rack Preset", color = TextPrimary) },
+            containerColor = StitchSurfaceLowOpaque,
+            title = { Text("Save FX Rack Preset", color = StitchOnSurface) },
             text = { OutlinedTextField(value = presetName, onValueChange = { presetName = it }, singleLine = true) },
-            confirmButton = { TextButton(onClick = { onSavePreset(presetName); showSaveDialog = false }) { Text("Save", color = SoftLavender, fontWeight = FontWeight.Bold) } },
-            dismissButton = { TextButton(onClick = { showSaveDialog = false }) { Text("Cancel", color = TextSecondary) } }
+            confirmButton = { TextButton(onClick = { onSavePreset(presetName); showSaveDialog = false }) { Text("Save", color = StitchPrimary, fontWeight = FontWeight.Bold) } },
+            dismissButton = { TextButton(onClick = { showSaveDialog = false }) { Text("Cancel", color = StitchOnSurfaceVariant) } }
         )
     }
 }

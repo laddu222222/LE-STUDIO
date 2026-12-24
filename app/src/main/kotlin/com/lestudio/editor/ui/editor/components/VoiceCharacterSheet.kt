@@ -83,23 +83,23 @@ import com.lestudio.editor.model.VoiceFilterPreset
 import com.lestudio.editor.model.VoiceTuneParams
 import com.lestudio.editor.model.teluguSamplePhrases
 import com.lestudio.editor.ui.editor.EditorViewModel
-import com.lestudio.editor.ui.theme.BeatMarkerGold
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SlateHairline
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.SliderCyan
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.StatusEmerald
-import com.lestudio.editor.ui.theme.StatusRose
-import com.lestudio.editor.ui.theme.TextMuted
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.AlataFamily
+import com.lestudio.editor.ui.theme.KeyframeGold
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchDelete
+import com.lestudio.editor.ui.theme.StitchHairline
+import com.lestudio.editor.ui.theme.StitchMuted
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.TrackAudio
 import com.lestudio.editor.ui.theme.liquidGlassBar
 import com.lestudio.editor.ui.theme.liquidGlassSheet
+import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
+import com.lestudio.editor.ui.theme.stitchSecondaryButtonColors
 import kotlin.math.abs
 
 /**
@@ -280,26 +280,27 @@ fun VoiceStudioDockedConsole(
                         modifier = Modifier
                             .size(22.dp)
                             .clip(RoundedCornerShape(6.dp))
-                            .background(SliderCyan.copy(alpha = 0.16f)),
+                            .background(TrackAudio.copy(alpha = 0.16f)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.RecordVoiceOver, contentDescription = null, tint = SliderCyan, modifier = Modifier.size(14.dp))
+                        Icon(Icons.Rounded.RecordVoiceOver, contentDescription = null, tint = TrackAudio, modifier = Modifier.size(14.dp))
                     }
                     Text(
                         text = "VOICE STUDIO",
-                        color = TextPrimary,
+                        fontFamily = AlataFamily,
+                        color = StitchOnSurface,
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.Bold,
                         letterSpacing = 0.8.sp,
                         maxLines = 1
                     )
                     Surface(
                         shape = CircleShape,
                         color = when {
-                            selectedTab == 0 && isTeluguInstalled -> StatusEmerald.copy(alpha = 0.16f)
-                            selectedTab == 0 -> BeatMarkerGold.copy(alpha = 0.16f)
-                            uiState.ttsReady -> StatusEmerald.copy(alpha = 0.16f)
-                            else -> StatusRose.copy(alpha = 0.16f)
+                            selectedTab == 0 && isTeluguInstalled -> TrackAudio.copy(alpha = 0.16f)
+                            selectedTab == 0 -> KeyframeGold.copy(alpha = 0.16f)
+                            uiState.ttsReady -> TrackAudio.copy(alpha = 0.16f)
+                            else -> StitchDelete.copy(alpha = 0.16f)
                         }
                     ) {
                         Text(
@@ -310,10 +311,10 @@ fun VoiceStudioDockedConsole(
                                 else -> "TTS Offline"
                             },
                             color = when {
-                                selectedTab == 0 && isTeluguInstalled -> StatusEmerald
-                                selectedTab == 0 -> BeatMarkerGold
-                                uiState.ttsReady -> StatusEmerald
-                                else -> StatusRose
+                                selectedTab == 0 && isTeluguInstalled -> TrackAudio
+                                selectedTab == 0 -> KeyframeGold
+                                uiState.ttsReady -> TrackAudio
+                                else -> StitchDelete
                             },
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
@@ -323,15 +324,15 @@ fun VoiceStudioDockedConsole(
                     }
                 }
                 IconButton(onClick = onDismiss, modifier = Modifier.testTag("voice_sheet_close")) {
-                    Icon(Icons.Rounded.Check, contentDescription = "Done", tint = ElectricViolet, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Rounded.Check, contentDescription = "Done", tint = StitchPrimary, modifier = Modifier.size(20.dp))
                 }
             }
 
             // 2. Top Dock: Animated Waveform Visualizer + Context Script/Source Controls
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = SlateElevated,
-                border = BorderStroke(1.dp, SlateBorder),
+                color = StitchSurfaceHighOpaque,
+                border = BorderStroke(1.dp, StitchBorderSubtle),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp)
@@ -399,13 +400,13 @@ fun VoiceStudioDockedConsole(
             val tabTitles = listOf("Telugu 56", "Global 56", "Filters 18", "Space 12")
             PrimaryTabRow(
                 selectedTabIndex = selectedTab,
-                containerColor = SlateElevated,
-                contentColor = SoftLavender,
-                divider = { HorizontalDivider(color = SlateHairline, thickness = 0.7.dp) },
+                containerColor = StitchSurfaceHighOpaque,
+                contentColor = StitchPrimary,
+                divider = { HorizontalDivider(color = StitchHairline, thickness = 0.7.dp) },
                 indicator = {
                     TabRowDefaults.PrimaryIndicator(
                         modifier = Modifier.tabIndicatorOffset(selectedTab),
-                        color = ElectricViolet,
+                        color = StitchPrimary,
                         width = 52.dp
                     )
                 },
@@ -720,7 +721,7 @@ private fun GlobalScriptTopDock(
             Row(
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(SlateCard)
+                    .background(StitchSurfaceContainerOpaque)
                     .padding(2.dp),
                 horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
@@ -728,7 +729,8 @@ private fun GlobalScriptTopDock(
                     val active = ttsMode == idx
                     Surface(
                         shape = CircleShape,
-                        color = if (active) MidnightPurple else Color.Transparent,
+                        color = if (active) StitchSecondaryContainer else Color.Transparent,
+                        border = if (active) BorderStroke(1.dp, StitchPrimary) else null,
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
                             .clip(CircleShape)
@@ -737,7 +739,7 @@ private fun GlobalScriptTopDock(
                     ) {
                         Text(
                             text = label,
-                            color = if (active) Color.White else TextSecondary,
+                            color = if (active) StitchPrimary else StitchOnSurfaceVariant,
                             fontSize = 10.sp,
                             fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
@@ -748,8 +750,8 @@ private fun GlobalScriptTopDock(
 
             Surface(
                 shape = CircleShape,
-                color = if (autoCaptions) MidnightPurple.copy(alpha = 0.34f) else SlateCard,
-                border = BorderStroke(1.dp, if (autoCaptions) ElectricViolet else SlateBorder),
+                color = if (autoCaptions) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+                border = BorderStroke(1.dp, if (autoCaptions) StitchPrimary else StitchBorderSubtle),
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
                     .heightIn(min = 30.dp)
@@ -762,8 +764,8 @@ private fun GlobalScriptTopDock(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Icon(Icons.Rounded.Subtitles, contentDescription = null, tint = if (autoCaptions) ElectricViolet else TextMuted, modifier = Modifier.size(13.dp))
-                    Text(if (autoCaptions) "Captions ON" else "Captions", color = if (autoCaptions) SoftLavender else TextMuted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                    Icon(Icons.Rounded.Subtitles, contentDescription = null, tint = if (autoCaptions) StitchPrimary else StitchMuted, modifier = Modifier.size(13.dp))
+                    Text(if (autoCaptions) "Captions ON" else "Captions", color = if (autoCaptions) StitchPrimary else StitchMuted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -771,16 +773,16 @@ private fun GlobalScriptTopDock(
             OutlinedTextField(
                 value = script,
                 onValueChange = onScriptChange,
-                placeholder = { Text("Type text in any language…", color = TextMuted, fontSize = 12.sp) },
+                placeholder = { Text("Type text in any language…", color = StitchMuted, fontSize = 12.sp) },
                 singleLine = true,
                 shape = RoundedCornerShape(10.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = MidnightPurple,
-                    unfocusedBorderColor = SlateBorder,
-                    focusedContainerColor = SlateCard,
-                    unfocusedContainerColor = SlateCard,
-                    focusedTextColor = TextPrimary,
-                    unfocusedTextColor = TextPrimary
+                    focusedBorderColor = StitchPrimary,
+                    unfocusedBorderColor = StitchBorderSubtle,
+                    focusedContainerColor = StitchSurfaceContainerOpaque,
+                    unfocusedContainerColor = StitchSurfaceContainerOpaque,
+                    focusedTextColor = StitchOnSurface,
+                    unfocusedTextColor = StitchOnSurface
                 ),
                 modifier = Modifier.fillMaxWidth().testTag("tts_text_input")
             )
@@ -802,7 +804,7 @@ private fun SourceAudioStrip(
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
             Button(
                 onClick = onToggleRecord,
-                colors = ButtonDefaults.buttonColors(containerColor = if (isRecording) StatusRose else MidnightPurple, contentColor = Color.White),
+                colors = if (isRecording) ButtonDefaults.buttonColors(containerColor = StitchDelete, contentColor = StitchPrimary) else stitchPrimaryButtonColors(),
                 shape = CircleShape,
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                 modifier = Modifier.weight(1f).testTag("record_voice_button")
@@ -813,7 +815,7 @@ private fun SourceAudioStrip(
             }
             FilledTonalButton(
                 onClick = onPickAudio,
-                colors = ButtonDefaults.filledTonalButtonColors(containerColor = SlateCard, contentColor = SoftLavender),
+                colors = stitchSecondaryButtonColors(),
                 shape = CircleShape,
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                 modifier = Modifier.weight(1f).testTag("pick_filter_audio_button")
@@ -824,16 +826,16 @@ private fun SourceAudioStrip(
             }
             if (effectiveSourceUri != null) {
                 IconButton(onClick = onPreviewSource, modifier = Modifier.testTag("preview_source_voice_button")) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = "Play source audio", tint = StatusEmerald, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Rounded.PlayArrow, contentDescription = "Play source audio", tint = TrackAudio, modifier = Modifier.size(20.dp))
                 }
             }
         }
         if (permissionDeniedNote) {
-            Text("Mic permission needed to record. Pick an audio clip or generate TTS first.", color = StatusRose, fontSize = 10.sp)
+            Text("Mic permission needed to record. Pick an audio clip or generate TTS first.", color = StitchDelete, fontSize = 10.sp)
         } else if (effectiveSourceUri != null) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = StatusEmerald, modifier = Modifier.size(13.dp))
-                Text(effectiveSourceUri.lastPathSegment ?: "Ready audio clip", color = TextSecondary, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = TrackAudio, modifier = Modifier.size(13.dp))
+                Text(effectiveSourceUri.lastPathSegment ?: "Ready audio clip", color = StitchOnSurfaceVariant, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

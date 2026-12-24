@@ -47,8 +47,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -72,23 +71,24 @@ import com.lestudio.editor.model.FullscreenPanelMode
 import com.lestudio.editor.model.WorkspaceDockZone
 import com.lestudio.editor.model.WorkspacePanelId
 import com.lestudio.editor.model.WorkspacePresetItem
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SlateHairline
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.SlateVoid
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.StatusRose
 import com.lestudio.editor.ui.editor.components.PrecisionCyanSlider
-import com.lestudio.editor.ui.theme.TextMuted
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchDelete
+import com.lestudio.editor.ui.theme.StitchHairline
+import com.lestudio.editor.ui.theme.StitchMuted
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowest
+import com.lestudio.editor.ui.theme.TrackOverlay
 import com.lestudio.editor.ui.theme.liquidGlassBar
 import com.lestudio.editor.ui.theme.liquidGlassSheet
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
 import kotlin.math.roundToInt
 
 @Composable
@@ -155,21 +155,22 @@ fun WorkspaceSettingsSheet(
                             Icon(
                                 imageVector = Icons.Rounded.DashboardCustomize,
                                 contentDescription = null,
-                                tint = SoftLavender,
+                                tint = TrackOverlay,
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Column {
                                 Text(
                                     text = "Workspace Layout Studio",
-                                    color = TextPrimary,
+                                    color = StitchOnSurface,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1
                                 )
                                 Text(
                                     text = "Active: ${layout.presetName}",
-                                    color = SoftLavender,
+                                    color = TrackOverlay,
+                                    fontFamily = SplineSansMonoFamily,
                                     fontSize = 10.sp,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -179,8 +180,8 @@ fun WorkspaceSettingsSheet(
 
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Surface(
-                                color = SlateCard,
-                                border = BorderStroke(1.dp, SlateBorder),
+                                color = StitchSurfaceHighOpaque,
+                                border = BorderStroke(1.dp, StitchBorderSubtle),
                                 shape = RoundedCornerShape(8.dp),
                                 modifier = Modifier
                                     .minimumInteractiveComponentSize()
@@ -191,9 +192,9 @@ fun WorkspaceSettingsSheet(
                                     modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Icon(Icons.Rounded.RestartAlt, contentDescription = "Reset default layout", tint = TextSecondary, modifier = Modifier.size(14.dp))
+                                    Icon(Icons.Rounded.RestartAlt, contentDescription = "Reset default layout", tint = StitchOnSurfaceVariant, modifier = Modifier.size(14.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Reset", color = TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                                    Text("Reset", color = StitchOnSurface, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                                 }
                             }
                             Spacer(modifier = Modifier.width(4.dp))
@@ -201,12 +202,12 @@ fun WorkspaceSettingsSheet(
                                 onClick = onDismiss,
                                 modifier = Modifier.testTag("ws_settings_close")
                             ) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Close workspace settings", tint = TextPrimary)
+                                Icon(Icons.Rounded.Close, contentDescription = "Close workspace settings", tint = StitchOnSurface)
                             }
                         }
                     }
 
-                    HorizontalDivider(color = SlateHairline)
+                    HorizontalDivider(color = StitchHairline)
 
                     Column(
                         modifier = Modifier
@@ -221,10 +222,10 @@ fun WorkspaceSettingsSheet(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Workspace Presets", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text("Workspace Presets", color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             Surface(
-                                color = MidnightPurple.copy(alpha = 0.25f),
-                                border = BorderStroke(1.dp, ElectricViolet),
+                                color = StitchPrimary,
+                                border = BorderStroke(1.dp, StitchPrimary),
                                 shape = RoundedCornerShape(8.dp),
                                 modifier = Modifier
                                     .minimumInteractiveComponentSize()
@@ -238,9 +239,9 @@ fun WorkspaceSettingsSheet(
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Icon(Icons.Rounded.Add, contentDescription = null, tint = SoftLavender, modifier = Modifier.size(14.dp))
+                                    Icon(Icons.Rounded.Add, contentDescription = null, tint = StitchOnPrimary, modifier = Modifier.size(14.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Save Custom", color = SoftLavender, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                                    Text("Save Custom", color = StitchOnPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                                 }
                             }
                         }
@@ -249,8 +250,8 @@ fun WorkspaceSettingsSheet(
                             uiState.savedWorkspaces.forEach { preset ->
                                 val isActive = preset.id == layout.presetId
                                 Surface(
-                                    color = if (isActive) MidnightPurple.copy(alpha = 0.22f) else SlateCard,
-                                    border = BorderStroke(1.dp, if (isActive) ElectricViolet else SlateBorder),
+                                    color = if (isActive) StitchSecondaryContainer else StitchSurfaceLowOpaque,
+                                    border = BorderStroke(1.dp, if (isActive) StitchPrimary else StitchBorderSubtle),
                                     shape = RoundedCornerShape(10.dp),
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -267,7 +268,7 @@ fun WorkspaceSettingsSheet(
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 Text(
                                                     text = preset.name,
-                                                    color = if (isActive) SoftLavender else TextPrimary,
+                                                    color = if (isActive) StitchPrimary else StitchOnSurface,
                                                     fontSize = 12.sp,
                                                     fontWeight = FontWeight.SemiBold,
                                                     maxLines = 1,
@@ -275,14 +276,14 @@ fun WorkspaceSettingsSheet(
                                                 )
                                                 if (!preset.isBuiltIn) {
                                                     Spacer(modifier = Modifier.width(6.dp))
-                                                    Surface(color = SlateElevated, shape = RoundedCornerShape(4.dp)) {
-                                                        Text("CUSTOM", color = SoftLavender, fontSize = 8.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp))
+                                                    Surface(color = StitchSurfaceHighOpaque, shape = RoundedCornerShape(4.dp)) {
+                                                        Text("CUSTOM", color = TrackOverlay, fontFamily = SplineSansMonoFamily, fontSize = 8.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp))
                                                     }
                                                 }
                                             }
                                             Text(
                                                 text = preset.description,
-                                                color = TextMuted,
+                                                color = StitchMuted,
                                                 fontSize = 10.sp,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
@@ -291,7 +292,7 @@ fun WorkspaceSettingsSheet(
 
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             if (isActive) {
-                                                Icon(Icons.Rounded.Check, contentDescription = "Active workspace", tint = SoftLavender, modifier = Modifier.size(16.dp))
+                                                Icon(Icons.Rounded.Check, contentDescription = "Active workspace", tint = StitchPrimary, modifier = Modifier.size(16.dp))
                                             }
                                             if (!preset.isBuiltIn) {
                                                 IconButton(
@@ -301,13 +302,13 @@ fun WorkspaceSettingsSheet(
                                                     },
                                                     modifier = Modifier.testTag("ws_rename_${preset.id}")
                                                 ) {
-                                                    Icon(Icons.Rounded.Edit, contentDescription = "Rename workspace", tint = TextSecondary, modifier = Modifier.size(16.dp))
+                                                    Icon(Icons.Rounded.Edit, contentDescription = "Rename workspace", tint = StitchOnSurfaceVariant, modifier = Modifier.size(16.dp))
                                                 }
                                                 IconButton(
                                                     onClick = { onDeleteCustomWorkspace(preset.id) },
                                                     modifier = Modifier.testTag("ws_delete_${preset.id}")
                                                 ) {
-                                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete workspace", tint = StatusRose, modifier = Modifier.size(16.dp))
+                                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete workspace", tint = StitchDelete, modifier = Modifier.size(16.dp))
                                                 }
                                             }
                                         }
@@ -316,10 +317,10 @@ fun WorkspaceSettingsSheet(
                             }
                         }
 
-                        HorizontalDivider(color = SlateHairline)
+                        HorizontalDivider(color = StitchHairline)
 
                         // 2. Fullscreen Quick Modes
-                        Text("Fullscreen Panel Modes", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("Fullscreen Panel Modes", color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -329,8 +330,8 @@ fun WorkspaceSettingsSheet(
                             FullscreenPanelMode.entries.forEach { mode ->
                                 val active = layout.fullscreenMode == mode
                                 Surface(
-                                    color = if (active) MidnightPurple.copy(alpha = 0.28f) else SlateCard,
-                                    border = BorderStroke(1.dp, if (active) ElectricViolet else SlateBorder),
+                                    color = if (active) StitchSecondaryContainer else StitchSurfaceHighOpaque,
+                                    border = BorderStroke(1.dp, if (active) StitchPrimary else StitchBorderSubtle),
                                     shape = RoundedCornerShape(8.dp),
                                     modifier = Modifier
                                         .minimumInteractiveComponentSize()
@@ -339,7 +340,7 @@ fun WorkspaceSettingsSheet(
                                 ) {
                                     Text(
                                         text = mode.label,
-                                        color = if (active) SoftLavender else TextPrimary,
+                                        color = if (active) StitchPrimary else StitchOnSurface,
                                         fontSize = 11.sp,
                                         fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                                         maxLines = 1,
@@ -350,13 +351,13 @@ fun WorkspaceSettingsSheet(
                             }
                         }
 
-                        HorizontalDivider(color = SlateHairline)
+                        HorizontalDivider(color = StitchHairline)
 
                         // 3. Landscape / Tablet Adaptive Split Controls
-                        Text("Landscape & Tablet Split Dock", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("Landscape & Tablet Split Dock", color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         Surface(
-                            color = SlateVoid,
-                            border = BorderStroke(1.dp, SlateBorder),
+                            color = StitchSurfaceLowest,
+                            border = BorderStroke(1.dp, StitchBorderSubtle),
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -371,13 +372,13 @@ fun WorkspaceSettingsSheet(
                                 ) {
                                     Text(
                                         text = "Main Stage Width: ${(layout.splitRatioHorizontal * 100).roundToInt()}%",
-                                        color = TextSecondary,
-                                        fontFamily = JetBrainsMonoFamily,
+                                        color = StitchOnSurfaceVariant,
+                                        fontFamily = SplineSansMonoFamily,
                                         fontSize = 11.sp
                                     )
                                     Surface(
-                                        color = SlateCard,
-                                        border = BorderStroke(1.dp, SlateBorder),
+                                        color = StitchSurfaceHighOpaque,
+                                        border = BorderStroke(1.dp, StitchBorderSubtle),
                                         shape = RoundedCornerShape(8.dp),
                                         modifier = Modifier
                                             .minimumInteractiveComponentSize()
@@ -388,11 +389,11 @@ fun WorkspaceSettingsSheet(
                                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            Icon(Icons.Rounded.SwapHoriz, contentDescription = "Swap inspector side", tint = SoftLavender, modifier = Modifier.size(14.dp))
+                                            Icon(Icons.Rounded.SwapHoriz, contentDescription = "Swap inspector side", tint = TrackOverlay, modifier = Modifier.size(14.dp))
                                             Spacer(modifier = Modifier.width(4.dp))
                                             Text(
                                                 text = if (layout.inspectorPositionRight) "Dock: Right" else "Dock: Left",
-                                                color = TextPrimary,
+                                                color = StitchOnSurface,
                                                 fontSize = 10.sp,
                                                 fontWeight = FontWeight.SemiBold,
                                                 maxLines = 1,
@@ -410,17 +411,17 @@ fun WorkspaceSettingsSheet(
                             }
                         }
 
-                        HorizontalDivider(color = SlateHairline)
+                        HorizontalDivider(color = StitchHairline)
 
                         // 4. Individual Panel Manager (Visibility, Collapse, Reposition, Maximize, Dimensions)
-                        Text("Panels · Order, Visibility & Dimensions", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("Panels · Order, Visibility & Dimensions", color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         val sortedPanels = layout.panels.sortedBy { it.orderIndex }
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             sortedPanels.forEachIndexed { idx, p ->
                                 val isMax = layout.maximizedPanel == p.panelId
                                 Surface(
-                                    color = SlateVoid,
-                                    border = BorderStroke(1.dp, if (p.visible) SlateBorder else SlateHairline),
+                                    color = StitchSurfaceLowest,
+                                    border = BorderStroke(1.dp, if (p.visible) StitchBorderSubtle else StitchHairline),
                                     shape = RoundedCornerShape(10.dp),
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -439,11 +440,11 @@ fun WorkspaceSettingsSheet(
                                                 verticalAlignment = Alignment.CenterVertically,
                                                 modifier = Modifier.weight(1f)
                                             ) {
-                                                Surface(color = SlateCard, shape = RoundedCornerShape(4.dp)) {
+                                                Surface(color = StitchSurfaceHighOpaque, shape = RoundedCornerShape(4.dp)) {
                                                     Text(
                                                         text = p.panelId.badge,
-                                                        color = SoftLavender,
-                                                        fontFamily = JetBrainsMonoFamily,
+                                                        color = TrackOverlay,
+                                                        fontFamily = SplineSansMonoFamily,
                                                         fontSize = 9.sp,
                                                         fontWeight = FontWeight.Bold,
                                                         modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
@@ -452,7 +453,7 @@ fun WorkspaceSettingsSheet(
                                                 Spacer(modifier = Modifier.width(6.dp))
                                                 Text(
                                                     text = p.panelId.title,
-                                                    color = if (p.visible) TextPrimary else TextMuted,
+                                                    color = if (p.visible) StitchOnSurface else StitchMuted,
                                                     fontSize = 12.sp,
                                                     fontWeight = FontWeight.SemiBold,
                                                     maxLines = 1,
@@ -463,8 +464,8 @@ fun WorkspaceSettingsSheet(
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 // Dock Zone toggle (Main vs Side)
                                                 Surface(
-                                                    color = SlateCard,
-                                                    border = BorderStroke(1.dp, SlateBorder),
+                                                    color = StitchSurfaceHighOpaque,
+                                                    border = BorderStroke(1.dp, StitchBorderSubtle),
                                                     shape = RoundedCornerShape(6.dp),
                                                     modifier = Modifier
                                                         .minimumInteractiveComponentSize()
@@ -473,7 +474,7 @@ fun WorkspaceSettingsSheet(
                                                 ) {
                                                     Text(
                                                         text = if (p.dockZone == WorkspaceDockZone.MAIN_STAGE) "Main" else "Side",
-                                                        color = TextSecondary,
+                                                        color = StitchOnSurfaceVariant,
                                                         fontSize = 9.sp,
                                                         fontWeight = FontWeight.Bold,
                                                         maxLines = 1,
@@ -485,19 +486,19 @@ fun WorkspaceSettingsSheet(
                                                     onClick = { onMovePanelOrder(p.panelId, -1) },
                                                     enabled = idx > 0
                                                 ) {
-                                                    Icon(Icons.Rounded.ArrowUpward, contentDescription = "Move panel up", tint = if (idx > 0) TextSecondary else TextMuted, modifier = Modifier.size(16.dp))
+                                                    Icon(Icons.Rounded.ArrowUpward, contentDescription = "Move panel up", tint = if (idx > 0) StitchOnSurfaceVariant else StitchMuted, modifier = Modifier.size(16.dp))
                                                 }
                                                 IconButton(
                                                     onClick = { onMovePanelOrder(p.panelId, 1) },
                                                     enabled = idx < sortedPanels.lastIndex
                                                 ) {
-                                                    Icon(Icons.Rounded.ArrowDownward, contentDescription = "Move panel down", tint = if (idx < sortedPanels.lastIndex) TextSecondary else TextMuted, modifier = Modifier.size(16.dp))
+                                                    Icon(Icons.Rounded.ArrowDownward, contentDescription = "Move panel down", tint = if (idx < sortedPanels.lastIndex) StitchOnSurfaceVariant else StitchMuted, modifier = Modifier.size(16.dp))
                                                 }
                                                 IconButton(onClick = { onTogglePanelCollapse(p.panelId) }) {
                                                     Icon(
                                                         imageVector = if (p.collapsed) Icons.Rounded.ExpandMore else Icons.Rounded.ExpandLess,
                                                         contentDescription = if (p.collapsed) "Expand panel" else "Collapse panel",
-                                                        tint = TextSecondary,
+                                                        tint = StitchOnSurfaceVariant,
                                                         modifier = Modifier.size(17.dp)
                                                     )
                                                 }
@@ -505,7 +506,7 @@ fun WorkspaceSettingsSheet(
                                                     Icon(
                                                         imageVector = if (isMax) Icons.Rounded.CloseFullscreen else Icons.Rounded.OpenInFull,
                                                         contentDescription = if (isMax) "Restore panel" else "Maximize panel",
-                                                        tint = if (isMax) SoftLavender else TextSecondary,
+                                                        tint = if (isMax) StitchPrimary else StitchOnSurfaceVariant,
                                                         modifier = Modifier.size(15.dp)
                                                     )
                                                 }
@@ -516,7 +517,7 @@ fun WorkspaceSettingsSheet(
                                                     Icon(
                                                         imageVector = if (p.visible) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
                                                         contentDescription = if (p.visible) "Hide panel" else "Show panel",
-                                                        tint = if (p.visible) SoftLavender else TextMuted,
+                                                        tint = if (p.visible) StitchPrimary else StitchMuted,
                                                         modifier = Modifier.size(17.dp)
                                                     )
                                                 }
@@ -530,8 +531,8 @@ fun WorkspaceSettingsSheet(
                                             ) {
                                                 Text(
                                                     text = "Size ${(p.portraitWeight * 100).roundToInt()}%",
-                                                    color = TextMuted,
-                                                    fontFamily = JetBrainsMonoFamily,
+                                                    color = StitchMuted,
+                                                    fontFamily = SplineSansMonoFamily,
                                                     fontSize = 10.sp,
                                                     modifier = Modifier.width(64.dp)
                                                 )
@@ -556,8 +557,8 @@ fun WorkspaceSettingsSheet(
     if (showSaveDialog) {
         AlertDialog(
             onDismissRequest = { showSaveDialog = false },
-            containerColor = SlateSurface,
-            title = { Text("Save Custom Workspace", color = TextPrimary) },
+            containerColor = StitchSurfaceContainerOpaque,
+            title = { Text("Save Custom Workspace", color = StitchOnSurface) },
             text = {
                 val saveFocus = LocalFocusManager.current
                 val saveKb = LocalSoftwareKeyboardController.current
@@ -567,7 +568,14 @@ fun WorkspaceSettingsSheet(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { saveFocus.clearFocus(); saveKb?.hide() }),
-                    label = { Text("Workspace Name", color = TextSecondary) },
+                    label = { Text("Workspace Name", color = StitchOnSurfaceVariant) },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = StitchPrimary,
+                        unfocusedBorderColor = StitchBorderSubtle,
+                        focusedTextColor = StitchOnSurface,
+                        unfocusedTextColor = StitchOnSurface,
+                        cursorColor = StitchPrimary
+                    ),
                     modifier = Modifier.fillMaxWidth()
                 )
             },
@@ -578,12 +586,12 @@ fun WorkspaceSettingsSheet(
                         showSaveDialog = false
                     }
                 ) {
-                    Text("Save", color = SoftLavender, fontWeight = FontWeight.Bold)
+                    Text("Save", color = StitchPrimary, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showSaveDialog = false }) {
-                    Text("Cancel", color = TextSecondary)
+                    Text("Cancel", color = StitchOnSurfaceVariant)
                 }
             }
         )
@@ -593,8 +601,8 @@ fun WorkspaceSettingsSheet(
     if (targetToRename != null) {
         AlertDialog(
             onDismissRequest = { renameTarget = null },
-            containerColor = SlateSurface,
-            title = { Text("Rename Workspace", color = TextPrimary) },
+            containerColor = StitchSurfaceContainerOpaque,
+            title = { Text("Rename Workspace", color = StitchOnSurface) },
             text = {
                 val renFocus = LocalFocusManager.current
                 val renKb = LocalSoftwareKeyboardController.current
@@ -604,6 +612,13 @@ fun WorkspaceSettingsSheet(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { renFocus.clearFocus(); renKb?.hide() }),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = StitchPrimary,
+                        unfocusedBorderColor = StitchBorderSubtle,
+                        focusedTextColor = StitchOnSurface,
+                        unfocusedTextColor = StitchOnSurface,
+                        cursorColor = StitchPrimary
+                    ),
                     modifier = Modifier.fillMaxWidth()
                 )
             },
@@ -614,12 +629,12 @@ fun WorkspaceSettingsSheet(
                         renameTarget = null
                     }
                 ) {
-                    Text("Save", color = SoftLavender, fontWeight = FontWeight.Bold)
+                    Text("Save", color = StitchPrimary, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { renameTarget = null }) {
-                    Text("Cancel", color = TextSecondary)
+                    Text("Cancel", color = StitchOnSurfaceVariant)
                 }
             }
         )

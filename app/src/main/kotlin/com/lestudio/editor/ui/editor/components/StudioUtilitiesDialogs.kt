@@ -47,17 +47,21 @@ import com.lestudio.editor.media.ProxyJobStatus
 import com.lestudio.editor.media.SampleMediaCatalog
 import com.lestudio.editor.media.SampleMediaDescriptor
 import com.lestudio.editor.media.SampleMediaKind
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.SliderCyan
-import com.lestudio.editor.ui.theme.SoftLavender
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchMuted
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
+import com.lestudio.editor.ui.theme.StitchWarning
 import com.lestudio.editor.ui.theme.StatusRose
-import com.lestudio.editor.ui.theme.TextMuted
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
+import com.lestudio.editor.ui.theme.stitchSecondaryButtonColors
 
 @Composable
 fun ProxyAndCacheDialog(
@@ -74,11 +78,11 @@ fun ProxyAndCacheDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = SlateSurface,
+        containerColor = StitchSurfaceLowOpaque,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                androidx.compose.material3.Icon(Icons.Rounded.Speed, contentDescription = null, tint = SliderCyan, modifier = Modifier.size(20.dp))
-                Text("Proxy & Cache Manager", color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                androidx.compose.material3.Icon(Icons.Rounded.Speed, contentDescription = null, tint = StitchPrimary, modifier = Modifier.size(20.dp))
+                Text("Proxy & Cache Manager", color = StitchOnSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
         },
         text = {
@@ -89,24 +93,29 @@ fun ProxyAndCacheDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Use Editing Proxies (540p)", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        Text("Originals are always used on export.", color = TextMuted, fontSize = 11.sp)
+                        Text("Use Editing Proxies (540p)", color = StitchOnSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Originals are always used on export.", color = StitchMuted, fontSize = 11.sp)
                     }
                     Switch(
                         checked = proxyEditingEnabled,
                         onCheckedChange = onToggleProxyEditing,
-                        colors = SwitchDefaults.colors(checkedTrackColor = MidnightPurple, checkedThumbColor = Color.White),
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = StitchPrimary,
+                            checkedThumbColor = StitchOnPrimary,
+                            uncheckedTrackColor = StitchSurfaceHighOpaque,
+                            uncheckedThumbColor = StitchOnSurfaceVariant
+                        ),
                         modifier = Modifier.testTag("toggle_proxy_editing")
                     )
                 }
 
                 if (proxyJob.status == ProxyJobStatus.GENERATING) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(proxyJob.message, color = SliderCyan, fontSize = 11.sp, fontFamily = JetBrainsMonoFamily)
+                        Text(proxyJob.message, color = StitchPrimary, fontSize = 11.sp, fontFamily = SplineSansMonoFamily)
                         LinearProgressIndicator(
                             progress = { proxyJob.progressPercent / 100f },
-                            color = SliderCyan,
-                            trackColor = SlateCard,
+                            color = StitchPrimary,
+                            trackColor = StitchSurfaceContainerOpaque,
                             modifier = Modifier.fillMaxWidth()
                         )
                         TextButton(onClick = onCancelProxy) {
@@ -117,21 +126,21 @@ fun ProxyAndCacheDialog(
                     Button(
                         onClick = onGenerateProxyForActiveClip,
                         enabled = canGenerateProxy,
-                        colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
+                        colors = stitchPrimaryButtonColors(),
                         shape = CircleShape,
                         modifier = Modifier.fillMaxWidth().testTag("generate_proxy_button")
                     ) {
-                        Text("Generate Proxy for Selected Clip", fontSize = 12.sp)
+                        Text("Generate Proxy for Selected Clip", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                     if (proxyJob.message.isNotBlank()) {
-                        Text(proxyJob.message, color = SoftLavender, fontSize = 10.sp)
+                        Text(proxyJob.message, color = StitchOnSurfaceVariant, fontSize = 10.sp)
                     }
                 }
 
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = SlateCard,
-                    border = BorderStroke(1.dp, SlateBorder),
+                    color = StitchSurfaceContainerOpaque,
+                    border = BorderStroke(1.dp, StitchBorderSubtle),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -141,15 +150,16 @@ fun ProxyAndCacheDialog(
                         CacheRow("Editing Proxies", usage.proxiesBytes)
                         Spacer(Modifier.height(4.dp))
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Total Cache", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Text(ProxyAndCacheManager.formatBytes(usage.totalBytes), color = SliderCyan, fontSize = 12.sp, fontFamily = JetBrainsMonoFamily, fontWeight = FontWeight.Bold)
+                            Text("Total Cache", color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(ProxyAndCacheManager.formatBytes(usage.totalBytes), color = StitchPrimary, fontSize = 12.sp, fontFamily = SplineSansMonoFamily, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
 
                 Button(
                     onClick = onClearCache,
-                    colors = ButtonDefaults.buttonColors(containerColor = SlateCard),
+                    colors = stitchSecondaryButtonColors(),
+                    border = BorderStroke(1.dp, StitchBorderSubtle),
                     shape = CircleShape,
                     modifier = Modifier.fillMaxWidth().testTag("clear_cache_button")
                 ) {
@@ -159,15 +169,15 @@ fun ProxyAndCacheDialog(
                 }
 
                 TextButton(onClick = onOpenAiGateInfo, modifier = Modifier.align(Alignment.Start)) {
-                    androidx.compose.material3.Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = SoftLavender, modifier = Modifier.size(15.dp))
+                    androidx.compose.material3.Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = StitchOnSurfaceVariant, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("On-Device vs Cloud AI Status", color = SoftLavender, fontSize = 11.sp)
+                    Text("On-Device vs Cloud AI Status", color = StitchOnSurfaceVariant, fontSize = 11.sp)
                 }
             }
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Done", color = SliderCyan, fontWeight = FontWeight.Bold)
+                Text("Done", color = StitchPrimary, fontWeight = FontWeight.Bold)
             }
         }
     )
@@ -176,8 +186,8 @@ fun ProxyAndCacheDialog(
 @Composable
 private fun CacheRow(label: String, bytes: Long) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, color = TextSecondary, fontSize = 11.sp)
-        Text(ProxyAndCacheManager.formatBytes(bytes), color = TextPrimary, fontSize = 11.sp, fontFamily = JetBrainsMonoFamily)
+        Text(label, color = StitchOnSurfaceVariant, fontSize = 11.sp)
+        Text(ProxyAndCacheManager.formatBytes(bytes), color = StitchOnSurface, fontSize = 11.sp, fontFamily = SplineSansMonoFamily)
     }
 }
 
@@ -188,36 +198,36 @@ fun CloudAiGateDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = SlateSurface,
+        containerColor = StitchSurfaceLowOpaque,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                androidx.compose.material3.Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = SliderCyan, modifier = Modifier.size(20.dp))
-                Text(featureName, color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                androidx.compose.material3.Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = StitchPrimary, modifier = Modifier.size(20.dp))
+                Text(featureName, color = StitchOnSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = "External AI Provider Required",
-                    color = SoftLavender,
+                    color = StitchWarning,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
                     text = "Generative video/image creation, talking avatars, lip-sync animation rendering, and neural voice cloning are not connected to an external cloud provider in this build. LSTUDIO never fabricates mock AI outputs.",
-                    color = TextSecondary,
+                    color = StitchOnSurfaceVariant,
                     fontSize = 12.sp
                 )
                 Text(
                     text = "Available on-device right now: ML Kit subject cutout, offline audio DSP & beat detection, local Text-to-Speech, SRT caption timing, and real shader grading.",
-                    color = TextPrimary,
+                    color = StitchOnSurface,
                     fontSize = 11.sp
                 )
             }
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Got It", color = SliderCyan, fontWeight = FontWeight.Bold)
+                Text("Got It", color = StitchPrimary, fontWeight = FontWeight.Bold)
             }
         }
     )
@@ -232,8 +242,8 @@ fun CrashRecoveryBanner(
 ) {
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = SlateCard,
-        border = BorderStroke(1.dp, SliderCyan.copy(alpha = 0.6f)),
+        color = StitchSurfaceHighOpaque,
+        border = BorderStroke(1.dp, StitchBorderSubtle),
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
@@ -241,21 +251,30 @@ fun CrashRecoveryBanner(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            androidx.compose.material3.Icon(Icons.Rounded.Restore, contentDescription = null, tint = SliderCyan, modifier = Modifier.size(20.dp))
+            Surface(
+                shape = RoundedCornerShape(9.dp),
+                color = StitchSecondaryContainer,
+                border = BorderStroke(1.dp, StitchBorderSubtle),
+                modifier = Modifier.size(34.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    androidx.compose.material3.Icon(Icons.Rounded.Restore, contentDescription = "Recovery snapshot", tint = StitchWarning, modifier = Modifier.size(18.dp))
+                }
+            }
             Column(modifier = Modifier.weight(1f)) {
-                Text("Unsaved snapshot found", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Text(projectTitle, color = TextSecondary, fontSize = 11.sp, maxLines = 1)
+                Text("Unsaved snapshot found", color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(projectTitle, color = StitchOnSurfaceVariant, fontSize = 11.sp, maxLines = 1)
             }
             TextButton(onClick = onDiscard, modifier = Modifier.minimumInteractiveComponentSize()) {
-                Text("Discard", color = TextMuted, fontSize = 11.sp)
+                Text("Discard", color = StitchMuted, fontSize = 11.sp, fontWeight = FontWeight.Medium)
             }
             Button(
                 onClick = onRestore,
-                colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
+                colors = stitchPrimaryButtonColors(),
                 shape = CircleShape,
                 modifier = Modifier.testTag("restore_recovery_snapshot_button")
             ) {
-                Text("Restore", fontSize = 11.sp)
+                Text("Restore", fontSize = 11.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -269,13 +288,13 @@ fun SampleMediaPickerDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = SlateSurface,
-        title = { Text("Bundled Starter Media", color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+        containerColor = StitchSurfaceLowOpaque,
+        title = { Text("Bundled Starter Media", color = StitchOnSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     onClick = { onLoadStarterProject(); onDismiss() },
-                    colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
+                    colors = stitchPrimaryButtonColors(),
                     shape = CircleShape,
                     modifier = Modifier.fillMaxWidth().testTag("dialog_load_starter_project")
                 ) {
@@ -289,8 +308,8 @@ fun SampleMediaPickerDialog(
                     }
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = SlateCard,
-                        border = BorderStroke(1.dp, SlateBorder),
+                        color = StitchSurfaceContainerOpaque,
+                        border = BorderStroke(1.dp, StitchBorderSubtle),
                         modifier = Modifier
                             .fillMaxWidth()
                             .minimumInteractiveComponentSize()
@@ -301,12 +320,12 @@ fun SampleMediaPickerDialog(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            androidx.compose.material3.Icon(icon, contentDescription = item.kind.label, tint = SliderCyan, modifier = Modifier.size(20.dp))
+                            androidx.compose.material3.Icon(icon, contentDescription = item.kind.label, tint = StitchPrimary, modifier = Modifier.size(20.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(item.title, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                Text(item.subtitle, color = TextMuted, fontSize = 10.sp)
+                                Text(item.title, color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text(item.subtitle, color = StitchMuted, fontSize = 10.sp)
                             }
-                            Text("Add", color = SoftLavender, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("Add", color = StitchPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -314,7 +333,7 @@ fun SampleMediaPickerDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close", color = TextSecondary)
+                Text("Close", color = StitchOnSurfaceVariant)
             }
         }
     )

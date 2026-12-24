@@ -67,22 +67,22 @@ import com.lestudio.editor.model.ProAudioProfile
 import com.lestudio.editor.model.SavedMusicLibraryItem
 import com.lestudio.editor.model.SoundLayerItem
 import com.lestudio.editor.model.VoiceProfileItem
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.StatusEmerald
 import com.lestudio.editor.ui.editor.components.PrecisionSliderRow
-import com.lestudio.editor.ui.theme.SliderCyan
-import com.lestudio.editor.ui.theme.SliderPanelDark
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchHairline
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchWarning
+import com.lestudio.editor.ui.theme.TrackAudio
+import com.lestudio.editor.ui.theme.TrackVideo
 import com.lestudio.editor.ui.theme.liquidGlassBar
 import com.lestudio.editor.ui.theme.liquidGlassSheet
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
 
 /**
  * Docked 9-Tab Pro Audio Production Workstation sitting beneath the VideoPreviewCanvas.
@@ -176,7 +176,7 @@ fun ProAudioWorkstation(
                         Icon(
                             Icons.AutoMirrored.Rounded.Undo,
                             contentDescription = "Undo",
-                            tint = if (uiState.canUndo) TextPrimary else TextSecondary.copy(alpha = 0.4f),
+                            tint = if (uiState.canUndo) StitchOnSurface else StitchOnSurfaceVariant.copy(alpha = 0.4f),
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -184,7 +184,7 @@ fun ProAudioWorkstation(
                         Icon(
                             Icons.AutoMirrored.Rounded.Redo,
                             contentDescription = "Redo",
-                            tint = if (uiState.canRedo) TextPrimary else TextSecondary.copy(alpha = 0.4f),
+                            tint = if (uiState.canRedo) StitchOnSurface else StitchOnSurfaceVariant.copy(alpha = 0.4f),
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -192,7 +192,7 @@ fun ProAudioWorkstation(
                         Icon(
                             Icons.Rounded.Speed,
                             contentDescription = "Toggle floating LUFS meter",
-                            tint = if (uiState.loudnessMeterVisible) StatusEmerald else TextSecondary,
+                            tint = if (uiState.loudnessMeterVisible) TrackAudio else StitchOnSurfaceVariant,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -201,7 +201,7 @@ fun ProAudioWorkstation(
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
                             .clip(CircleShape)
-                            .background(if (uiState.audioBypassEnabled) Color(0xFFF59E0B).copy(alpha = 0.25f) else Color.Transparent)
+                            .background(if (uiState.audioBypassEnabled) StitchWarning.copy(alpha = 0.25f) else Color.Transparent)
                             .pointerInput(Unit) {
                                 detectTapGestures(
                                     onPress = {
@@ -218,17 +218,17 @@ fun ProAudioWorkstation(
                         Icon(
                             Icons.Rounded.Compare,
                             contentDescription = "Hold to bypass audio FX",
-                            tint = if (uiState.audioBypassEnabled) Color(0xFFF59E0B) else TextSecondary,
+                            tint = if (uiState.audioBypassEnabled) StitchWarning else StitchOnSurfaceVariant,
                             modifier = Modifier.size(19.dp)
                         )
                     }
                 }
 
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     AudioCompactPill(
                         label = if (uiState.audioLivePreview) "LIVE" else "DRY",
                         selected = uiState.audioLivePreview,
-                        accent = SliderCyan,
+                        accent = TrackAudio,
                         onClick = onToggleLivePreview
                     )
                     if (activeTrack != null) {
@@ -242,15 +242,28 @@ fun ProAudioWorkstation(
                             Icon(
                                 Icons.Rounded.RestartAlt,
                                 contentDescription = "Reset audio controls",
-                                tint = TextSecondary,
+                                tint = StitchOnSurfaceVariant,
                                 modifier = Modifier.size(19.dp)
                             )
                         }
                     }
-                    TextButton(onClick = onDismiss, modifier = Modifier.testTag("audio_workstation_done_btn")) {
-                        Icon(Icons.Rounded.Check, contentDescription = "Apply audio", tint = SliderCyan, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(3.dp))
-                        Text("Apply", color = SliderCyan, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                    Surface(
+                        shape = CircleShape,
+                        color = StitchPrimary,
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .clip(CircleShape)
+                            .clickable(onClick = onDismiss)
+                            .testTag("audio_workstation_done_btn")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(Icons.Rounded.Check, contentDescription = "Apply audio", tint = StitchOnPrimary, modifier = Modifier.size(15.dp))
+                            Text("Apply", color = StitchOnPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                        }
                     }
                 }
             }
@@ -282,31 +295,36 @@ fun ProAudioWorkstation(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(SlateCard)
+                    .background(StitchSurfaceContainerOpaque)
                     .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                    .padding(horizontal = 8.dp, vertical = 5.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 AudioWorkstationTab.entries.forEach { tab ->
                     val selected = tab == uiState.audioTab
-                    Box(
+                    Surface(
+                        shape = CircleShape,
+                        color = if (selected) StitchSecondaryContainer else Color.Transparent,
+                        border = if (selected) BorderStroke(1.dp, StitchPrimary) else null,
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (selected) MidnightPurple else Color.Transparent)
+                            .clip(CircleShape)
                             .clickable { onSelectTab(tab) }
-                            .padding(horizontal = 12.dp, vertical = 7.dp)
-                            .testTag("audio_tab_${tab.name.lowercase()}"),
-                        contentAlignment = Alignment.Center
+                            .testTag("audio_tab_${tab.name.lowercase()}")
                     ) {
-                        Text(
-                            text = tab.shortTitle,
-                            color = if (selected) Color.White else TextSecondary,
-                            fontSize = 12.sp,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                            maxLines = 1,
-                            softWrap = false
-                        )
+                        Box(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = tab.shortTitle,
+                                color = if (selected) StitchPrimary else StitchOnSurfaceVariant,
+                                fontSize = 12.sp,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
                     }
                 }
             }
@@ -437,15 +455,15 @@ private fun AudioEmptyTrackPrompt(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = SoftLavender, modifier = Modifier.size(36.dp))
+        Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = TrackAudio, modifier = Modifier.size(36.dp))
         Spacer(Modifier.height(8.dp))
-        Text("No Audio Track Selected", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
-        Text("Import audio, extract video sound, or synthesize SFX & music offline.", color = TextSecondary, fontSize = 12.sp)
+        Text("No Audio Track Selected", style = MaterialTheme.typography.titleSmall, color = StitchOnSurface)
+        Text("Import audio, extract video sound, or synthesize SFX & music offline.", color = StitchOnSurfaceVariant, fontSize = 12.sp)
         Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 onClick = onImportAudio,
-                colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
+                colors = stitchPrimaryButtonColors(),
                 shape = CircleShape
             ) {
                 Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -454,17 +472,17 @@ private fun AudioEmptyTrackPrompt(
             }
             Surface(
                 shape = CircleShape,
-                color = SlateCard,
-                border = BorderStroke(1.dp, SlateBorder),
+                color = StitchSurfaceHighOpaque,
+                border = BorderStroke(1.dp, StitchBorderSubtle),
                 modifier = Modifier.minimumInteractiveComponentSize().clickable(onClick = onExtractAudio)
             ) {
-                Text("Extract Video", color = TextPrimary, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp))
+                Text("Extract Video", color = StitchOnSurface, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp))
             }
         }
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = onGoSfx) { Text("Sound FX", color = SoftLavender, fontSize = 12.sp) }
-            TextButton(onClick = onGoMusic) { Text("Music Studio", color = Color(0xFF38BDF8), fontSize = 12.sp) }
+            TextButton(onClick = onGoSfx) { Text("Sound FX", color = TrackAudio, fontSize = 12.sp) }
+            TextButton(onClick = onGoMusic) { Text("Music Studio", color = TrackVideo, fontSize = 12.sp) }
         }
     }
 }
@@ -478,7 +496,7 @@ internal fun AudioSliderRow(
     range: ClosedFloatingPointRange<Float>,
     defaultVal: Float,
     valueLabel: String,
-    accent: Color = SliderCyan,
+    accent: Color = StitchPrimary,
     onValueChange: (Float) -> Unit
 ) {
     PrecisionSliderRow(
@@ -487,7 +505,7 @@ internal fun AudioSliderRow(
         valueRange = range,
         readout = valueLabel,
         defaultValue = defaultVal,
-        activeColor = SliderCyan,
+        activeColor = StitchPrimary,
         onValueChange = onValueChange
     )
 }
@@ -496,20 +514,20 @@ internal fun AudioSliderRow(
 internal fun AudioPresetChip(
     label: String,
     selected: Boolean,
-    accent: Color = MidnightPurple,
+    accent: Color = TrackAudio,
     onClick: () -> Unit
 ) {
     Surface(
         shape = CircleShape,
-        color = if (selected) accent.copy(alpha = 0.28f) else SlateCard,
-        border = BorderStroke(1.dp, if (selected) accent else SlateBorder),
+        color = if (selected) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+        border = BorderStroke(1.dp, if (selected) accent else StitchHairline),
         modifier = Modifier
             .minimumInteractiveComponentSize()
             .clickable(onClick = onClick)
     ) {
         Text(
             text = label,
-            color = if (selected) TextPrimary else TextSecondary,
+            color = if (selected) StitchPrimary else StitchOnSurfaceVariant,
             fontSize = 11.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             maxLines = 1,
@@ -523,20 +541,20 @@ internal fun AudioPresetChip(
 internal fun AudioCompactPill(
     label: String,
     selected: Boolean,
-    accent: Color = SoftLavender,
+    accent: Color = TrackAudio,
     onClick: () -> Unit
 ) {
     Surface(
         shape = CircleShape,
-        color = if (selected) accent.copy(alpha = 0.2f) else SlateCard,
-        border = BorderStroke(1.dp, if (selected) accent else SlateBorder),
+        color = if (selected) accent.copy(alpha = 0.2f) else StitchSurfaceContainerOpaque,
+        border = BorderStroke(1.dp, if (selected) accent else StitchHairline),
         modifier = Modifier
             .minimumInteractiveComponentSize()
             .clickable(onClick = onClick)
     ) {
         Text(
             text = label,
-            color = if (selected) accent else TextSecondary,
+            color = if (selected) accent else StitchOnSurfaceVariant,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
@@ -561,19 +579,19 @@ internal fun AudioToggleRow(
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-            Text(title, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text(title, color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             if (subtitle != null) {
-                Text(subtitle, color = TextSecondary, fontSize = 10.sp)
+                Text(subtitle, color = StitchOnSurfaceVariant, fontSize = 10.sp)
             }
         }
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.White,
-                checkedTrackColor = MidnightPurple,
-                uncheckedThumbColor = TextSecondary,
-                uncheckedTrackColor = SlateCard
+                checkedThumbColor = StitchOnPrimary,
+                checkedTrackColor = TrackAudio,
+                uncheckedThumbColor = StitchOnSurfaceVariant,
+                uncheckedTrackColor = StitchSurfaceContainerOpaque
             )
         )
     }
@@ -587,8 +605,8 @@ internal fun AudioSectionCard(
 ) {
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = SlateCard,
-        border = BorderStroke(1.dp, SlateBorder),
+        color = StitchSurfaceContainerOpaque.copy(alpha = 0.78f),
+        border = BorderStroke(1.dp, StitchBorderSubtle),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
@@ -597,7 +615,7 @@ internal fun AudioSectionCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(title, color = SoftLavender, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text(title, color = StitchOnSurface, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 if (trailing != null) trailing()
             }
             Spacer(Modifier.height(6.dp))
@@ -613,8 +631,8 @@ internal fun AudioKeyframeQuickButton(
 ) {
     Surface(
         shape = CircleShape,
-        color = ElectricViolet.copy(alpha = 0.16f),
-        border = BorderStroke(1.dp, ElectricViolet.copy(alpha = 0.6f)),
+        color = StitchSecondaryContainer,
+        border = BorderStroke(1.dp, TrackAudio.copy(alpha = 0.7f)),
         modifier = Modifier
             .minimumInteractiveComponentSize()
             .clickable(onClick = onClick)
@@ -624,8 +642,8 @@ internal fun AudioKeyframeQuickButton(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(3.dp)
         ) {
-            Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = SoftLavender, modifier = Modifier.size(12.dp))
-            Text(label, color = SoftLavender, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+            Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = TrackAudio, modifier = Modifier.size(12.dp))
+            Text(label, color = StitchPrimary, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
         }
     }
 }

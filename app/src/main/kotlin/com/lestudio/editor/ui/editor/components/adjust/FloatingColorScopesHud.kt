@@ -48,16 +48,16 @@ import androidx.compose.ui.unit.sp
 import com.lestudio.editor.model.ColorAnalysisState
 import com.lestudio.editor.model.ColorScopeMode
 import com.lestudio.editor.model.ScopeFrameData
-import com.lestudio.editor.ui.theme.BeatMarkerGold
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateSurface
+import com.lestudio.editor.ui.theme.KeyframeGold
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
 import com.lestudio.editor.ui.theme.StatusRose
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchHairline
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurface
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -75,8 +75,8 @@ fun FloatingColorScopesHud(
 
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = SlateSurface.copy(alpha = 0.88f),
-        border = BorderStroke(1.dp, SlateBorder.copy(alpha = 0.9f)),
+        color = StitchSurface.copy(alpha = 0.90f),
+        border = BorderStroke(1.dp, StitchBorderSubtle),
         shadowElevation = 8.dp,
         modifier = modifier
             .offset { IntOffset(offsetX.roundToInt(), offsetY.roundToInt()) }
@@ -101,8 +101,8 @@ fun FloatingColorScopesHud(
                         val active = mode == analysis.scopeMode
                         Surface(
                             shape = CircleShape,
-                            color = if (active) MidnightPurple else SlateCard,
-                            border = BorderStroke(1.dp, if (active) ElectricViolet else SlateBorder),
+                            color = if (active) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+                            border = BorderStroke(1.dp, if (active) StitchPrimary else StitchHairline),
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
                                 .clickable { onSelectMode(mode) }
@@ -115,7 +115,7 @@ fun FloatingColorScopesHud(
                                     ColorScopeMode.HISTOGRAM -> "HIST"
                                     ColorScopeMode.VECTORSCOPE -> "VEC"
                                 },
-                                color = if (active) Color.White else TextSecondary,
+                                color = if (active) StitchPrimary else StitchOnSurfaceVariant,
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp)
@@ -130,7 +130,7 @@ fun FloatingColorScopesHud(
                     Icon(
                         imageVector = Icons.Rounded.Close,
                         contentDescription = "Hide scopes",
-                        tint = TextSecondary,
+                        tint = StitchOnSurfaceVariant,
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -146,7 +146,7 @@ fun FloatingColorScopesHud(
             ) {
                 if (scopeData == null) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("Sampling frame...", color = TextSecondary, fontSize = 10.sp)
+                        Text("Sampling frame...", color = StitchOnSurfaceVariant, fontSize = 10.sp)
                     }
                 } else {
                     ColorScopeGraph(mode = analysis.scopeMode, data = scopeData, showSkinLine = analysis.skinToneIndicator)
@@ -161,20 +161,20 @@ fun FloatingColorScopesHud(
                 ) {
                     Text(
                         text = "HI ${"%.1f".format(scopeData.highlightClipPercent)}%",
-                        color = if (scopeData.highlightClipPercent > 3f) StatusRose else TextSecondary,
-                        fontFamily = JetBrainsMonoFamily,
+                        color = if (scopeData.highlightClipPercent > 3f) StatusRose else StitchOnSurfaceVariant,
+                        fontFamily = SplineSansMonoFamily,
                         fontSize = 9.sp
                     )
                     Text(
                         text = "SH ${"%.1f".format(scopeData.shadowClipPercent)}%",
-                        color = if (scopeData.shadowClipPercent > 5f) Color(0xFF38BDF8) else TextSecondary,
-                        fontFamily = JetBrainsMonoFamily,
+                        color = if (scopeData.shadowClipPercent > 5f) Color(0xFF38BDF8) else StitchOnSurfaceVariant,
+                        fontFamily = SplineSansMonoFamily,
                         fontSize = 9.sp
                     )
                     Text(
                         text = "SKIN ${"%.0f".format(scopeData.skinToneHitPercent)}%",
-                        color = BeatMarkerGold,
-                        fontFamily = JetBrainsMonoFamily,
+                        color = KeyframeGold,
+                        fontFamily = SplineSansMonoFamily,
                         fontSize = 9.sp
                     )
                 }
@@ -297,7 +297,7 @@ fun ColorScopeGraph(
 
                 // Skin tone I-line (~123 degrees on Cb/Cr vectorscope)
                 val skinRad = Math.toRadians(123.0).toFloat()
-                val skinColor = if (showSkinLine) BeatMarkerGold else BeatMarkerGold.copy(alpha = 0.45f)
+                val skinColor = if (showSkinLine) KeyframeGold else KeyframeGold.copy(alpha = 0.45f)
                 drawLine(
                     color = skinColor,
                     start = Offset(cx, cy),
@@ -317,7 +317,7 @@ fun ColorScopeGraph(
                                 val px = (cx - radius) + vx * stepX
                                 val py = (cy - radius) + vy * stepY
                                 drawCircle(
-                                    color = ElectricViolet.copy(alpha = d.coerceIn(0.18f, 0.95f)),
+                                    color = StitchPrimary.copy(alpha = d.coerceIn(0.18f, 0.95f)),
                                     radius = 1.8f,
                                     center = Offset(px, py)
                                 )

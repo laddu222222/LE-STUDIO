@@ -48,11 +48,11 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.lestudio.editor.model.EditorUiState
 import com.lestudio.editor.model.SelectedTimelineTarget
-import com.lestudio.editor.ui.theme.BeatMarkerGold
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SoftLavender
+import com.lestudio.editor.ui.theme.KeyframeGold
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 import kotlin.math.hypot
@@ -69,7 +69,7 @@ data class TimelineDragState(
     val targetLaneDelta: Int = 0,
     val guideMs: Long? = null,
     val label: String = "",
-    val accentColor: Color = ElectricViolet,
+    val accentColor: Color = StitchPrimary,
     val pointerRootX: Float = Float.NaN,
     val isDragging: Boolean = false
 ) {
@@ -450,7 +450,7 @@ fun TimelineGhostPreviewOverlay(
                 cornerRadius = CornerRadius(14f, 14f)
             )
             drawRoundRect(
-                color = if (dragState.guideMs != null) BeatMarkerGold else SoftLavender,
+                color = if (dragState.guideMs != null) KeyframeGold else StitchPrimary,
                 topLeft = Offset(1f, 1f),
                 size = Size((size.width - 2f).coerceAtLeast(1f), (size.height - 2f).coerceAtLeast(1f)),
                 cornerRadius = CornerRadius(14f, 14f),
@@ -459,8 +459,8 @@ fun TimelineGhostPreviewOverlay(
         }
         Surface(
             shape = CircleShape,
-            color = MidnightPurple.copy(alpha = 0.94f),
-            border = BorderStroke(1.dp, if (dragState.guideMs != null) BeatMarkerGold else ElectricViolet),
+            color = StitchSurfaceHighOpaque.copy(alpha = 0.96f),
+            border = BorderStroke(1.dp, if (dragState.guideMs != null) KeyframeGold else StitchPrimary),
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .padding(top = 2.dp, start = 2.dp)
@@ -472,9 +472,9 @@ fun TimelineGhostPreviewOverlay(
             ) {
                 Text(
                     text = badgeText,
-                    color = Color.White,
+                    color = StitchOnSurface,
                     fontSize = 8.sp,
-                    fontFamily = JetBrainsMonoFamily,
+                    fontFamily = SplineSansMonoFamily,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1
                 )

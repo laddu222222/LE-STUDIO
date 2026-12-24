@@ -54,21 +54,21 @@ import androidx.compose.ui.unit.sp
 import com.lestudio.editor.model.EditorUiState
 import com.lestudio.editor.model.KeyframeGraphParam
 import com.lestudio.editor.model.SelectedTimelineTarget
-import com.lestudio.editor.ui.theme.BeatMarkerGold
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.PlayheadWhite
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SlateHairline
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.StatusRose
-import com.lestudio.editor.ui.theme.TextMuted
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.KeyframeGold
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchDelete
+import com.lestudio.editor.ui.theme.StitchHairline
+import com.lestudio.editor.ui.theme.StitchMuted
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurface
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowest
+import com.lestudio.editor.ui.theme.TrackOverlay
 import kotlin.math.abs
 
 data class GraphKeyNode(
@@ -117,7 +117,7 @@ fun KeyframeGraphPanel(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(SlateSurface)
+            .background(StitchSurface)
             .padding(horizontal = 10.dp, vertical = 6.dp)
             .testTag("keyframe_graph_panel"),
         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -138,8 +138,8 @@ fun KeyframeGraphPanel(
                 KeyframeGraphParam.entries.forEach { p ->
                     val selected = p == param
                     Surface(
-                        color = if (selected) MidnightPurple.copy(alpha = 0.28f) else SlateCard,
-                        border = BorderStroke(1.dp, if (selected) ElectricViolet else SlateBorder),
+                        color = if (selected) StitchSecondaryContainer else StitchSurfaceHighOpaque,
+                        border = BorderStroke(1.dp, if (selected) StitchPrimary else StitchBorderSubtle),
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
@@ -148,7 +148,7 @@ fun KeyframeGraphPanel(
                     ) {
                         Text(
                             text = p.label,
-                            color = if (selected) SoftLavender else TextSecondary,
+                            color = if (selected) StitchPrimary else StitchOnSurfaceVariant,
                             fontSize = 11.sp,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                             maxLines = 1,
@@ -166,8 +166,8 @@ fun KeyframeGraphPanel(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    color = SlateCard,
-                    border = BorderStroke(1.dp, SlateBorder),
+                    color = StitchSurfaceHighOpaque,
+                    border = BorderStroke(1.dp, StitchBorderSubtle),
                     shape = RoundedCornerShape(8.dp),
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
@@ -183,14 +183,14 @@ fun KeyframeGraphPanel(
                     Icon(
                         imageVector = Icons.Rounded.ChevronLeft,
                         contentDescription = "Previous keyframe",
-                        tint = TextPrimary,
+                        tint = StitchOnSurface,
                         modifier = Modifier.padding(6.dp).size(16.dp)
                     )
                 }
 
                 Surface(
-                    color = MidnightPurple.copy(alpha = 0.26f),
-                    border = BorderStroke(1.dp, ElectricViolet),
+                    color = StitchPrimary,
+                    border = BorderStroke(1.dp, StitchPrimary),
                     shape = RoundedCornerShape(8.dp),
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
@@ -204,13 +204,13 @@ fun KeyframeGraphPanel(
                         Icon(
                             imageVector = Icons.Rounded.Add,
                             contentDescription = "Add keyframe",
-                            tint = SoftLavender,
+                            tint = StitchOnPrimary,
                             modifier = Modifier.size(14.dp)
                         )
                         Spacer(modifier = Modifier.width(2.dp))
                         Text(
                             text = "Key",
-                            color = SoftLavender,
+                            color = StitchOnPrimary,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -220,8 +220,8 @@ fun KeyframeGraphPanel(
                 }
 
                 Surface(
-                    color = SlateCard,
-                    border = BorderStroke(1.dp, SlateBorder),
+                    color = StitchSurfaceHighOpaque,
+                    border = BorderStroke(1.dp, StitchBorderSubtle),
                     shape = RoundedCornerShape(8.dp),
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
@@ -237,7 +237,7 @@ fun KeyframeGraphPanel(
                     Icon(
                         imageVector = Icons.Rounded.ChevronRight,
                         contentDescription = "Next keyframe",
-                        tint = TextPrimary,
+                        tint = StitchOnSurface,
                         modifier = Modifier.padding(6.dp).size(16.dp)
                     )
                 }
@@ -258,7 +258,7 @@ fun KeyframeGraphPanel(
                 Icon(
                     imageVector = Icons.Rounded.Timeline,
                     contentDescription = null,
-                    tint = ElectricViolet,
+                    tint = TrackOverlay,
                     modifier = Modifier.size(14.dp)
                 )
                 Text(
@@ -270,8 +270,8 @@ fun KeyframeGraphPanel(
                         else ->
                             "${points.size} keys · Tap +Key at ${uiState.playheadMs}ms"
                     },
-                    color = TextSecondary,
-                    fontFamily = JetBrainsMonoFamily,
+                    color = StitchOnSurfaceVariant,
+                    fontFamily = SplineSansMonoFamily,
                     fontSize = 10.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -284,8 +284,8 @@ fun KeyframeGraphPanel(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(
-                        color = SlateElevated,
-                        border = BorderStroke(1.dp, SlateBorder),
+                        color = StitchSurfaceHighOpaque,
+                        border = BorderStroke(1.dp, StitchBorderSubtle),
                         shape = RoundedCornerShape(6.dp),
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
@@ -294,7 +294,7 @@ fun KeyframeGraphPanel(
                     ) {
                         Text(
                             text = activeKey.easeLabel,
-                            color = SoftLavender,
+                            color = KeyframeGold,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
@@ -303,8 +303,8 @@ fun KeyframeGraphPanel(
                         )
                     }
                     Surface(
-                        color = StatusRose.copy(alpha = 0.14f),
-                        border = BorderStroke(1.dp, StatusRose.copy(alpha = 0.55f)),
+                        color = StitchDelete.copy(alpha = 0.14f),
+                        border = BorderStroke(1.dp, StitchDelete.copy(alpha = 0.55f)),
                         shape = RoundedCornerShape(6.dp),
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
@@ -314,7 +314,7 @@ fun KeyframeGraphPanel(
                         Icon(
                             imageVector = Icons.Rounded.DeleteOutline,
                             contentDescription = "Delete selected keyframe",
-                            tint = StatusRose,
+                            tint = StitchDelete,
                             modifier = Modifier.padding(5.dp).size(15.dp)
                         )
                     }
@@ -328,7 +328,7 @@ fun KeyframeGraphPanel(
                 .fillMaxWidth()
                 .weight(1f)
                 .clip(RoundedCornerShape(10.dp))
-                .background(SlateElevated)
+                .background(StitchSurfaceLowest)
         ) {
             var draggedKeyId by remember { mutableStateOf<String?>(null) }
 
@@ -405,7 +405,7 @@ fun KeyframeGraphPanel(
                 for (i in 0..4) {
                     val y = pad + (drawH * i / 4f)
                     drawLine(
-                        color = SlateHairline,
+                        color = StitchHairline,
                         start = Offset(pad, y),
                         end = Offset(size.width - pad, y),
                         strokeWidth = 1.dp.toPx()
@@ -414,7 +414,7 @@ fun KeyframeGraphPanel(
                 for (j in 0..5) {
                     val x = pad + (drawW * j / 5f)
                     drawLine(
-                        color = SlateHairline,
+                        color = StitchHairline,
                         start = Offset(x, pad),
                         end = Offset(x, size.height - pad),
                         strokeWidth = 1.dp.toPx()
@@ -424,7 +424,7 @@ fun KeyframeGraphPanel(
                 // Centered/current playhead line
                 val playX = pad + ((uiState.playheadMs.toFloat() / totalMs).coerceIn(0f, 1f) * drawW)
                 drawLine(
-                    color = PlayheadWhite.copy(alpha = 0.8f),
+                    color = StitchPrimary.copy(alpha = 0.85f),
                     start = Offset(playX, 4f),
                     end = Offset(playX, size.height - 4f),
                     strokeWidth = 1.5.dp.toPx()
@@ -455,13 +455,13 @@ fun KeyframeGraphPanel(
                         }
                         drawPath(
                             path = path,
-                            color = ElectricViolet,
+                            color = TrackOverlay,
                             style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round)
                         )
                     } else {
                         val only = coords.first()
                         drawLine(
-                            color = ElectricViolet.copy(alpha = 0.55f),
+                            color = TrackOverlay.copy(alpha = 0.6f),
                             start = Offset(pad, only.y),
                             end = Offset(size.width - pad, only.y),
                             strokeWidth = 2.dp.toPx()
@@ -473,7 +473,7 @@ fun KeyframeGraphPanel(
                         val isSel = node.id == activeKey?.id
                         val r = if (isSel) 7.dp.toPx() else 5.dp.toPx()
                         drawCircle(
-                            color = if (isSel) BeatMarkerGold else SoftLavender,
+                            color = if (isSel) KeyframeGold else StitchPrimary,
                             radius = r,
                             center = c
                         )
@@ -489,7 +489,7 @@ fun KeyframeGraphPanel(
             if (points.isEmpty()) {
                 Text(
                     text = "Tap + Key to animate ${param.label}",
-                    color = TextMuted,
+                    color = StitchMuted,
                     fontSize = 11.sp,
                     modifier = Modifier.align(Alignment.Center)
                 )

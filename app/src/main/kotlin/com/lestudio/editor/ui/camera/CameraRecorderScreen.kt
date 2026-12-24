@@ -63,12 +63,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import com.lestudio.editor.ui.editor.components.PrecisionCyanSlider
-import com.lestudio.editor.ui.theme.liquidGlassCard
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -95,17 +92,22 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.MidnightPurple
+import com.lestudio.editor.ui.editor.components.PrecisionCyanSlider
+import com.lestudio.editor.ui.theme.KeyframeGold
 import com.lestudio.editor.ui.theme.PureBlack
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.StatusRose
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchDelete
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchWarning
+import com.lestudio.editor.ui.theme.TrackOverlay
+import com.lestudio.editor.ui.theme.liquidGlassCard
+import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
@@ -179,6 +181,7 @@ fun CameraRecorderScreen(
     var videoCapture by remember { mutableStateOf<VideoCapture<Recorder>?>(null) }
     var boundCamera by remember { mutableStateOf<Camera?>(null) }
     var activeRecording by remember { mutableStateOf<Recording?>(null) }
+    var discardOnFinalize by remember { mutableStateOf(false) }
 
     val previewView = remember {
         PreviewView(context).apply {
@@ -192,7 +195,10 @@ fun CameraRecorderScreen(
     DisposableEffect(Unit) {
         onDispose {
             try {
-                activeRecording?.stop()
+                if (activeRecording != null) {
+                    discardOnFinalize = true
+                    activeRecording?.stop()
+                }
             } catch (_: Exception) {
             }
             activeRecording = null
@@ -201,7 +207,10 @@ fun CameraRecorderScreen(
 
     BackHandler {
         try {
-            activeRecording?.stop()
+            if (activeRecording != null) {
+                discardOnFinalize = true
+                activeRecording?.stop()
+            }
         } catch (_: Exception) {
         }
         onClose()
@@ -283,6 +292,7 @@ fun CameraRecorderScreen(
         if (showTeleprompter) {
             teleprompterScrolling = true
         }
+        discardOnFinalize = false
         activeRecording = pending.start(ContextCompat.getMainExecutor(context)) { event ->
             when (event) {
                 is VideoRecordEvent.Start -> {
@@ -290,11 +300,15 @@ fun CameraRecorderScreen(
                     errorMessage = null
                 }
                 is VideoRecordEvent.Finalize -> {
+                    val shouldDiscard = discardOnFinalize
+                    discardOnFinalize = false
                     isRecording = false
                     teleprompterScrolling = false
                     activeRecording = null
-                    if (event.hasError()) {
-                        errorMessage = "Recording error (${event.error})"
+                    if (shouldDiscard || event.hasError()) {
+                        if (!shouldDiscard && event.hasError()) {
+                            errorMessage = "Recording error (${event.error})"
+                        }
                         outFile.delete()
                     } else {
                         onVideoRecorded(Uri.fromFile(outFile))
@@ -337,8 +351,8 @@ fun CameraRecorderScreen(
             ) {
                 Surface(
                     shape = RoundedCornerShape(22.dp),
-                    color = SlateCard,
-                    border = BorderStroke(1.dp, SlateBorder),
+                    color = StitchSurfaceContainerOpaque,
+                    border = BorderStroke(1.dp, StitchBorderSubtle),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -350,25 +364,25 @@ fun CameraRecorderScreen(
                             modifier = Modifier
                                 .size(60.dp)
                                 .clip(CircleShape)
-                                .background(MidnightPurple.copy(alpha = 0.22f)),
+                                .background(StitchSurfaceHighOpaque),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Rounded.Videocam, contentDescription = null, tint = ElectricViolet, modifier = Modifier.size(30.dp))
+                            Icon(Icons.Rounded.Videocam, contentDescription = null, tint = StitchPrimary, modifier = Modifier.size(30.dp))
                         }
-                        Text("Camera & Mic Access", style = MaterialTheme.typography.titleLarge, color = TextPrimary, fontWeight = FontWeight.Bold)
+                        Text("Camera & Mic Access", style = MaterialTheme.typography.titleLarge, color = StitchOnSurface, fontWeight = FontWeight.Bold)
                         Text(
                             "Grant camera and microphone permissions to record videos directly into your timeline with the built-in teleprompter.",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TextSecondary,
+                            color = StitchOnSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             OutlinedButton(
                                 onClick = onClose,
                                 shape = CircleShape,
-                                border = BorderStroke(1.dp, SlateBorder)
+                                border = BorderStroke(1.dp, StitchBorderSubtle)
                             ) {
-                                Text("Back", color = TextSecondary)
+                                Text("Back", color = StitchOnSurfaceVariant)
                             }
                             Button(
                                 onClick = {
@@ -377,7 +391,7 @@ fun CameraRecorderScreen(
                                     )
                                 },
                                 shape = CircleShape,
-                                colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple, contentColor = Color.White),
+                                colors = stitchPrimaryButtonColors(),
                                 modifier = Modifier.testTag("camera_grant_permission_button")
                             ) {
                                 Text("Allow Camera", fontWeight = FontWeight.Bold)
@@ -406,14 +420,17 @@ fun CameraRecorderScreen(
         ) {
             IconButton(
                 onClick = {
-                    if (isRecording) activeRecording?.stop()
+                    if (activeRecording != null) {
+                        discardOnFinalize = true
+                        activeRecording?.stop()
+                    }
                     onClose()
                 },
                 modifier = Modifier
                     .background(Color.Black.copy(alpha = 0.55f), CircleShape)
                     .testTag("camera_close_button")
             ) {
-                Icon(Icons.Rounded.Close, contentDescription = "Close camera", tint = Color.White)
+                Icon(Icons.Rounded.Close, contentDescription = "Close camera", tint = StitchPrimary)
             }
 
             if (isRecording) {
@@ -421,17 +438,18 @@ fun CameraRecorderScreen(
                 Surface(
                     shape = CircleShape,
                     color = Color.Black.copy(alpha = 0.72f),
-                    border = BorderStroke(1.dp, StatusRose)
+                    border = BorderStroke(1.dp, StitchDelete)
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(StatusRose))
+                        Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(StitchDelete))
                         Text(
                             text = String.format("REC %02d:%02d", secs / 60, secs % 60),
-                            color = Color.White,
+                            color = StitchPrimary,
+                            fontFamily = SplineSansMonoFamily,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -444,24 +462,24 @@ fun CameraRecorderScreen(
                     onClick = { showTeleprompter = !showTeleprompter },
                     modifier = Modifier
                         .background(
-                            if (showTeleprompter) MidnightPurple.copy(alpha = 0.85f) else Color.Black.copy(alpha = 0.55f),
+                            if (showTeleprompter) StitchSecondaryContainer.copy(alpha = 0.9f) else Color.Black.copy(alpha = 0.55f),
                             CircleShape
                         )
                         .testTag("camera_teleprompter_toggle")
                 ) {
-                    Icon(Icons.Rounded.Subtitles, contentDescription = "Toggle teleprompter", tint = Color.White)
+                    Icon(Icons.Rounded.Subtitles, contentDescription = "Toggle teleprompter", tint = StitchPrimary)
                 }
 
                 IconButton(
                     onClick = { countdown3sEnabled = !countdown3sEnabled },
                     modifier = Modifier
                         .background(
-                            if (countdown3sEnabled) MidnightPurple.copy(alpha = 0.85f) else Color.Black.copy(alpha = 0.55f),
+                            if (countdown3sEnabled) StitchSecondaryContainer.copy(alpha = 0.9f) else Color.Black.copy(alpha = 0.55f),
                             CircleShape
                         )
                         .testTag("camera_timer_toggle")
                 ) {
-                    Icon(Icons.Rounded.Timer, contentDescription = "3 second timer", tint = Color.White)
+                    Icon(Icons.Rounded.Timer, contentDescription = "3 second timer", tint = StitchPrimary)
                 }
 
                 if (!useFrontCamera && boundCamera?.cameraInfo?.hasFlashUnit() == true) {
@@ -478,7 +496,7 @@ fun CameraRecorderScreen(
                         Icon(
                             if (torchEnabled) Icons.Rounded.FlashOn else Icons.Rounded.FlashOff,
                             contentDescription = "Toggle flash",
-                            tint = if (torchEnabled) Color(0xFFFBBF24) else Color.White
+                            tint = if (torchEnabled) KeyframeGold else StitchPrimary
                         )
                     }
                 }
@@ -541,10 +559,10 @@ fun CameraRecorderScreen(
                             Icon(
                                 if (teleprompterScrolling) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                                 contentDescription = "Scroll teleprompter",
-                                tint = SoftLavender
+                                tint = StitchPrimary
                             )
                         }
-                        Text("${String.format("%.1f", teleprompterSpeed)}×", color = SoftLavender, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("${String.format("%.1f", teleprompterSpeed)}×", color = StitchPrimary, fontFamily = SplineSansMonoFamily, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         PrecisionCyanSlider(
                             value = teleprompterSpeed,
                             onValueChange = { teleprompterSpeed = it },
@@ -553,7 +571,8 @@ fun CameraRecorderScreen(
                         )
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = SlateElevated,
+                            color = StitchSurfaceHighOpaque,
+                            border = BorderStroke(1.dp, StitchBorderSubtle),
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
                                 .clickable {
@@ -570,7 +589,7 @@ fun CameraRecorderScreen(
                                     18 -> "M"
                                     else -> "L"
                                 },
-                                color = TextPrimary,
+                                color = StitchOnSurface,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
@@ -583,7 +602,7 @@ fun CameraRecorderScreen(
                             },
                             modifier = Modifier.testTag("teleprompter_edit_button")
                         ) {
-                            Icon(Icons.Rounded.Edit, contentDescription = "Edit script", tint = TextPrimary)
+                            Icon(Icons.Rounded.Edit, contentDescription = "Edit script", tint = StitchOnSurface)
                         }
                     }
                 }
@@ -598,7 +617,8 @@ fun CameraRecorderScreen(
             ) {
                 Text(
                     text = "$countdownRemaining",
-                    color = Color.White,
+                    color = StitchPrimary,
+                    fontFamily = SplineSansMonoFamily,
                     fontSize = 48.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
@@ -616,20 +636,20 @@ fun CameraRecorderScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             errorMessage?.let { err ->
-                Surface(color = StatusRose.copy(alpha = 0.88f), shape = CircleShape) {
+                Surface(color = StitchDelete.copy(alpha = 0.88f), shape = CircleShape) {
                     Text(err, color = Color.White, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp))
                 }
             }
 
             if (!hasAudioPermission) {
-                Text("Recording without mic (audio permission denied)", color = Color(0xFFFBBF24), fontSize = 11.sp)
+                Text("Recording without mic (audio permission denied)", color = StitchWarning, fontSize = 11.sp)
             }
 
             Box(
                 modifier = Modifier
                     .size(78.dp)
                     .clip(CircleShape)
-                    .border(4.dp, Color.White, CircleShape)
+                    .border(4.dp, StitchPrimary, CircleShape)
                     .clickable(onClick = ::toggleRecord)
                     .testTag("camera_record_button"),
                 contentAlignment = Alignment.Center
@@ -638,7 +658,7 @@ fun CameraRecorderScreen(
                     modifier = Modifier
                         .size(if (isRecording) 30.dp else 58.dp)
                         .clip(if (isRecording) RoundedCornerShape(8.dp) else CircleShape)
-                        .background(StatusRose)
+                        .background(StitchDelete)
                 )
             }
             Text(
@@ -647,7 +667,7 @@ fun CameraRecorderScreen(
                     countdown3sEnabled -> "Tap to start 3s countdown"
                     else -> "Tap to record"
                 },
-                color = Color.White.copy(alpha = 0.85f),
+                color = StitchOnSurface,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium
             )
@@ -657,8 +677,8 @@ fun CameraRecorderScreen(
     if (showEditScriptDialog) {
         AlertDialog(
             onDismissRequest = { showEditScriptDialog = false },
-            containerColor = SlateSurface,
-            title = { Text("Teleprompter Script", color = TextPrimary) },
+            containerColor = StitchSurfaceContainerOpaque,
+            title = { Text("Teleprompter Script", color = StitchOnSurface) },
             text = {
                 OutlinedTextField(
                     value = scriptDraft,
@@ -666,6 +686,13 @@ fun CameraRecorderScreen(
                     minLines = 4,
                     maxLines = 8,
                     placeholder = { Text("Enter lines to read while filming...") },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = StitchPrimary,
+                        unfocusedBorderColor = StitchBorderSubtle,
+                        focusedTextColor = StitchOnSurface,
+                        unfocusedTextColor = StitchOnSurface,
+                        cursorColor = StitchPrimary
+                    ),
                     modifier = Modifier.fillMaxWidth()
                 )
             },
@@ -678,12 +705,12 @@ fun CameraRecorderScreen(
                         showEditScriptDialog = false
                     }
                 ) {
-                    Text("Save", color = SoftLavender, fontWeight = FontWeight.Bold)
+                    Text("Save", color = StitchPrimary, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showEditScriptDialog = false }) {
-                    Text("Cancel", color = TextSecondary)
+                    Text("Cancel", color = StitchOnSurfaceVariant)
                 }
             }
         )

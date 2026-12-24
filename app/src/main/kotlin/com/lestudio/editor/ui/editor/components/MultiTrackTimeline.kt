@@ -83,21 +83,24 @@ import com.lestudio.editor.model.TransitionPreset
 import com.lestudio.editor.model.VideoClipItem
 import com.lestudio.editor.ui.editor.EditorViewModel
 import com.lestudio.editor.ui.theme.BeatMarkerGold
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.PlayheadWhite
 import com.lestudio.editor.ui.theme.PureBlack
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SlateHairline
-import com.lestudio.editor.ui.theme.SlateVoid
-import com.lestudio.editor.ui.theme.SliderCyan
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.TextMuted
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchHairline
+import com.lestudio.editor.ui.theme.StitchMuted
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowest
+import com.lestudio.editor.ui.theme.TrackAudio
+import com.lestudio.editor.ui.theme.TrackEffect
+import com.lestudio.editor.ui.theme.TrackOverlay
+import com.lestudio.editor.ui.theme.TrackText
+import com.lestudio.editor.ui.theme.TrackVideo
 import com.lestudio.editor.ui.theme.liquidGlassBar
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -623,7 +626,7 @@ fun MultiTrackTimeline(
                 modifier = Modifier
                     .width(1.dp)
                     .fillMaxHeight()
-                    .background(SlateHairline)
+                    .background(StitchHairline)
             )
 
             // FREELY SCROLLABLE + PINCH-ZOOMABLE + DESELECTABLE TIMELINE VIEWPORT
@@ -631,7 +634,7 @@ fun MultiTrackTimeline(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .background(SlateVoid)
+                    .background(StitchSurfaceLowest)
                     .pointerInput(Unit) {
                         awaitEachGesture {
                             awaitFirstDown(requireUnconsumed = false)
@@ -673,7 +676,7 @@ fun MultiTrackTimeline(
                         .align(Alignment.Center)
                         .fillMaxHeight()
                         .width(1.8.dp)
-                        .background(PlayheadWhite)
+                        .background(StitchPrimary)
                         .zIndex(12f)
                 ) {
                     Box(
@@ -681,7 +684,7 @@ fun MultiTrackTimeline(
                             .align(Alignment.TopCenter)
                             .size(width = 8.dp, height = 8.dp)
                             .offset(y = 2.dp)
-                            .background(PlayheadWhite, RoundedCornerShape(2.dp))
+                            .background(StitchPrimary, RoundedCornerShape(2.dp))
                     )
                 }
 
@@ -983,7 +986,7 @@ private fun TimelineZoomFooterBar(
             Icon(
                 imageVector = Icons.Rounded.Remove,
                 contentDescription = "Zoom out timeline",
-                tint = TextSecondary,
+                tint = StitchOnSurfaceVariant,
                 modifier = Modifier.size(16.dp)
             )
         }
@@ -1006,17 +1009,17 @@ private fun TimelineZoomFooterBar(
             Icon(
                 imageVector = Icons.Rounded.Add,
                 contentDescription = "Zoom in timeline",
-                tint = TextSecondary,
+                tint = StitchOnSurfaceVariant,
                 modifier = Modifier.size(16.dp)
             )
         }
 
         Surface(
             shape = CircleShape,
-            color = PureBlack.copy(alpha = 0.7f),
+            color = StitchSurfaceHighOpaque,
             border = BorderStroke(
                 1.dp,
-                if (abs(zoomRatio - 1f) > 0.05f) SliderCyan.copy(alpha = 0.7f) else SlateBorder
+                if (abs(zoomRatio - 1f) > 0.05f) StitchPrimary else StitchBorderSubtle
             ),
             modifier = Modifier
                 .minimumInteractiveComponentSize()
@@ -1026,9 +1029,9 @@ private fun TimelineZoomFooterBar(
         ) {
             Text(
                 text = "${String.format("%.1f", zoomRatio)}×",
-                color = if (abs(zoomRatio - 1f) > 0.05f) SliderCyan else SoftLavender,
+                color = if (abs(zoomRatio - 1f) > 0.05f) StitchPrimary else StitchOnSurfaceVariant,
                 fontSize = 10.sp,
-                fontFamily = JetBrainsMonoFamily,
+                fontFamily = SplineSansMonoFamily,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 softWrap = false,
@@ -1047,13 +1050,13 @@ private fun TrackLaneContainer(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
-            .background(if (isActive) ElectricViolet.copy(alpha = 0.12f) else Color.Transparent)
+            .background(if (isActive) StitchSecondaryContainer.copy(alpha = 0.28f) else Color.Transparent)
     ) {
         Box(
             modifier = Modifier
                 .width(if (isActive) 3.dp else 0.dp)
                 .height(26.dp)
-                .background(if (isActive) ElectricViolet else Color.Transparent, CircleShape)
+                .background(if (isActive) StitchPrimary else Color.Transparent, CircleShape)
         )
         if (isActive) Spacer(Modifier.width(3.dp))
         content()
@@ -1071,9 +1074,9 @@ private fun TimecodeRuler(
     val textMeasurer = rememberTextMeasurer()
     val labelStyle = remember {
         TextStyle(
-            color = TextMuted,
+            color = StitchMuted,
             fontSize = 10.sp,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = SplineSansMonoFamily,
             fontFeatureSettings = "tnum"
         )
     }
@@ -1087,8 +1090,8 @@ private fun TimecodeRuler(
         val majorTickH = 6.dp.toPx()
         val minorTickH = 3.dp.toPx()
         val tickW = 1.dp.toPx()
-        val majorColor = SlateBorder
-        val minorColor = SlateBorder.copy(alpha = 0.45f)
+        val majorColor = StitchBorderSubtle
+        val minorColor = StitchBorderSubtle.copy(alpha = 0.55f)
         val firstPad = 6.dp.toPx()
         val regularPad = 2.dp.toPx()
         val labelStep = when {
@@ -1169,17 +1172,17 @@ private fun VideoThumbnailTrack(
                     .clickable(onClick = onAddClip)
                     .testTag("timeline_empty_add_clip"),
                 shape = RoundedCornerShape(10.dp),
-                color = SlateElevated,
-                border = BorderStroke(1.dp, SlateBorder)
+                color = StitchSurfaceHighOpaque,
+                border = BorderStroke(1.dp, TrackVideo.copy(alpha = 0.55f))
             ) {
                 Row(
                     modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
-                    Icon(Icons.Rounded.Add, contentDescription = null, tint = ElectricViolet, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.Add, contentDescription = null, tint = TrackVideo, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(3.dp))
-                    Text("Add clip", style = MaterialTheme.typography.labelMedium, color = TextPrimary, maxLines = 1, softWrap = false)
+                    Text("Add clip", style = MaterialTheme.typography.labelMedium, color = StitchOnSurface, maxLines = 1, softWrap = false)
                 }
             }
             Spacer(modifier = Modifier.width(6.dp))
@@ -1207,7 +1210,7 @@ private fun VideoThumbnailTrack(
                                 .width(widthDp)
                                 .fillMaxHeight()
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(SlateCard)
+                                .background(StitchSurfaceContainerOpaque)
                                 .layerBarGestures(
                                     itemKey = "clip_${clip.id}",
                                     isLocked = clip.isLocked,
@@ -1288,14 +1291,14 @@ private fun VideoThumbnailTrack(
                                 ) {
                                     Text(
                                         text = clip.displayName.substringBeforeLast('.'),
-                                        color = TextPrimary,
+                                        color = StitchOnSurface,
                                         fontSize = 9.sp,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.weight(1f)
                                     )
                                     if (clip.speed != 1.0f) {
-                                        Text("${clip.speed}×", color = SoftLavender, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                        Text("${clip.speed}×", color = TrackVideo, fontFamily = SplineSansMonoFamily, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
@@ -1350,15 +1353,15 @@ private fun VideoThumbnailTrack(
                         Surface(
                             modifier = Modifier.size(22.dp),
                             shape = RoundedCornerShape(5.dp),
-                            color = if (hasTrans) MidnightPurple else Color.White,
-                            border = BorderStroke(1.dp, if (hasTrans) ElectricViolet else Color.Black.copy(alpha = 0.25f)),
+                            color = if (hasTrans) TrackEffect else StitchPrimary,
+                            border = BorderStroke(1.dp, if (hasTrans) StitchPrimary else StitchSurfaceLowest),
                             shadowElevation = 2.dp
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Rounded.SwapHoriz,
                                     contentDescription = "Transition",
-                                    tint = if (hasTrans) Color.White else Color.Black,
+                                    tint = StitchOnPrimary,
                                     modifier = Modifier.size(13.dp)
                                 )
                             }
@@ -1376,11 +1379,11 @@ private fun VideoThumbnailTrack(
                 .clickable(onClick = onAddClip)
                 .testTag("timeline_add_clip_button"),
             shape = RoundedCornerShape(10.dp),
-            color = MidnightPurple,
+            color = StitchPrimary,
             shadowElevation = 4.dp
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Add, contentDescription = "Add clip", tint = Color.White, modifier = Modifier.size(24.dp))
+                Icon(Icons.Rounded.Add, contentDescription = "Add clip", tint = StitchOnPrimary, modifier = Modifier.size(24.dp))
             }
         }
     }

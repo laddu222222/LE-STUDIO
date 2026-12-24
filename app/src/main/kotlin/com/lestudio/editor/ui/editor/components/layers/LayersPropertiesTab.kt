@@ -36,6 +36,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,16 +63,21 @@ import com.lestudio.editor.model.LayerParticlePreset
 import com.lestudio.editor.model.LayerShapeType
 import com.lestudio.editor.model.LayerType
 import com.lestudio.editor.model.TrackMatteMode
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SoftLavender
 import com.lestudio.editor.ui.editor.components.PrecisionSliderRow
-import com.lestudio.editor.ui.theme.SliderPanelDark
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.KeyframeGold
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchDelete
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighest
+import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
+import com.lestudio.editor.ui.theme.TrackOverlay
 import kotlin.math.roundToInt
 
 private val SWATCH_COLORS = listOf(
@@ -87,7 +93,7 @@ fun LayersPropertiesTab(
     val layer = uiState.selectedLayer
     if (layer == null) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize().padding(20.dp)) {
-            Text("Select or add a layer to inspect its Transform, 3D, Mask, FX, Parenting & Links.", color = TextSecondary, fontSize = 12.sp)
+            Text("Select or add a layer to inspect its Transform, 3D, Mask, FX, Parenting & Links.", color = StitchOnSurfaceVariant, fontSize = 12.sp)
         }
         return
     }
@@ -109,39 +115,39 @@ fun LayersPropertiesTab(
         // Keyframe Bar
         Surface(
             shape = RoundedCornerShape(14.dp),
-            color = SlateCard,
-            border = BorderStroke(1.dp, SlateBorder),
+            color = StitchSurfaceContainerOpaque,
+            border = BorderStroke(1.dp, StitchBorderSubtle),
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
             ) {
-                Icon(Icons.Rounded.Diamond, contentDescription = null, tint = Color(0xFFFDE047), modifier = Modifier.size(16.dp))
+                Icon(Icons.Rounded.Diamond, contentDescription = null, tint = KeyframeGold, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(
                     text = "Keyframes (${layer.keyframes.size})",
-                    color = TextPrimary,
+                    color = StitchOnSurface,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f)
                 )
                 IconButton(onClick = { callbacks.onJumpKeyframe(layer.id, false) }) {
-                    Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous keyframe", tint = TextPrimary)
+                    Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous keyframe", tint = StitchOnSurface)
                 }
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = ElectricViolet,
+                    color = StitchPrimary,
                     onClick = { callbacks.onAddOrUpdateKeyframe(layer.id) },
                     modifier = Modifier.testTag("layer_kf_add_btn")
                 ) {
-                    Text("+ Key", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+                    Text("+ Key", color = StitchOnPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
                 }
                 IconButton(onClick = { callbacks.onRemoveKeyframeAtPlayhead(layer.id) }) {
-                    Icon(Icons.Rounded.Delete, contentDescription = "Remove keyframe", tint = TextSecondary, modifier = Modifier.size(17.dp))
+                    Icon(Icons.Rounded.Delete, contentDescription = "Remove keyframe", tint = StitchDelete, modifier = Modifier.size(17.dp))
                 }
                 IconButton(onClick = { callbacks.onJumpKeyframe(layer.id, true) }) {
-                    Icon(Icons.Rounded.ChevronRight, contentDescription = "Next keyframe", tint = TextPrimary)
+                    Icon(Icons.Rounded.ChevronRight, contentDescription = "Next keyframe", tint = StitchOnSurface)
                 }
             }
         }
@@ -154,10 +160,11 @@ fun LayersPropertiesTab(
                     onValueChange = { callbacks.onUpdateLayer(layer.copy(textContent = it)) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = ElectricViolet,
-                        unfocusedBorderColor = SlateBorder,
-                        focusedTextColor = TextPrimary,
-                        unfocusedTextColor = TextPrimary
+                        focusedBorderColor = StitchPrimary,
+                        unfocusedBorderColor = StitchBorderSubtle,
+                        focusedTextColor = StitchOnSurface,
+                        unfocusedTextColor = StitchOnSurface,
+                        cursorColor = StitchPrimary
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -372,12 +379,12 @@ fun LayersPropertiesTab(
 
         // Blend Mode & Mask & Track Matte
         SectionCard("Blend, Mask & Track Matte") {
-            Text("Blend Mode", color = TextSecondary, fontSize = 11.sp)
+            Text("Blend Mode", color = StitchOnSurfaceVariant, fontSize = 11.sp)
             ChipSelectorRow(LayerBlendMode.entries, layer.blendMode, { it.label }) {
                 callbacks.onUpdateLayer(layer.copy(blendMode = it))
             }
             Spacer(Modifier.height(4.dp))
-            Text("Mask Shape", color = TextSecondary, fontSize = 11.sp)
+            Text("Mask Shape", color = StitchOnSurfaceVariant, fontSize = 11.sp)
             ChipSelectorRow(LayerMaskShape.entries, layer.mask.shape, { it.label }) {
                 callbacks.onUpdateLayer(layer.copy(mask = layer.mask.copy(shape = it)))
             }
@@ -393,7 +400,7 @@ fun LayersPropertiesTab(
                 }
             }
             Spacer(Modifier.height(4.dp))
-            Text("Track Matte Mode", color = TextSecondary, fontSize = 11.sp)
+            Text("Track Matte Mode", color = StitchOnSurfaceVariant, fontSize = 11.sp)
             ChipSelectorRow(TrackMatteMode.entries, layer.trackMatteMode, { it.label }) {
                 callbacks.onUpdateLayer(layer.copy(trackMatteMode = it))
             }
@@ -442,7 +449,7 @@ fun LayersPropertiesTab(
 
         // Parenting & Property Linking Card
         SectionCard("Parenting & Property Links") {
-            Text("Parent Layer", color = TextSecondary, fontSize = 11.sp)
+            Text("Parent Layer", color = StitchOnSurfaceVariant, fontSize = 11.sp)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 modifier = Modifier.horizontalScroll(rememberScrollState())
@@ -456,9 +463,9 @@ fun LayersPropertiesTab(
             if (otherLayers.isNotEmpty()) {
                 Spacer(Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Link, contentDescription = null, tint = Color(0xFF22D3EE), modifier = Modifier.size(15.dp))
+                    Icon(Icons.Rounded.Link, contentDescription = null, tint = TrackOverlay, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Property Link", color = TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Property Link", color = StitchOnSurface, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 }
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -486,7 +493,7 @@ fun LayersPropertiesTab(
                 }
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = ElectricViolet,
+                    color = StitchPrimary,
                     onClick = {
                         linkSourceId?.let { srcId ->
                             callbacks.onAddPropertyLink(layer.id, linkTargetProp, srcId, linkSourceProp, 1f, 0f)
@@ -498,9 +505,9 @@ fun LayersPropertiesTab(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
                     ) {
-                        Icon(Icons.Rounded.Add, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
+                        Icon(Icons.Rounded.Add, contentDescription = null, tint = StitchOnPrimary, modifier = Modifier.size(15.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Bind Link", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Bind Link", color = StitchOnPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
 
@@ -511,20 +518,20 @@ fun LayersPropertiesTab(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(8.dp))
-                            .background(SlateElevated)
+                            .background(StitchSurfaceHighOpaque)
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                     ) {
                         Text(
                             text = "${link.targetProperty.label} ← $srcName.${link.sourceProperty.label}",
-                            color = Color(0xFF22D3EE),
+                            color = TrackOverlay,
                             fontSize = 10.sp,
-                            fontFamily = JetBrainsMonoFamily,
+                            fontFamily = SplineSansMonoFamily,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f)
                         )
                         IconButton(onClick = { callbacks.onRemovePropertyLink(layer.id, link.id) }) {
-                            Icon(Icons.Rounded.Delete, contentDescription = "Remove link", tint = TextSecondary, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.Delete, contentDescription = "Remove link", tint = StitchDelete, modifier = Modifier.size(16.dp))
                         }
                     }
                 }
@@ -537,15 +544,15 @@ fun LayersPropertiesTab(
 private fun SectionCard(title: String, content: @Composable () -> Unit) {
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = SlateCard,
-        border = BorderStroke(1.dp, SlateBorder),
+        color = StitchSurfaceContainerOpaque,
+        border = BorderStroke(1.dp, StitchBorderSubtle),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier.padding(12.dp)
         ) {
-            Text(title, color = SoftLavender, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text(title, color = TrackOverlay, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             content()
         }
     }
@@ -571,11 +578,17 @@ private fun LayerSlider(
 @Composable
 private fun ToggleRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Text(label, color = TextPrimary, fontSize = 12.sp, modifier = Modifier.weight(1f))
+        Text(label, color = StitchOnSurface, fontSize = 12.sp, modifier = Modifier.weight(1f))
         Switch(
             checked = checked,
             onCheckedChange = onChange,
-            colors = SwitchDefaults.colors(checkedTrackColor = ElectricViolet)
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = StitchOnPrimary,
+                checkedTrackColor = StitchPrimary,
+                uncheckedThumbColor = StitchOnSurfaceVariant,
+                uncheckedTrackColor = StitchSurfaceHighest,
+                uncheckedBorderColor = StitchBorderSubtle
+            )
         )
     }
 }
@@ -601,14 +614,15 @@ private fun <T> ChipSelectorRow(
 private fun SmallChip(label: String, active: Boolean, onClick: () -> Unit) {
     Surface(
         shape = RoundedCornerShape(10.dp),
-        color = if (active) ElectricViolet else SlateElevated,
-        border = BorderStroke(1.dp, if (active) SoftLavender else SlateBorder),
+        color = if (active) StitchSecondaryContainer else StitchSurfaceLowOpaque,
+        border = BorderStroke(1.dp, if (active) StitchPrimary else StitchBorderSubtle),
         onClick = onClick
     ) {
         Text(
             text = label,
-            color = if (active) Color.White else TextSecondary,
+            color = if (active) StitchPrimary else StitchOnSurfaceVariant,
             fontSize = 11.sp,
+            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
             maxLines = 1,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
         )
@@ -618,20 +632,21 @@ private fun SmallChip(label: String, active: Boolean, onClick: () -> Unit) {
 @Composable
 private fun ColorSwatchRow(label: String, selectedHex: Long, onSelect: (Long) -> Unit) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label, color = TextSecondary, fontSize = 11.sp, modifier = Modifier.width(44.dp))
+        Text(label, color = StitchOnSurfaceVariant, fontSize = 11.sp, modifier = Modifier.width(44.dp))
         SWATCH_COLORS.forEach { hex ->
             val selected = hex == selectedHex
             Box(
                 modifier = Modifier
+                    .minimumInteractiveComponentSize()
                     .size(26.dp)
                     .clip(CircleShape)
                     .background(Color(hex))
                     .clickable { onSelect(hex) }
                     .let {
-                        if (selected) it.padding(2.dp).clip(CircleShape).background(Color.White).padding(2.dp).clip(CircleShape).background(Color(hex))
+                        if (selected) it.padding(2.dp).clip(CircleShape).background(StitchPrimary).padding(2.dp).clip(CircleShape).background(Color(hex))
                         else it
                     }
             )

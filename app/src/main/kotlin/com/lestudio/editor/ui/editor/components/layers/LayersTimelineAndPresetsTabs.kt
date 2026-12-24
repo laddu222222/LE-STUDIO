@@ -68,17 +68,22 @@ import com.lestudio.editor.model.LayerFilterCategory
 import com.lestudio.editor.ui.editor.components.TimelineSelectionChrome
 import com.lestudio.editor.ui.editor.components.TimelineSnapEngine
 import com.lestudio.editor.ui.editor.components.layerBarGestures
-import com.lestudio.editor.ui.theme.BeatMarkerGold
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.StatusEmerald
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.KeyframeGold
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchDelete
+import com.lestudio.editor.ui.theme.StitchMuted
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSuccess
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowest
+import com.lestudio.editor.ui.theme.TrackOverlay
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -141,32 +146,32 @@ fun LayersTimelineTab(
         ) {
             Text(
                 text = "Playhead ${formatShortSec(uiState.playheadMs)} / ${formatShortSec(totalMs)}",
-                color = TextSecondary,
+                color = StitchOnSurfaceVariant,
                 fontSize = 11.sp,
-                fontFamily = JetBrainsMonoFamily,
+                fontFamily = SplineSansMonoFamily,
                 modifier = Modifier.weight(1f)
             )
             if (abs(zoomScale - 1f) > 0.06f) {
                 Surface(
                     shape = CircleShape,
-                    color = MidnightPurple.copy(alpha = 0.25f),
-                    border = BorderStroke(1.dp, SoftLavender.copy(alpha = 0.55f)),
+                    color = StitchSecondaryContainer,
+                    border = BorderStroke(1.dp, StitchPrimary.copy(alpha = 0.7f)),
                     onClick = { zoomScale = 1.0f },
                     modifier = Modifier.padding(end = 6.dp).testTag("layers_timeline_zoom_reset")
                 ) {
                     Text(
                         text = "${String.format("%.1f", zoomScale)}× Reset",
-                        color = SoftLavender,
+                        color = StitchPrimary,
                         fontSize = 10.sp,
-                        fontFamily = JetBrainsMonoFamily,
+                        fontFamily = SplineSansMonoFamily,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
             }
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = if (uiState.layerSnapEnabled) ElectricViolet.copy(alpha = 0.25f) else SlateCard,
-                border = BorderStroke(1.dp, if (uiState.layerSnapEnabled) SoftLavender else SlateBorder),
+                color = if (uiState.layerSnapEnabled) StitchSecondaryContainer else StitchSurfaceHighOpaque,
+                border = BorderStroke(1.dp, if (uiState.layerSnapEnabled) StitchPrimary else StitchBorderSubtle),
                 onClick = callbacks.onToggleSnap,
                 modifier = Modifier.testTag("layers_snap_toggle")
             ) {
@@ -177,13 +182,13 @@ fun LayersTimelineTab(
                     Icon(
                         Icons.Rounded.GridOn,
                         contentDescription = "Toggle layer snapping",
-                        tint = if (uiState.layerSnapEnabled) SoftLavender else TextSecondary,
+                        tint = if (uiState.layerSnapEnabled) StitchPrimary else StitchOnSurfaceVariant,
                         modifier = Modifier.size(14.dp)
                     )
                     Spacer(Modifier.width(4.dp))
                     Text(
                         text = if (uiState.layerSnapEnabled) "Snap ON" else "Snap OFF",
-                        color = if (uiState.layerSnapEnabled) SoftLavender else TextSecondary,
+                        color = if (uiState.layerSnapEnabled) StitchPrimary else StitchOnSurfaceVariant,
                         fontSize = 11.sp,
                         maxLines = 1,
                         softWrap = false
@@ -202,7 +207,7 @@ fun LayersTimelineTab(
                         detectTapGestures(onTap = { callbacks.onClearLayerSelection() })
                     }
             ) {
-                Text("Add layers to drag, resize, reorder tracks, and scrub.", color = TextSecondary, fontSize = 12.sp)
+                Text("Add layers to drag, resize, reorder tracks, and scrub.", color = StitchOnSurfaceVariant, fontSize = 12.sp)
             }
             return
         }
@@ -228,8 +233,8 @@ fun LayersTimelineTab(
                         .height(50.dp)
                         .clip(RoundedCornerShape(10.dp))
                         .background(
-                            if (isSelected) ElectricViolet.copy(alpha = 0.16f)
-                            else SlateCard
+                            if (isSelected) StitchSecondaryContainer.copy(alpha = 0.42f)
+                            else StitchSurfaceContainerOpaque
                         )
                 ) {
                     // Left compact header column
@@ -243,12 +248,12 @@ fun LayersTimelineTab(
                             modifier = Modifier
                                 .size(width = 3.dp, height = 22.dp)
                                 .clip(CircleShape)
-                                .background(if (isSelected) ElectricViolet else accent)
+                                .background(if (isSelected) StitchPrimary else accent)
                         )
                         Spacer(Modifier.width(5.dp))
                         Text(
                             text = layer.name,
-                            color = if (layer.isVisible) TextPrimary else TextSecondary.copy(alpha = 0.5f),
+                            color = if (layer.isVisible) StitchOnSurface else StitchMuted,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Medium,
                             maxLines = 1,
@@ -262,7 +267,7 @@ fun LayersTimelineTab(
                             Icon(
                                 if (layer.isVisible) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
                                 contentDescription = "Toggle visibility",
-                                tint = if (layer.isVisible) TextSecondary else TextSecondary.copy(alpha = 0.35f),
+                                tint = if (layer.isVisible) StitchOnSurfaceVariant else StitchMuted,
                                 modifier = Modifier.size(14.dp)
                             )
                         }
@@ -275,7 +280,7 @@ fun LayersTimelineTab(
                             .fillMaxHeight()
                             .padding(end = 6.dp, top = 5.dp, bottom = 5.dp)
                             .clip(RoundedCornerShape(8.dp))
-                            .background(Color(0xFF0A0A12))
+                            .background(StitchSurfaceLowest)
                     ) {
                         val baseWidthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
                         val trackWidthPx = (baseWidthPx * zoomScale).coerceAtLeast(baseWidthPx)
@@ -367,7 +372,7 @@ fun LayersTimelineTab(
                                         text = "${layer.type.badge} · ${formatShortSec(layer.durationMs)}",
                                         color = Color.White,
                                         fontSize = 9.sp,
-                                        fontFamily = JetBrainsMonoFamily,
+                                        fontFamily = SplineSansMonoFamily,
                                         fontWeight = FontWeight.Bold,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
@@ -416,7 +421,7 @@ fun LayersTimelineTab(
                                             .offset { IntOffset(guideX, 0) }
                                             .width(1.5.dp)
                                             .fillMaxHeight()
-                                            .background(BeatMarkerGold)
+                                            .background(KeyframeGold)
                                             .zIndex(10f)
                                     )
                                 }
@@ -427,7 +432,7 @@ fun LayersTimelineTab(
                                         .offset { IntOffset(playheadX, 0) }
                                         .width(2.dp)
                                         .fillMaxHeight()
-                                        .background(Color.White)
+                                        .background(StitchPrimary)
                                         .zIndex(11f)
                                 )
                             }
@@ -454,8 +459,8 @@ fun LayersPresetsTab(
     ) {
         Surface(
             shape = RoundedCornerShape(14.dp),
-            color = if (selected != null) ElectricViolet else SlateCard,
-            border = BorderStroke(1.dp, if (selected != null) SoftLavender.copy(alpha = 0.6f) else SlateBorder),
+            color = if (selected != null) StitchPrimary else StitchSurfaceLowOpaque,
+            border = BorderStroke(1.dp, if (selected != null) StitchPrimary else StitchBorderSubtle),
             enabled = selected != null,
             onClick = { showSaveDialog = true },
             modifier = Modifier
@@ -467,11 +472,11 @@ fun LayersPresetsTab(
                 horizontalArrangement = Arrangement.Center,
                 modifier = Modifier.padding(vertical = 12.dp)
             ) {
-                Icon(Icons.Rounded.BookmarkAdd, contentDescription = null, tint = if (selected != null) Color.White else TextSecondary, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.BookmarkAdd, contentDescription = null, tint = if (selected != null) StitchOnPrimary else StitchMuted, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(
                     text = if (selected != null) "Save \"${selected.name}\" as Preset" else "Select a layer to save preset",
-                    color = if (selected != null) Color.White else TextSecondary,
+                    color = if (selected != null) StitchOnPrimary else StitchMuted,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
@@ -490,8 +495,8 @@ fun LayersPresetsTab(
                 val accent = Color(preset.accentHex)
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = SlateCard,
-                    border = BorderStroke(1.dp, SlateBorder),
+                    color = StitchSurfaceContainerOpaque,
+                    border = BorderStroke(1.dp, StitchBorderSubtle),
                     onClick = { callbacks.onApplyPreset(preset) },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -512,16 +517,16 @@ fun LayersPresetsTab(
                                 text = preset.layerType.badge,
                                 color = accent,
                                 fontSize = 10.sp,
-                                fontFamily = JetBrainsMonoFamily,
+                                fontFamily = SplineSansMonoFamily,
                                 fontWeight = FontWeight.Bold
                             )
                         }
                         Spacer(Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(preset.name, color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(preset.name, color = StitchOnSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(
                                 text = if (preset.isBuiltIn) "Built-in • ${preset.category}" else "Custom • ${preset.category}",
-                                color = TextSecondary,
+                                color = StitchOnSurfaceVariant,
                                 fontSize = 11.sp
                             )
                         }
@@ -530,10 +535,10 @@ fun LayersPresetsTab(
                                 onClick = { callbacks.onDeletePreset(preset.id) },
                                 modifier = Modifier.testTag("layer_preset_del_${preset.id}")
                             ) {
-                                Icon(Icons.Rounded.Delete, contentDescription = "Delete preset", tint = TextSecondary, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Rounded.Delete, contentDescription = "Delete preset", tint = StitchDelete, modifier = Modifier.size(18.dp))
                             }
                         } else {
-                            Text("Add", color = SoftLavender, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Add", color = TrackOverlay, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -545,18 +550,19 @@ fun LayersPresetsTab(
         var name by remember(selected.id) { mutableStateOf("${selected.name} Preset") }
         AlertDialog(
             onDismissRequest = { showSaveDialog = false },
-            containerColor = SlateElevated,
-            title = { Text("Save Custom Layer Preset", color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold) },
+            containerColor = StitchSurfaceContainerOpaque,
+            title = { Text("Save Custom Layer Preset", color = StitchOnSurface, fontSize = 15.sp, fontWeight = FontWeight.SemiBold) },
             text = {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = ElectricViolet,
-                        unfocusedBorderColor = SlateBorder,
-                        focusedTextColor = TextPrimary,
-                        unfocusedTextColor = TextPrimary
+                        focusedBorderColor = StitchPrimary,
+                        unfocusedBorderColor = StitchBorderSubtle,
+                        focusedTextColor = StitchOnSurface,
+                        unfocusedTextColor = StitchOnSurface,
+                        cursorColor = StitchPrimary
                     ),
                     modifier = Modifier.fillMaxWidth().testTag("layer_preset_name_input")
                 )
@@ -568,10 +574,10 @@ fun LayersPresetsTab(
                         showSaveDialog = false
                     },
                     modifier = Modifier.testTag("layer_preset_save_confirm")
-                ) { Text("Save", color = StatusEmerald) }
+                ) { Text("Save", color = StitchSuccess, fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
-                TextButton(onClick = { showSaveDialog = false }) { Text("Cancel", color = TextSecondary) }
+                TextButton(onClick = { showSaveDialog = false }) { Text("Cancel", color = StitchOnSurfaceVariant) }
             }
         )
     }

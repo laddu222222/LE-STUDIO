@@ -49,22 +49,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lestudio.editor.model.EditorUiState
 import com.lestudio.editor.ui.editor.EditorViewModel
-import com.lestudio.editor.ui.theme.BeatMarkerGold
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.MidnightPurple
 import com.lestudio.editor.ui.theme.PlayheadWhite
-import com.lestudio.editor.ui.theme.PureBlack
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SlateHairline
-import com.lestudio.editor.ui.theme.SlateVoid
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.StatusEmerald
-import com.lestudio.editor.ui.theme.TextMuted
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowest
+import com.lestudio.editor.ui.theme.TrackAudio
+import com.lestudio.editor.ui.theme.TrackOverlay
+import com.lestudio.editor.ui.theme.TrackText
+import com.lestudio.editor.ui.theme.TrackVideo
 import kotlin.math.roundToInt
 
 /**
@@ -90,20 +90,20 @@ fun CompactStudioTimeline(
     val density = LocalDensity.current
 
     Surface(
-        color = SlateVoid,
+        color = StitchSurfaceLowOpaque,
         modifier = modifier
             .fillMaxWidth()
             .testTag("compact_studio_timeline")
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            HorizontalDivider(color = SlateHairline, thickness = 0.8.dp)
+            HorizontalDivider(color = StitchBorderSubtle, thickness = 0.8.dp)
 
             // Row 1: Mini Play/Pause · Timecode · Track Counts · Expand to Full Timeline
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp)
-                    .background(PureBlack.copy(alpha = 0.6f))
+                    .background(StitchSurfaceLowest.copy(alpha = 0.8f))
                     .padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -111,54 +111,76 @@ fun CompactStudioTimeline(
                     onClick = onTogglePlay,
                     modifier = Modifier.testTag("compact_timeline_play_btn")
                 ) {
-                    Icon(
-                        imageVector = if (uiState.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                        contentDescription = if (uiState.isPlaying) "Pause" else "Play",
-                        tint = Color.White,
-                        modifier = Modifier.size(19.dp)
+                    Box(
+                        modifier = Modifier
+                            .size(28.dp)
+                            .clip(CircleShape)
+                            .background(StitchPrimary),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = if (uiState.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                            contentDescription = if (uiState.isPlaying) "Pause" else "Play",
+                            tint = StitchOnPrimary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = EditorViewModel.formatTimecode(uiState.playheadMs),
+                        color = StitchPrimary,
+                        fontFamily = SplineSansMonoFamily,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                    Text(
+                        text = " / ${EditorViewModel.formatTimecode(uiState.totalDurationMs)}",
+                        color = StitchOnSurfaceVariant,
+                        fontFamily = SplineSansMonoFamily,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
 
-                Text(
-                    text = "${EditorViewModel.formatTimecode(uiState.playheadMs)} / ${EditorViewModel.formatTimecode(uiState.totalDurationMs)}",
-                    color = TextPrimary,
-                    fontFamily = JetBrainsMonoFamily,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    softWrap = false
-                )
-
                 Spacer(modifier = Modifier.weight(1f))
 
-                // Compact lane counter badge
+                // Compact semantic track lane counter pill
                 Surface(
                     shape = CircleShape,
-                    color = SlateCard,
-                    border = BorderStroke(0.5.dp, SlateBorder)
+                    color = StitchSurfaceContainerOpaque,
+                    border = BorderStroke(0.75.dp, StitchBorderSubtle)
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = "V${uiState.clips.size}",
-                            color = SoftLavender,
+                            color = TrackVideo,
+                            fontFamily = SplineSansMonoFamily,
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1
                         )
                         Text(
                             text = "A${uiState.audioTracks.size}",
-                            color = StatusEmerald,
+                            color = TrackAudio,
+                            fontFamily = SplineSansMonoFamily,
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1
                         )
                         Text(
                             text = "T${uiState.textOverlays.size}",
-                            color = BeatMarkerGold,
+                            color = TrackText,
+                            fontFamily = SplineSansMonoFamily,
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1
@@ -166,7 +188,8 @@ fun CompactStudioTimeline(
                         if (uiState.activeCompLayers.isNotEmpty()) {
                             Text(
                                 text = "L${uiState.activeCompLayers.size}",
-                                color = Color(0xFF22D3EE),
+                                color = TrackOverlay,
+                                fontFamily = SplineSansMonoFamily,
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1
@@ -182,7 +205,7 @@ fun CompactStudioTimeline(
                     Icon(
                         imageVector = Icons.Rounded.OpenInFull,
                         contentDescription = "Show full timeline",
-                        tint = SoftLavender,
+                        tint = StitchOnSurface,
                         modifier = Modifier.size(17.dp)
                     )
                 }
@@ -198,8 +221,8 @@ fun CompactStudioTimeline(
                 if (uiState.clips.isEmpty()) {
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = SlateElevated.copy(alpha = 0.65f),
-                        border = BorderStroke(1.dp, ElectricViolet.copy(alpha = 0.45f)),
+                        color = StitchSurfaceHighOpaque,
+                        border = BorderStroke(1.dp, StitchBorderSubtle),
                         modifier = Modifier
                             .fillMaxSize()
                             .clickable(onClick = onAddClip)
@@ -213,13 +236,13 @@ fun CompactStudioTimeline(
                             Icon(
                                 imageVector = Icons.Rounded.Add,
                                 contentDescription = null,
-                                tint = SoftLavender,
+                                tint = StitchPrimary,
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(modifier = Modifier.width(5.dp))
                             Text(
                                 text = "Timeline · Tap to import video clip",
-                                color = TextSecondary,
+                                color = StitchOnSurfaceVariant,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Medium,
                                 maxLines = 1,
@@ -232,8 +255,8 @@ fun CompactStudioTimeline(
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(RoundedCornerShape(8.dp))
-                            .background(PureBlack.copy(alpha = 0.72f))
-                            .border(0.75.dp, SlateBorder, RoundedCornerShape(8.dp))
+                            .background(StitchSurfaceLowest)
+                            .border(0.75.dp, StitchBorderSubtle, RoundedCornerShape(8.dp))
                             .pointerInput(Unit) {
                                 detectTapGestures { offset ->
                                     val w = size.width.toFloat().coerceAtLeast(1f)
@@ -273,21 +296,21 @@ fun CompactStudioTimeline(
                                             .weight(weight)
                                             .fillMaxHeight()
                                             .clip(RoundedCornerShape(4.dp))
-                                            .background(if (isSelected) MidnightPurple else SlateCard)
+                                            .background(if (isSelected) StitchSecondaryContainer else StitchSurfaceHighOpaque)
                                             .border(
-                                                width = if (isSelected) 1.dp else 0.5.dp,
-                                                color = if (isSelected) ElectricViolet else SlateBorder,
+                                                width = if (isSelected) 1.5.dp else 0.75.dp,
+                                                color = if (isSelected) StitchPrimary else TrackVideo.copy(alpha = 0.65f),
                                                 shape = RoundedCornerShape(4.dp)
                                             )
                                             .clickable { onSelectClip(clip.id) }
-                                            .padding(horizontal = 4.dp),
+                                            .padding(horizontal = 5.dp),
                                         contentAlignment = Alignment.CenterStart
                                     ) {
                                         Text(
                                             text = clip.displayName,
-                                            color = if (isSelected) Color.White else TextSecondary,
+                                            color = if (isSelected) StitchPrimary else StitchOnSurfaceVariant,
                                             fontSize = 8.sp,
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
@@ -301,7 +324,7 @@ fun CompactStudioTimeline(
                                     Box(
                                         modifier = Modifier
                                             .fillMaxSize()
-                                            .background(StatusEmerald.copy(alpha = 0.08f), RoundedCornerShape(2.dp))
+                                            .background(TrackAudio.copy(alpha = 0.10f), RoundedCornerShape(2.dp))
                                     )
                                 } else {
                                     uiState.audioTracks.forEach { tr ->
@@ -315,7 +338,7 @@ fun CompactStudioTimeline(
                                                 .width((stripW * durFrac).coerceAtLeast(8.dp))
                                                 .fillMaxHeight()
                                                 .clip(RoundedCornerShape(2.dp))
-                                                .background(if (isSel) StatusEmerald else StatusEmerald.copy(alpha = 0.55f))
+                                                .background(if (isSel) TrackAudio else TrackAudio.copy(alpha = 0.6f))
                                                 .clickable { onSelectAudio(tr.id) }
                                         )
                                     }
@@ -328,7 +351,7 @@ fun CompactStudioTimeline(
                                     Box(
                                         modifier = Modifier
                                             .fillMaxSize()
-                                            .background(BeatMarkerGold.copy(alpha = 0.08f), RoundedCornerShape(2.dp))
+                                            .background(TrackText.copy(alpha = 0.10f), RoundedCornerShape(2.dp))
                                     )
                                 } else {
                                     uiState.textOverlays.forEach { tx ->
@@ -342,7 +365,7 @@ fun CompactStudioTimeline(
                                                 .width((stripW * durFrac).coerceAtLeast(8.dp))
                                                 .fillMaxHeight()
                                                 .clip(RoundedCornerShape(2.dp))
-                                                .background(if (isSel) BeatMarkerGold else BeatMarkerGold.copy(alpha = 0.6f))
+                                                .background(if (isSel) TrackText else TrackText.copy(alpha = 0.6f))
                                                 .clickable { onSelectText(tx.id) }
                                         )
                                     }

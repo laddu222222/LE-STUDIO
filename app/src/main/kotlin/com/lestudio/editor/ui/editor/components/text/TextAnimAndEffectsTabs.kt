@@ -47,14 +47,17 @@ import com.lestudio.editor.model.TextOutAnim
 import com.lestudio.editor.model.TextOverlayItem
 import com.lestudio.editor.model.TextPathMode
 import com.lestudio.editor.model.TextSpecialEffect
-import com.lestudio.editor.ui.theme.BeatMarkerGold
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.KeyframeGold
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.TrackText
+import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
 
 // ---- Tab 5: Text Animation (12 In, 10 Out, 9 Loop) ----
 @Composable
@@ -145,12 +148,12 @@ fun TextAnimationTab(
 private fun AnimChoiceTile(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         shape = RoundedCornerShape(10.dp),
-        color = if (selected) MidnightPurple else SlateElevated,
-        border = BorderStroke(1.dp, if (selected) ElectricViolet else SlateBorder),
+        color = if (selected) StitchSecondaryContainer else StitchSurfaceHighOpaque,
+        border = BorderStroke(1.dp, if (selected) StitchPrimary else StitchBorderSubtle),
         modifier = modifier.minimumInteractiveComponentSize().clickable(onClick = onClick)
     ) {
         Box(Modifier.padding(vertical = 10.dp, horizontal = 6.dp), contentAlignment = Alignment.Center) {
-            Text(label, color = if (selected) Color.White else TextSecondary, fontSize = 11.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+            Text(label, color = if (selected) StitchPrimary else StitchOnSurfaceVariant, fontSize = 11.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
         }
     }
 }
@@ -200,14 +203,14 @@ fun TextEffectsTab(
             }
             if (uiState.isProcessingTextJob) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = ElectricViolet)
-                    Text("Processing ML Kit cutout / frame tracking…", color = SoftLavender, fontSize = 11.sp)
+                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = TrackText)
+                    Text("Processing ML Kit cutout / frame tracking…", color = StitchOnSurfaceVariant, fontSize = 11.sp)
                 }
             }
             if (fx.behindSubjectEnabled) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(Icons.Rounded.Layers, null, tint = BeatMarkerGold, modifier = Modifier.size(15.dp))
-                    Text("Foreground person renders above this text in preview & export.", color = TextSecondary, fontSize = 11.sp)
+                    Icon(Icons.Rounded.Layers, null, tint = KeyframeGold, modifier = Modifier.size(15.dp))
+                    Text("Foreground person renders above this text in preview & export.", color = StitchOnSurfaceVariant, fontSize = 11.sp)
                 }
             }
         }
@@ -229,25 +232,30 @@ fun TextEffectsTab(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     onClick = onToggleTrackPick,
-                    colors = ButtonDefaults.buttonColors(containerColor = if (uiState.textTrackPickActive) BeatMarkerGold else SlateElevated),
+                    colors = if (uiState.textTrackPickActive) {
+                        ButtonDefaults.buttonColors(containerColor = KeyframeGold, contentColor = StitchOnPrimary)
+                    } else {
+                        ButtonDefaults.buttonColors(containerColor = StitchSurfaceHighOpaque, contentColor = StitchOnSurface)
+                    },
                     shape = CircleShape
                 ) {
                     Icon(Icons.Rounded.GpsFixed, null, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text(if (uiState.textTrackPickActive) "Tap Subject" else "Pick Target", fontSize = 11.sp)
+                    Text(if (uiState.textTrackPickActive) "Tap Subject" else "Pick Target", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 }
                 Button(
                     onClick = onRunMotionTrack,
                     enabled = uiState.clips.isNotEmpty() && !uiState.isProcessingTextJob,
-                    colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
+                    colors = stitchPrimaryButtonColors(),
                     shape = CircleShape
                 ) {
-                    Text("Track Frames", fontSize = 11.sp)
+                    Text("Track Frames", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
             }
             Text(
                 "Target: (${(fx.trackingTargetX * 100).toInt()}%, ${(fx.trackingTargetY * 100).toInt()}%) · ${fx.trackingSamples.size} tracked keyframes",
-                color = TextSecondary,
+                color = StitchOnSurfaceVariant,
+                fontFamily = SplineSansMonoFamily,
                 fontSize = 10.sp
             )
             if (fx.trackingSamples.isNotEmpty()) {

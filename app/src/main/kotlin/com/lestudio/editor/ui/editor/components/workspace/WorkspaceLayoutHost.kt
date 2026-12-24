@@ -40,11 +40,11 @@ import com.lestudio.editor.model.PanelPlacement
 import com.lestudio.editor.model.WorkspaceDockZone
 import com.lestudio.editor.model.WorkspaceLayoutConfig
 import com.lestudio.editor.model.WorkspacePanelId
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.PureBlack
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.TextPrimary
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowest
 
 /**
  * Adaptive multi-panel workspace engine.
@@ -78,7 +78,7 @@ fun WorkspaceLayoutHost(
         Box(
             modifier = modifier
                 .fillMaxSize()
-                .background(PureBlack)
+                .background(StitchSurfaceLowest)
                 .testTag("workspace_fullscreen_host")
         ) {
             WorkspacePanelContentHost(
@@ -92,8 +92,8 @@ fun WorkspaceLayoutHost(
             if (targetPanel != WorkspacePanelId.PREVIEW) {
                 Surface(
                     shape = CircleShape,
-                    color = SlateCard.copy(alpha = 0.92f),
-                    border = BorderStroke(1.dp, ElectricViolet),
+                    color = StitchSurfaceHighOpaque.copy(alpha = 0.92f),
+                    border = BorderStroke(1.dp, StitchBorderSubtle),
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .statusBarsPadding()
@@ -106,9 +106,9 @@ fun WorkspaceLayoutHost(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Rounded.FullscreenExit, contentDescription = "Exit fullscreen", tint = SoftLavender, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.FullscreenExit, contentDescription = "Exit fullscreen", tint = StitchPrimary, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(5.dp))
-                        Text("Exit Fullscreen", color = TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                        Text("Exit Fullscreen", color = StitchOnSurface, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                     }
                 }
             }
@@ -123,7 +123,7 @@ fun WorkspaceLayoutHost(
         Box(
             modifier = modifier
                 .fillMaxSize()
-                .background(PureBlack)
+                .background(StitchSurfaceLowest)
                 .padding(horizontal = 4.dp, vertical = 2.dp)
         ) {
             WorkspacePanelFrame(
@@ -155,7 +155,7 @@ fun WorkspaceLayoutHost(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .background(PureBlack)
+            .background(StitchSurfaceLowest)
             .padding(horizontal = 4.dp)
     ) {
         val density = LocalDensity.current

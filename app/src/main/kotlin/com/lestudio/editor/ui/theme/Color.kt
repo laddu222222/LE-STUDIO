@@ -2,57 +2,97 @@ package com.lestudio.editor.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// LSTUDIO Obsidian Monochrome Studio Minimalism Palette (Google Stitch Design System)
-val PureBlack = Color(0xFF0E0E0E)         // surface-container-lowest (preview backdrop)
-val ObsidianVoid = Color(0xFF131313)      // surface / background
-val SlateVoid = Color(0xFF131313)
-val SlateSurface = Color(0xF01B1B1B)      // surface-container-low (timeline lanes)
-val SlateElevated = Color(0xE81F1F1F)     // surface-container (property sheets)
-val SlateCard = Color(0xEB2A2A2A)         // surface-container-high (raised controls)
-val SlateBorder = Color(0xFF474747)       // outline-variant (hairline glass border)
-val SlateHairline = Color(0x26FFFFFF)     // Subtle inner glass divider (rgba(255,255,255,0.15))
+// ============================================================================
+// LE-STUDIO — Google Stitch Monochrome Obsidian & Semantic Track Design Tokens
+// ============================================================================
 
-// Liquid Glass Optical Gradients & Sheen Tokens (Obsidian Monochrome)
-val GlassSmokeTop = Color(0xEB1F1F1F)     // Upper lit obsidian surface
-val GlassSmokeBottom = Color(0xF2131313)  // Lower shaded obsidian surface
-val GlassCardTop = Color(0xEB2A2A2A)      // Card upper reflection
-val GlassCardBottom = Color(0xE81B1B1B)   // Card lower depth
-val GlassRimTop = Color(0x29FFFFFF)       // Specular top-rim highlight (rgba(255,255,255,0.16))
-val GlassRimMid = Color(0x26FFFFFF)       // Subtle hairline border (rgba(255,255,255,0.15))
-val GlassRimBottom = Color(0x0AFFFFFF)    // Bottom-right shadow fade (~4%)
-val GlassSheenTop = Color(0x29FFFFFF)     // Inner upper highlight strip (~16%)
-val GlassActiveCyanFill = Color(0x26FFFFFF)   // Active monochrome tint (~15%)
-val GlassActiveCyanBorder = Color(0xFFFFFFFF) // Crisp white active border
-val GlassCausticCyan = Color(0x0DFFFFFF)      // Whisper ambient monochrome sheen
-val GlassCausticIndigo = Color(0x0AFFFFFF)    // Whisper ambient monochrome depth
+// Core Monochrome Surfaces & Containers (Stitch Visual Source of Truth)
+val PureBlack = Color(0xFF000000)                  // Pure black video canvas letterbox stage
+val StitchSurfaceLowest = Color(0xFF0E0E0E)        // #0E0E0E — Preview stage / recessed timeline bed
+val StitchSurface = Color(0xFF131313)              // #131313 — Root obsidian canvas
+val StitchSurfaceLowOpaque = Color(0xFF1B1B1B)     // #1B1B1B — Frosted bars, sheets & modals base
+val StitchSurfaceLow = Color(0xD91B1B1B)           // #1B1B1B @ 85% frosted glass bar
+val StitchSurfaceContainerOpaque = Color(0xFF1F1F1F) // #1F1F1F — Glass card base
+val StitchSurfaceContainer = Color(0xB81F1F1F)     // #1F1F1F @ 72% glass card
+val StitchSurfaceHighOpaque = Color(0xFF2A2A2A)    // #2A2A2A — Elevated chips & controls
+val StitchSurfaceHigh = Color(0xC72A2A2A)          // #2A2A2A @ 78% elevated glass button
+val StitchSurfaceHighest = Color(0xFF353535)       // #353535 — Slider rail & highest controls
 
-// Legacy accent aliases mapped to the monochrome studio design system.
-val MidnightPurple = Color(0xFFB0B0B0)
-val ElectricViolet = Color(0xFFFFFFFF)
-val SoftLavender = Color(0xFFC6C6C6)
-val DeepPlum = Color(0xFF1F1F1F)
-val PurpleGlow = Color(0xFFD4D4D4)
+// Monochrome Primary, Secondary Container & Typography
+val StitchPrimary = Color(0xFFFFFFFF)              // #FFFFFF — High-contrast primary CTA & active outline
+val StitchOnPrimary = Color(0xFF1B1B1B)            // #1B1B1B — Dark content on pure white primary
+val StitchSecondaryContainer = Color(0xFF474747)   // #474747 — Selected monochrome pill/tab fill
+val StitchOnSecondaryContainer = Color(0xFFE2E2E2) // #E2E2E2 — Label inside active pill
+val StitchOnSurface = Color(0xFFE2E2E2)            // #E2E2E2 — Primary crisp off-white copy
+val StitchOnSurfaceVariant = Color(0xFFC6C6C6)     // #C6C6C6 — Secondary copy & icons
+val StitchMuted = Color(0xFF8E8E93)                // #8E8E93 — Muted metadata & inactive labels
 
-// Semantic / Track Accents
-val PlayheadWhite = Color(0xFFFFFFFF)
-val AudioWaveFill = Color(0xFF34D399)
-val AudioTrackBg = Color(0xBF1B352C)
-val TextTrackBg = Color(0xBF382E18)
-val BeatMarkerGold = Color(0xFFFBBF24)
-val StatusEmerald = Color(0xFF10B981)
-val StatusRose = Color(0xFFF43F5E)
+// Specular Glass Rims & Ambient Glow
+val StitchBorderSubtle = Color(0x26FFFFFF)         // white/15 — Standard glass rim border
+val StitchHairline = Color(0x1FFFFFFF)             // white/12 — Hairline divider
+val StitchInnerSheen = Color(0x29FFFFFF)           // rgba(255,255,255,0.16) — Top edge glass catch
 
-// Typography (Obsidian Monochrome)
-val TextPrimary = Color(0xFFE2E2E2)
-val TextSecondary = Color(0xFFC6C6C6)
-val TextMuted = Color(0xFF919191)
+// Semantic Timeline Track & Studio Accents (Strictly preserved from Stitch spec)
+val TrackVideo = Color(0xFF38BDF8)                 // #38BDF8 — Video clip lane & trim handles
+val TrackAudio = Color(0xFF34D399)                 // #34D399 — Audio waveform & voice lane
+val TrackText = Color(0xFFFBBF24)                  // #FBBF24 — Text & caption track
+val TrackOverlay = Color(0xFFC084FC)               // #C084FC — Overlay, cutout & composite layer
+val TrackEffect = Color(0xFFF472B6)                // #F472B6 — Effects, filters & transitions
+val KeyframeGold = Color(0xFFFBBF24)               // #FBBF24 — Keyframe diamond & beat markers
+val StitchSuccess = Color(0xFF22C55E)              // #22C55E — Ready / cached / exported badges
+val StitchWarning = Color(0xFFF59E0B)              // #F59E0B — Recovery / missing media warning
+val StitchError = Color(0xFFFFB4AB)                // #FFB4AB — Validation / error text
+val StitchDelete = Color(0xFFEF4444)               // #EF4444 — Recording / delete destructive action
 
-// Precision Slider Palette (Crisp Monochrome White)
-val SliderPanelDark = Color(0xF01F1F1F)   // surface-container
-val SliderTrackBg = Color(0xFF353535)     // surface-container-highest
-val SliderCyan = Color(0xFFFFFFFF)        // Primary pure white active fill
-val SliderCyanHalo = Color(0x29FFFFFF)
-val SliderThumbOutline = Color(0xFFFFFFFF)
-val SliderZeroDot = Color(0xFFC6C6C6)
+// ============================================================================
+// Backward-Compatible Token Aliases (Mapped cleanly to Stitch Palette)
+// ============================================================================
+val ObsidianVoid = StitchSurface
+val SlateVoid = StitchSurfaceLowest
+val SlateSurface = Color(0xEB1B1B1B)
+val SlateElevated = StitchSurfaceHigh
+val SlateCard = StitchSurfaceContainer
+val SlateBorder = StitchBorderSubtle
+val SlateHairline = StitchHairline
 
+val GlassSmokeTop = Color(0xE01F1F1F)
+val GlassSmokeBottom = Color(0xEB151515)
+val GlassCardTop = Color(0xC7262626)
+val GlassCardBottom = Color(0xD41B1B1B)
+val GlassRimTop = Color(0x38FFFFFF)
+val GlassRimMid = Color(0x26FFFFFF)
+val GlassRimBottom = Color(0x14FFFFFF)
+val GlassSheenTop = StitchInnerSheen
+val GlassActiveCyanFill = StitchSecondaryContainer
+val GlassActiveCyanBorder = StitchPrimary
+val GlassCausticCyan = Color(0x1AFFFFFF)
+val GlassCausticIndigo = Color(0x12C6C6C6)
 
+// Legacy Accent Names -> Monochrome Obsidian Studio Hierarchy (Zero violet/cyan leaks)
+val MidnightPurple = StitchSecondaryContainer    // Dark charcoal (#474747) safe behind white button text
+val ElectricViolet = StitchPrimary                 // Monochrome white border/active indicator
+val SoftLavender = StitchOnSurface                 // High-contrast monochrome light label (#E2E2E2)
+val DeepPlum = StitchSurfaceHighOpaque             // Dark monochrome surface container (#2A2A2A)
+val PurpleGlow = StitchSecondaryContainer
+
+// Semantic / Track Aliases aligned to Stitch Track Colors
+val PlayheadWhite = StitchPrimary
+val AudioWaveFill = TrackAudio
+val AudioTrackBg = Color(0x3334D399)
+val TextTrackBg = Color(0x33FBBF24)
+val BeatMarkerGold = KeyframeGold
+val StatusEmerald = StitchSuccess
+val StatusRose = StitchDelete
+
+// Typography Aliases
+val TextPrimary = StitchOnSurface
+val TextSecondary = StitchOnSurfaceVariant
+val TextMuted = StitchMuted
+
+// Precision Monochrome Slider Tokens
+val SliderPanelDark = StitchSurfaceLowOpaque
+val SliderTrackBg = StitchSurfaceHighest
+val SliderCyan = StitchPrimary                     // Pure white active track per Stitch
+val SliderCyanHalo = Color(0x38FFFFFF)
+val SliderThumbOutline = StitchPrimary
+val SliderZeroDot = StitchOnSurfaceVariant

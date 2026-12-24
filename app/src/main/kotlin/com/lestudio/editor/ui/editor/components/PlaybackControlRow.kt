@@ -267,29 +267,44 @@ private fun CenterTransportGroup(
     onStepForward: () -> Unit,
     onToggleLoop: () -> Unit
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         IconButton(onClick = onStepBack, modifier = Modifier.testTag("step_back_button")) {
             Icon(
                 imageVector = Icons.Rounded.SkipPrevious,
                 contentDescription = "Step back one frame",
                 tint = TextSecondary,
-                modifier = Modifier.size(21.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
-        IconButton(onClick = onPlayPause, modifier = Modifier.testTag("play_pause_button")) {
-            Icon(
-                imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                contentDescription = if (isPlaying) "Pause" else "Play",
-                tint = Color.White,
-                modifier = Modifier.size(28.dp)
-            )
+        Box(
+            modifier = Modifier
+                .minimumInteractiveComponentSize()
+                .size(48.dp)
+                .clickable(onClick = onPlayPause)
+                .testTag("play_pause_button"),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(com.lestudio.editor.ui.theme.StitchPrimary),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    contentDescription = if (isPlaying) "Pause" else "Play",
+                    tint = com.lestudio.editor.ui.theme.StitchOnPrimary,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
         }
         IconButton(onClick = onStepForward, modifier = Modifier.testTag("step_forward_button")) {
             Icon(
                 imageVector = Icons.Rounded.SkipNext,
                 contentDescription = "Step forward one frame",
                 tint = TextSecondary,
-                modifier = Modifier.size(21.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
         if (showLoop) {
@@ -297,7 +312,7 @@ private fun CenterTransportGroup(
                 Icon(
                     imageVector = if (isLooping) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
                     contentDescription = if (isLooping) "Disable loop playback" else "Enable loop playback",
-                    tint = if (isLooping) SliderCyan else TextSecondary,
+                    tint = if (isLooping) com.lestudio.editor.ui.theme.StitchPrimary else TextSecondary,
                     modifier = Modifier.size(19.dp)
                 )
             }
@@ -315,18 +330,20 @@ private fun TimecodeReadout(
         Text(
             text = EditorViewModel.formatTimecode(playheadMs),
             style = MaterialTheme.typography.labelSmall.copy(
+                fontFamily = com.lestudio.editor.ui.theme.SplineSansMonoFamily,
                 fontFeatureSettings = "tnum",
-                fontSize = 10.sp,
-                lineHeight = 11.sp,
-                fontWeight = FontWeight.SemiBold
+                fontSize = 11.sp,
+                lineHeight = 12.sp,
+                fontWeight = FontWeight.Medium
             ),
-            color = TextPrimary,
+            color = com.lestudio.editor.ui.theme.StitchPrimary,
             maxLines = 1,
             softWrap = false
         )
         Text(
             text = "/ ${EditorViewModel.formatTimecode(totalDurationMs)}",
             style = MaterialTheme.typography.labelSmall.copy(
+                fontFamily = com.lestudio.editor.ui.theme.SplineSansMonoFamily,
                 fontFeatureSettings = "tnum",
                 fontSize = 9.sp,
                 lineHeight = 10.sp
@@ -357,16 +374,15 @@ private fun CompactTransportBadgeButton(
     ) {
         Box(
             modifier = Modifier
-                .size(30.dp)
+                .size(32.dp)
                 .liquidGlassSurface(
-                    shape = RoundedCornerShape(9.dp),
+                    shape = RoundedCornerShape(10.dp),
                     elevated = true,
                     activeCyan = isCyanActive
                 )
                 .then(
                     when {
-                        activeTint != null -> Modifier.background(activeTint.copy(alpha = 0.22f), RoundedCornerShape(9.dp))
-                        isCyanActive -> Modifier.background(GlassActiveCyanFill, RoundedCornerShape(9.dp))
+                        activeTint != null -> Modifier.background(activeTint.copy(alpha = 0.22f), RoundedCornerShape(10.dp))
                         else -> Modifier
                     }
                 ),

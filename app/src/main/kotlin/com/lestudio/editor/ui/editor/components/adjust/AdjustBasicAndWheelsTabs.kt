@@ -50,15 +50,14 @@ import com.lestudio.editor.model.ColorWheelValue
 import com.lestudio.editor.model.ColorWheelsSettings
 import com.lestudio.editor.model.VideoClipItem
 import com.lestudio.editor.model.WhiteBalancePreset
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SoftLavender
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
 import com.lestudio.editor.ui.theme.StatusRose
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.min
@@ -81,7 +80,7 @@ fun BasicColorCorrectionTab(
         FilledTonalButton(
             onClick = onAutoAdjust,
             shape = CircleShape,
-            colors = ButtonDefaults.filledTonalButtonColors(containerColor = SlateCard, contentColor = SoftLavender),
+            colors = ButtonDefaults.filledTonalButtonColors(containerColor = StitchSurfaceHighOpaque, contentColor = StitchPrimary),
             modifier = Modifier.weight(1f).testTag("basic_auto_adjust_button")
         ) {
             Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(15.dp))
@@ -91,7 +90,7 @@ fun BasicColorCorrectionTab(
         FilledTonalButton(
             onClick = onSampleEyedropperWb,
             shape = CircleShape,
-            colors = ButtonDefaults.filledTonalButtonColors(containerColor = SlateCard, contentColor = SoftLavender),
+            colors = ButtonDefaults.filledTonalButtonColors(containerColor = StitchSurfaceHighOpaque, contentColor = StitchPrimary),
             modifier = Modifier.weight(1f).testTag("basic_wb_eyedropper_button")
         ) {
             Icon(Icons.Rounded.Colorize, contentDescription = null, modifier = Modifier.size(15.dp))
@@ -116,7 +115,7 @@ fun BasicColorCorrectionTab(
     }
 
     // White Balance Presets
-    Text("White Balance", color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+    Text("White Balance", color = StitchOnSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
     Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -303,8 +302,8 @@ private fun InteractiveColorWheelCard(
 ) {
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = SlateElevated,
-        border = BorderStroke(1.dp, SlateBorder),
+        color = StitchSurfaceHighOpaque,
+        border = BorderStroke(1.dp, StitchBorderSubtle),
         modifier = modifier
     ) {
         Column(
@@ -316,11 +315,11 @@ private fun InteractiveColorWheelCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(title, color = TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text(title, color = StitchOnSurface, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 Text(
                     text = "${"%.2f".format(wheel.x)}, ${"%.2f".format(wheel.y)}",
-                    color = TextSecondary,
-                    fontFamily = JetBrainsMonoFamily,
+                    color = StitchOnSurfaceVariant,
+                    fontFamily = SplineSansMonoFamily,
                     fontSize = 9.sp
                 )
             }
@@ -363,7 +362,7 @@ private fun InteractiveColorWheelCard(
                         style = Stroke(width = 10f)
                     )
                     drawCircle(
-                        color = SlateCard,
+                        color = StitchSurfaceContainerOpaque,
                         radius = r - 6f,
                         center = Offset(cx, cy)
                     )
@@ -372,9 +371,9 @@ private fun InteractiveColorWheelCard(
 
                     val puckX = cx + wheel.x * (r - 10f)
                     val puckY = cy + wheel.y * (r - 10f)
-                    drawLine(ElectricViolet.copy(alpha = 0.6f), Offset(cx, cy), Offset(puckX, puckY), 2f)
+                    drawLine(StitchPrimary.copy(alpha = 0.65f), Offset(cx, cy), Offset(puckX, puckY), 2f)
                     drawCircle(Color.White, radius = 9f, center = Offset(puckX, puckY))
-                    drawCircle(ElectricViolet, radius = 6f, center = Offset(puckX, puckY))
+                    drawCircle(StitchSurfaceHighOpaque, radius = 4.5f, center = Offset(puckX, puckY))
                 }
             }
         }

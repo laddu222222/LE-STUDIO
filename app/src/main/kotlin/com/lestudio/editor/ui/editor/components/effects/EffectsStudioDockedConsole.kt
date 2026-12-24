@@ -71,24 +71,24 @@ import com.lestudio.editor.ui.editor.components.PresetChipStrip
 import com.lestudio.editor.ui.editor.components.PresetSearchBar
 import com.lestudio.editor.ui.editor.components.PresetSwatchCard
 import com.lestudio.editor.ui.editor.components.rememberPresetFavorites
-import com.lestudio.editor.ui.theme.DeepPlum
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.PureBlack
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.StatusRose
 import com.lestudio.editor.ui.editor.components.PrecisionCyanSlider
-import com.lestudio.editor.ui.theme.SliderCyan
-import com.lestudio.editor.ui.theme.SliderPanelDark
-import com.lestudio.editor.ui.theme.TextMuted
+import com.lestudio.editor.ui.theme.KeyframeGold
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StatusRose
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchHairline
+import com.lestudio.editor.ui.theme.StitchMuted
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowest
+import com.lestudio.editor.ui.theme.TrackEffect
 import com.lestudio.editor.ui.theme.liquidGlassBar
 import com.lestudio.editor.ui.theme.liquidGlassSheet
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
 import kotlin.math.abs
 
 @Composable
@@ -145,7 +145,7 @@ fun EffectsStudioDockedConsole(
                 // Cancel (Restores original video)
                 Surface(
                     shape = CircleShape,
-                    color = SlateCard,
+                    color = StitchSurfaceContainerOpaque,
                     border = BorderStroke(1.dp, StatusRose.copy(alpha = 0.45f)),
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
@@ -170,8 +170,8 @@ fun EffectsStudioDockedConsole(
                     // Split Before/After slider toggle
                     Surface(
                         shape = CircleShape,
-                        color = if (splitEnabled) MidnightPurple else SlateCard,
-                        border = BorderStroke(1.dp, if (splitEnabled) ElectricViolet else SlateBorder),
+                        color = if (splitEnabled) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+                        border = BorderStroke(1.dp, if (splitEnabled) StitchPrimary else StitchHairline),
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
                             .clip(CircleShape)
@@ -186,12 +186,12 @@ fun EffectsStudioDockedConsole(
                             Icon(
                                 imageVector = Icons.Rounded.Compare,
                                 contentDescription = "Toggle split before and after",
-                                tint = if (splitEnabled) Color.White else TextSecondary,
+                                tint = if (splitEnabled) StitchPrimary else StitchOnSurfaceVariant,
                                 modifier = Modifier.size(14.dp)
                             )
                             Text(
                                 text = "Split",
-                                color = if (splitEnabled) Color.White else TextSecondary,
+                                color = if (splitEnabled) StitchPrimary else StitchOnSurfaceVariant,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -201,8 +201,8 @@ fun EffectsStudioDockedConsole(
                     // Press-and-Hold Original toggle
                     Surface(
                         shape = CircleShape,
-                        color = if (holdOriginal) ElectricViolet else SlateCard,
-                        border = BorderStroke(1.dp, if (holdOriginal) Color.White else SlateBorder),
+                        color = if (holdOriginal) StitchPrimary else StitchSurfaceContainerOpaque,
+                        border = BorderStroke(1.dp, if (holdOriginal) StitchPrimary else StitchHairline),
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
                             .clip(CircleShape)
@@ -222,7 +222,7 @@ fun EffectsStudioDockedConsole(
                     ) {
                         Text(
                             text = if (holdOriginal) "ORIG" else "Hold",
-                            color = if (holdOriginal) Color.White else TextSecondary,
+                            color = if (holdOriginal) StitchOnPrimary else StitchOnSurfaceVariant,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp)
@@ -238,8 +238,8 @@ fun EffectsStudioDockedConsole(
                     if (selectedEntry != null) {
                         Surface(
                             shape = CircleShape,
-                            color = Color.Transparent,
-                            border = BorderStroke(1.dp, SlateBorder),
+                            color = StitchSurfaceHighOpaque,
+                            border = BorderStroke(1.dp, StitchBorderSubtle),
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
                                 .clip(CircleShape)
@@ -256,7 +256,7 @@ fun EffectsStudioDockedConsole(
                                 Icon(
                                     imageVector = Icons.Rounded.RestartAlt,
                                     contentDescription = "Reset selected effect",
-                                    tint = TextSecondary,
+                                    tint = StitchOnSurfaceVariant,
                                     modifier = Modifier.size(16.dp)
                                 )
                             }
@@ -266,8 +266,7 @@ fun EffectsStudioDockedConsole(
                     // Apply (Creates separate timeline layer per enabled effect)
                     Surface(
                         shape = CircleShape,
-                        color = SliderCyan.copy(alpha = 0.16f),
-                        border = BorderStroke(1.dp, SliderCyan.copy(alpha = 0.75f)),
+                        color = StitchPrimary,
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
                             .clip(CircleShape)
@@ -275,19 +274,19 @@ fun EffectsStudioDockedConsole(
                             .testTag("effects_apply_button")
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Check,
                                 contentDescription = "Apply effects",
-                                tint = SliderCyan,
-                                modifier = Modifier.size(16.dp)
+                                tint = StitchOnPrimary,
+                                modifier = Modifier.size(15.dp)
                             )
                             Text(
-                                text = if (enabledCount > 0) "$enabledCount" else "Apply",
-                                color = SliderCyan,
+                                text = if (enabledCount > 0) "Apply ($enabledCount)" else "Apply",
+                                color = StitchOnPrimary,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1
@@ -297,7 +296,7 @@ fun EffectsStudioDockedConsole(
                 }
             }
 
-            HorizontalDivider(color = SlateBorder, thickness = 1.dp)
+            HorizontalDivider(color = StitchHairline, thickness = 1.dp)
 
             // Active Effect Stack Strip
             EffectStackStrip(
@@ -360,8 +359,8 @@ fun EffectsStudioDockedConsole(
                             val sel = tag == selectedSubTag
                             Surface(
                                 shape = CircleShape,
-                                color = if (sel) DeepPlum else SlateCard,
-                                border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder),
+                                color = if (sel) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+                                border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchHairline),
                                 modifier = Modifier
                                     .minimumInteractiveComponentSize()
                                     .clip(CircleShape)
@@ -369,7 +368,7 @@ fun EffectsStudioDockedConsole(
                             ) {
                                 Text(
                                     text = tag,
-                                    color = if (sel) SoftLavender else TextSecondary,
+                                    color = if (sel) StitchPrimary else StitchOnSurfaceVariant,
                                     fontSize = 10.sp,
                                     fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal,
                                     maxLines = 1,
@@ -407,7 +406,7 @@ fun EffectsStudioDockedConsole(
                 } else if (filtered.isEmpty()) {
                     Text(
                         text = "No effects match \"$trimmed\".",
-                        color = TextSecondary,
+                        color = StitchOnSurfaceVariant,
                         fontSize = 11.sp,
                         modifier = Modifier.padding(vertical = 8.dp)
                     )
@@ -456,7 +455,7 @@ private fun EffectStackStrip(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(SlateElevated)
+            .background(StitchSurfaceHighOpaque.copy(alpha = 0.72f))
             .horizontalScroll(rememberScrollState())
             .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -465,13 +464,13 @@ private fun EffectStackStrip(
         Icon(
             imageVector = Icons.Rounded.AutoFixHigh,
             contentDescription = "Active effect stack",
-            tint = ElectricViolet,
+            tint = TrackEffect,
             modifier = Modifier.size(16.dp)
         )
         if (stack.isEmpty()) {
             Text(
                 text = "Tap any effect below to preview live & stack",
-                color = TextMuted,
+                color = StitchMuted,
                 fontSize = 11.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -484,16 +483,16 @@ private fun EffectStackStrip(
                 Surface(
                     shape = CircleShape,
                     color = when {
-                        isSelected && entry.enabled -> MidnightPurple.copy(alpha = 0.55f)
-                        entry.enabled -> SlateCard
-                        else -> PureBlack
+                        isSelected && entry.enabled -> StitchSecondaryContainer
+                        entry.enabled -> StitchSurfaceContainerOpaque
+                        else -> StitchSurfaceLowest
                     },
                     border = BorderStroke(
                         width = if (isSelected) 1.5.dp else 1.dp,
                         color = when {
-                            isSelected -> ElectricViolet
+                            isSelected -> StitchPrimary
                             entry.enabled -> accent.copy(alpha = 0.65f)
-                            else -> SlateBorder
+                            else -> StitchHairline
                         }
                     ),
                     modifier = Modifier
@@ -510,12 +509,12 @@ private fun EffectStackStrip(
                             modifier = Modifier
                                 .size(8.dp)
                                 .clip(CircleShape)
-                                .background(if (entry.enabled) accent else TextMuted)
+                                .background(if (entry.enabled) accent else StitchMuted)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = entry.preset.displayName,
-                            color = if (entry.enabled) TextPrimary else TextMuted,
+                            color = if (entry.enabled) StitchOnSurface else StitchMuted,
                             fontSize = 10.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                             maxLines = 1
@@ -525,7 +524,7 @@ private fun EffectStackStrip(
                             Icon(
                                 imageVector = Icons.Rounded.Diamond,
                                 contentDescription = "Has keyframes",
-                                tint = ElectricViolet,
+                                tint = KeyframeGold,
                                 modifier = Modifier.size(9.dp)
                             )
                         }
@@ -542,7 +541,7 @@ private fun EffectStackStrip(
                             Icon(
                                 imageVector = if (entry.enabled) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
                                 contentDescription = if (entry.enabled) "Disable ${entry.preset.displayName}" else "Enable ${entry.preset.displayName}",
-                                tint = if (entry.enabled) SoftLavender else TextMuted,
+                                tint = if (entry.enabled) StitchPrimary else StitchMuted,
                                 modifier = Modifier.size(14.dp)
                             )
                         }
@@ -559,7 +558,7 @@ private fun EffectStackStrip(
                             Icon(
                                 imageVector = Icons.Rounded.Close,
                                 contentDescription = "Remove ${entry.preset.displayName}",
-                                tint = TextSecondary,
+                                tint = StitchOnSurfaceVariant,
                                 modifier = Modifier.size(14.dp)
                             )
                         }
@@ -590,8 +589,8 @@ private fun SelectedEffectControlsCard(
 
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = SliderPanelDark,
-        border = BorderStroke(1.dp, SlateBorder),
+        color = StitchSurfaceContainerOpaque.copy(alpha = 0.85f),
+        border = BorderStroke(1.dp, StitchBorderSubtle),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -609,7 +608,7 @@ private fun SelectedEffectControlsCard(
                     Box(modifier = Modifier.size(10.dp).clip(CircleShape).background(accent))
                     Text(
                         text = entry.preset.displayName,
-                        color = TextPrimary,
+                        color = StitchOnSurface,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
@@ -640,13 +639,13 @@ private fun SelectedEffectControlsCard(
                                 .testTag("effect_kf_prev"),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous keyframe", tint = TextSecondary, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous keyframe", tint = StitchOnSurfaceVariant, modifier = Modifier.size(16.dp))
                         }
                     }
                     Surface(
                         shape = CircleShape,
-                        color = if (isAtKeyframe) ElectricViolet else SlateElevated,
-                        border = BorderStroke(1.dp, if (isAtKeyframe) Color.White else SlateBorder),
+                        color = if (isAtKeyframe) StitchPrimary else StitchSurfaceHighOpaque,
+                        border = BorderStroke(1.dp, if (isAtKeyframe) StitchPrimary else StitchHairline),
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
                             .clip(CircleShape)
@@ -661,15 +660,15 @@ private fun SelectedEffectControlsCard(
                             Icon(
                                 imageVector = Icons.Rounded.Diamond,
                                 contentDescription = if (isAtKeyframe) "Remove keyframe" else "Add keyframe",
-                                tint = if (isAtKeyframe) Color.White else SoftLavender,
+                                tint = if (isAtKeyframe) StitchOnPrimary else KeyframeGold,
                                 modifier = Modifier.size(12.dp)
                             )
                             Text(
                                 text = if (entry.keyframes.isEmpty()) "KF" else "${entry.keyframes.size} KF",
-                                color = if (isAtKeyframe) Color.White else TextPrimary,
+                                color = if (isAtKeyframe) StitchOnPrimary else StitchOnSurface,
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Monospace
+                                fontFamily = SplineSansMonoFamily
                             )
                         }
                     }
@@ -683,7 +682,7 @@ private fun SelectedEffectControlsCard(
                                 .testTag("effect_kf_next"),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Rounded.ChevronRight, contentDescription = "Next keyframe", tint = TextSecondary, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.ChevronRight, contentDescription = "Next keyframe", tint = StitchOnSurfaceVariant, modifier = Modifier.size(16.dp))
                         }
                     }
                 }
@@ -695,7 +694,7 @@ private fun SelectedEffectControlsCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text("Intensity", color = TextSecondary, fontSize = 11.sp, modifier = Modifier.width(56.dp))
+                Text("Intensity", color = StitchOnSurfaceVariant, fontSize = 11.sp, modifier = Modifier.width(56.dp))
                 PrecisionCyanSlider(
                     value = liveIntensity.coerceIn(0.05f, 1f),
                     onValueChange = onSetIntensity,
@@ -705,9 +704,9 @@ private fun SelectedEffectControlsCard(
                 )
                 Text(
                     text = "${(liveIntensity * 100).toInt()}%",
-                    color = SliderCyan,
+                    color = StitchPrimary,
                     fontSize = 11.sp,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = SplineSansMonoFamily,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.width(38.dp)
                 )
@@ -719,7 +718,7 @@ private fun SelectedEffectControlsCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text("Speed", color = TextSecondary, fontSize = 11.sp, modifier = Modifier.width(56.dp))
+                Text("Speed", color = StitchOnSurfaceVariant, fontSize = 11.sp, modifier = Modifier.width(56.dp))
                 PrecisionCyanSlider(
                     value = liveSpeed.coerceIn(0.4f, 2.5f),
                     onValueChange = onSetSpeed,
@@ -729,9 +728,9 @@ private fun SelectedEffectControlsCard(
                 )
                 Text(
                     text = String.format("%.1f×", liveSpeed),
-                    color = SliderCyan,
+                    color = StitchPrimary,
                     fontSize = 11.sp,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = SplineSansMonoFamily,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.width(38.dp)
                 )
@@ -746,8 +745,8 @@ private fun SelectedEffectControlsCard(
                     val sel = obj == entry.target
                     Surface(
                         shape = CircleShape,
-                        color = if (sel) DeepPlum else SlateElevated,
-                        border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder),
+                        color = if (sel) StitchSecondaryContainer else StitchSurfaceHighOpaque,
+                        border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchHairline),
                         modifier = Modifier
                             .weight(1f)
                             .minimumInteractiveComponentSize()
@@ -758,7 +757,7 @@ private fun SelectedEffectControlsCard(
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 6.dp)) {
                             Text(
                                 text = obj.label,
-                                color = if (sel) Color.White else TextSecondary,
+                                color = if (sel) StitchPrimary else StitchOnSurfaceVariant,
                                 fontSize = 10.sp,
                                 fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal,
                                 maxLines = 1

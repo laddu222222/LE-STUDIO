@@ -9,8 +9,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -160,17 +158,25 @@ import com.lestudio.editor.media.LayerGraphEvaluator
 import com.lestudio.editor.model.SelectedTimelineTarget
 import com.lestudio.editor.ui.editor.components.adjust.FloatingColorScopesHud
 import com.lestudio.editor.ui.editor.components.audio.FloatingLoudnessMeterHud
-import com.lestudio.editor.ui.theme.DeepPlum
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.PureBlack
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.AlataFamily
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchMuted
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurface
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowest
+import com.lestudio.editor.ui.theme.TrackAudio
+import com.lestudio.editor.ui.theme.TrackEffect
+import com.lestudio.editor.ui.theme.TrackOverlay
+import com.lestudio.editor.ui.theme.TrackText
+import com.lestudio.editor.ui.theme.TrackVideo
+import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
 import java.util.UUID
 import kotlin.math.PI
 import kotlin.math.abs
@@ -194,7 +200,6 @@ fun VideoPreviewCanvas(
     onImportVideo: () -> Unit,
     onRecordCamera: () -> Unit = {},
     onExitFullscreen: () -> Unit,
-    onSeekTimeline: (Long) -> Unit = {},
     onSelectCanvasItem: (CanvasSelection) -> Unit = {},
     onBeginGesture: () -> Unit = {},
     onUpdateTextTransform: (id: String, xBias: Float, yBias: Float, scale: Float, rotDeg: Float) -> Unit = { _, _, _, _, _ -> },
@@ -390,7 +395,7 @@ fun VideoPreviewCanvas(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(PureBlack)
+            .background(StitchSurfaceLowest)
             .padding(horizontal = if (uiState.isFullscreen) 0.dp else 14.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -475,21 +480,21 @@ fun VideoPreviewCanvas(
             val canvasBgModifier = when (uiState.bgMode) {
                 CanvasBackgroundMode.COLOR -> Modifier.background(Color(uiState.bgColorHex))
                 CanvasBackgroundMode.GRADIENT -> Modifier.background(
-                    Brush.linearGradient(colors = listOf(Color(uiState.bgColorHex), MidnightPurple, DeepPlum))
+                    Brush.linearGradient(colors = listOf(Color(uiState.bgColorHex), StitchSecondaryContainer, StitchSurfaceHighOpaque))
                 )
                 CanvasBackgroundMode.BLUR -> {
                     val alpha = (0.18f * uiState.bgBlurLevel).coerceIn(0.15f, 0.72f)
                     Modifier.background(
                         Brush.linearGradient(
                             colors = listOf(
-                                DeepPlum.copy(alpha = alpha),
-                                SlateElevated.copy(alpha = alpha),
-                                MidnightPurple.copy(alpha = alpha * 0.65f)
+                                StitchSurfaceHighOpaque.copy(alpha = alpha),
+                                StitchSurfaceLowOpaque.copy(alpha = alpha),
+                                StitchSecondaryContainer.copy(alpha = alpha * 0.65f)
                             )
                         )
                     )
                 }
-                CanvasBackgroundMode.NONE -> Modifier.background(SlateSurface)
+                CanvasBackgroundMode.NONE -> Modifier.background(StitchSurface)
             }
 
             val density = LocalDensity.current
@@ -506,7 +511,7 @@ fun VideoPreviewCanvas(
                     .then(canvasBgModifier)
                     .border(
                         width = if (uiState.isFullscreen) 0.dp else 1.dp,
-                        color = if (isDrawMode) ElectricViolet else SlateBorder.copy(alpha = 0.7f),
+                        color = if (isDrawMode) StitchPrimary else StitchBorderSubtle,
                         shape = RoundedCornerShape(if (uiState.isFullscreen) 0.dp else 12.dp)
                     )
                     .then(
@@ -577,9 +582,9 @@ fun VideoPreviewCanvas(
                         if (view.player !== player) view.player = player
                     },
                     onRelease = { view ->
+                        view.player = null
                         if (PreviewPlayerViewOwner.currentRef?.get() === view) {
                             PreviewPlayerViewOwner.currentRef = null
-                            view.player = null
                         }
                     },
                     modifier = Modifier
@@ -926,7 +931,7 @@ fun VideoPreviewCanvas(
                     Canvas(modifier = Modifier.fillMaxSize()) {
                         if (showSnapX) {
                             drawLine(
-                                color = ElectricViolet.copy(alpha = 0.85f),
+                                color = StitchPrimary.copy(alpha = 0.85f),
                                 start = Offset(size.width / 2f, 0f),
                                 end = Offset(size.width / 2f, size.height),
                                 strokeWidth = 2f
@@ -934,7 +939,7 @@ fun VideoPreviewCanvas(
                         }
                         if (showSnapY) {
                             drawLine(
-                                color = ElectricViolet.copy(alpha = 0.85f),
+                                color = StitchPrimary.copy(alpha = 0.85f),
                                 start = Offset(0f, size.height / 2f),
                                 end = Offset(size.width, size.height / 2f),
                                 strokeWidth = 2f
@@ -1010,7 +1015,7 @@ fun VideoPreviewCanvas(
                     Surface(
                         color = Color.Black.copy(alpha = 0.72f),
                         shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, ElectricViolet.copy(alpha = 0.6f)),
+                        border = BorderStroke(1.dp, StitchPrimary.copy(alpha = 0.6f)),
                         modifier = Modifier
                             .align(Alignment.TopCenter)
                             .padding(horizontal = 14.dp, vertical = 34.dp)
@@ -1275,18 +1280,18 @@ fun VideoPreviewCanvas(
 
                 // Active status pills in top-left corner
                 val pills = buildList {
-                    if (holdOriginal) add("ORIGINAL" to TextSecondary)
-                    if (activeFilter != VideoFilterPreset.NONE) add(activeFilter.displayName to SoftLavender)
+                    if (holdOriginal) add("ORIGINAL" to StitchOnSurfaceVariant)
+                    if (activeFilter != VideoFilterPreset.NONE) add(activeFilter.displayName to StitchOnSurface)
                     if (evaluatedEffects.size > 1) {
-                        add("${evaluatedEffects.size} FX ACTIVE" to ElectricViolet)
+                        add("${evaluatedEffects.size} FX ACTIVE" to TrackEffect)
                     } else if (activeEffect != VideoEffectPreset.NONE) {
-                        add(activeEffect.displayName to ElectricViolet)
+                        add(activeEffect.displayName to TrackEffect)
                     }
-                    if (activeStyle != ClipStylePreset.NONE) add(activeStyle.label to Color(0xFFF472B6))
-                    if (activeClip?.cutoutMode != null && activeClip.cutoutMode != CutoutMode.NONE) add(activeClip.cutoutMode.label to Color(0xFF38BDF8))
-                    if (activeClip?.chromaEnabled == true) add("Chroma" to Color(0xFF34D399))
-                    if (activeMask != MaskShape.NONE) add("Mask: ${activeMask.label}" to Color(0xFFFBBF24))
-                    if (isDrawMode) add("DRAW MODE" to ElectricViolet)
+                    if (activeStyle != ClipStylePreset.NONE) add(activeStyle.label to TrackEffect)
+                    if (activeClip?.cutoutMode != null && activeClip.cutoutMode != CutoutMode.NONE) add(activeClip.cutoutMode.label to TrackVideo)
+                    if (activeClip?.chromaEnabled == true) add("Chroma" to TrackAudio)
+                    if (activeMask != MaskShape.NONE) add("Mask: ${activeMask.label}" to TrackText)
+                    if (isDrawMode) add("DRAW MODE" to StitchPrimary)
                 }
                 if (pills.isNotEmpty() && (!uiState.isPlaying || isDrawMode)) {
                     Row(
@@ -1298,7 +1303,7 @@ fun VideoPreviewCanvas(
                         pills.take(2).forEach { (label, accent) ->
                             Surface(
                                 shape = RoundedCornerShape(6.dp),
-                                color = Color.Black.copy(alpha = 0.68f),
+                                color = StitchSurfaceLowOpaque.copy(alpha = 0.85f),
                                 border = BorderStroke(1.dp, accent.copy(alpha = 0.65f))
                             ) {
                                 Text(
@@ -1337,16 +1342,16 @@ fun VideoPreviewCanvas(
                             modifier = Modifier
                                 .width(2.dp)
                                 .fillMaxHeight()
-                                .background(Color.White.copy(alpha = 0.92f))
+                                .background(StitchPrimary.copy(alpha = 0.92f))
                         )
                         Surface(
                             shape = CircleShape,
-                            color = MidnightPurple,
-                            border = BorderStroke(1.5.dp, Color.White),
+                            color = StitchPrimary,
+                            border = BorderStroke(1.5.dp, StitchSurfaceLowest),
                             modifier = Modifier.size(28.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Text("⇄", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text("⇄", color = StitchOnPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -1356,11 +1361,11 @@ fun VideoPreviewCanvas(
                             .padding(bottom = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Surface(shape = CircleShape, color = Color.Black.copy(alpha = 0.72f)) {
-                            Text("BEFORE", color = TextSecondary, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
+                        Surface(shape = CircleShape, color = StitchSurfaceLowOpaque.copy(alpha = 0.85f)) {
+                            Text("BEFORE", color = StitchOnSurfaceVariant, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
                         }
-                        Surface(shape = CircleShape, color = MidnightPurple.copy(alpha = 0.88f)) {
-                            Text("AFTER", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
+                        Surface(shape = CircleShape, color = StitchPrimary) {
+                            Text("AFTER", color = StitchOnPrimary, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
                         }
                     }
                 }
@@ -1435,49 +1440,15 @@ fun VideoPreviewCanvas(
                         modifier = Modifier
                             .size(56.dp)
                             .clip(CircleShape)
-                            .background(Color.Black.copy(alpha = 0.6f))
-                            .border(1.5.dp, MidnightPurple, CircleShape),
+                            .background(StitchSurfaceHighOpaque.copy(alpha = 0.84f))
+                            .border(1.5.dp, StitchBorderSubtle, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.PlayArrow,
                             contentDescription = "Play",
-                            tint = Color.White,
+                            tint = StitchPrimary,
                             modifier = Modifier.size(32.dp)
-                        )
-                    }
-                }
-
-                // Fullscreen preview transport: seek the same timeline used by the editor.
-                if (uiState.isFullscreen && !isDrawMode && uiState.totalDurationMs > 0L) {
-                    val duration = uiState.totalDurationMs
-                    Row(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .padding(12.dp)
-                            .background(Color.Black.copy(alpha = 0.75f), RoundedCornerShape(12.dp))
-                            .padding(horizontal = 8.dp, vertical = 2.dp)
-                            .testTag("fullscreen_transport"),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        IconButton(onClick = onTogglePlay) {
-                            Icon(
-                                imageVector = if (uiState.isPlaying) androidx.compose.material.icons.Icons.Rounded.Pause else androidx.compose.material.icons.Icons.Rounded.PlayArrow,
-                                contentDescription = if (uiState.isPlaying) "Pause" else "Play",
-                                tint = Color.White
-                            )
-                        }
-                        androidx.compose.material3.Slider(
-                            value = (uiState.playheadMs.toFloat() / duration.toFloat()).coerceIn(0f, 1f),
-                            onValueChange = { fraction -> onSeekTimeline((fraction * duration).toLong().coerceIn(0L, duration)) },
-                            modifier = Modifier.weight(1f).testTag("fullscreen_seek")
-                        )
-                        Text(
-                            text = "${uiState.playheadMs / 1000}s / ${duration / 1000}s",
-                            color = Color.White,
-                            fontSize = 11.sp,
-                            modifier = Modifier.padding(horizontal = 6.dp)
                         )
                     }
                 }
@@ -1536,58 +1507,90 @@ private fun EmptyCanvasState(onImportVideo: () -> Unit, onRecordCamera: () -> Un
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFF1B1B1B))
-            .border(1.dp, Color(0xFF474747), RoundedCornerShape(16.dp))
-            .padding(vertical = 20.dp, horizontal = 12.dp)
-            .testTag("empty_canvas_state"),
+            .padding(horizontal = 24.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .background(
+                Brush.radialGradient(
+                    colors = listOf(StitchSurfaceHighOpaque.copy(alpha = 0.72f), StitchSurface)
+                )
+            )
+            .border(1.dp, StitchBorderSubtle, RoundedCornerShape(20.dp))
+            .padding(vertical = 26.dp, horizontal = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(
-            imageVector = Icons.Rounded.MovieFilter,
-            contentDescription = null,
-            tint = Color(0xFFE2E2E2),
-            modifier = Modifier.size(30.dp)
-        )
-        Spacer(modifier = Modifier.height(8.dp))
+        Box(
+            modifier = Modifier
+                .size(64.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(StitchSecondaryContainer.copy(alpha = 0.45f))
+                .border(1.dp, StitchBorderSubtle, RoundedCornerShape(18.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.MovieFilter,
+                contentDescription = null,
+                tint = StitchPrimary,
+                modifier = Modifier.size(32.dp)
+            )
+        }
+        Spacer(modifier = Modifier.height(14.dp))
         Text(
-            text = "No Media on Timeline",
-            style = MaterialTheme.typography.titleMedium,
-            color = Color.White,
-            textAlign = TextAlign.Center
+            text = "Start your cut",
+            fontFamily = AlataFamily,
+            fontSize = 20.sp,
+            color = StitchOnSurface
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "Import a video or photo to start editing your timeline.",
-            style = MaterialTheme.typography.bodySmall,
-            color = Color(0xFFC6C6C6),
+            text = "Import real videos from your gallery or shoot with the teleprompter camera offline.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = StitchMuted,
             textAlign = TextAlign.Center
         )
-        Spacer(modifier = Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Spacer(modifier = Modifier.height(20.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Button(
                 onClick = onImportVideo,
-                colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF1B1B1B)),
+                colors = stitchPrimaryButtonColors(),
                 shape = CircleShape,
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
                 modifier = Modifier.testTag("empty_import_video_button")
             ) {
-                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(modifier = Modifier.width(4.dp))
-                Text("Import Media", style = MaterialTheme.typography.labelMedium)
+                Icon(
+                    imageVector = Icons.Rounded.Add,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "Import Video",
+                    style = MaterialTheme.typography.labelLarge
+                )
             }
             OutlinedButton(
                 onClick = onRecordCamera,
-                border = BorderStroke(1.dp, Color(0xFF474747)),
+                border = BorderStroke(1.dp, StitchBorderSubtle),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = StitchSurfaceHighOpaque,
+                    contentColor = StitchOnSurface
+                ),
                 shape = CircleShape,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                 modifier = Modifier.testTag("empty_record_camera_button")
             ) {
-                Icon(Icons.Rounded.Videocam, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
-                Spacer(modifier = Modifier.width(4.dp))
-                Text("Record", style = MaterialTheme.typography.labelMedium, color = Color.White)
+                Icon(
+                    imageVector = Icons.Rounded.Videocam,
+                    contentDescription = null,
+                    tint = StitchPrimary,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "Camera",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = StitchOnSurface
+                )
             }
         }
     }
@@ -1712,7 +1715,7 @@ private fun MaskPreviewOverlay(
             val shaded = if (invert) maskPath else Path.combine(PathOperation.Difference, fullRect, maskPath)
             drawPath(path = shaded, color = Color.Black.copy(alpha = 0.72f))
         }
-        drawPath(path = maskPath, color = ElectricViolet.copy(alpha = 0.8f), style = Stroke(width = 3f))
+        drawPath(path = maskPath, color = StitchPrimary.copy(alpha = 0.85f), style = Stroke(width = 3f))
     }
 }
 
@@ -1749,11 +1752,11 @@ private fun OverlayPiPBadge(
                 blendMode = composeBlend
             }
             .then(
-                if (isSelected) Modifier.border(1.5.dp, ElectricViolet, badgeShape) else Modifier
+                if (isSelected) Modifier.border(1.5.dp, StitchPrimary, badgeShape) else Modifier
             ),
         shape = badgeShape,
-        color = SlateElevated.copy(alpha = 0.9f),
-        border = BorderStroke(1.dp, if (isSelected) ElectricViolet else MidnightPurple)
+        color = StitchSurfaceHighOpaque.copy(alpha = 0.92f),
+        border = BorderStroke(1.dp, if (isSelected) StitchPrimary else TrackOverlay)
     ) {
         if (thumb != null && !thumb!!.isRecycled) {
             Box(modifier = Modifier.size(width = 104.dp, height = 74.dp)) {
@@ -1792,12 +1795,12 @@ private fun OverlayPiPBadge(
                 Icon(
                     imageVector = if (item.isVideo) Icons.Rounded.Videocam else Icons.Rounded.Image,
                     contentDescription = item.displayName,
-                    tint = ElectricViolet,
+                    tint = TrackOverlay,
                     modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = item.displayName,
-                    color = TextPrimary,
+                    color = StitchOnSurface,
                     fontSize = 10.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -2093,7 +2096,7 @@ private fun PreviewStickerBadge(
             .then(
                 if (isSelected) {
                     Modifier
-                        .border(1.5.dp, ElectricViolet, RoundedCornerShape(10.dp))
+                        .border(1.5.dp, StitchPrimary, RoundedCornerShape(10.dp))
                         .padding(4.dp)
                 } else Modifier
             )
@@ -2101,8 +2104,8 @@ private fun PreviewStickerBadge(
         if (sticker.category == "Badges") {
             Surface(
                 shape = CircleShape,
-                color = MidnightPurple,
-                border = BorderStroke(1.dp, ElectricViolet)
+                color = StitchSecondaryContainer,
+                border = BorderStroke(1.dp, StitchPrimary)
             ) {
                 Text(
                     text = sticker.label,
@@ -2274,7 +2277,7 @@ private fun PreviewTextOverlay(
         TextCaseOption.NORMAL -> item.text
     }
     val fontFamily = when (item.font) {
-        TextFontOption.MONO -> FontFamily.Monospace
+        TextFontOption.MONO -> SplineSansMonoFamily
         TextFontOption.SERIF -> FontFamily.Serif
         else -> FontFamily.SansSerif
     }
@@ -2294,7 +2297,7 @@ private fun PreviewTextOverlay(
     val weight = if (item.isBold) FontWeight.ExtraBold else FontWeight.Medium
     val styleFont = if (item.isItalic) FontStyle.Italic else FontStyle.Normal
     val glowShadow = if (item.glowEnabled || item.style.name == "NEON") {
-        Shadow(color = MidnightPurple, blurRadius = 18f)
+        Shadow(color = StitchPrimary.copy(alpha = 0.8f), blurRadius = 18f)
     } else if (item.strokeEnabled) {
         Shadow(color = Color.Black, blurRadius = 4f)
     } else if (item.shadowEnabled) {
@@ -2305,7 +2308,7 @@ private fun PreviewTextOverlay(
         modifier = modifier.then(
             if (isSelected) {
                 Modifier
-                    .border(1.5.dp, ElectricViolet, RoundedCornerShape(10.dp))
+                    .border(1.5.dp, StitchPrimary, RoundedCornerShape(10.dp))
                     .padding(horizontal = 6.dp, vertical = 4.dp)
             } else Modifier
         )
@@ -2362,7 +2365,7 @@ private fun androidx.compose.foundation.layout.BoxScope.SelectionBoundingBoxCorn
                 .size(9.dp)
                 .clip(CircleShape)
                 .background(dotColor)
-                .border(1.dp, MidnightPurple, CircleShape)
+                .border(1.dp, StitchSecondaryContainer, CircleShape)
         )
     }
 }

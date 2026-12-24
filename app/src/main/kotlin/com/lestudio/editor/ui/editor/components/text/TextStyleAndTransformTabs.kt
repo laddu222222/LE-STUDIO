@@ -54,16 +54,18 @@ import com.lestudio.editor.model.TextGradientStop
 import com.lestudio.editor.model.TextOverlayItem
 import com.lestudio.editor.model.TextStrokeLayer
 import com.lestudio.editor.model.TextTexturePreset
-import com.lestudio.editor.ui.theme.BeatMarkerGold
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.StatusRose
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.KeyframeGold
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchDelete
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.TrackText
+import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
 import java.util.UUID
 
 // ---- Tab 3: Text Color & Style ----
@@ -121,19 +123,29 @@ fun TextStyleTab(
                                     onUpdateProfile(p.copy(style = st.copy(solidColorHex = parsed)), false)
                                 }
                             },
-                            prefix = { Text("#", color = SoftLavender) },
+                            prefix = { Text("#", color = TrackText, fontFamily = SplineSansMonoFamily) },
                             singleLine = true,
-                            colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = ElectricViolet, unfocusedBorderColor = SlateBorder, focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = StitchPrimary,
+                                unfocusedBorderColor = StitchBorderSubtle,
+                                focusedTextColor = StitchOnSurface,
+                                unfocusedTextColor = StitchOnSurface,
+                                focusedContainerColor = StitchSurfaceHighOpaque,
+                                unfocusedContainerColor = StitchSurfaceHighOpaque,
+                                cursorColor = StitchPrimary
+                            ),
                             modifier = Modifier.weight(1f)
                         )
                         Button(
                             onClick = onToggleEyedropper,
-                            colors = ButtonDefaults.buttonColors(containerColor = if (uiState.textEyedropperActive) BeatMarkerGold else MidnightPurple),
+                            colors = if (uiState.textEyedropperActive) {
+                                ButtonDefaults.buttonColors(containerColor = KeyframeGold, contentColor = StitchOnPrimary)
+                            } else stitchPrimaryButtonColors(),
                             shape = CircleShape
                         ) {
                             Icon(Icons.Rounded.Colorize, "Eyedropper", modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text(if (uiState.textEyedropperActive) "Tap Video" else "Dropper", fontSize = 11.sp)
+                            Text(if (uiState.textEyedropperActive) "Tap Video" else "Dropper", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                     // RGB & HSL Sliders
@@ -164,7 +176,7 @@ fun TextStyleTab(
                     })
                     st.gradientStops.forEachIndexed { idx, stop ->
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Stop ${idx + 1}", color = TextSecondary, fontSize = 11.sp)
+                            Text("Stop ${idx + 1}", color = StitchOnSurfaceVariant, fontSize = 11.sp)
                             Box(Modifier.size(20.dp).clip(CircleShape).background(Color(stop.colorHex)))
                         }
                         TxtColorSwatchRow(stop.colorHex) { hex ->
@@ -185,17 +197,17 @@ fun TextStyleTab(
                     }
                 }
                 TextFillMode.IMAGE -> {
-                    Button(onClick = onPickImageFill, colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple), shape = CircleShape) {
+                    Button(onClick = onPickImageFill, colors = stitchPrimaryButtonColors(), shape = CircleShape) {
                         Icon(Icons.Rounded.Image, null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Pick Image Fill", fontSize = 12.sp)
+                        Text("Pick Image Fill", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 TextFillMode.VIDEO -> {
-                    Button(onClick = onPickVideoFill, colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple), shape = CircleShape) {
+                    Button(onClick = onPickVideoFill, colors = stitchPrimaryButtonColors(), shape = CircleShape) {
                         Icon(Icons.Rounded.VideoLibrary, null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Pick Video Fill", fontSize = 12.sp)
+                        Text("Pick Video Fill", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 TextFillMode.TEXTURE -> {
@@ -219,21 +231,21 @@ fun TextStyleTab(
                     val next = st.strokes + TextStrokeLayer("st_${UUID.randomUUID().toString().take(6)}", 0xFF000000, 6f + st.strokes.size * 4f)
                     onUpdateProfile(p.copy(style = st.copy(strokes = next)), true)
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
+                colors = stitchPrimaryButtonColors(),
                 shape = CircleShape
             ) {
                 Icon(Icons.Rounded.Add, null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Add Stroke Layer", fontSize = 11.sp)
+                Text("Add Stroke Layer", fontSize = 11.sp, fontWeight = FontWeight.Bold)
             }
             st.strokes.forEachIndexed { idx, stroke ->
-                Surface(shape = RoundedCornerShape(10.dp), color = SlateElevated, border = BorderStroke(1.dp, SlateBorder), modifier = Modifier.fillMaxWidth()) {
+                Surface(shape = RoundedCornerShape(10.dp), color = StitchSurfaceHighOpaque, border = BorderStroke(1.dp, StitchBorderSubtle), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text("Stroke ${idx + 1}", color = TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Stroke ${idx + 1}", color = StitchOnSurface, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                             IconButton(onClick = {
                                 onUpdateProfile(p.copy(style = st.copy(strokes = st.strokes.filterNot { it.id == stroke.id })), true)
-                            }) { Icon(Icons.Rounded.DeleteOutline, "Remove stroke", tint = StatusRose, modifier = Modifier.size(16.dp)) }
+                            }) { Icon(Icons.Rounded.DeleteOutline, "Remove stroke", tint = StitchDelete, modifier = Modifier.size(16.dp)) }
                         }
                         TxtColorSwatchRow(stroke.colorHex) { hex ->
                             val next = st.strokes.map { if (it.id == stroke.id) it.copy(colorHex = hex) else it }
@@ -279,7 +291,7 @@ fun TextStyleTab(
                 TxtSliderRow("Padding Y", st.background.paddingY, 4f..48f, "${st.background.paddingY.toInt()}", { onUpdateProfile(p.copy(style = st.copy(background = st.background.copy(paddingY = it))), false) })
                 TxtSliderRow("Corner Radius", st.background.cornerRadius, 0f..64f, "${st.background.cornerRadius.toInt()}", { onUpdateProfile(p.copy(style = st.copy(background = st.background.copy(cornerRadius = it))), false) })
             }
-            Text("Blend Mode", color = TextSecondary, fontSize = 11.sp)
+            Text("Blend Mode", color = StitchOnSurfaceVariant, fontSize = 11.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
                 TextBlendMode.entries.forEach { bm ->
                     TxtPill(bm.label, st.blendMode == bm, { onUpdateProfile(p.copy(style = st.copy(blendMode = bm)), true) })
@@ -321,7 +333,7 @@ fun TextTransformTab(
 
         TxtSectionCard("Rotation, Anchor, Skew & Flip") {
             TxtSliderRow("Rotation", active.rotationDeg, -180f..180f, "${active.rotationDeg.toInt()}°", { onUpdateTextItem(active.copy(rotationDeg = it), false) })
-            Text("Anchor Point (3×3)", color = TextSecondary, fontSize = 11.sp)
+            Text("Anchor Point (3×3)", color = StitchOnSurfaceVariant, fontSize = 11.sp)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf(0f, 0.5f, 1f).forEach { ay ->
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -329,12 +341,18 @@ fun TextTransformTab(
                             val sel = kotlin.math.abs(tr.anchorX - ax) < 0.05f && kotlin.math.abs(tr.anchorY - ay) < 0.05f
                             Surface(
                                 shape = RoundedCornerShape(6.dp),
-                                color = if (sel) MidnightPurple else SlateElevated,
-                                border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder),
-                                modifier = Modifier.size(48.dp, 32.dp).clickable {
-                                    onUpdateProfile(p.copy(transform = tr.copy(anchorX = ax, anchorY = ay)), true)
+                                color = if (sel) StitchSecondaryContainer else StitchSurfaceHighOpaque,
+                                border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchBorderSubtle),
+                                modifier = Modifier
+                                    .size(width = 48.dp, height = 48.dp)
+                                    .clickable {
+                                        onUpdateProfile(p.copy(transform = tr.copy(anchorX = ax, anchorY = ay)), true)
+                                    }
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text("•", color = if (sel) StitchPrimary else StitchOnSurfaceVariant, fontSize = 14.sp)
                                 }
-                            ) { Box(contentAlignment = Alignment.Center) { Text("•", color = if (sel) Color.White else TextSecondary, fontSize = 14.sp) } }
+                            }
                         }
                     }
                 }
@@ -358,10 +376,10 @@ fun TextTransformTab(
 
         TxtSectionCard("Keyframe Animation (${p.keyframes.size} keys)") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onAddKeyframe, colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple), shape = CircleShape) {
+                Button(onClick = onAddKeyframe, colors = stitchPrimaryButtonColors(), shape = CircleShape) {
                     Icon(Icons.Rounded.Key, null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Add Keyframe", fontSize = 11.sp)
+                    Text("Add Keyframe", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
                 if (p.keyframes.isNotEmpty()) {
                     TxtPill("Remove Here", false, onRemoveKeyframe)
@@ -370,8 +388,8 @@ fun TextTransformTab(
             if (p.keyframes.isNotEmpty()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
                     p.keyframes.sortedBy { it.timeMs }.forEach { kf ->
-                        Surface(shape = CircleShape, color = BeatMarkerGold.copy(alpha = 0.2f), border = BorderStroke(1.dp, BeatMarkerGold)) {
-                            Text("◆ ${kf.timeMs / 1000f}s", color = BeatMarkerGold, fontSize = 10.sp, fontFamily = JetBrainsMonoFamily, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                        Surface(shape = CircleShape, color = KeyframeGold.copy(alpha = 0.2f), border = BorderStroke(1.dp, KeyframeGold)) {
+                            Text("◆ ${kf.timeMs / 1000f}s", color = KeyframeGold, fontSize = 10.sp, fontFamily = SplineSansMonoFamily, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
                         }
                     }
                 }

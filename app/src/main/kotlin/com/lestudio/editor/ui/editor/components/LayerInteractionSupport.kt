@@ -80,18 +80,18 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.zIndex
 import com.lestudio.editor.model.LayerContextMenuAction
-import com.lestudio.editor.ui.theme.BeatMarkerGold
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.SoftLavender
+import com.lestudio.editor.ui.theme.KeyframeGold
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
 import com.lestudio.editor.ui.theme.StatusRose
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.TrackVideo
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToLong
@@ -307,8 +307,8 @@ fun BoxScope.TimelineSelectionChrome(
 
     if (isSelected || isMultiSelected) {
         val borderColor = when {
-            isSelected -> Color.White
-            else -> Color(0xFF22D3EE)
+            isSelected -> StitchPrimary
+            else -> TrackVideo
         }
         Box(
             modifier = Modifier
@@ -334,7 +334,7 @@ fun BoxScope.TimelineSelectionChrome(
                     Icon(
                         imageVector = Icons.Rounded.Lock,
                         contentDescription = "Locked",
-                        tint = BeatMarkerGold,
+                        tint = KeyframeGold,
                         modifier = Modifier.padding(2.dp).size(10.dp)
                     )
                 }
@@ -458,7 +458,8 @@ fun BoxScope.TimelineSelectionChrome(
 
     if (activeTrimSide != null) {
         Surface(
-            color = MidnightPurple.copy(alpha = 0.94f),
+            color = StitchSurfaceHighOpaque.copy(alpha = 0.96f),
+            border = BorderStroke(1.dp, StitchPrimary),
             shape = CircleShape,
             modifier = Modifier
                 .align(Alignment.Center)
@@ -466,10 +467,10 @@ fun BoxScope.TimelineSelectionChrome(
         ) {
             Text(
                 text = String.format("%.1fs", durationMs.coerceAtLeast(100L) / 1000f),
-                color = Color.White,
+                color = StitchPrimary,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
-                fontFamily = JetBrainsMonoFamily,
+                fontFamily = SplineSansMonoFamily,
                 maxLines = 1,
                 softWrap = false,
                 modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
@@ -532,8 +533,8 @@ fun LayerLongPressContextMenuDialog(
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(20.dp),
-            color = SlateSurface,
-            border = BorderStroke(1.dp, SlateBorder),
+            color = StitchSurfaceLowOpaque,
+            border = BorderStroke(1.dp, StitchBorderSubtle),
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("layer_long_press_menu")
@@ -545,13 +546,14 @@ fun LayerLongPressContextMenuDialog(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(7.dp),
-                        color = ElectricViolet.copy(alpha = 0.22f)
+                        color = StitchSecondaryContainer,
+                        border = BorderStroke(1.dp, StitchBorderSubtle)
                     ) {
                         Text(
                             text = badge,
-                            color = SoftLavender,
+                            color = StitchPrimary,
                             fontSize = 10.sp,
-                            fontFamily = JetBrainsMonoFamily,
+                            fontFamily = SplineSansMonoFamily,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
                         )
@@ -559,7 +561,7 @@ fun LayerLongPressContextMenuDialog(
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = title.ifBlank { "Selected Layer" },
-                        color = TextPrimary,
+                        color = StitchOnSurface,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
@@ -570,7 +572,7 @@ fun LayerLongPressContextMenuDialog(
                         Icon(
                             Icons.Rounded.Close,
                             contentDescription = "Close layer menu",
-                            tint = TextSecondary,
+                            tint = StitchOnSurfaceVariant,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -587,20 +589,20 @@ fun LayerLongPressContextMenuDialog(
                 ) {
                     items(items, key = { it.action.name }) { spec ->
                         val tint = when {
-                            !spec.enabled -> TextSecondary.copy(alpha = 0.32f)
+                            !spec.enabled -> StitchOnSurfaceVariant.copy(alpha = 0.32f)
                             spec.destructive -> StatusRose
-                            spec.highlighted -> BeatMarkerGold
-                            else -> TextPrimary
+                            spec.highlighted -> KeyframeGold
+                            else -> StitchOnSurface
                         }
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = if (spec.highlighted) ElectricViolet.copy(alpha = 0.18f) else SlateCard,
+                            color = if (spec.highlighted) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
                             border = BorderStroke(
                                 1.dp,
                                 when {
                                     spec.destructive -> StatusRose.copy(alpha = 0.45f)
-                                    spec.highlighted -> ElectricViolet.copy(alpha = 0.6f)
-                                    else -> SlateBorder
+                                    spec.highlighted -> StitchPrimary
+                                    else -> StitchBorderSubtle
                                 }
                             ),
                             enabled = spec.enabled,
@@ -653,11 +655,11 @@ fun LayerRenameDialog(
     var draft by remember(initialName) { mutableStateOf(initialName) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = SlateElevated,
+        containerColor = StitchSurfaceHighOpaque,
         title = {
             Text(
                 text = "Rename Layer",
-                color = TextPrimary,
+                color = StitchOnSurface,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -668,10 +670,10 @@ fun LayerRenameDialog(
                 onValueChange = { draft = it },
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = ElectricViolet,
-                    unfocusedBorderColor = SlateBorder,
-                    focusedTextColor = TextPrimary,
-                    unfocusedTextColor = TextPrimary
+                    focusedBorderColor = StitchPrimary,
+                    unfocusedBorderColor = StitchBorderSubtle,
+                    focusedTextColor = StitchOnSurface,
+                    unfocusedTextColor = StitchOnSurface
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -687,12 +689,12 @@ fun LayerRenameDialog(
                 },
                 modifier = Modifier.testTag("layer_rename_confirm_btn")
             ) {
-                Text("Save", color = SoftLavender, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                Text("Save", color = StitchPrimary, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = TextSecondary, maxLines = 1, softWrap = false)
+                Text("Cancel", color = StitchOnSurfaceVariant, maxLines = 1, softWrap = false)
             }
         }
     )

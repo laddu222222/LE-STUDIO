@@ -72,19 +72,20 @@ import com.lestudio.editor.model.LogProfileMode
 import com.lestudio.editor.model.LutLibraryItem
 import com.lestudio.editor.model.ScopeFrameData
 import com.lestudio.editor.model.VideoClipItem
-import com.lestudio.editor.ui.theme.BeatMarkerGold
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.SoftLavender
+import com.lestudio.editor.ui.theme.KeyframeGold
 import com.lestudio.editor.ui.theme.StatusEmerald
 import com.lestudio.editor.ui.theme.StatusRose
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchHairline
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurface
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
 
 @Composable
 fun LutStudioTab(
@@ -114,7 +115,7 @@ fun LutStudioTab(
         FilledTonalButton(
             onClick = onImportCubeLut,
             shape = CircleShape,
-            colors = ButtonDefaults.filledTonalButtonColors(containerColor = SlateCard, contentColor = SoftLavender),
+            colors = ButtonDefaults.filledTonalButtonColors(containerColor = StitchSurfaceHighOpaque, contentColor = StitchPrimary),
             modifier = Modifier.weight(1f).testTag("lut_import_cube_button")
         ) {
             Icon(Icons.Rounded.FileUpload, contentDescription = null, modifier = Modifier.size(15.dp))
@@ -124,7 +125,7 @@ fun LutStudioTab(
         FilledTonalButton(
             onClick = { showBakeDialog = true },
             shape = CircleShape,
-            colors = ButtonDefaults.filledTonalButtonColors(containerColor = SlateCard, contentColor = SoftLavender),
+            colors = ButtonDefaults.filledTonalButtonColors(containerColor = StitchSurfaceHighOpaque, contentColor = StitchPrimary),
             modifier = Modifier.weight(1f).testTag("lut_save_custom_button")
         ) {
             Icon(Icons.Rounded.Save, contentDescription = null, modifier = Modifier.size(15.dp))
@@ -137,7 +138,7 @@ fun LutStudioTab(
                 onExportLut(target)
             },
             shape = CircleShape,
-            colors = ButtonDefaults.filledTonalButtonColors(containerColor = SlateCard, contentColor = StatusEmerald),
+            colors = ButtonDefaults.filledTonalButtonColors(containerColor = StitchSurfaceHighOpaque, contentColor = StatusEmerald),
             modifier = Modifier.weight(1f).testTag("lut_export_cube_button")
         ) {
             Icon(Icons.Rounded.FileDownload, contentDescription = null, modifier = Modifier.size(15.dp))
@@ -168,7 +169,7 @@ fun LutStudioTab(
         onChange = { onUpdateProfile(clip.colorGrade.copy(lutIntensity = it)) }
     )
 
-    Text("LUT Library & Live Preview", color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+    Text("LUT Library & Live Preview", color = StitchOnSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         ProChoiceChip(
             label = "None (Bypass)",
@@ -189,8 +190,8 @@ fun LutStudioTab(
                     }
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = if (selected) MidnightPurple.copy(alpha = 0.28f) else SlateElevated,
-                        border = BorderStroke(1.5.dp, if (selected) ElectricViolet else SlateBorder),
+                        color = if (selected) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+                        border = BorderStroke(1.5.dp, if (selected) StitchPrimary else StitchHairline),
                         modifier = Modifier
                             .weight(1f)
                             .minimumInteractiveComponentSize()
@@ -221,8 +222,8 @@ fun LutStudioTab(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(lutItem.name, color = TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                                    Text("${lutItem.category} · ${lutItem.cubeSize}³", color = TextSecondary, fontSize = 9.sp)
+                                    Text(lutItem.name, color = StitchOnSurface, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                    Text("${lutItem.category} · ${lutItem.cubeSize}³", color = StitchOnSurfaceVariant, fontSize = 9.sp)
                                 }
                                 if (!lutItem.isBuiltIn) {
                                     IconButton(onClick = { onDeleteCustomLut(lutItem) }) {
@@ -241,8 +242,8 @@ fun LutStudioTab(
     if (showBakeDialog) {
         AlertDialog(
             onDismissRequest = { showBakeDialog = false },
-            containerColor = SlateSurface,
-            title = { Text("Save Custom 3D LUT (.cube)", color = TextPrimary) },
+            containerColor = StitchSurface,
+            title = { Text("Save Custom 3D LUT (.cube)", color = StitchOnSurface) },
             text = {
                 OutlinedTextField(
                     value = lutTitleDraft,
@@ -257,11 +258,11 @@ fun LutStudioTab(
                     onBakeCustomLut(lutTitleDraft)
                     showBakeDialog = false
                 }) {
-                    Text("Save 33³ LUT", color = SoftLavender, fontWeight = FontWeight.Bold)
+                    Text("Save 33³ LUT", color = StitchPrimary, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showBakeDialog = false }) { Text("Cancel", color = TextSecondary) }
+                TextButton(onClick = { showBakeDialog = false }) { Text("Cancel", color = StitchOnSurfaceVariant) }
             }
         )
     }
@@ -276,7 +277,7 @@ fun CinematicFinishingTab(
     fun push(updated: CinematicFinishingSettings) = onUpdateProfile(profile.copy(finishing = updated))
 
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Text("12 Optical & Surface Finishing FX", color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        Text("12 Optical & Surface Finishing FX", color = StitchOnSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         TextButton(onClick = { push(CinematicFinishingSettings()) }) {
             Text("Reset FX", color = StatusRose, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
@@ -306,11 +307,11 @@ fun ColorAnalysisTab(
     onToggleShadowClip: () -> Unit,
     onToggleSkinIndicator: () -> Unit
 ) {
-    Surface(shape = RoundedCornerShape(12.dp), color = SlateElevated, border = BorderStroke(1.dp, SlateBorder), modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(12.dp), color = StitchSurfaceHighOpaque, border = BorderStroke(1.dp, StitchBorderSubtle), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Floating Preview Scope HUD", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Switch(checked = analysis.scopesVisible, onCheckedChange = { onToggleScopes() }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = MidnightPurple))
+                Text("Floating Preview Scope HUD", color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Switch(checked = analysis.scopesVisible, onCheckedChange = { onToggleScopes() }, colors = SwitchDefaults.colors(checkedThumbColor = StitchOnPrimary, checkedTrackColor = StitchPrimary))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
                 ColorScopeMode.entries.forEach { mode ->
@@ -327,7 +328,7 @@ fun ColorAnalysisTab(
             ) {
                 if (scopeData == null) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("Sampling graded frame...", color = TextSecondary, fontSize = 11.sp)
+                        Text("Sampling graded frame...", color = StitchOnSurfaceVariant, fontSize = 11.sp)
                     }
                 } else {
                     ColorScopeGraph(mode = analysis.scopeMode, data = scopeData, showSkinLine = analysis.skinToneIndicator)
@@ -336,9 +337,9 @@ fun ColorAnalysisTab(
         }
     }
 
-    Surface(shape = RoundedCornerShape(12.dp), color = SlateElevated, border = BorderStroke(1.dp, SlateBorder), modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(12.dp), color = StitchSurfaceHighOpaque, border = BorderStroke(1.dp, StitchBorderSubtle), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            AnalysisToggleRow("Skin Tone Indicator (I-Line & Preview)", analysis.skinToneIndicator, BeatMarkerGold) { onToggleSkinIndicator() }
+            AnalysisToggleRow("Skin Tone Indicator (I-Line & Preview)", analysis.skinToneIndicator, KeyframeGold) { onToggleSkinIndicator() }
             AnalysisToggleRow("Highlight Clipping Warning (>96 IRE)", analysis.highlightClipping, StatusRose) { onToggleHighlightClip() }
             AnalysisToggleRow("Shadow Clipping Warning (<3 IRE)", analysis.shadowClipping, Color(0xFF38BDF8)) { onToggleShadowClip() }
         }
@@ -348,7 +349,7 @@ fun ColorAnalysisTab(
 @Composable
 private fun AnalysisToggleRow(label: String, checked: Boolean, accent: Color, onToggle: () -> Unit) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, color = TextPrimary, fontSize = 12.sp)
+        Text(label, color = StitchOnSurface, fontSize = 12.sp)
         Switch(checked = checked, onCheckedChange = { onToggle() }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = accent))
     }
 }
@@ -376,11 +377,11 @@ fun AdvancedGradingControlsTab(
     var presetNameDraft by remember { mutableStateOf("Cinema Preset") }
 
     // 1. Keyframe Color Grading
-    Surface(shape = RoundedCornerShape(12.dp), color = SlateElevated, border = BorderStroke(1.dp, SlateBorder), modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(12.dp), color = StitchSurfaceHighOpaque, border = BorderStroke(1.dp, StitchBorderSubtle), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Keyframe Color Grading (${clip.colorGrade.colorKeyframes.size})", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("Keyframe Color Grading (${clip.colorGrade.colorKeyframes.size})", color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                FilledTonalButton(onClick = onAddOrUpdateColorKeyframe, shape = CircleShape, modifier = Modifier.weight(1f), colors = ButtonDefaults.filledTonalButtonColors(containerColor = SlateCard, contentColor = SoftLavender)) {
+                FilledTonalButton(onClick = onAddOrUpdateColorKeyframe, shape = CircleShape, modifier = Modifier.weight(1f), colors = ButtonDefaults.filledTonalButtonColors(containerColor = StitchSurfaceContainerOpaque, contentColor = KeyframeGold)) {
                     Icon(Icons.Rounded.Diamond, contentDescription = null, modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text("Set Keyframe", fontSize = 11.sp)
@@ -404,7 +405,7 @@ fun AdvancedGradingControlsTab(
     }
 
     // 2. Mask-Based, Object-Based, AI Sky, AI Skin Selection
-    Text("Grading Region Target", color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+    Text("Grading Region Target", color = StitchOnSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
     Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         GradingTargetMode.entries.forEach { mode ->
             ProChoiceChip(
@@ -421,7 +422,7 @@ fun AdvancedGradingControlsTab(
     }
 
     // 3. LOG to Rec.709 & HDR Grading
-    Text("Camera LOG → Rec.709", color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+    Text("Camera LOG → Rec.709", color = StitchOnSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
     Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         LogProfileMode.entries.forEach { mode ->
             ProChoiceChip(
@@ -432,14 +433,14 @@ fun AdvancedGradingControlsTab(
         }
     }
 
-    Surface(shape = RoundedCornerShape(12.dp), color = SlateElevated, border = BorderStroke(1.dp, SlateBorder), modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(12.dp), color = StitchSurfaceHighOpaque, border = BorderStroke(1.dp, StitchBorderSubtle), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(10.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("HDR Grading Headroom", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("HDR Grading Headroom", color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Switch(
                     checked = clip.colorGrade.hdrGradingEnabled,
                     onCheckedChange = { onUpdateProfile(clip.colorGrade.copy(hdrGradingEnabled = it)) },
-                    colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = MidnightPurple)
+                    colors = SwitchDefaults.colors(checkedThumbColor = StitchOnPrimary, checkedTrackColor = StitchPrimary)
                 )
             }
             if (clip.colorGrade.hdrGradingEnabled) {
@@ -451,7 +452,7 @@ fun AdvancedGradingControlsTab(
     }
 
     // 4. Match Color Between Clips
-    Text("Match Color Between Clips", color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+    Text("Match Color Between Clips", color = StitchOnSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
     Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         uiState.clips.forEachIndexed { idx, other ->
             if (other.id != clip.id) {
@@ -463,23 +464,23 @@ fun AdvancedGradingControlsTab(
             }
         }
         if (uiState.clips.size <= 1) {
-            Text("Add a 2nd clip to match colors across cuts.", color = TextSecondary, fontSize = 11.sp)
+            Text("Add a 2nd clip to match colors across cuts.", color = StitchOnSurfaceVariant, fontSize = 11.sp)
         }
     }
 
     // 5. Copy / Paste / Apply All / Undo / Redo / Save Custom Preset
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-        FilledTonalButton(onClick = onCopyGrade, shape = CircleShape, modifier = Modifier.weight(1f), colors = ButtonDefaults.filledTonalButtonColors(containerColor = SlateCard, contentColor = SoftLavender)) {
+        FilledTonalButton(onClick = onCopyGrade, shape = CircleShape, modifier = Modifier.weight(1f), colors = ButtonDefaults.filledTonalButtonColors(containerColor = StitchSurfaceHighOpaque, contentColor = StitchPrimary)) {
             Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(14.dp))
             Spacer(modifier = Modifier.width(4.dp))
             Text("Copy", fontSize = 11.sp)
         }
-        FilledTonalButton(onClick = onPasteGrade, enabled = uiState.hasCopiedColorGrade, shape = CircleShape, modifier = Modifier.weight(1f), colors = ButtonDefaults.filledTonalButtonColors(containerColor = SlateCard, contentColor = SoftLavender)) {
+        FilledTonalButton(onClick = onPasteGrade, enabled = uiState.hasCopiedColorGrade, shape = CircleShape, modifier = Modifier.weight(1f), colors = ButtonDefaults.filledTonalButtonColors(containerColor = StitchSurfaceHighOpaque, contentColor = StitchPrimary)) {
             Icon(Icons.Rounded.ContentPaste, contentDescription = null, modifier = Modifier.size(14.dp))
             Spacer(modifier = Modifier.width(4.dp))
             Text("Paste", fontSize = 11.sp)
         }
-        FilledTonalButton(onClick = { showPresetDialog = true }, shape = CircleShape, modifier = Modifier.weight(1f), colors = ButtonDefaults.filledTonalButtonColors(containerColor = SlateCard, contentColor = BeatMarkerGold)) {
+        FilledTonalButton(onClick = { showPresetDialog = true }, shape = CircleShape, modifier = Modifier.weight(1f), colors = ButtonDefaults.filledTonalButtonColors(containerColor = StitchSurfaceHighOpaque, contentColor = KeyframeGold)) {
             Icon(Icons.Rounded.BookmarkAdd, contentDescription = null, modifier = Modifier.size(14.dp))
             Spacer(modifier = Modifier.width(4.dp))
             Text("Save", fontSize = 11.sp)
@@ -487,14 +488,14 @@ fun AdvancedGradingControlsTab(
     }
 
     if (uiState.savedColorPresets.isNotEmpty()) {
-        Text("Saved Custom Presets", color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        Text("Saved Custom Presets", color = StitchOnSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             uiState.savedColorPresets.forEach { preset ->
-                Surface(shape = CircleShape, color = SlateCard, border = BorderStroke(1.dp, SlateBorder)) {
+                Surface(shape = CircleShape, color = StitchSurfaceContainerOpaque, border = BorderStroke(1.dp, StitchHairline)) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 12.dp, end = 2.dp)) {
                         Text(
                             text = preset.name,
-                            color = TextPrimary,
+                            color = StitchOnSurface,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier
@@ -512,11 +513,11 @@ fun AdvancedGradingControlsTab(
     }
 
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-        TextButton(onClick = onUndo, enabled = uiState.canUndo) { Text("Undo", color = SoftLavender) }
-        TextButton(onClick = onRedo, enabled = uiState.canRedo) { Text("Redo", color = SoftLavender) }
+        TextButton(onClick = onUndo, enabled = uiState.canUndo) { Text("Undo", color = StitchPrimary) }
+        TextButton(onClick = onRedo, enabled = uiState.canRedo) { Text("Redo", color = StitchPrimary) }
         TextButton(onClick = onResetAllGrading) { Text("Reset Clip", color = StatusRose) }
         Spacer(modifier = Modifier.weight(1f))
-        Button(onClick = onApplyToAllClips, shape = CircleShape, colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple, contentColor = Color.White)) {
+        Button(onClick = onApplyToAllClips, shape = CircleShape, colors = stitchPrimaryButtonColors()) {
             Text("Apply to All", fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
     }
@@ -524,8 +525,8 @@ fun AdvancedGradingControlsTab(
     if (showPresetDialog) {
         AlertDialog(
             onDismissRequest = { showPresetDialog = false },
-            containerColor = SlateSurface,
-            title = { Text("Save Custom Color Preset", color = TextPrimary) },
+            containerColor = StitchSurface,
+            title = { Text("Save Custom Color Preset", color = StitchOnSurface) },
             text = {
                 OutlinedTextField(
                     value = presetNameDraft,
@@ -540,11 +541,11 @@ fun AdvancedGradingControlsTab(
                     onSaveCustomPreset(presetNameDraft)
                     showPresetDialog = false
                 }) {
-                    Text("Save Preset", color = SoftLavender, fontWeight = FontWeight.Bold)
+                    Text("Save Preset", color = StitchPrimary, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showPresetDialog = false }) { Text("Cancel", color = TextSecondary) }
+                TextButton(onClick = { showPresetDialog = false }) { Text("Cancel", color = StitchOnSurfaceVariant) }
             }
         )
     }

@@ -16,6 +16,7 @@ import com.lestudio.editor.model.PendingTemplateRecipe
 import com.lestudio.editor.model.TransitionPreset
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
@@ -219,8 +220,18 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 .setAudioProcessors(arrayOf(liveAudioProcessor))
                 .build()
         }
-    ).build()
-    private val auxAudioPlayers: List<ExoPlayer> = List(3) { ExoPlayer.Builder(context).build() }
+    ).build().apply {
+        trackSelectionParameters = trackSelectionParameters.buildUpon()
+            .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true)
+            .build()
+    }
+    private val auxAudioPlayers: List<ExoPlayer> = List(3) {
+        ExoPlayer.Builder(context).build().apply {
+            trackSelectionParameters = trackSelectionParameters.buildUpon()
+                .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true)
+                .build()
+        }
+    }
     private val auxTrackIds: MutableList<String?> = mutableListOf(null, null, null)
 
     private val voiceEngine = VoiceCharacterEngine(context)
@@ -429,14 +440,6 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             _uiState.update { it.copy(ttsReady = ready, ttsLanguages = langs, ttsVoices = voices) }
         }
         videoPlayer.repeatMode = Player.REPEAT_MODE_OFF
-        runCatching {
-            videoPlayer.setVideoEffects(listOf(liveShaderHolder.effect))
-            liveEffectAttached = true
-        }.onFailure {
-            liveEffectAttached = false
-            effectsDisabledDueToGlError = true
-            _uiState.update { it.copy(safePreviewMode = true) }
-        }
         videoPlayer.addListener(object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 if (clockPlaybackActive && !isPlaying) return
@@ -665,14 +668,25 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             }
             liveShaderHolder.update(config)
 
+            if (exoVideoClipIds.isEmpty()) {
+                return@launch
+            }
+            if (!liveEffectAttached && Media3VideoEffects.isEffectNoOp(config)) {
+                return@launch
+            }
+
             try {
                 if (!liveEffectAttached) {
+                    val hasMedia = videoPlayer.mediaItemCount > 0
+                    val pos = if (hasMedia) videoPlayer.currentPosition else 0L
+                    val mediaIdx = if (hasMedia) videoPlayer.currentMediaItemIndex else 0
+                    val wasPlaying = _uiState.value.isPlaying
+                    if (hasMedia && videoPlayer.playbackState != Player.STATE_IDLE) {
+                        videoPlayer.stop()
+                    }
                     videoPlayer.setVideoEffects(listOf(liveShaderHolder.effect))
                     liveEffectAttached = true
-                    if (videoPlayer.mediaItemCount > 0) {
-                        val pos = videoPlayer.currentPosition
-                        val mediaIdx = videoPlayer.currentMediaItemIndex
-                        val wasPlaying = _uiState.value.isPlaying
+                    if (hasMedia) {
                         videoPlayer.prepare()
                         videoPlayer.seekTo(mediaIdx, pos)
                         if (wasPlaying) videoPlayer.play()
@@ -1029,6 +1043,10 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         if (clips.isEmpty()) {
             exoVideoClipIds = emptyList()
             videoPlayer.clearMediaItems()
+            if (liveEffectAttached) {
+                runCatching { videoPlayer.setVideoEffects(emptyList()) }
+                liveEffectAttached = false
+            }
             if (_uiState.value.audioTracks.isEmpty()) {
                 clockPlaybackActive = false
                 _uiState.update { it.copy(playheadMs = 0L, isPlaying = false) }
@@ -1042,6 +1060,10 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         exoVideoClipIds = videoClips.map { it.id }
         if (videoClips.isEmpty()) {
             videoPlayer.clearMediaItems()
+            if (liveEffectAttached) {
+                runCatching { videoPlayer.setVideoEffects(emptyList()) }
+                liveEffectAttached = false
+            }
             seekTimeline(seekToMs)
             lastEffectSignature = ""
             scheduleLiveEffectsSync(immediate = true)
@@ -6055,6 +6077,11 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         exoVideoClipIds = emptyList()
         auxAudioPlayers.forEach { it.pause(); it.clearMediaItems() }
         auxTrackIds.indices.forEach { auxTrackIds[it] = null }
+        activeAudioTrackIdInPlayer = null
+        if (liveEffectAttached) {
+            runCatching { videoPlayer.setVideoEffects(emptyList()) }
+            liveEffectAttached = false
+        }
         videoPlayer.clearMediaItems(); audioPlayer.clearMediaItems()
         undoStack.clear(); redoStack.clear()
         lastEffectSignature = ""
@@ -7727,6 +7754,9 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             var selectedClipId = curState.selectedClipId
             var selectedOverlayId = curState.selectedOverlayId
             var selectedAudioId = curState.selectedAudioId
+            var pendingTemplate = curState.pendingTemplate
+            var aspectRatio = curState.aspectRatio
+            var projectName = curState.projectName
             var addedChroma = false
             var audioCursorMs = curState.playheadMs.coerceAtLeast(0L)
             var overlayCursorMs = curState.playheadMs.coerceAtLeast(0L)
@@ -7735,6 +7765,11 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             val newAudioToPrefetch = mutableListOf<Pair<Uri, Long>>()
 
             for ((asset, uri) in materialized) {
+                val isGreen = asset.insertionTarget == com.lestudio.editor.model.LibraryInsertionTarget.GREEN_SCREEN_CHROMA
+                val routeToOverlay = asset.insertionTarget == com.lestudio.editor.model.LibraryInsertionTarget.OVERLAY_ALPHA ||
+                    asset.insertionTarget == com.lestudio.editor.model.LibraryInsertionTarget.OVERLAY_MOTION ||
+                    (isGreen && (preferOverlay || nextClips.isNotEmpty())) ||
+                    (preferOverlay && asset.type != com.lestudio.editor.model.LibraryAssetType.AUDIO)
                 when {
                     asset.type == com.lestudio.editor.model.LibraryAssetType.AUDIO -> {
                         val wf = withContext(Dispatchers.IO) {
@@ -7761,13 +7796,11 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                         selectedAudioId = trackId
                         audioCursorMs += (asset.durationMs / 2L).coerceAtLeast(250L)
                     }
-                    asset.insertionTarget == com.lestudio.editor.model.LibraryInsertionTarget.OVERLAY_ALPHA ||
-                        asset.insertionTarget == com.lestudio.editor.model.LibraryInsertionTarget.OVERLAY_MOTION ||
-                        (preferOverlay && asset.type != com.lestudio.editor.model.LibraryAssetType.AUDIO) -> {
+                    routeToOverlay -> {
                         val ovId = "ov_${UUID.randomUUID().toString().take(8)}"
-                        val isGreen = asset.insertionTarget == com.lestudio.editor.model.LibraryInsertionTarget.GREEN_SCREEN_CHROMA
                         if (isGreen) addedChroma = true
                         val fullFrameOverlay = asset.hasAlpha ||
+                            isGreen ||
                             asset.insertionTarget == com.lestudio.editor.model.LibraryInsertionTarget.OVERLAY_MOTION
                         nextOverlays.add(
                             OverlayMediaItem(
@@ -7794,9 +7827,9 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                         overlayCursorMs += 400L
                     }
                     else -> {
-                        val isGreen = asset.insertionTarget == com.lestudio.editor.model.LibraryInsertionTarget.GREEN_SCREEN_CHROMA
                         if (isGreen) addedChroma = true
                         val clipId = "clip_${UUID.randomUUID().toString().take(8)}"
+                        val templateToApply = pendingTemplate?.takeIf { nextClips.isEmpty() }
                         val newClip = VideoClipItem(
                             id = clipId,
                             uri = uri,
@@ -7810,8 +7843,16 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                             cutoutMode = CutoutMode.NONE,
                             chromaEnabled = isGreen,
                             chromaColorHex = asset.chromaColorHex ?: 0xFF00FF00,
-                            chromaIntensity = 0.42f
+                            chromaIntensity = 0.42f,
+                            filter = templateToApply?.filter ?: VideoFilterPreset.NONE,
+                            effect = templateToApply?.effect ?: VideoEffectPreset.NONE,
+                            speed = templateToApply?.speed ?: 1.0f
                         )
+                        if (templateToApply != null) {
+                            projectName = templateToApply.title
+                            aspectRatio = templateToApply.ratio
+                            pendingTemplate = null
+                        }
                         nextClips.add(newClip)
                         newClipsToThumb.add(newClip)
                         selectedClipId = clipId
@@ -7827,6 +7868,9 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
 
             _uiState.update { s ->
                 s.copy(
+                    projectName = projectName,
+                    aspectRatio = aspectRatio,
+                    pendingTemplate = pendingTemplate,
                     clips = nextClips,
                     selectedClipId = selectedClipId,
                     overlays = nextOverlays,

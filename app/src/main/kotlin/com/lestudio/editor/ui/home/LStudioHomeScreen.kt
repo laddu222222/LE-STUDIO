@@ -2,6 +2,7 @@ package com.lestudio.editor.ui.home
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -42,6 +43,7 @@ import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AddBox
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.ContentCopy
@@ -59,6 +61,7 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Subtitles
+import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material.icons.rounded.Videocam
 import com.lestudio.editor.ui.editor.components.CrashRecoveryBanner
 import androidx.compose.material3.AlertDialog
@@ -67,6 +70,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -82,8 +86,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -93,32 +95,37 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.lestudio.editor.data.local.ProjectDraftSummary
 import com.lestudio.editor.model.EditorSheet
 import com.lestudio.editor.model.EditorUiState
 import com.lestudio.editor.ui.editor.EditorViewModel
-import com.lestudio.editor.ui.theme.DeepPlum
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.PureBlack
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SlateHairline
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.SoftLavender
+import com.lestudio.editor.ui.theme.AlataFamily
+import com.lestudio.editor.ui.theme.LiquidGlassBackdrop
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
 import com.lestudio.editor.ui.theme.StatusEmerald
 import com.lestudio.editor.ui.theme.StatusRose
-import com.lestudio.editor.ui.theme.LiquidGlassBackdrop
-import com.lestudio.editor.ui.theme.SliderCyan
-import com.lestudio.editor.ui.theme.GlassActiveCyanFill
-import com.lestudio.editor.ui.theme.liquidGlassBar
-import com.lestudio.editor.ui.theme.liquidGlassCard
-import com.lestudio.editor.ui.theme.liquidGlassPill
-import com.lestudio.editor.ui.theme.liquidGlassSurface
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchGlassIconButton
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchPrimaryButton
+import com.lestudio.editor.ui.theme.StitchSecondaryButton
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
 import com.lestudio.editor.ui.theme.TextMuted
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.TrackAudio
+import com.lestudio.editor.ui.theme.TrackEffect
+import com.lestudio.editor.ui.theme.TrackOverlay
+import com.lestudio.editor.ui.theme.TrackText
+import com.lestudio.editor.ui.theme.TrackVideo
+import com.lestudio.editor.ui.theme.liquidGlassBar
+import com.lestudio.editor.ui.theme.liquidGlassCard
+import com.lestudio.editor.ui.theme.liquidGlassPill
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -162,12 +169,19 @@ fun LStudioHomeScreen(
     var renameTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
     var renameText by remember { mutableStateOf("") }
 
+    BackHandler(enabled = activeTab != HomeTab.EDIT) {
+        activeTab = HomeTab.EDIT
+    }
+
     LiquidGlassBackdrop(modifier = modifier.fillMaxSize()) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             containerColor = Color.Transparent,
             topBar = {
                 CapCutStyleHomeTopBar(
+                    onOpenCamera = onOpenCamera,
+                    onToggleScreenRecord = { if (isScreenRecording) onStopScreenRecord() else onStartScreenRecord() },
+                    isScreenRecording = isScreenRecording,
                     onOpenCacheManager = onOpenCacheManager,
                     onOpenSettings = { onOpenEditorWithTool(EditorSheet.EXPORT_SETTINGS) }
                 )
@@ -199,7 +213,7 @@ fun LStudioHomeScreen(
                                 HomeTab.TOOLS -> if (selected) Icons.Filled.Tune else Icons.Outlined.Tune
                                 HomeTab.PROJECTS -> if (selected) Icons.Filled.Folder else Icons.Outlined.Folder
                             }
-                            val tint = if (selected) SliderCyan else TextMuted
+                            val tint = if (selected) StitchPrimary else StitchOnSurfaceVariant
                             Column(
                                 modifier = Modifier
                                     .weight(1f)
@@ -217,12 +231,12 @@ fun LStudioHomeScreen(
                                     imageVector = icon,
                                     contentDescription = tab.label,
                                     tint = tint,
-                                    modifier = Modifier.size(21.dp)
+                                    modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = tab.label,
-                                    color = if (selected) TextPrimary else tint,
+                                    color = if (selected) StitchPrimary else tint,
                                     fontSize = 10.sp,
                                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                                     maxLines = 1,
@@ -243,6 +257,9 @@ fun LStudioHomeScreen(
                     onOpenCamera = onOpenCamera,
                     onOpenEditor = onOpenEditor,
                     onOpenTool = onOpenEditorWithTool,
+                    onOpenTemplatesTab = { activeTab = HomeTab.TEMPLATES },
+                    onOpenToolsTab = { activeTab = HomeTab.TOOLS },
+                    onOpenAssetsTab = { activeTab = HomeTab.ASSETS },
                     onOpenDraft = onOpenDraft,
                     onStartRenameDraft = { id, curName ->
                         renameTarget = id to curName
@@ -300,13 +317,19 @@ fun LStudioHomeScreen(
     renameTarget?.let { (draftId, _) ->
         AlertDialog(
             onDismissRequest = { renameTarget = null },
-            containerColor = SlateSurface,
-            title = { Text("Rename Draft", color = TextPrimary) },
+            containerColor = StitchSurfaceContainerOpaque,
+            title = { Text("Rename Draft", color = StitchOnSurface, fontWeight = FontWeight.SemiBold) },
             text = {
                 OutlinedTextField(
                     value = renameText,
                     onValueChange = { renameText = it },
                     singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = StitchPrimary,
+                        unfocusedBorderColor = StitchBorderSubtle,
+                        focusedTextColor = StitchOnSurface,
+                        unfocusedTextColor = StitchOnSurface
+                    ),
                     modifier = Modifier.fillMaxWidth()
                 )
             },
@@ -317,12 +340,12 @@ fun LStudioHomeScreen(
                         renameTarget = null
                     }
                 ) {
-                    Text("Save", color = SoftLavender, fontWeight = FontWeight.Bold)
+                    Text("Save", color = StitchPrimary, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { renameTarget = null }) {
-                    Text("Cancel", color = TextSecondary)
+                    Text("Cancel", color = StitchOnSurfaceVariant)
                 }
             }
         )
@@ -331,6 +354,9 @@ fun LStudioHomeScreen(
 
 @Composable
 private fun CapCutStyleHomeTopBar(
+    onOpenCamera: () -> Unit,
+    onToggleScreenRecord: () -> Unit,
+    isScreenRecording: Boolean,
     onOpenCacheManager: () -> Unit,
     onOpenSettings: () -> Unit
 ) {
@@ -345,7 +371,7 @@ private fun CapCutStyleHomeTopBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .widthIn(max = 720.dp)
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = 14.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -353,30 +379,45 @@ private fun CapCutStyleHomeTopBar(
                 Box(
                     modifier = Modifier
                         .size(34.dp)
-                        .liquidGlassSurface(
-                            shape = RoundedCornerShape(11.dp),
-                            elevated = true,
-                            activeCyan = true
-                        ),
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(StitchPrimary),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Rounded.MovieFilter, contentDescription = null, tint = SliderCyan, modifier = Modifier.size(19.dp))
+                    Icon(Icons.Rounded.MovieFilter, contentDescription = null, tint = StitchOnPrimary, modifier = Modifier.size(19.dp))
                 }
                 Text(
-                    text = "LSTUDIO",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = TextPrimary,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 1.4.sp
+                    text = "LE STUDIO",
+                    fontFamily = AlataFamily,
+                    fontSize = 20.sp,
+                    color = StitchOnSurface,
+                    letterSpacing = 0.5.sp
                 )
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onOpenCacheManager, modifier = Modifier.testTag("home_cache_manager_button")) {
-                    Icon(Icons.Rounded.Speed, contentDescription = "Proxy and cache manager", tint = SliderCyan)
-                }
-                IconButton(onClick = onOpenSettings, modifier = Modifier.testTag("home_settings_button")) {
-                    Icon(Icons.Rounded.Settings, contentDescription = "Export settings", tint = TextPrimary)
-                }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                StitchGlassIconButton(
+                    icon = Icons.Rounded.Videocam,
+                    contentDescription = "Camera record",
+                    onClick = onOpenCamera
+                )
+                StitchGlassIconButton(
+                    icon = if (isScreenRecording) Icons.Rounded.Stop else Icons.Rounded.FiberManualRecord,
+                    contentDescription = if (isScreenRecording) "Stop screen record" else "Screen record",
+                    onClick = onToggleScreenRecord,
+                    active = isScreenRecording,
+                    tint = if (isScreenRecording) StatusRose else StitchOnSurface
+                )
+                StitchGlassIconButton(
+                    icon = Icons.Rounded.Speed,
+                    contentDescription = "Proxy and cache manager",
+                    onClick = onOpenCacheManager,
+                    modifier = Modifier.testTag("home_cache_manager_button")
+                )
+                StitchGlassIconButton(
+                    icon = Icons.Rounded.Settings,
+                    contentDescription = "Export settings",
+                    onClick = onOpenSettings,
+                    modifier = Modifier.testTag("home_settings_button")
+                )
             }
         }
     }
@@ -389,6 +430,9 @@ private fun EditHomeTabContent(
     onOpenCamera: () -> Unit,
     onOpenEditor: () -> Unit,
     onOpenTool: (EditorSheet) -> Unit,
+    onOpenTemplatesTab: () -> Unit,
+    onOpenToolsTab: () -> Unit,
+    onOpenAssetsTab: () -> Unit,
     onOpenDraft: (String) -> Unit,
     onStartRenameDraft: (String, String) -> Unit,
     onDuplicateDraft: (String) -> Unit,
@@ -406,15 +450,15 @@ private fun EditHomeTabContent(
     onOpenCloudAiInfo: () -> Unit
 ) {
     val quickStrip = listOf(
-        Triple("Camera", Icons.Rounded.Videocam, "camera"),
-        Triple(if (isScreenRecording) "Stop Rec" else "Screen Rec", if (isScreenRecording) Icons.Rounded.Stop else Icons.Rounded.FiberManualRecord, "screen_rec"),
-        Triple("Voice", Icons.Rounded.RecordVoiceOver, EditorSheet.VOICE_CHARACTER.name),
-        Triple("AutoCut", Icons.Rounded.Subtitles, EditorSheet.AUTOCUT.name),
-        Triple("Cutout", Icons.Rounded.FilterBAndW, EditorSheet.CUTOUT_CHROMA.name),
-        Triple("Enhance", Icons.Rounded.HighQuality, EditorSheet.ENHANCE.name),
-        Triple("Retouch", Icons.Rounded.FaceRetouchingNatural, EditorSheet.RETOUCH.name),
-        Triple("SFX", Icons.Rounded.GraphicEq, EditorSheet.SFX.name),
-        Triple("AI Status", Icons.Rounded.AutoAwesome, "ai_status")
+        Triple("Templates", Icons.Rounded.MovieFilter, "templates_tab" to TrackOverlay),
+        Triple("Tools Hub", Icons.Rounded.HighQuality, "tools_tab" to TrackVideo),
+        Triple("Camera", Icons.Rounded.Videocam, "camera" to StitchPrimary),
+        Triple("Voice AI", Icons.Rounded.RecordVoiceOver, EditorSheet.VOICE_CHARACTER.name to TrackAudio),
+        Triple("AutoCut", Icons.Rounded.Subtitles, EditorSheet.AUTOCUT.name to TrackText),
+        Triple("Cutout", Icons.Rounded.FilterBAndW, EditorSheet.CUTOUT_CHROMA.name to TrackVideo),
+        Triple("Retouch", Icons.Rounded.FaceRetouchingNatural, EditorSheet.RETOUCH.name to TrackEffect),
+        Triple("SFX", Icons.Rounded.GraphicEq, EditorSheet.SFX.name to TrackAudio),
+        Triple("AI Status", Icons.Rounded.AutoAwesome, "ai_status" to TrackText)
     )
 
     val drafts = uiState.savedDrafts
@@ -424,14 +468,14 @@ private fun EditHomeTabContent(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         if (isScreenRecording) {
             item(key = "screen_rec_active_banner") {
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = SlateCard,
+                    color = StitchSurfaceContainerOpaque,
                     border = BorderStroke(1.dp, StatusRose.copy(alpha = 0.7f)),
                     modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp)
                 ) {
@@ -444,9 +488,10 @@ private fun EditHomeTabContent(
                             Icon(Icons.Rounded.FiberManualRecord, contentDescription = null, tint = StatusRose, modifier = Modifier.size(16.dp))
                             Text(
                                 text = String.format("Recording Screen · %02d:%02d", screenRecordElapsedSec / 60, screenRecordElapsedSec % 60),
-                                color = TextPrimary,
+                                color = StitchOnSurface,
+                                fontFamily = SplineSansMonoFamily,
                                 fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
                         TextButton(
@@ -469,20 +514,51 @@ private fun EditHomeTabContent(
                 )
             }
         }
-        // 1. CapCut Quick Tool Strip
+
+        // 1. Stitch Dual Hero CTAs: New Project (white) + Import Media (obsidian glass)
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                StitchPrimaryButton(
+                    text = "New Project",
+                    icon = Icons.Rounded.AddBox,
+                    onClick = onNewProject,
+                    cornerRadius = 12.dp,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("home_new_project_card")
+                )
+                StitchSecondaryButton(
+                    text = if (uiState.clips.isEmpty()) "Import Media" else "Open Studio",
+                    icon = Icons.Rounded.UploadFile,
+                    onClick = if (uiState.clips.isEmpty()) onNewProject else onOpenEditor,
+                    cornerRadius = 10.dp,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("home_open_studio_button")
+                )
+            }
+        }
+
+        // 2. Templates & Tools Quick Strip (Stitch Home + Templates/Tools access)
         item {
             Row(
                 modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp).horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                quickStrip.forEach { (label, icon, actionKey) ->
+                quickStrip.forEach { (label, icon, actionPair) ->
+                    val (actionKey, tintColor) = actionPair
                     QuickStripTile(
                         label = label,
                         icon = icon,
+                        tint = tintColor,
                         onClick = {
                             when (actionKey) {
+                                "templates_tab" -> onOpenTemplatesTab()
+                                "tools_tab" -> onOpenToolsTab()
                                 "camera" -> onOpenCamera()
-                                "screen_rec" -> if (isScreenRecording) onStopScreenRecord() else onStartScreenRecord()
                                 "ai_status" -> onOpenCloudAiInfo()
                                 else -> onOpenTool(EditorSheet.valueOf(actionKey))
                             }
@@ -492,118 +568,12 @@ private fun EditHomeTabContent(
             }
         }
 
-        // 2. Sculpted Dark Obsidian Liquid Glass "New project" Hero Card
-        item {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .widthIn(max = 640.dp)
-                    .height(136.dp)
-                    .liquidGlassCard(cornerRadius = 24.dp, activeCyan = true)
-                    .clickable(onClick = onNewProject)
-                    .testTag("home_new_project_card"),
-                contentAlignment = Alignment.Center
-            ) {
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            colors = listOf(SliderCyan.copy(alpha = 0.24f), Color.Transparent),
-                            center = Offset(size.width * 0.14f, size.height * 0.85f),
-                            radius = size.height * 0.95f
-                        ),
-                        radius = size.height * 0.95f,
-                        center = Offset(size.width * 0.14f, size.height * 0.85f)
-                    )
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            colors = listOf(Color.White.copy(alpha = 0.14f), Color.Transparent),
-                            center = Offset(size.width * 0.88f, size.height * 0.12f),
-                            radius = size.height * 0.85f
-                        ),
-                        radius = size.height * 0.85f,
-                        center = Offset(size.width * 0.88f, size.height * 0.12f)
-                    )
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Box(
-                        modifier = Modifier
-                            .size(46.dp)
-                            .liquidGlassPill(activeCyan = true),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Rounded.Add, contentDescription = "New project", tint = SliderCyan, modifier = Modifier.size(28.dp))
-                    }
-                    Text(
-                        text = "New project",
-                        color = TextPrimary,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 0.4.sp
-                    )
-                }
-            }
-        }
-
-        // 3. Secondary Quick Row (Open Studio + Camera + Voice AI)
+        // 3. Bundled Starter Media & Built-in Library Strip
         item {
             Row(modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(
                     modifier = Modifier
-                        .weight(1f)
-                        .minimumInteractiveComponentSize()
-                        .liquidGlassCard(cornerRadius = 16.dp)
-                        .clickable(onClick = onOpenEditor)
-                        .testTag("home_open_studio_button")
-                ) {
-                    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Studio", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(if (uiState.clips.isEmpty()) "Timeline" else "${uiState.clips.size} clips", color = TextSecondary, fontSize = 10.sp, maxLines = 1)
-                        }
-                        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = SliderCyan, modifier = Modifier.size(18.dp))
-                    }
-                }
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .minimumInteractiveComponentSize()
-                        .liquidGlassCard(cornerRadius = 16.dp)
-                        .clickable(onClick = onOpenCamera)
-                        .testTag("home_camera_studio_button")
-                ) {
-                    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Camera", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text("Teleprompter", color = TextSecondary, fontSize = 10.sp, maxLines = 1)
-                        }
-                        Icon(Icons.Rounded.Videocam, contentDescription = null, tint = SliderCyan, modifier = Modifier.size(18.dp))
-                    }
-                }
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .minimumInteractiveComponentSize()
-                        .liquidGlassCard(cornerRadius = 16.dp, activeCyan = true)
-                        .clickable { onOpenTool(EditorSheet.VOICE_CHARACTER) }
-                        .testTag("home_voice_studio_button")
-                ) {
-                    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Voice AI", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text("TTS & Captions", color = TextSecondary, fontSize = 10.sp, maxLines = 1)
-                        }
-                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = SliderCyan, modifier = Modifier.size(18.dp))
-                    }
-                }
-            }
-        }
-
-        // 3b. Bundled Starter Media Quick Row (Video, Images & Beat Audio)
-        item {
-            Row(modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(
-                    modifier = Modifier
-                        .weight(1.3f)
+                        .weight(1.25f)
                         .minimumInteractiveComponentSize()
                         .liquidGlassCard(cornerRadius = 14.dp, activeCyan = false)
                         .clickable(onClick = onLoadStarterProject)
@@ -614,10 +584,10 @@ private fun EditHomeTabContent(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Rounded.PlayCircleOutline, contentDescription = null, tint = SliderCyan, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.PlayCircleOutline, contentDescription = null, tint = TrackVideo, modifier = Modifier.size(18.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Try Starter Project", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text("Video · Photos · Beat WAV", color = TextMuted, fontSize = 10.sp, maxLines = 1)
+                            Text("Try Starter Project", color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("Video · Photos · Beat WAV", color = StitchOnSurfaceVariant, fontSize = 10.sp, maxLines = 1)
                         }
                     }
                 }
@@ -635,29 +605,75 @@ private fun EditHomeTabContent(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Sample Media", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text("Add individual", color = TextMuted, fontSize = 10.sp, maxLines = 1)
+                            Text("Media Library", color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("33 CC0 Assets", color = TrackAudio, fontSize = 10.sp, maxLines = 1)
                         }
-                        Icon(Icons.Rounded.Add, contentDescription = null, tint = SoftLavender, modifier = Modifier.size(17.dp))
+                        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = StitchPrimary, modifier = Modifier.size(18.dp))
                     }
                 }
             }
         }
 
-        // 4. Projects Section
+        // 4. Stitch Workspace Switcher Header ("Projects (N)" & "Media Library")
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("Projects", style = MaterialTheme.typography.titleMedium, color = TextPrimary, fontWeight = FontWeight.Bold)
+            Column(modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp)) {
                 val totalDrafts = drafts.size + if (showUnsavedActive) 1 else 0
-                Text(
-                    text = if (totalDrafts == 0) "0 drafts" else "$totalDrafts saved",
-                    color = TextMuted,
-                    fontSize = 12.sp
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = StitchSecondaryContainer,
+                        border = BorderStroke(1.dp, StitchBorderSubtle),
+                        modifier = Modifier.minimumInteractiveComponentSize()
+                    ) {
+                        Text(
+                            text = "Projects ($totalDrafts)",
+                            color = StitchPrimary,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                        )
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = Color.Transparent,
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable(onClick = onOpenAssetsTab)
+                    ) {
+                        Text(
+                            text = "Media Library",
+                            color = StitchOnSurfaceVariant,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = Color.Transparent,
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable(onClick = onOpenEditor)
+                            .testTag("home_voice_studio_button")
+                    ) {
+                        Text(
+                            text = "Editor",
+                            color = StitchOnSurfaceVariant,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
+                        )
+                    }
+                }
+                Spacer(Modifier.height(4.dp))
+                HorizontalDivider(color = StitchBorderSubtle, thickness = 0.8.dp)
             }
         }
 
@@ -665,8 +681,8 @@ private fun EditHomeTabContent(
             item {
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = SlateCard,
-                    border = BorderStroke(1.dp, SlateBorder),
+                    color = StitchSurfaceContainerOpaque,
+                    border = BorderStroke(1.dp, StitchBorderSubtle),
                     modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp)
                 ) {
                     Column(
@@ -675,8 +691,8 @@ private fun EditHomeTabContent(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(Icons.Rounded.MovieFilter, contentDescription = null, tint = TextMuted, modifier = Modifier.size(34.dp))
-                        Text("Your edits auto-save here", color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                        Text("Tap New project or Camera above to start cutting.", color = TextSecondary, fontSize = 12.sp)
+                        Text("Your edits auto-save here", color = StitchOnSurface, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Tap New Project or Import Media above to start cutting.", color = StitchOnSurfaceVariant, fontSize = 12.sp)
                     }
                 }
             }
@@ -687,7 +703,8 @@ private fun EditHomeTabContent(
                     val firstThumb = firstClip?.let { uiState.thumbnailsByClip[it.id]?.firstOrNull() }
                     ProjectDraftCard(
                         title = uiState.projectName,
-                        subtitle = "${EditorViewModel.formatTimecode(uiState.totalDurationMs)} · ${uiState.clips.size} clips · ${uiState.resolution.label} · ${uiState.aspectRatio.label}",
+                        durationLabel = EditorViewModel.formatTimecode(uiState.totalDurationMs),
+                        subtitle = "${uiState.resolution.label} • ${uiState.exportSettings.frameRate.fps}fps • ${uiState.clips.size} clips",
                         isActive = true,
                         fallbackBitmap = firstThumb,
                         thumbPath = null,
@@ -705,7 +722,8 @@ private fun EditHomeTabContent(
                 } else null
                 ProjectDraftCard(
                     title = draft.name,
-                    subtitle = "${EditorViewModel.formatTimecode(draft.durationMs)} · ${draft.clipCount} clips · ${draft.resolutionLabel} · ${draft.aspectRatioLabel}",
+                    durationLabel = EditorViewModel.formatTimecode(draft.durationMs),
+                    subtitle = "${draft.resolutionLabel} • ${draft.aspectRatioLabel} • ${draft.clipCount} clips",
                     isActive = isCurrent,
                     fallbackBitmap = activeThumb,
                     thumbPath = draft.coverThumbPath,
@@ -730,7 +748,8 @@ fun ProjectDraftCard(
     onRename: () -> Unit,
     onDuplicate: () -> Unit,
     onDelete: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    durationLabel: String? = null
 ) {
     val loadedThumb by produceState<Bitmap?>(initialValue = fallbackBitmap, key1 = thumbPath, key2 = fallbackBitmap) {
         value = fallbackBitmap ?: withContext(Dispatchers.IO) {
@@ -744,20 +763,21 @@ fun ProjectDraftCard(
         modifier = modifier
             .fillMaxWidth()
             .widthIn(max = 640.dp)
-            .liquidGlassCard(cornerRadius = 18.dp, activeCyan = isActive)
+            .liquidGlassCard(cornerRadius = 16.dp, activeCyan = isActive)
             .clickable(onClick = onOpen)
             .testTag("home_draft_card")
     ) {
         Row(
-            modifier = Modifier.padding(start = 10.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
+            modifier = Modifier.padding(start = 10.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(58.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(DeepPlum),
+                    .width(78.dp)
+                    .height(54.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(StitchSurfaceHighOpaque),
                 contentAlignment = Alignment.Center
             ) {
                 val bmp = loadedThumb
@@ -769,40 +789,62 @@ fun ProjectDraftCard(
                         modifier = Modifier.fillMaxSize()
                     )
                 } else {
-                    Icon(Icons.Rounded.MovieFilter, contentDescription = null, tint = ElectricViolet, modifier = Modifier.size(24.dp))
+                    Icon(Icons.Rounded.MovieFilter, contentDescription = null, tint = StitchOnSurfaceVariant, modifier = Modifier.size(22.dp))
                 }
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         text = title,
-                        color = TextPrimary,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
+                        color = StitchOnSurface,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
                     )
                     if (isActive) {
-                        Surface(shape = CircleShape, color = StatusEmerald.copy(alpha = 0.16f)) {
+                        Surface(shape = CircleShape, color = StatusEmerald.copy(alpha = 0.18f)) {
                             Text(
                                 text = "ACTIVE",
                                 color = StatusEmerald,
                                 fontSize = 8.sp,
-                                fontWeight = FontWeight.ExtraBold,
+                                fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
                     }
                 }
-                Text(subtitle, color = TextSecondary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (!durationLabel.isNullOrBlank()) {
+                        Text(
+                            text = durationLabel,
+                            color = StitchPrimary,
+                            fontFamily = SplineSansMonoFamily,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                    Text(
+                        text = subtitle,
+                        color = StitchOnSurfaceVariant,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onRename) {
-                    Icon(Icons.Rounded.Edit, contentDescription = "Rename draft", tint = TextSecondary, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Edit, contentDescription = "Rename draft", tint = StitchOnSurfaceVariant, modifier = Modifier.size(18.dp))
                 }
                 IconButton(onClick = onDuplicate) {
-                    Icon(Icons.Rounded.ContentCopy, contentDescription = "Duplicate draft", tint = SoftLavender, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.ContentCopy, contentDescription = "Duplicate draft", tint = StitchPrimary, modifier = Modifier.size(17.dp))
                 }
                 IconButton(onClick = onDelete) {
                     Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete draft", tint = StatusRose, modifier = Modifier.size(19.dp))
@@ -813,7 +855,12 @@ fun ProjectDraftCard(
 }
 
 @Composable
-private fun QuickStripTile(label: String, icon: ImageVector, onClick: () -> Unit) {
+private fun QuickStripTile(
+    label: String,
+    icon: ImageVector,
+    tint: Color = StitchPrimary,
+    onClick: () -> Unit
+) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
@@ -826,14 +873,14 @@ private fun QuickStripTile(label: String, icon: ImageVector, onClick: () -> Unit
     ) {
         Box(
             modifier = Modifier
-                .size(48.dp)
-                .liquidGlassCard(cornerRadius = 15.dp),
+                .size(46.dp)
+                .liquidGlassCard(cornerRadius = 14.dp),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, contentDescription = label, tint = SliderCyan, modifier = Modifier.size(21.dp))
+            Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(20.dp))
         }
         Spacer(modifier = Modifier.height(5.dp))
-        Text(label, color = TextSecondary, fontSize = 11.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        Text(label, color = StitchOnSurfaceVariant, fontSize = 11.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }
 

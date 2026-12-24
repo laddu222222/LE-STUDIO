@@ -70,19 +70,20 @@ import com.lestudio.editor.model.TtsLanguageOption
 import com.lestudio.editor.model.TtsVoiceOption
 import com.lestudio.editor.model.VoiceCharacterPreset
 import com.lestudio.editor.model.VoiceTuneParams
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.BeatMarkerGold
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.StatusEmerald
-import com.lestudio.editor.ui.theme.StatusRose
-import com.lestudio.editor.ui.theme.TextMuted
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.KeyframeGold
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchDelete
+import com.lestudio.editor.ui.theme.StitchMuted
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
+import com.lestudio.editor.ui.theme.TrackAudio
+import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
+import com.lestudio.editor.ui.theme.stitchSecondaryButtonColors
 import java.util.UUID
 
 /**
@@ -121,8 +122,8 @@ fun TtsLanguageVoicePicker(
 
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = SlateElevated,
-        border = BorderStroke(1.dp, SlateBorder),
+        color = StitchSurfaceHighOpaque,
+        border = BorderStroke(1.dp, StitchBorderSubtle),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -143,12 +144,12 @@ fun TtsLanguageVoicePicker(
                     Icon(
                         imageVector = Icons.Rounded.Language,
                         contentDescription = null,
-                        tint = ElectricViolet,
+                        tint = TrackAudio,
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = "Language (${languages.size})",
-                        color = TextPrimary,
+                        color = StitchOnSurface,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1
@@ -156,11 +157,11 @@ fun TtsLanguageVoicePicker(
                     if (selectedLanguageTag == "auto") {
                         Surface(
                             shape = CircleShape,
-                            color = MidnightPurple.copy(alpha = 0.22f)
+                            color = StitchSecondaryContainer
                         ) {
                             Text(
                                 text = "Detected: $detectedLabel",
-                                color = SoftLavender,
+                                color = StitchPrimary,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Medium,
                                 maxLines = 1,
@@ -177,14 +178,14 @@ fun TtsLanguageVoicePicker(
                 ) {
                     Text(
                         text = if (showAllLanguages) "Hide" else "All",
-                        color = SoftLavender,
+                        color = StitchPrimary,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                     Icon(
                         imageVector = if (showAllLanguages) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                         contentDescription = if (showAllLanguages) "Hide all languages" else "Show all languages",
-                        tint = SoftLavender,
+                        tint = StitchPrimary,
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -221,14 +222,14 @@ fun TtsLanguageVoicePicker(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(BeatMarkerGold.copy(alpha = 0.14f))
+                        .background(KeyframeGold.copy(alpha = 0.14f))
                         .padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
                         text = "${selectedOption?.label ?: "Language"} pack not installed offline",
-                        color = BeatMarkerGold,
+                        color = KeyframeGold,
                         fontSize = 11.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -248,8 +249,8 @@ fun TtsLanguageVoicePicker(
                             onRefreshLanguages()
                         },
                         colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = BeatMarkerGold.copy(alpha = 0.25f),
-                            contentColor = Color.White
+                            containerColor = KeyframeGold.copy(alpha = 0.25f),
+                            contentColor = StitchPrimary
                         ),
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
                         shape = CircleShape,
@@ -291,7 +292,7 @@ fun TtsLanguageVoicePicker(
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(if (isSelected) MidnightPurple.copy(alpha = 0.24f) else SlateCard)
+                                .background(if (isSelected) StitchSecondaryContainer else StitchSurfaceContainerOpaque)
                                 .clickable {
                                     onSelectLanguage(lang.tag)
                                     showAllLanguages = false
@@ -303,7 +304,7 @@ fun TtsLanguageVoicePicker(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = "${lang.label} · ${lang.nativeLabel}",
-                                    color = if (isSelected) SoftLavender else TextPrimary,
+                                    color = if (isSelected) StitchPrimary else StitchOnSurface,
                                     fontSize = 12.sp,
                                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                                     maxLines = 1,
@@ -311,14 +312,14 @@ fun TtsLanguageVoicePicker(
                                 )
                                 Text(
                                     text = lang.tag,
-                                    color = TextMuted,
+                                    color = StitchMuted,
                                     fontSize = 10.sp
                                 )
                             }
                             if (lang.isInstalled) {
-                                Text("Installed", color = StatusEmerald, fontSize = 10.sp, fontWeight = FontWeight.Medium)
+                                Text("Installed", color = TrackAudio, fontSize = 10.sp, fontWeight = FontWeight.Medium)
                             } else {
-                                Text("Get Pack", color = BeatMarkerGold, fontSize = 10.sp, fontWeight = FontWeight.Medium)
+                                Text("Get Pack", color = KeyframeGold, fontSize = 10.sp, fontWeight = FontWeight.Medium)
                             }
                         }
                     }
@@ -331,7 +332,7 @@ fun TtsLanguageVoicePicker(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Text("Engine Voice:", color = TextSecondary, fontSize = 10.sp, fontWeight = FontWeight.Medium)
+                    Text("Engine Voice:", color = StitchOnSurfaceVariant, fontSize = 10.sp, fontWeight = FontWeight.Medium)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         item(key = "voice_default") {
                             VoiceVariantChip(
@@ -364,8 +365,8 @@ private fun LanguageChip(
 ) {
     Surface(
         shape = CircleShape,
-        color = if (isSelected) MidnightPurple else SlateCard,
-        border = BorderStroke(1.dp, if (isSelected) ElectricViolet else SlateBorder),
+        color = if (isSelected) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+        border = BorderStroke(1.dp, if (isSelected) StitchPrimary else StitchBorderSubtle),
         modifier = modifier
             .minimumInteractiveComponentSize()
             .heightIn(min = 34.dp)
@@ -381,11 +382,11 @@ private fun LanguageChip(
                 modifier = Modifier
                     .size(6.dp)
                     .clip(CircleShape)
-                    .background(if (isInstalled) StatusEmerald else BeatMarkerGold)
+                    .background(if (isInstalled) TrackAudio else KeyframeGold)
             )
             Text(
                 text = label,
-                color = if (isSelected) Color.White else TextSecondary,
+                color = if (isSelected) StitchPrimary else StitchOnSurfaceVariant,
                 fontSize = 11.sp,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                 maxLines = 1,
@@ -403,8 +404,8 @@ private fun VoiceVariantChip(
 ) {
     Surface(
         shape = RoundedCornerShape(8.dp),
-        color = if (isSelected) ElectricViolet.copy(alpha = 0.25f) else SlateCard,
-        border = BorderStroke(1.dp, if (isSelected) ElectricViolet else SlateBorder),
+        color = if (isSelected) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+        border = BorderStroke(1.dp, if (isSelected) StitchPrimary else StitchBorderSubtle),
         modifier = Modifier
             .minimumInteractiveComponentSize()
             .clip(RoundedCornerShape(8.dp))
@@ -412,7 +413,7 @@ private fun VoiceVariantChip(
     ) {
         Text(
             text = label,
-            color = if (isSelected) SoftLavender else TextSecondary,
+            color = if (isSelected) StitchPrimary else StitchOnSurfaceVariant,
             fontSize = 10.sp,
             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
             maxLines = 1,
@@ -453,7 +454,7 @@ fun DialogueBuilderSection(
         ) {
             Text(
                 text = "Dialogue Script (${lines.size} lines)",
-                color = TextPrimary,
+                color = StitchOnSurface,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -470,7 +471,7 @@ fun DialogueBuilderSection(
                         )
                     )
                 },
-                colors = ButtonDefaults.filledTonalButtonColors(containerColor = SlateElevated, contentColor = SoftLavender),
+                colors = stitchSecondaryButtonColors(),
                 shape = CircleShape,
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                 modifier = Modifier.testTag("dialogue_add_line_button")
@@ -484,8 +485,8 @@ fun DialogueBuilderSection(
         lines.forEachIndexed { index, line ->
             Surface(
                 shape = RoundedCornerShape(14.dp),
-                color = SlateElevated,
-                border = BorderStroke(1.dp, SlateBorder),
+                color = StitchSurfaceHighOpaque,
+                border = BorderStroke(1.dp, StitchBorderSubtle),
                 modifier = Modifier.fillMaxWidth().testTag("dialogue_line_$index")
             ) {
                 Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -514,13 +515,13 @@ fun DialogueBuilderSection(
                                 Icon(Icons.Rounded.RecordVoiceOver, contentDescription = null, tint = line.preset.badgeColor, modifier = Modifier.size(14.dp))
                                 Text(
                                     text = "${index + 1}. ${line.preset.displayName}",
-                                    color = TextPrimary,
+                                    color = StitchOnSurface,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
-                                Icon(Icons.Rounded.ExpandMore, contentDescription = "Pick voice", tint = TextSecondary, modifier = Modifier.size(14.dp))
+                                Icon(Icons.Rounded.ExpandMore, contentDescription = "Pick voice", tint = StitchOnSurfaceVariant, modifier = Modifier.size(14.dp))
                             }
                         }
 
@@ -535,7 +536,7 @@ fun DialogueBuilderSection(
                                 Icon(
                                     imageVector = if (isPreviewing) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
                                     contentDescription = "Preview line",
-                                    tint = if (isPreviewing) StatusRose else SoftLavender,
+                                    tint = if (isPreviewing) StitchDelete else TrackAudio,
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
@@ -548,7 +549,7 @@ fun DialogueBuilderSection(
                                         onLinesChange(mutable)
                                     }
                                 ) {
-                                    Icon(Icons.Rounded.ArrowUpward, contentDescription = "Move up", tint = TextSecondary, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Rounded.ArrowUpward, contentDescription = "Move up", tint = StitchOnSurfaceVariant, modifier = Modifier.size(16.dp))
                                 }
                             }
                             if (index < lines.lastIndex) {
@@ -560,7 +561,7 @@ fun DialogueBuilderSection(
                                         onLinesChange(mutable)
                                     }
                                 ) {
-                                    Icon(Icons.Rounded.ArrowDownward, contentDescription = "Move down", tint = TextSecondary, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Rounded.ArrowDownward, contentDescription = "Move down", tint = StitchOnSurfaceVariant, modifier = Modifier.size(16.dp))
                                 }
                             }
                             if (lines.size > 1) {
@@ -568,7 +569,7 @@ fun DialogueBuilderSection(
                                     onClick = { onLinesChange(lines.filterNot { it.id == line.id }) },
                                     modifier = Modifier.testTag("dialogue_delete_$index")
                                 ) {
-                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "Remove line", tint = StatusRose, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "Remove line", tint = StitchDelete, modifier = Modifier.size(16.dp))
                                 }
                             }
                         }
@@ -579,17 +580,17 @@ fun DialogueBuilderSection(
                         onValueChange = { updated ->
                             onLinesChange(lines.map { if (it.id == line.id) it.copy(text = updated) else it })
                         },
-                        placeholder = { Text("Speak line ${index + 1}…", color = TextMuted, fontSize = 12.sp) },
+                        placeholder = { Text("Speak line ${index + 1}…", color = StitchMuted, fontSize = 12.sp) },
                         singleLine = false,
                         maxLines = 3,
                         shape = RoundedCornerShape(10.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = MidnightPurple,
-                            unfocusedBorderColor = SlateBorder,
-                            focusedContainerColor = SlateCard,
-                            unfocusedContainerColor = SlateCard,
-                            focusedTextColor = TextPrimary,
-                            unfocusedTextColor = TextPrimary
+                            focusedBorderColor = StitchPrimary,
+                            unfocusedBorderColor = StitchBorderSubtle,
+                            focusedContainerColor = StitchSurfaceContainerOpaque,
+                            unfocusedContainerColor = StitchSurfaceContainerOpaque,
+                            focusedTextColor = StitchOnSurface,
+                            unfocusedTextColor = StitchOnSurface
                         ),
                         modifier = Modifier.fillMaxWidth().testTag("dialogue_input_$index")
                     )
@@ -600,7 +601,7 @@ fun DialogueBuilderSection(
         if (!progressLabel.isNullOrBlank()) {
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = MidnightPurple.copy(alpha = 0.2f),
+                color = StitchSecondaryContainer.copy(alpha = 0.5f),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -608,8 +609,8 @@ fun DialogueBuilderSection(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    CircularProgressIndicator(color = ElectricViolet, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
-                    Text(progressLabel, color = SoftLavender, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                    CircularProgressIndicator(color = StitchPrimary, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
+                    Text(progressLabel, color = StitchOnSurface, fontSize = 11.sp, fontWeight = FontWeight.Medium)
                 }
             }
         }
@@ -617,13 +618,13 @@ fun DialogueBuilderSection(
         Button(
             onClick = onGenerateDialogue,
             enabled = lines.any { it.text.isNotBlank() } && !isBusy,
-            colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple, contentColor = Color.White),
+            colors = stitchPrimaryButtonColors(),
             shape = CircleShape,
             contentPadding = PaddingValues(vertical = 13.dp),
             modifier = Modifier.fillMaxWidth().testTag("generate_dialogue_button")
         ) {
             if (isBusy) {
-                CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
+                CircularProgressIndicator(color = com.lestudio.editor.ui.theme.StitchOnPrimary, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Generating Dialogue…", fontSize = 13.sp, fontWeight = FontWeight.Bold)
             } else {
@@ -681,8 +682,8 @@ private fun DialogueVoicePickerDialog(
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(18.dp),
-            color = SlateSurface,
-            border = BorderStroke(1.dp, SlateBorder),
+            color = StitchSurfaceLowOpaque,
+            border = BorderStroke(1.dp, StitchBorderSubtle),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -694,9 +695,9 @@ private fun DialogueVoicePickerDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Pick Speaker Voice (56)", color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text("Pick Speaker Voice (56)", color = StitchOnSurface, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Close", tint = TextSecondary)
+                        Icon(Icons.Rounded.Close, contentDescription = "Close", tint = StitchOnSurfaceVariant)
                     }
                 }
                 PresetSearchBar(query = query, onQueryChange = { query = it }, placeholder = "Search 56 voice models…")
@@ -714,7 +715,7 @@ private fun DialogueVoicePickerDialog(
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(if (active) MidnightPurple.copy(alpha = 0.25f) else SlateElevated)
+                                .background(if (active) StitchSecondaryContainer else StitchSurfaceHighOpaque)
                                 .clickable { onSelect(p) }
                                 .padding(horizontal = 10.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -727,11 +728,11 @@ private fun DialogueVoicePickerDialog(
                             ) {
                                 Box(modifier = Modifier.size(10.dp).clip(CircleShape).background(p.badgeColor))
                                 Column {
-                                    Text(p.displayName, color = if (active) SoftLavender else TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                    Text("${p.category} · ${p.tagline}", color = TextMuted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(p.displayName, color = if (active) StitchPrimary else StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("${p.category} · ${p.tagline}", color = StitchMuted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                             }
-                            if (active) Icon(Icons.Rounded.Check, contentDescription = "Selected", tint = ElectricViolet, modifier = Modifier.size(16.dp))
+                            if (active) Icon(Icons.Rounded.Check, contentDescription = "Selected", tint = TrackAudio, modifier = Modifier.size(16.dp))
                         }
                     }
                 }

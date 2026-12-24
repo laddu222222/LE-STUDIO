@@ -59,16 +59,18 @@ import com.lestudio.editor.model.MusicKey
 import com.lestudio.editor.model.MusicMood
 import com.lestudio.editor.model.SavedMusicLibraryItem
 import com.lestudio.editor.model.SoundLayerItem
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.StatusEmerald
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.KeyframeGold
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchDelete
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.TrackAudio
+import com.lestudio.editor.ui.theme.TrackEffect
+import com.lestudio.editor.ui.theme.TrackVideo
+import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
 import java.util.UUID
 import kotlin.math.roundToInt
 
@@ -119,8 +121,8 @@ internal fun AudioSfxTab(
             recipes.forEach { recipe ->
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = SlateSurface,
-                    border = BorderStroke(1.dp, SlateBorder),
+                    color = StitchSurfaceContainerOpaque,
+                    border = BorderStroke(1.dp, StitchBorderSubtle),
                     modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
                 ) {
                     Row(
@@ -129,8 +131,8 @@ internal fun AudioSfxTab(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(recipe.name, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                            Text("${recipe.defaultDurationMs} ms · ${recipe.category.label}", fontFamily = JetBrainsMonoFamily, color = TextSecondary, fontSize = 9.sp)
+                            Text(recipe.name, color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("${recipe.defaultDurationMs} ms · ${recipe.category.label}", fontFamily = SplineSansMonoFamily, color = StitchOnSurfaceVariant, fontSize = 9.sp)
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             AudioCompactPill("+ Layer", false, Color(recipe.accentHex)) {
@@ -143,7 +145,7 @@ internal fun AudioSfxTab(
                                     )
                                 )
                             }
-                            AudioCompactPill("+ Add", true, StatusEmerald) {
+                            AudioCompactPill("+ Add", true, TrackAudio) {
                                 onAddSfxRecipe(recipe, pitch, darkness, intensity, durScale)
                             }
                         }
@@ -157,12 +159,12 @@ internal fun AudioSfxTab(
             title = "Sound Layering (${layerStack.size} layers)",
             trailing = {
                 if (layerStack.isNotEmpty()) {
-                    AudioCompactPill("Clear", false, Color(0xFFF43F5E)) { layerStack.clear() }
+                    AudioCompactPill("Clear", false, StitchDelete) { layerStack.clear() }
                 }
             }
         ) {
             if (layerStack.isEmpty()) {
-                Text("Tap \"+ Layer\" on any Whoosh, Riser, Impact or Hit to build a custom cinematic sound stack.", color = TextSecondary, fontSize = 11.sp)
+                Text("Tap \"+ Layer\" on any Whoosh, Riser, Impact or Hit to build a custom cinematic sound stack.", color = StitchOnSurfaceVariant, fontSize = 11.sp)
             } else {
                 layerStack.forEachIndexed { idx, lay ->
                     Row(
@@ -170,9 +172,9 @@ internal fun AudioSfxTab(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("${idx + 1}. ${lay.recipe.name} (+${lay.offsetMs}ms)", color = TextPrimary, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                        Text("${idx + 1}. ${lay.recipe.name} (+${lay.offsetMs}ms)", color = StitchOnSurface, fontSize = 11.sp, modifier = Modifier.weight(1f))
                         IconButton(onClick = { layerStack.removeAt(idx) }) {
-                            Icon(Icons.Rounded.Delete, contentDescription = "Remove layer", tint = TextSecondary, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.Delete, contentDescription = "Remove layer", tint = StitchOnSurfaceVariant, modifier = Modifier.size(16.dp))
                         }
                     }
                 }
@@ -180,13 +182,13 @@ internal fun AudioSfxTab(
                 Button(
                     enabled = !isProcessing,
                     onClick = { onRenderSfxLayers(layerStack.toList(), "Layered Hit"); layerStack.clear() },
-                    colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
+                    colors = stitchPrimaryButtonColors(),
                     shape = CircleShape,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(Icons.Rounded.Layers, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(if (isProcessing) "Rendering…" else "Bounce Layered SFX to Timeline", fontSize = 12.sp)
+                    Text(if (isProcessing) "Rendering…" else "Bounce Layered SFX to Timeline", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -220,13 +222,13 @@ internal fun AudioSyncTab(
         // Live Sync Report Card
         AudioSectionCard(title = "Sync Telemetry") {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                SyncStat("BPM", if (report.detectedBpm > 0f) "${report.detectedBpm.roundToInt()}" else (if (tapBpm > 0f) "${tapBpm.roundToInt()}" else "--"), SoftLavender)
-                SyncStat("BEATS", "${uiState.beatMarkersMs.size}", StatusEmerald)
-                SyncStat("SPEECH", "${report.voiceSegmentsCount}", Color(0xFF38BDF8))
-                SyncStat("SHIFT", "${report.lastOffsetAppliedMs}ms", Color(0xFFF59E0B))
+                SyncStat("BPM", if (report.detectedBpm > 0f) "${report.detectedBpm.roundToInt()}" else (if (tapBpm > 0f) "${tapBpm.roundToInt()}" else "--"), StitchPrimary)
+                SyncStat("BEATS", "${uiState.beatMarkersMs.size}", TrackAudio)
+                SyncStat("SPEECH", "${report.voiceSegmentsCount}", TrackVideo)
+                SyncStat("SHIFT", "${report.lastOffsetAppliedMs}ms", KeyframeGold)
             }
             Spacer(Modifier.height(4.dp))
-            Text(report.summary, color = TextSecondary, fontSize = 11.sp)
+            Text(report.summary, color = StitchOnSurfaceVariant, fontSize = 11.sp)
         }
 
         // Beat Detection & BPM + Tap Tempo
@@ -236,15 +238,15 @@ internal fun AudioSyncTab(
                 Button(
                     enabled = !uiState.isProcessingAudioJob && uiState.audioTracks.isNotEmpty(),
                     onClick = { onDetectBeatsBpm(sensitivity) },
-                    colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
+                    colors = stitchPrimaryButtonColors(),
                     shape = CircleShape,
                     modifier = Modifier.testTag("audio_sync_detect_beats")
                 ) {
                     Icon(Icons.Rounded.GraphicEq, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Detect Beats & BPM", fontSize = 11.sp)
+                    Text("Detect Beats & BPM", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
-                AudioPresetChip("Tap Tempo", false, Color(0xFFF59E0B)) {
+                AudioPresetChip("Tap Tempo", false, KeyframeGold) {
                     val now = System.currentTimeMillis()
                     val next = if (now - lastTap > 2000L) listOf(now) else (tapTimes + now).takeLast(6)
                     lastTap = now
@@ -260,15 +262,15 @@ internal fun AudioSyncTab(
         // Voice Sync, Lip Sync, Subtitle Sync, Auto Dialogue Alignment
         AudioSectionCard(title = "Voice · Lip · Subtitle · Dialogue Alignment") {
             Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AudioPresetChip("Voice Sync", false, StatusEmerald) { onAutoAlignDialogue() }
-                AudioPresetChip("Lip Sync Cue", false, Color(0xFFEC4899)) { onRunLipSyncCue() }
-                AudioPresetChip("Subtitle Sync", false, Color(0xFF38BDF8)) { onSyncSubtitlesToSpeech() }
-                AudioPresetChip("Auto Dialogue", false, SoftLavender) { onAutoAlignDialogue() }
+                AudioPresetChip("Voice Sync", false, TrackAudio) { onAutoAlignDialogue() }
+                AudioPresetChip("Lip Sync Cue", false, TrackEffect) { onRunLipSyncCue() }
+                AudioPresetChip("Subtitle Sync", false, TrackVideo) { onSyncSubtitlesToSpeech() }
+                AudioPresetChip("Auto Dialogue", false, StitchPrimary) { onAutoAlignDialogue() }
             }
             Spacer(Modifier.height(6.dp))
             Text(
                 "Uses real RMS Voice Activity Detection to align phrases, snap captions to speech windows, and cue lip-sync speech onsets.",
-                color = TextSecondary,
+                color = StitchOnSurfaceVariant,
                 fontSize = 10.sp
             )
         }
@@ -278,13 +280,13 @@ internal fun AudioSyncTab(
             val activeId = uiState.selectedAudio?.id
             val others = uiState.audioTracks.filter { it.id != activeId }
             if (others.isEmpty()) {
-                Text("Add at least two audio tracks to phase-align waveforms automatically.", color = TextSecondary, fontSize = 11.sp)
+                Text("Add at least two audio tracks to phase-align waveforms automatically.", color = StitchOnSurfaceVariant, fontSize = 11.sp)
             } else {
-                Text("Align selected track to reference:", color = TextSecondary, fontSize = 11.sp)
+                Text("Align selected track to reference:", color = StitchOnSurfaceVariant, fontSize = 11.sp)
                 Spacer(Modifier.height(4.dp))
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     others.forEach { ref ->
-                        AudioPresetChip("Match ${ref.title.take(14)}", false, Color(0xFF38BDF8)) {
+                        AudioPresetChip("Match ${ref.title.take(14)}", false, TrackVideo) {
                             onSyncWaveformToTrack(ref.id)
                         }
                     }
@@ -297,8 +299,8 @@ internal fun AudioSyncTab(
 @Composable
 private fun SyncStat(label: String, valText: String, accent: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(label, color = TextSecondary, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
-        Text(valText, fontFamily = JetBrainsMonoFamily, color = accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = StitchOnSurfaceVariant, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
+        Text(valText, fontFamily = SplineSansMonoFamily, color = accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -329,7 +331,7 @@ internal fun AudioMusicTab(
         AudioSectionCard(
             title = "AI Music Generator (100% Offline Multi-Stem)",
             trailing = {
-                if (isProcessing) CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = SoftLavender)
+                if (isProcessing) CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = StitchPrimary)
             }
         ) {
             Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -342,13 +344,13 @@ internal fun AudioMusicTab(
             Spacer(Modifier.height(4.dp))
             Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 MusicMood.entries.forEach { m ->
-                    AudioPresetChip(m.label, config.mood == m, Color(0xFF38BDF8)) { config = config.copy(mood = m) }
+                    AudioPresetChip(m.label, config.mood == m, TrackVideo) { config = config.copy(mood = m) }
                 }
             }
             Spacer(Modifier.height(4.dp))
             Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 MusicKey.entries.forEach { k ->
-                    AudioPresetChip(k.label, config.key == k, Color(0xFFF59E0B)) { config = config.copy(key = k) }
+                    AudioPresetChip(k.label, config.key == k, KeyframeGold) { config = config.copy(key = k) }
                 }
             }
             Spacer(Modifier.height(6.dp))
@@ -359,35 +361,35 @@ internal fun AudioMusicTab(
                 config = config.copy(bars = it.roundToInt())
             }
             Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                AudioCompactPill("Drums", config.includeDrums, StatusEmerald) { config = config.copy(includeDrums = !config.includeDrums) }
-                AudioCompactPill("Bass", config.includeBass, StatusEmerald) { config = config.copy(includeBass = !config.includeBass) }
-                AudioCompactPill("Chords", config.includeChords, StatusEmerald) { config = config.copy(includeChords = !config.includeChords) }
-                AudioCompactPill("Melody", config.includeMelody, StatusEmerald) { config = config.copy(includeMelody = !config.includeMelody) }
+                AudioCompactPill("Drums", config.includeDrums, TrackAudio) { config = config.copy(includeDrums = !config.includeDrums) }
+                AudioCompactPill("Bass", config.includeBass, TrackAudio) { config = config.copy(includeBass = !config.includeBass) }
+                AudioCompactPill("Chords", config.includeChords, TrackAudio) { config = config.copy(includeChords = !config.includeChords) }
+                AudioCompactPill("Melody", config.includeMelody, TrackAudio) { config = config.copy(includeMelody = !config.includeMelody) }
             }
             Spacer(Modifier.height(8.dp))
             Button(
                 enabled = !isProcessing,
                 onClick = { onGenerateMusic(config, null) },
-                colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
+                colors = stitchPrimaryButtonColors(),
                 shape = CircleShape,
                 modifier = Modifier.fillMaxWidth().testTag("audio_music_generate_btn")
             ) {
                 Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(if (isProcessing) "Synthesizing stems…" else "Generate & Add Music Track", fontSize = 12.sp)
+                Text(if (isProcessing) "Synthesizing stems…" else "Generate & Add Music Track", fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
 
         // Vocal Removal, Instrumental Separation, Loop, Remix, Extension
         AudioSectionCard(title = "Vocal Removal · Stem Split · Remix · Extend") {
             if (selectedTrack == null) {
-                Text("Select an audio track to separate vocals/instrumentals, remix, or extend.", color = TextSecondary, fontSize = 11.sp)
+                Text("Select an audio track to separate vocals/instrumentals, remix, or extend.", color = StitchOnSurfaceVariant, fontSize = 11.sp)
             } else {
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    AudioPresetChip("Split Vocals / Inst", false, Color(0xFFEC4899)) { if (!isProcessing) onSeparateStems() }
-                    AudioPresetChip("Beat Remix", false, Color(0xFFF59E0B)) { if (!isProcessing) onRemixTrack() }
-                    AudioPresetChip("Extend 2×", false, StatusEmerald) { if (!isProcessing) onExtendTrack(2) }
-                    AudioPresetChip("Extend 3×", false, Color(0xFF38BDF8)) { if (!isProcessing) onExtendTrack(3) }
+                    AudioPresetChip("Split Vocals / Inst", false, TrackEffect) { if (!isProcessing) onSeparateStems() }
+                    AudioPresetChip("Beat Remix", false, KeyframeGold) { if (!isProcessing) onRemixTrack() }
+                    AudioPresetChip("Extend 2×", false, TrackAudio) { if (!isProcessing) onExtendTrack(2) }
+                    AudioPresetChip("Extend 3×", false, TrackVideo) { if (!isProcessing) onExtendTrack(3) }
                 }
             }
         }
@@ -395,13 +397,13 @@ internal fun AudioMusicTab(
         // Saved Offline Music Library
         AudioSectionCard(title = "Saved Music Library (${musicLibrary.size})") {
             if (musicLibrary.isEmpty()) {
-                Text("Generated tracks are saved locally here for reuse across projects.", color = TextSecondary, fontSize = 11.sp)
+                Text("Generated tracks are saved locally here for reuse across projects.", color = StitchOnSurfaceVariant, fontSize = 11.sp)
             } else {
                 musicLibrary.forEach { item ->
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = SlateSurface,
-                        border = BorderStroke(1.dp, SlateBorder),
+                        color = StitchSurfaceContainerOpaque,
+                        border = BorderStroke(1.dp, StitchBorderSubtle),
                         modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
                     ) {
                         Row(
@@ -413,14 +415,14 @@ internal fun AudioMusicTab(
                                 Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = Color(item.accentHex), modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(8.dp))
                                 Column {
-                                    Text(item.title, color = TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                                    Text("${item.genreLabel} · ${item.bpm} BPM · ${item.durationMs / 1000}s", fontFamily = JetBrainsMonoFamily, color = TextSecondary, fontSize = 9.sp)
+                                    Text(item.title, color = StitchOnSurface, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                    Text("${item.genreLabel} · ${item.bpm} BPM · ${item.durationMs / 1000}s", fontFamily = SplineSansMonoFamily, color = StitchOnSurfaceVariant, fontSize = 9.sp)
                                 }
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                AudioCompactPill("+ Use", true, StatusEmerald) { onAddSavedMusic(item) }
+                                AudioCompactPill("+ Use", true, TrackAudio) { onAddSavedMusic(item) }
                                 IconButton(onClick = { onDeleteSavedMusic(item) }) {
-                                    Icon(Icons.Rounded.Delete, contentDescription = "Delete music track", tint = TextSecondary, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Rounded.Delete, contentDescription = "Delete music track", tint = StitchOnSurfaceVariant, modifier = Modifier.size(16.dp))
                                 }
                             }
                         }

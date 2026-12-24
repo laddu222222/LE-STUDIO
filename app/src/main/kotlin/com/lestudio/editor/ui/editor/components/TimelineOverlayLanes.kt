@@ -47,12 +47,16 @@ import com.lestudio.editor.model.OverlayMediaItem
 import com.lestudio.editor.model.SelectedTimelineTarget
 import com.lestudio.editor.model.StickerItem
 import com.lestudio.editor.model.TextOverlayItem
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateElevated
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
 import com.lestudio.editor.ui.theme.TextMuted
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.TrackEffect
+import com.lestudio.editor.ui.theme.TrackOverlay
+import com.lestudio.editor.ui.theme.TrackText
+import com.lestudio.editor.ui.theme.TrackVideo
 import kotlin.math.roundToInt
 
 @Composable
@@ -97,8 +101,8 @@ fun TextLayerLane(
         if (textOverlays.isEmpty()) {
             Surface(
                 shape = RoundedCornerShape(7.dp),
-                color = SlateElevated.copy(alpha = 0.65f),
-                border = BorderStroke(1.dp, SlateBorder.copy(alpha = 0.65f)),
+                color = StitchSurfaceHighOpaque.copy(alpha = 0.72f),
+                border = BorderStroke(1.dp, StitchBorderSubtle),
                 modifier = Modifier
                     .width(126.dp)
                     .fillMaxHeight()
@@ -110,7 +114,7 @@ fun TextLayerLane(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Icon(Icons.Rounded.Title, contentDescription = null, tint = Color(0xFFFBBF24), modifier = Modifier.size(13.dp))
+                    Icon(Icons.Rounded.Title, contentDescription = null, tint = TrackText, modifier = Modifier.size(13.dp))
                     Text(
                         text = if (laneIndex == 0) "Add text" else "Text L${laneIndex + 1}",
                         color = TextSecondary,
@@ -156,7 +160,7 @@ fun TextLayerLane(
                             scaleY = sc
                         }
                         .clip(RoundedCornerShape(7.dp))
-                        .background(if (isSelected) Color(0xFF5A3118) else Color(0xFF3F2316))
+                        .background(if (isSelected) Color(0xFF47310D) else Color(0xFF2D200A))
                         .rememberTimelineBarGestures(
                             itemKey = "text_${item.id}",
                             isLocked = item.proText.isLocked,
@@ -193,7 +197,7 @@ fun TextLayerLane(
                                         originEndMs = latestItem.startMs + dragDurMs,
                                         originLaneIndex = latestItem.laneIndex,
                                         label = latestItem.text.ifBlank { "Text" },
-                                        accentColor = Color(0xFFFBBF24),
+                                        accentColor = TrackText,
                                         isDragging = true
                                     )
                                 )
@@ -253,7 +257,7 @@ fun TextLayerLane(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Icon(Icons.Rounded.Title, contentDescription = null, tint = Color(0xFFFBBF24), modifier = Modifier.size(12.dp))
+                        Icon(Icons.Rounded.Title, contentDescription = null, tint = TrackText, modifier = Modifier.size(12.dp))
                         Text(
                             text = item.text.ifBlank { "Text" },
                             color = if (item.proText.isVisible) TextPrimary else TextMuted,
@@ -345,8 +349,8 @@ fun OverlayMediaLane(
         if (overlays.isEmpty()) {
             Surface(
                 shape = RoundedCornerShape(7.dp),
-                color = SlateElevated.copy(alpha = 0.65f),
-                border = BorderStroke(1.dp, SlateBorder.copy(alpha = 0.65f)),
+                color = StitchSurfaceHighOpaque.copy(alpha = 0.72f),
+                border = BorderStroke(1.dp, StitchBorderSubtle),
                 modifier = Modifier
                     .width(126.dp)
                     .fillMaxHeight()
@@ -358,7 +362,7 @@ fun OverlayMediaLane(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Icon(Icons.Rounded.Layers, contentDescription = null, tint = Color(0xFF34D399), modifier = Modifier.size(13.dp))
+                    Icon(Icons.Rounded.Layers, contentDescription = null, tint = TrackOverlay, modifier = Modifier.size(13.dp))
                     Text(
                         text = if (laneIndex == 0) "Add overlay" else "Overlay L${laneIndex + 1}",
                         color = TextSecondary,
@@ -404,7 +408,7 @@ fun OverlayMediaLane(
                             scaleY = sc
                         }
                         .clip(RoundedCornerShape(7.dp))
-                        .background(if (isSelected) Color(0xFF234739) else Color(0xFF1D352B))
+                        .background(if (isSelected) Color(0xFF33204A) else Color(0xFF231733))
                         .rememberTimelineBarGestures(
                             itemKey = "ov_${ov.id}",
                             isLocked = ov.isLocked,
@@ -432,7 +436,7 @@ fun OverlayMediaLane(
                                         originEndMs = latestOv.startMs + dragDurMs,
                                         originLaneIndex = latestOv.laneIndex,
                                         label = latestOv.displayName,
-                                        accentColor = Color(0xFF34D399),
+                                        accentColor = TrackOverlay,
                                         isDragging = true
                                     )
                                 )
@@ -495,7 +499,7 @@ fun OverlayMediaLane(
                         Icon(
                             imageVector = if (ov.isVideo) Icons.Rounded.Layers else Icons.Rounded.Image,
                             contentDescription = null,
-                            tint = Color(0xFF34D399),
+                            tint = TrackOverlay,
                             modifier = Modifier.size(12.dp)
                         )
                         Text(
@@ -588,8 +592,8 @@ fun StickerMediaLane(
         if (stickers.isEmpty()) {
             Surface(
                 shape = RoundedCornerShape(7.dp),
-                color = SlateElevated.copy(alpha = 0.65f),
-                border = BorderStroke(1.dp, SlateBorder.copy(alpha = 0.65f)),
+                color = StitchSurfaceHighOpaque.copy(alpha = 0.72f),
+                border = BorderStroke(1.dp, StitchBorderSubtle),
                 modifier = Modifier
                     .width(126.dp)
                     .fillMaxHeight()
@@ -601,7 +605,7 @@ fun StickerMediaLane(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Color(0xFF7DD3FC), modifier = Modifier.size(13.dp))
+                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = TrackVideo, modifier = Modifier.size(13.dp))
                     Text("Sticker L${laneIndex + 1}", color = TextSecondary, fontSize = 10.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
                 }
             }
@@ -640,7 +644,7 @@ fun StickerMediaLane(
                             scaleY = sc
                         }
                         .clip(RoundedCornerShape(7.dp))
-                        .background(if (isSelected) Color(0xFF283A56) else Color(0xFF1F2A3A))
+                        .background(if (isSelected) Color(0xFF1A3A52) else Color(0xFF142838))
                         .rememberTimelineBarGestures(
                             itemKey = "stk_${stk.id}",
                             isLocked = stk.isLocked,
@@ -668,7 +672,7 @@ fun StickerMediaLane(
                                         originEndMs = latestStk.startMs + dragDurMs,
                                         originLaneIndex = latestStk.laneIndex,
                                         label = latestStk.label,
-                                        accentColor = Color(0xFF7DD3FC),
+                                        accentColor = TrackVideo,
                                         isDragging = true
                                     )
                                 )
@@ -728,7 +732,7 @@ fun StickerMediaLane(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Color(0xFF7DD3FC), modifier = Modifier.size(12.dp))
+                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = TrackVideo, modifier = Modifier.size(12.dp))
                         Text(
                             text = stk.label,
                             color = if (stk.isVisible) TextPrimary else TextMuted,
@@ -818,8 +822,8 @@ fun ProLayerSingleLane(
         if (rowLayers.isEmpty()) {
             Surface(
                 shape = RoundedCornerShape(7.dp),
-                color = SlateElevated.copy(alpha = 0.55f),
-                border = BorderStroke(1.dp, SlateBorder.copy(alpha = 0.55f)),
+                color = StitchSurfaceHighOpaque.copy(alpha = 0.6f),
+                border = BorderStroke(1.dp, StitchBorderSubtle),
                 modifier = Modifier
                     .width(126.dp)
                     .fillMaxHeight()
@@ -830,7 +834,7 @@ fun ProLayerSingleLane(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Color(0xFF818CF8), modifier = Modifier.size(13.dp))
+                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = TrackEffect, modifier = Modifier.size(13.dp))
                     Text("Effect L${laneIndex + 1}", color = TextSecondary, fontSize = 10.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
                 }
             }
@@ -961,7 +965,7 @@ fun ProLayerSingleLane(
                             text = layer.type.badge,
                             color = Color.White,
                             fontSize = 8.sp,
-                            fontFamily = JetBrainsMonoFamily,
+                            fontFamily = SplineSansMonoFamily,
                             fontWeight = FontWeight.ExtraBold
                         )
                         Text(

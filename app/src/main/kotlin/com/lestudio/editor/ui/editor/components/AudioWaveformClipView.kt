@@ -56,10 +56,10 @@ import com.lestudio.editor.model.SelectedTimelineTarget
 import com.lestudio.editor.ui.theme.AudioTrackBg
 import com.lestudio.editor.ui.theme.AudioWaveFill
 import com.lestudio.editor.ui.theme.BeatMarkerGold
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SoftLavender
+import com.lestudio.editor.ui.theme.StitchOnSurface
 import com.lestudio.editor.ui.theme.TextMuted
 import com.lestudio.editor.ui.theme.TextPrimary
+import com.lestudio.editor.ui.theme.TrackAudio
 import kotlin.math.roundToInt
 
 /**
@@ -119,18 +119,18 @@ fun AudioWaveformTrack(
                     .testTag(if (laneIndex == 0 && allAudioTracksCount == 0) "timeline_empty_add_audio" else "timeline_empty_audio_lane_$laneIndex"),
                 shape = RoundedCornerShape(9.dp),
                 color = AudioTrackBg.copy(alpha = 0.65f),
-                border = BorderStroke(1.dp, MidnightPurple.copy(alpha = 0.45f))
+                border = BorderStroke(1.dp, TrackAudio.copy(alpha = 0.45f))
             ) {
                 Row(
                     modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = SoftLavender, modifier = Modifier.size(15.dp))
+                    Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = TrackAudio, modifier = Modifier.size(15.dp))
                     Text(
                         text = if (laneIndex == 0) "Add audio" else "Audio L${laneIndex + 1}",
                         style = MaterialTheme.typography.labelMedium,
-                        color = SoftLavender,
+                        color = StitchOnSurface,
                         maxLines = 1,
                         softWrap = false
                     )
@@ -380,7 +380,7 @@ fun AudioWaveformTrack(
                         Icon(
                             imageVector = if (track.isTts || track.isVoiceover) Icons.Rounded.RecordVoiceOver else Icons.Rounded.GraphicEq,
                             contentDescription = null,
-                            tint = SoftLavender,
+                            tint = TrackAudio,
                             modifier = Modifier.size(11.dp)
                         )
                         Text(

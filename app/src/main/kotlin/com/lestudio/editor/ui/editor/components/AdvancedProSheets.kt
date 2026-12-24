@@ -60,17 +60,24 @@ import com.lestudio.editor.model.TextStyleOption
 import com.lestudio.editor.model.TransitionCategory
 import com.lestudio.editor.model.TransitionPreset
 import com.lestudio.editor.model.VideoClipItem
-import com.lestudio.editor.ui.theme.BeatMarkerGold
-import com.lestudio.editor.ui.theme.DeepPlum
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.TextMuted
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.KeyframeGold
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchMuted
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighest
+import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
+import com.lestudio.editor.ui.theme.TrackAudio
+import com.lestudio.editor.ui.theme.TrackEffect
+import com.lestudio.editor.ui.theme.TrackOverlay
+import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
+import com.lestudio.editor.ui.theme.stitchSecondaryButtonColors
 
 @Composable
 fun TransitionSheetBody(
@@ -114,7 +121,7 @@ fun TransitionSheetBody(
     if (selectedCat == "Favs" && filtered.isEmpty()) {
         EmptyFavoritesNotice("transition")
     } else if (filtered.isEmpty()) {
-        Text("No transitions match \"$trimmed\".", color = TextSecondary, fontSize = 11.sp, modifier = Modifier.padding(vertical = 8.dp))
+        Text("No transitions match \"$trimmed\".", color = StitchOnSurfaceVariant, fontSize = 11.sp, modifier = Modifier.padding(vertical = 8.dp))
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             filtered.chunked(3).forEach { rowItems ->
@@ -130,7 +137,7 @@ fun TransitionSheetBody(
                         }
                         PresetSwatchCard(
                             label = t.label,
-                            accentColor = if (t == TransitionPreset.NONE) SlateCard else accent,
+                            accentColor = if (t == TransitionPreset.NONE) StitchSurfaceHighOpaque else accent,
                             isSelected = t == preset,
                             isFavorite = t.name in favs,
                             badge = if (t == TransitionPreset.NONE) "OFF" else t.category.label.take(3).uppercase(),
@@ -155,11 +162,11 @@ fun TransitionSheetBody(
     Spacer(modifier = Modifier.height(6.dp))
     Button(
         onClick = { onApplyAll(ClipTransition(preset, durationMs)) },
-        colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple, contentColor = Color.White),
+        colors = stitchPrimaryButtonColors(),
         shape = CircleShape,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Text("Apply Transition to All Cuts")
+        Text("Apply Transition to All Cuts", fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -175,11 +182,11 @@ fun RelightSheetBody(
             Surface(
                 modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { r = r.copy(mode = mode); onUpdate(r) },
                 shape = CircleShape,
-                color = if (sel) MidnightPurple else SlateCard,
-                border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)
+                color = if (sel) StitchSecondaryContainer else StitchSurfaceHighOpaque,
+                border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchBorderSubtle)
             ) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 9.dp)) {
-                    Text(mode, color = if (sel) Color.White else TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(mode, color = if (sel) StitchPrimary else StitchOnSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -191,13 +198,13 @@ fun RelightSheetBody(
             Surface(
                 modifier = Modifier.minimumInteractiveComponentSize().clickable { r = r.copy(preset = preset); onUpdate(r) },
                 shape = RoundedCornerShape(12.dp),
-                color = if (sel) DeepPlum else SlateCard,
-                border = BorderStroke(if (sel) 1.5.dp else 1.dp, if (sel) MidnightPurple else SlateBorder)
+                color = if (sel) StitchSecondaryContainer else StitchSurfaceHighOpaque,
+                border = BorderStroke(if (sel) 1.5.dp else 1.dp, if (sel) StitchPrimary else StitchBorderSubtle)
             ) {
                 Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(modifier = Modifier.size(24.dp).clip(CircleShape).background(if (preset == RelightPreset.NONE) SlateBorder else Color(preset.colorHex)))
+                    Box(modifier = Modifier.size(24.dp).clip(CircleShape).background(if (preset == RelightPreset.NONE) StitchBorderSubtle else Color(preset.colorHex)))
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(preset.label, color = TextPrimary, fontSize = 10.sp)
+                    Text(preset.label, color = if (sel) StitchPrimary else StitchOnSurface, fontSize = 10.sp)
                 }
             }
         }
@@ -215,12 +222,19 @@ fun CameraTrackingSheetBody(
     onUpdate: (CameraTrackingSettings) -> Unit
 ) {
     var ct by remember(initial) { mutableStateOf(initial) }
+    val switchColors = SwitchDefaults.colors(
+        checkedThumbColor = StitchOnPrimary,
+        checkedTrackColor = StitchPrimary,
+        uncheckedThumbColor = StitchOnSurfaceVariant,
+        uncheckedTrackColor = StitchSurfaceHighest,
+        uncheckedBorderColor = StitchBorderSubtle
+    )
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Text("Enable Camera Tracking", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-        Switch(checked = ct.enabled, onCheckedChange = { ct = ct.copy(enabled = it); onUpdate(ct) }, colors = SwitchDefaults.colors(checkedTrackColor = MidnightPurple))
+        Text("Enable Camera Tracking", color = StitchOnSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        Switch(checked = ct.enabled, onCheckedChange = { ct = ct.copy(enabled = it); onUpdate(ct) }, colors = switchColors)
     }
     Spacer(modifier = Modifier.height(8.dp))
-    Text("Track Target", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
+    Text("Track Target", style = MaterialTheme.typography.titleSmall, color = StitchOnSurface)
     Spacer(modifier = Modifier.height(6.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         listOf("Face", "Body", "Hand", "Object").forEach { target ->
@@ -228,11 +242,11 @@ fun CameraTrackingSheetBody(
             Surface(
                 modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { ct = ct.copy(target = target, enabled = true); onUpdate(ct) },
                 shape = RoundedCornerShape(10.dp),
-                color = if (sel) DeepPlum else SlateCard,
-                border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)
+                color = if (sel) StitchSecondaryContainer else StitchSurfaceHighOpaque,
+                border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchBorderSubtle)
             ) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 10.dp)) {
-                    Text(target, color = if (sel) Color.White else TextSecondary, fontSize = 12.sp)
+                    Text(target, color = if (sel) StitchPrimary else StitchOnSurfaceVariant, fontSize = 12.sp, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Medium)
                 }
             }
         }
@@ -240,12 +254,12 @@ fun CameraTrackingSheetBody(
     Spacer(modifier = Modifier.height(8.dp))
     LabeledSlider("Smooth", "${(ct.smooth * 100).toInt()}%", ct.smooth, 0f..1f) { ct = ct.copy(smooth = it); onUpdate(ct) }
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Text("Fit Canvas", color = TextPrimary, fontSize = 13.sp)
-        Switch(checked = ct.fitCanvas, onCheckedChange = { ct = ct.copy(fitCanvas = it); onUpdate(ct) }, colors = SwitchDefaults.colors(checkedTrackColor = MidnightPurple))
+        Text("Fit Canvas", color = StitchOnSurface, fontSize = 13.sp)
+        Switch(checked = ct.fitCanvas, onCheckedChange = { ct = ct.copy(fitCanvas = it); onUpdate(ct) }, colors = switchColors)
     }
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Text("Lock Target Distance", color = TextPrimary, fontSize = 13.sp)
-        Switch(checked = ct.lockDistance, onCheckedChange = { ct = ct.copy(lockDistance = it); onUpdate(ct) }, colors = SwitchDefaults.colors(checkedTrackColor = MidnightPurple))
+        Text("Lock Target Distance", color = StitchOnSurface, fontSize = 13.sp)
+        Switch(checked = ct.lockDistance, onCheckedChange = { ct = ct.copy(lockDistance = it); onUpdate(ct) }, colors = switchColors)
     }
 }
 
@@ -256,7 +270,7 @@ fun EnhanceSheetBody(
     onAutoEnhance: () -> Unit
 ) {
     var e by remember(initial) { mutableStateOf(initial) }
-    Text("Remove Flickers", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
+    Text("Remove Flickers", style = MaterialTheme.typography.titleSmall, color = StitchOnSurface)
     Spacer(modifier = Modifier.height(6.dp))
     OptionRow(listOf("Off", "Basic", "Strong"), e.flickerRemoval) { e = e.copy(flickerRemoval = it); onUpdate(e) }
     if (e.flickerRemoval != "Off") {
@@ -264,11 +278,11 @@ fun EnhanceSheetBody(
         OptionRow(listOf("Flashlight", "Time-lapse"), e.flickerMode) { e = e.copy(flickerMode = it); onUpdate(e) }
     }
     Spacer(modifier = Modifier.height(10.dp))
-    Text("Reduce Image Noise", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
+    Text("Reduce Image Noise", style = MaterialTheme.typography.titleSmall, color = StitchOnSurface)
     Spacer(modifier = Modifier.height(6.dp))
     OptionRow(listOf("Off", "Weak", "Strong"), e.imageNoiseReduction) { e = e.copy(imageNoiseReduction = it); onUpdate(e) }
     Spacer(modifier = Modifier.height(10.dp))
-    Text("Video Quality", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
+    Text("Video Quality", style = MaterialTheme.typography.titleSmall, color = StitchOnSurface)
     Spacer(modifier = Modifier.height(6.dp))
     OptionRow(listOf("Off", "HD", "UHD"), e.qualityEnhance) { e = e.copy(qualityEnhance = it); onUpdate(e) }
     Spacer(modifier = Modifier.height(8.dp))
@@ -276,13 +290,13 @@ fun EnhanceSheetBody(
     Spacer(modifier = Modifier.height(8.dp))
     Button(
         onClick = onAutoEnhance,
-        colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple, contentColor = Color.White),
+        colors = stitchPrimaryButtonColors(),
         shape = CircleShape,
         modifier = Modifier.fillMaxWidth()
     ) {
         Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
         Spacer(modifier = Modifier.width(6.dp))
-        Text("Auto Adjust & Clarity")
+        Text("Auto Adjust & Clarity", fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -327,20 +341,21 @@ fun CoverSheetBody(
     OutlinedTextField(
         value = title,
         onValueChange = { title = it },
-        placeholder = { Text("Cover headline text…", color = TextMuted) },
+        placeholder = { Text("Cover headline text…", color = StitchMuted) },
         shape = RoundedCornerShape(14.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = MidnightPurple,
-            unfocusedBorderColor = SlateBorder,
-            focusedContainerColor = SlateElevated,
-            unfocusedContainerColor = SlateElevated,
-            focusedTextColor = TextPrimary,
-            unfocusedTextColor = TextPrimary
+            focusedBorderColor = StitchPrimary,
+            unfocusedBorderColor = StitchBorderSubtle,
+            focusedContainerColor = StitchSurfaceContainerOpaque,
+            unfocusedContainerColor = StitchSurfaceContainerOpaque,
+            focusedTextColor = StitchOnSurface,
+            unfocusedTextColor = StitchOnSurface,
+            cursorColor = StitchPrimary
         ),
         modifier = Modifier.fillMaxWidth()
     )
     Spacer(modifier = Modifier.height(10.dp))
-    Text("Template Style", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
+    Text("Template Style", style = MaterialTheme.typography.titleSmall, color = StitchOnSurface)
     Spacer(modifier = Modifier.height(6.dp))
     Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf("Minimal", "Bold", "Neon", "Vlog", "Cinema").forEach { tpl ->
@@ -348,10 +363,10 @@ fun CoverSheetBody(
             Surface(
                 modifier = Modifier.minimumInteractiveComponentSize().clickable { template = tpl },
                 shape = CircleShape,
-                color = if (sel) MidnightPurple else SlateCard,
-                border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder)
+                color = if (sel) StitchSecondaryContainer else StitchSurfaceHighOpaque,
+                border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchBorderSubtle)
             ) {
-                Text(tpl, color = if (sel) Color.White else TextSecondary, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
+                Text(tpl, color = if (sel) StitchPrimary else StitchOnSurfaceVariant, fontSize = 12.sp, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Medium, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
             }
         }
     }
@@ -365,8 +380,8 @@ fun CoverSheetBody(
             Surface(
                 modifier = Modifier.minimumInteractiveComponentSize().clickable { style = st },
                 shape = CircleShape,
-                color = st.backgroundColor ?: SlateCard,
-                border = BorderStroke(if (sel) 2.dp else 1.dp, if (sel) ElectricViolet else SlateBorder)
+                color = st.backgroundColor ?: StitchSurfaceHighOpaque,
+                border = BorderStroke(if (sel) 2.dp else 1.dp, if (sel) StitchPrimary else StitchBorderSubtle)
             ) {
                 Text(st.label, color = st.textColor, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
             }
@@ -375,10 +390,10 @@ fun CoverSheetBody(
     Spacer(modifier = Modifier.height(12.dp))
     Button(
         onClick = { onSave(CoverSettings(title, template, frameMs, style)) },
-        colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple, contentColor = Color.White),
+        colors = stitchPrimaryButtonColors(),
         shape = CircleShape,
         modifier = Modifier.fillMaxWidth()
-    ) { Text("Save Cover Frame") }
+    ) { Text("Save Cover Frame", fontWeight = FontWeight.SemiBold) }
 }
 
 @Composable
@@ -390,7 +405,7 @@ fun SfxSheetBody(
     val categories = remember { listOf("All") + SfxPreset.entries.map { it.category }.distinct() }
     var selectedCat by remember { mutableStateOf("All") }
 
-    Text("Offline Synthesized Sound Effects (18 PCM WAV)", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+    Text("Offline Synthesized Sound Effects (18 PCM WAV)", style = MaterialTheme.typography.bodySmall, color = StitchOnSurfaceVariant)
     Spacer(modifier = Modifier.height(8.dp))
     PresetSearchBar(query = query, onQueryChange = { query = it }, placeholder = "Search sound effects…")
     Spacer(modifier = Modifier.height(8.dp))
@@ -420,7 +435,7 @@ fun SfxSheetBody(
     if (selectedCat == "Favs" && filtered.isEmpty()) {
         EmptyFavoritesNotice("sound effect")
     } else if (filtered.isEmpty()) {
-        Text("No sound effects match \"$trimmed\".", color = TextSecondary, fontSize = 11.sp, modifier = Modifier.padding(vertical = 8.dp))
+        Text("No sound effects match \"$trimmed\".", color = StitchOnSurfaceVariant, fontSize = 11.sp, modifier = Modifier.padding(vertical = 8.dp))
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             filtered.chunked(2).forEach { pair ->
@@ -430,18 +445,18 @@ fun SfxSheetBody(
                         Surface(
                             modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { onAddSfx(sfx) },
                             shape = RoundedCornerShape(12.dp),
-                            color = SlateCard,
-                            border = BorderStroke(1.dp, if (isFav) BeatMarkerGold.copy(alpha = 0.6f) else SlateBorder)
+                            color = StitchSurfaceHighOpaque,
+                            border = BorderStroke(1.dp, if (isFav) KeyframeGold.copy(alpha = 0.7f) else StitchBorderSubtle)
                         ) {
                             Row(
                                 modifier = Modifier.padding(start = 10.dp, top = 10.dp, bottom = 10.dp, end = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = ElectricViolet, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = TrackAudio, modifier = Modifier.size(18.dp))
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(sfx.label, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                                    Text("${sfx.category} · ${sfx.durationMs}ms", color = TextMuted, fontSize = 10.sp, maxLines = 1)
+                                    Text(sfx.label, color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                    Text("${sfx.category} · ${sfx.durationMs}ms", color = StitchMuted, fontFamily = SplineSansMonoFamily, fontSize = 10.sp, maxLines = 1)
                                 }
                                 Box(
                                     modifier = Modifier
@@ -454,7 +469,7 @@ fun SfxSheetBody(
                                     Icon(
                                         imageVector = if (isFav) Icons.Rounded.Star else Icons.Rounded.StarBorder,
                                         contentDescription = if (isFav) "Remove favorite" else "Add favorite",
-                                        tint = if (isFav) BeatMarkerGold else TextMuted,
+                                        tint = if (isFav) KeyframeGold else StitchMuted,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
@@ -482,27 +497,38 @@ fun AutoCutSheetBody(
         Button(
             onClick = onAutoCutBeats,
             enabled = beatCount > 0,
-            colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple, contentColor = Color.White),
+            colors = stitchPrimaryButtonColors(),
             shape = CircleShape,
             modifier = Modifier.weight(1f)
         ) {
             Icon(Icons.Rounded.ContentCut, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(4.dp))
-            Text("Cut to Beats ($beatCount)", fontSize = 11.sp, maxLines = 1)
+            Text("Cut to Beats ($beatCount)", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
         FilledTonalButton(
             onClick = onRunAutoBeats,
-            colors = ButtonDefaults.filledTonalButtonColors(containerColor = SlateCard, contentColor = BeatMarkerGold),
+            colors = ButtonDefaults.filledTonalButtonColors(containerColor = StitchSurfaceHighOpaque, contentColor = KeyframeGold),
+            border = BorderStroke(1.dp, StitchBorderSubtle),
             shape = CircleShape
-        ) { Text("Detect Beats", fontSize = 11.sp) }
+        ) { Text("Detect Beats", fontSize = 11.sp, fontWeight = FontWeight.SemiBold) }
     }
     Spacer(modifier = Modifier.height(14.dp))
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(Icons.Rounded.Visibility, contentDescription = null, tint = SoftLavender, modifier = Modifier.size(18.dp))
-            Text("Teleprompter Overlay", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Icon(Icons.Rounded.Visibility, contentDescription = null, tint = TrackEffect, modifier = Modifier.size(18.dp))
+            Text("Teleprompter Overlay", color = StitchOnSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         }
-        Switch(checked = teleprompterOn, onCheckedChange = { onToggleTeleprompter() }, colors = SwitchDefaults.colors(checkedTrackColor = MidnightPurple))
+        Switch(
+            checked = teleprompterOn,
+            onCheckedChange = { onToggleTeleprompter() },
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = StitchOnPrimary,
+                checkedTrackColor = StitchPrimary,
+                uncheckedThumbColor = StitchOnSurfaceVariant,
+                uncheckedTrackColor = StitchSurfaceHighest,
+                uncheckedBorderColor = StitchBorderSubtle
+            )
+        )
     }
     Spacer(modifier = Modifier.height(6.dp))
     OutlinedTextField(
@@ -510,15 +536,16 @@ fun AutoCutSheetBody(
         onValueChange = onUpdateScript,
         minLines = 2,
         maxLines = 4,
-        placeholder = { Text("Paste script to read while recording…", color = TextMuted) },
+        placeholder = { Text("Paste script to read while recording…", color = StitchMuted) },
         shape = RoundedCornerShape(14.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = MidnightPurple,
-            unfocusedBorderColor = SlateBorder,
-            focusedContainerColor = SlateElevated,
-            unfocusedContainerColor = SlateElevated,
-            focusedTextColor = TextPrimary,
-            unfocusedTextColor = TextPrimary
+            focusedBorderColor = StitchPrimary,
+            unfocusedBorderColor = StitchBorderSubtle,
+            focusedContainerColor = StitchSurfaceContainerOpaque,
+            unfocusedContainerColor = StitchSurfaceContainerOpaque,
+            focusedTextColor = StitchOnSurface,
+            unfocusedTextColor = StitchOnSurface,
+            cursorColor = StitchPrimary
         ),
         modifier = Modifier.fillMaxWidth()
     )
@@ -532,11 +559,11 @@ private fun OptionRow(options: List<String>, selected: String, onSelect: (String
             Surface(
                 modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { onSelect(opt) },
                 shape = CircleShape,
-                color = if (sel) DeepPlum else SlateCard,
-                border = BorderStroke(1.dp, if (sel) MidnightPurple else SlateBorder)
+                color = if (sel) StitchSecondaryContainer else StitchSurfaceLowOpaque,
+                border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchBorderSubtle)
             ) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 10.dp)) {
-                    Text(opt, color = if (sel) Color.White else TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                    Text(opt, color = if (sel) StitchPrimary else StitchOnSurfaceVariant, fontSize = 11.sp, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Medium)
                 }
             }
         }

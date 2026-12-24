@@ -57,16 +57,19 @@ import com.lestudio.editor.model.ProAudioProfile
 import com.lestudio.editor.model.SavedAudioPresetItem
 import com.lestudio.editor.model.VoiceEmotionPreset
 import com.lestudio.editor.model.VoiceProfileItem
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.StatusEmerald
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.KeyframeGold
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchDelete
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
+import com.lestudio.editor.ui.theme.TrackAudio
+import com.lestudio.editor.ui.theme.TrackVideo
+import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
 import kotlin.math.roundToInt
 
 // ---- Module 3: Voice Studio (My AI Voice, Cloning, Conversion, Emotion, Cleanup, TTS, Record) ----
@@ -102,17 +105,17 @@ internal fun AudioVoiceTab(
             ) {
                 Button(
                     onClick = { onOpenVoiceStudioTab(0) },
-                    colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
+                    colors = stitchPrimaryButtonColors(),
                     shape = CircleShape,
                     modifier = Modifier.testTag("audio_open_telugu_tts")
                 ) {
                     Icon(Icons.Rounded.RecordVoiceOver, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Telugu TTS (56)", fontSize = 11.sp)
+                    Text("Telugu TTS (56)", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
-                AudioPresetChip("Global TTS (56)", false, Color(0xFF38BDF8)) { onOpenVoiceStudioTab(1) }
-                AudioPresetChip("Voice Filters (18)", false, SoftLavender) { onOpenVoiceStudioTab(2) }
-                AudioPresetChip("Record Voice", false, StatusEmerald) { onOpenVoiceStudioTab(3) }
+                AudioPresetChip("Global TTS (56)", false, TrackVideo) { onOpenVoiceStudioTab(1) }
+                AudioPresetChip("Voice Filters (18)", false, StitchPrimary) { onOpenVoiceStudioTab(2) }
+                AudioPresetChip("Record Voice", false, TrackAudio) { onOpenVoiceStudioTab(3) }
             }
         }
 
@@ -123,26 +126,26 @@ internal fun AudioVoiceTab(
                 AudioCompactPill(
                     label = "+ Clone Track",
                     selected = true,
-                    accent = SoftLavender,
+                    accent = TrackAudio,
                     onClick = { showCloneDialog = true }
                 )
             }
         ) {
             Text(
                 text = "Extract pitch (F0), warmth, brightness & formant profile from the selected recording to convert any voice or TTS offline.",
-                color = TextSecondary,
+                color = StitchOnSurfaceVariant,
                 fontSize = 11.sp
             )
             Spacer(Modifier.height(6.dp))
             if (voiceProfiles.isEmpty()) {
-                Text("No saved voice profiles yet. Select a voice track and tap \"+ Clone Track\".", color = TextSecondary.copy(alpha = 0.75f), fontSize = 11.sp)
+                Text("No saved voice profiles yet. Select a voice track and tap \"+ Clone Track\".", color = StitchOnSurfaceVariant.copy(alpha = 0.75f), fontSize = 11.sp)
             } else {
                 voiceProfiles.forEach { vp ->
                     val isActive = voice.activeVoiceProfileId == vp.id
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = if (isActive) MidnightPurple.copy(alpha = 0.25f) else SlateSurface,
-                        border = BorderStroke(1.dp, if (isActive) ElectricViolet else SlateBorder),
+                        color = if (isActive) StitchSecondaryContainer.copy(alpha = 0.5f) else StitchSurfaceContainerOpaque,
+                        border = BorderStroke(1.dp, if (isActive) StitchPrimary else StitchBorderSubtle),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 3.dp)
@@ -157,17 +160,17 @@ internal fun AudioVoiceTab(
                                 Icon(Icons.Rounded.Mic, contentDescription = null, tint = Color(vp.accentHex), modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(8.dp))
                                 Column {
-                                    Text(vp.name, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(vp.name, color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                     Text(
                                         "F0 ${vp.fundamentalHz.roundToInt()}Hz · Pitch ${String.format("%+.1f", vp.pitchSemitones)}st · Formant ${String.format("%+.1f", vp.formantShift)}",
-                                        fontFamily = JetBrainsMonoFamily,
-                                        color = TextSecondary,
+                                        fontFamily = SplineSansMonoFamily,
+                                        color = StitchOnSurfaceVariant,
                                         fontSize = 9.sp
                                     )
                                 }
                             }
                             IconButton(onClick = { onDeleteVoiceProfile(vp.id) }) {
-                                Icon(Icons.Rounded.Delete, contentDescription = "Delete voice profile", tint = TextSecondary, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Rounded.Delete, contentDescription = "Delete voice profile", tint = StitchOnSurfaceVariant, modifier = Modifier.size(16.dp))
                             }
                         }
                     }
@@ -231,7 +234,7 @@ internal fun AudioVoiceTab(
                     range = 0f..1f,
                     defaultVal = 0f,
                     valueLabel = "${(voice.isolationStrength * 100).roundToInt()}%",
-                    accent = StatusEmerald
+                    accent = TrackAudio
                 ) { onUpdateProfile(profile.copy(voice = voice.copy(isolationStrength = it)), false) }
                 AudioSliderRow(
                     label = "Noise Removal",
@@ -239,7 +242,7 @@ internal fun AudioVoiceTab(
                     range = 0f..1f,
                     defaultVal = 0f,
                     valueLabel = "${(voice.noiseRemovalStrength * 100).roundToInt()}%",
-                    accent = Color(0xFF38BDF8)
+                    accent = TrackVideo
                 ) { onUpdateProfile(profile.copy(voice = voice.copy(noiseRemovalStrength = it)), false) }
                 AudioSliderRow(
                     label = "Voice Enhancement",
@@ -247,7 +250,7 @@ internal fun AudioVoiceTab(
                     range = 0f..1f,
                     defaultVal = 0f,
                     valueLabel = "${(voice.enhancementStrength * 100).roundToInt()}%",
-                    accent = SoftLavender
+                    accent = StitchPrimary
                 ) { onUpdateProfile(profile.copy(voice = voice.copy(enhancementStrength = it)), false) }
             }
         }
@@ -256,13 +259,13 @@ internal fun AudioVoiceTab(
     if (showCloneDialog) {
         AlertDialog(
             onDismissRequest = { showCloneDialog = false },
-            containerColor = SlateSurface,
-            title = { Text("Save Cloned Voice Profile", color = TextPrimary) },
+            containerColor = StitchSurfaceLowOpaque,
+            title = { Text("Save Cloned Voice Profile", color = StitchOnSurface) },
             text = {
                 Column {
                     Text(
                         text = if (track != null) "Analyzing \"${track.title}\" on device…" else "Select or record a voice track first.",
-                        color = TextSecondary,
+                        color = StitchOnSurfaceVariant,
                         fontSize = 12.sp
                     )
                     Spacer(Modifier.height(8.dp))
@@ -273,9 +276,9 @@ internal fun AudioVoiceTab(
                 TextButton(
                     enabled = track != null,
                     onClick = { onCloneVoiceFromTrack(cloneName); showCloneDialog = false }
-                ) { Text("Clone & Save", color = SoftLavender, fontWeight = FontWeight.Bold) }
+                ) { Text("Clone & Save", color = StitchPrimary, fontWeight = FontWeight.Bold) }
             },
-            dismissButton = { TextButton(onClick = { showCloneDialog = false }) { Text("Cancel", color = TextSecondary) } }
+            dismissButton = { TextButton(onClick = { showCloneDialog = false }) { Text("Cancel", color = StitchOnSurfaceVariant) } }
         )
     }
 }
@@ -314,7 +317,7 @@ internal fun AudioMixerTab(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AudioPresetChip("Meter HUD", meterVisible, StatusEmerald) { onToggleMeterHud() }
+            AudioPresetChip("Meter HUD", meterVisible, TrackAudio) { onToggleMeterHud() }
             AudioPresetChip("Flat", !mixer.eqEnabled && !mixer.compressor.enabled) {
                 onUpdateProfile(profile.copy(mixer = AudioMixerRack()), true)
             }
@@ -341,7 +344,7 @@ internal fun AudioMixerTab(
                     ), true
                 )
             }
-            AudioPresetChip("Save Mix", false, SoftLavender) { showSaveDialog = true }
+            AudioPresetChip("Save Mix", false, StitchPrimary) { showSaveDialog = true }
             savedPresets.forEach { p ->
                 AudioPresetChip(p.name, false, Color(p.accentHex)) { onApplyPreset(p.id) }
             }
@@ -353,9 +356,9 @@ internal fun AudioMixerTab(
             trailing = { AudioKeyframeQuickButton { onAddKeyframe(AudioAutomationParam.GAIN_DB, mixer.gainDb) } }
         ) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("LUFS ${String.format("%.1f", meter.momentaryLufs)}", fontFamily = JetBrainsMonoFamily, color = StatusEmerald, fontSize = 10.sp)
-                Text("PK ${String.format("%.1f", meter.truePeakDb)} dB", fontFamily = JetBrainsMonoFamily, color = if (meter.isClipping) Color(0xFFF43F5E) else Color(0xFFF59E0B), fontSize = 10.sp)
-                Text("GR ${String.format("%.1f", meter.gainReductionDb)} dB", fontFamily = JetBrainsMonoFamily, color = Color(0xFF38BDF8), fontSize = 10.sp)
+                Text("LUFS ${String.format("%.1f", meter.momentaryLufs)}", fontFamily = SplineSansMonoFamily, color = TrackAudio, fontSize = 10.sp)
+                Text("PK ${String.format("%.1f", meter.truePeakDb)} dB", fontFamily = SplineSansMonoFamily, color = if (meter.isClipping) StitchDelete else KeyframeGold, fontSize = 10.sp)
+                Text("GR ${String.format("%.1f", meter.gainReductionDb)} dB", fontFamily = SplineSansMonoFamily, color = TrackVideo, fontSize = 10.sp)
             }
             Spacer(Modifier.height(4.dp))
             AudioSliderRow("Volume", track.volume, 0f..1.5f, 1.0f, "${(track.volume * 100).roundToInt()}%", onValueChange = onUpdateVolume)
@@ -382,13 +385,13 @@ internal fun AudioMixerTab(
                 AudioCompactPill(
                     label = if (mixer.eqEnabled) "ON" else "OFF",
                     selected = mixer.eqEnabled,
-                    accent = StatusEmerald
+                    accent = TrackAudio
                 ) { onUpdateProfile(profile.copy(mixer = mixer.copy(eqEnabled = !mixer.eqEnabled)), true) }
             }
         ) {
             Canvas(modifier = Modifier.fillMaxWidth().height(72.dp)) {
                 val midY = size.height * 0.5f
-                drawLine(SlateBorder, Offset(0f, midY), Offset(size.width, midY), strokeWidth = 1.5f)
+                drawLine(StitchBorderSubtle, Offset(0f, midY), Offset(size.width, midY), strokeWidth = 1.5f)
                 val path = Path()
                 bands.forEachIndexed { idx, band ->
                     val x = size.width * ((idx + 0.5f) / bands.size)
@@ -397,11 +400,11 @@ internal fun AudioMixerTab(
                     path.lineTo(x, y)
                     if (idx == bands.lastIndex) path.lineTo(size.width, y)
                 }
-                drawPath(path, if (mixer.eqEnabled) SoftLavender else TextSecondary.copy(alpha = 0.45f), style = Stroke(width = 3f))
+                drawPath(path, if (mixer.eqEnabled) TrackAudio else StitchOnSurfaceVariant.copy(alpha = 0.45f), style = Stroke(width = 3f))
                 bands.forEachIndexed { idx, band ->
                     val x = size.width * ((idx + 0.5f) / bands.size)
                     val y = midY - (band.gainDb / 12f) * (size.height * 0.42f)
-                    drawCircle(if (mixer.eqEnabled) ElectricViolet else SlateBorder, radius = 6.dp.toPx(), center = Offset(x, y))
+                    drawCircle(if (mixer.eqEnabled) StitchPrimary else StitchBorderSubtle, radius = 6.dp.toPx(), center = Offset(x, y))
                 }
             }
             bands.forEachIndexed { idx, band ->
@@ -482,11 +485,11 @@ internal fun AudioMixerTab(
     if (showSaveDialog) {
         AlertDialog(
             onDismissRequest = { showSaveDialog = false },
-            containerColor = SlateSurface,
-            title = { Text("Save Mixer Preset", color = TextPrimary) },
+            containerColor = StitchSurfaceLowOpaque,
+            title = { Text("Save Mixer Preset", color = StitchOnSurface) },
             text = { OutlinedTextField(value = presetName, onValueChange = { presetName = it }, singleLine = true) },
-            confirmButton = { TextButton(onClick = { onSavePreset(presetName); showSaveDialog = false }) { Text("Save", color = SoftLavender, fontWeight = FontWeight.Bold) } },
-            dismissButton = { TextButton(onClick = { showSaveDialog = false }) { Text("Cancel", color = TextSecondary) } }
+            confirmButton = { TextButton(onClick = { onSavePreset(presetName); showSaveDialog = false }) { Text("Save", color = StitchPrimary, fontWeight = FontWeight.Bold) } },
+            dismissButton = { TextButton(onClick = { showSaveDialog = false }) { Text("Cancel", color = StitchOnSurfaceVariant) } }
         )
     }
 }

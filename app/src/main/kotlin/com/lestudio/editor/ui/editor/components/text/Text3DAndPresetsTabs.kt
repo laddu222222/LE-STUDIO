@@ -48,15 +48,15 @@ import com.lestudio.editor.model.EditorUiState
 import com.lestudio.editor.model.ProTextProfile
 import com.lestudio.editor.model.TextMaterial3D
 import com.lestudio.editor.model.TextOverlayItem
-import com.lestudio.editor.ui.theme.BeatMarkerGold
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.StatusRose
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchDelete
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.TrackText
+import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
 
 // ---- Tab 7: 3D Text Studio ----
 @Composable
@@ -99,16 +99,16 @@ fun Text3DTab(
                         val sel = s3d.material == mat
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = if (sel) MidnightPurple.copy(alpha = 0.45f) else SlateElevated,
-                            border = BorderStroke(1.dp, if (sel) ElectricViolet else SlateBorder),
+                            color = if (sel) StitchSecondaryContainer else StitchSurfaceHighOpaque,
+                            border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchBorderSubtle),
                             modifier = Modifier.clickable {
                                 onUpdateProfile(p.copy(studio3d = s3d.copy(material = mat)), true)
                             }
                         ) {
-                            Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Row(Modifier.padding(horizontal = 10.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Box(Modifier.size(16.dp).clip(CircleShape).background(Color(mat.baseHex)))
                                 Spacer(Modifier.width(6.dp))
-                                Text(mat.label, color = if (sel) Color.White else TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                Text(mat.label, color = if (sel) StitchPrimary else StitchOnSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -147,10 +147,10 @@ fun Text3DTab(
                     onUpdateProfile(p.copy(studio3d = s3d.copy(cameraOrbitY = it)), false)
                 })
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = onAddKeyframe, colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple), shape = CircleShape) {
+                    Button(onClick = onAddKeyframe, colors = stitchPrimaryButtonColors(), shape = CircleShape) {
                         Icon(Icons.Rounded.Key, null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Stamp 3D Keyframe", fontSize = 11.sp)
+                        Text("Stamp 3D Keyframe", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                     if (p.keyframes.isNotEmpty()) {
                         TxtPill("Remove Here", false, onRemoveKeyframe)
@@ -194,14 +194,14 @@ fun TextPresetsTab(
                     pair.forEach { preset ->
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = SlateElevated,
+                            color = StitchSurfaceHighOpaque,
                             border = BorderStroke(1.dp, Color(preset.accentHex).copy(alpha = 0.55f)),
                             modifier = Modifier.weight(1f).clickable { onApplyTitlePreset(preset) }
                         ) {
                             Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(preset.category.uppercase(), color = Color(preset.accentHex), fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                                Text(preset.name, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                                Text(preset.sampleText.replace('\n', ' '), color = TextSecondary, fontSize = 10.sp, maxLines = 1)
+                                Text(preset.name, color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                Text(preset.sampleText.replace('\n', ' '), color = StitchOnSurfaceVariant, fontSize = 10.sp, maxLines = 1)
                             }
                         }
                     }
@@ -215,9 +215,17 @@ fun TextPresetsTab(
                 OutlinedTextField(
                     value = presetName,
                     onValueChange = { presetName = it },
-                    placeholder = { Text("My preset name…", color = TextSecondary, fontSize = 11.sp) },
+                    placeholder = { Text("My preset name…", color = StitchOnSurfaceVariant, fontSize = 11.sp) },
                     singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = ElectricViolet, unfocusedBorderColor = SlateBorder, focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = StitchPrimary,
+                        unfocusedBorderColor = StitchBorderSubtle,
+                        focusedTextColor = StitchOnSurface,
+                        unfocusedTextColor = StitchOnSurface,
+                        focusedContainerColor = StitchSurfaceHighOpaque,
+                        unfocusedContainerColor = StitchSurfaceHighOpaque,
+                        cursorColor = StitchPrimary
+                    ),
                     modifier = Modifier.weight(1f)
                 )
                 Button(
@@ -225,23 +233,23 @@ fun TextPresetsTab(
                         onSaveCustomPreset(presetName.ifBlank { "My Title Style" }, "Custom")
                         presetName = ""
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
+                    colors = stitchPrimaryButtonColors(),
                     shape = CircleShape
                 ) {
                     Icon(Icons.Rounded.BookmarkAdd, null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Save", fontSize = 11.sp)
+                    Text("Save", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
             }
             if (uiState.savedTextPresets.isNotEmpty()) {
                 uiState.savedTextPresets.forEach { saved ->
                     Row(Modifier.fillMaxWidth().clickable { onApplySavedPreset(saved.id) }.padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column {
-                            Text(saved.name, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                            Text(saved.category, color = SoftLavender, fontSize = 10.sp)
+                            Text(saved.name, color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text(saved.category, color = TrackText, fontSize = 10.sp)
                         }
                         IconButton(onClick = { onDeleteSavedPreset(saved.id) }) {
-                            Icon(Icons.Rounded.DeleteOutline, "Delete preset", tint = StatusRose, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.DeleteOutline, "Delete preset", tint = StitchDelete, modifier = Modifier.size(16.dp))
                         }
                     }
                 }

@@ -77,17 +77,20 @@ import com.lestudio.editor.model.TextAnimUnit
 import com.lestudio.editor.model.TextAnimationConfig
 import com.lestudio.editor.model.TextEaseType
 import com.lestudio.editor.model.TextOverlayItem
-import com.lestudio.editor.ui.theme.BeatMarkerGold
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.StatusEmerald
-import com.lestudio.editor.ui.theme.StatusRose
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.KeyframeGold
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchDelete
+import com.lestudio.editor.ui.theme.StitchHairline
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowest
+import com.lestudio.editor.ui.theme.TrackAudio
+import com.lestudio.editor.ui.theme.TrackText
+import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
+import com.lestudio.editor.ui.theme.stitchSecondaryButtonColors
 
 // ---- Tab 9: Offline Smart Text ("AI Text Tools") ----
 @Composable
@@ -209,34 +212,42 @@ fun TextSmartTab(
                 OutlinedTextField(
                     value = topic,
                     onValueChange = { topic = it },
-                    placeholder = { Text("Enter topic (e.g. Travel Reel)…", color = TextSecondary, fontSize = 11.sp) },
+                    placeholder = { Text("Enter topic (e.g. Travel Reel)…", color = StitchOnSurfaceVariant, fontSize = 11.sp) },
                     singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = ElectricViolet, unfocusedBorderColor = SlateBorder, focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = StitchPrimary,
+                        unfocusedBorderColor = StitchBorderSubtle,
+                        focusedTextColor = StitchOnSurface,
+                        unfocusedTextColor = StitchOnSurface,
+                        focusedContainerColor = StitchSurfaceHighOpaque,
+                        unfocusedContainerColor = StitchSurfaceHighOpaque,
+                        cursorColor = StitchPrimary
+                    ),
                     modifier = Modifier.weight(1f)
                 )
                 Button(
                     onClick = { onGenerateTitles(topic) },
-                    colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
+                    colors = stitchPrimaryButtonColors(),
                     shape = CircleShape
                 ) {
                     Icon(Icons.Rounded.AutoAwesome, null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Generate", fontSize = 11.sp)
+                    Text("Generate", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
             }
             uiState.smartTextSuggestions.forEach { sug ->
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = SlateElevated,
-                    border = BorderStroke(1.dp, SlateBorder),
+                    color = StitchSurfaceHighOpaque,
+                    border = BorderStroke(1.dp, StitchBorderSubtle),
                     modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().clickable { onApplySuggestion(sug.title, sug.presetId) }
                 ) {
                     Row(Modifier.padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(sug.title, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Text(sug.subtitle, color = SoftLavender, fontSize = 10.sp)
+                            Text(sug.title, color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(sug.subtitle, color = StitchOnSurfaceVariant, fontSize = 10.sp)
                         }
-                        Text("Apply", color = ElectricViolet, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("Apply", color = TrackText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -247,12 +258,12 @@ fun TextSmartTab(
                 Button(
                     onClick = onAnalyzeFrameColor,
                     enabled = uiState.clips.isNotEmpty(),
-                    colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
+                    colors = stitchPrimaryButtonColors(),
                     shape = CircleShape
                 ) {
                     Icon(Icons.Rounded.Palette, null, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Match Frame Colors", fontSize = 11.sp)
+                    Text("Match Frame Colors", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
                 if (uiState.smartPaletteResult != null) {
                     TxtPill("Apply Palette", true, onApplySmartPalette)
@@ -263,7 +274,7 @@ fun TextSmartTab(
                     Box(Modifier.size(20.dp).clip(CircleShape).background(Color(pal.primaryHex)))
                     Box(Modifier.size(20.dp).clip(CircleShape).background(Color(pal.secondaryHex)))
                     Box(Modifier.size(20.dp).clip(CircleShape).background(Color(pal.bgHex)))
-                    Text("${pal.recommendedMood} · Font: ${pal.recommendedFontId}", color = TextSecondary, fontSize = 10.sp)
+                    Text("${pal.recommendedMood} · Font: ${pal.recommendedFontId}", color = StitchOnSurfaceVariant, fontSize = 10.sp)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
@@ -279,15 +290,23 @@ fun TextSmartTab(
             OutlinedTextField(
                 value = scriptInput,
                 onValueChange = { scriptInput = it },
-                label = { Text("One title per line", color = TextSecondary, fontSize = 11.sp) },
-                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = ElectricViolet, unfocusedBorderColor = SlateBorder, focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary),
+                label = { Text("One title per line", color = StitchOnSurfaceVariant, fontSize = 11.sp) },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = StitchPrimary,
+                    unfocusedBorderColor = StitchBorderSubtle,
+                    focusedTextColor = StitchOnSurface,
+                    unfocusedTextColor = StitchOnSurface,
+                    focusedContainerColor = StitchSurfaceHighOpaque,
+                    unfocusedContainerColor = StitchSurfaceHighOpaque,
+                    cursorColor = StitchPrimary
+                ),
                 modifier = Modifier.fillMaxWidth().height(92.dp)
             )
             Button(
                 onClick = { onApplyScript(scriptInput) },
-                colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
+                colors = stitchPrimaryButtonColors(),
                 shape = CircleShape
-            ) { Text("Build Timed Title Cards", fontSize = 11.sp) }
+            ) { Text("Build Timed Title Cards", fontSize = 11.sp, fontWeight = FontWeight.Bold) }
         }
 
         TxtSectionCard("Offline Speech-to-Text & Translation") {
@@ -302,14 +321,16 @@ fun TextSmartTab(
                             if (granted) startDictation() else micPermLauncher.launch(Manifest.permission.RECORD_AUDIO)
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = if (isListening) StatusRose else MidnightPurple),
+                    colors = if (isListening) {
+                        ButtonDefaults.buttonColors(containerColor = StitchDelete, contentColor = StitchPrimary)
+                    } else stitchPrimaryButtonColors(),
                     shape = CircleShape
                 ) {
                     Icon(if (isListening) Icons.Rounded.Stop else Icons.Rounded.Mic, null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text(if (isListening) "Stop Mic" else "Dictate Caption", fontSize = 11.sp)
+                    Text(if (isListening) "Stop Mic" else "Dictate Caption", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
-                speechStatus?.let { Text(it, color = SoftLavender, fontSize = 10.sp, modifier = Modifier.weight(1f)) }
+                speechStatus?.let { Text(it, color = TrackText, fontSize = 10.sp, modifier = Modifier.weight(1f)) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
                 SmartTextLang.entries.forEach { lang ->
@@ -317,10 +338,10 @@ fun TextSmartTab(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { onTranslate(targetLang, false) }, colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple), shape = CircleShape) {
+                Button(onClick = { onTranslate(targetLang, false) }, colors = stitchPrimaryButtonColors(), shape = CircleShape) {
                     Icon(Icons.Rounded.Translate, null, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Replace Text", fontSize = 11.sp)
+                    Text("Replace Text", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
                 TxtPill("Add Translated Copy", false, { onTranslate(targetLang, true) })
             }
@@ -330,24 +351,24 @@ fun TextSmartTab(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Button(
                     onClick = { srtImportLauncher.launch(arrayOf("*/*")) },
-                    colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
+                    colors = stitchPrimaryButtonColors(),
                     shape = CircleShape
-                ) { Text("Import .SRT", fontSize = 11.sp) }
+                ) { Text("Import .SRT", fontSize = 11.sp, fontWeight = FontWeight.Bold) }
                 Button(
                     onClick = { srtExportLauncher.launch("lstudio_captions.srt") },
                     enabled = uiState.textOverlays.isNotEmpty(),
-                    colors = ButtonDefaults.buttonColors(containerColor = SlateElevated),
+                    colors = stitchSecondaryButtonColors(),
                     shape = CircleShape
-                ) { Text("Export .SRT", color = TextPrimary, fontSize = 11.sp) }
+                ) { Text("Export .SRT", fontSize = 11.sp, fontWeight = FontWeight.SemiBold) }
             }
-            srtStatus?.let { Text(it, color = SoftLavender, fontSize = 10.sp) }
+            srtStatus?.let { Text(it, color = TrackText, fontSize = 10.sp) }
 
             if (active != null) {
                 Text(
                     text = "Cue: ${com.lestudio.editor.media.SrtCaptionEngine.formatTimestamp(active.startMs)} → ${com.lestudio.editor.media.SrtCaptionEngine.formatTimestamp(active.endMs)}",
-                    color = TextSecondary,
+                    color = StitchOnSurfaceVariant,
                     fontSize = 10.sp,
-                    fontFamily = JetBrainsMonoFamily
+                    fontFamily = SplineSansMonoFamily
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
                     TxtPill("-250ms Start", false, {
@@ -395,7 +416,7 @@ fun TextSmartTab(
                     }
                     Text(
                         text = "Tap any word chip to nudge its highlight timing earlier by 80ms.",
-                        color = TextSecondary,
+                        color = StitchOnSurfaceVariant,
                         fontSize = 9.sp
                     )
                 }
@@ -447,8 +468,8 @@ fun TextAnimControlsTab(
             // Interactive Draggable Bezier Curve Canvas
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = SlateElevated,
-                border = BorderStroke(1.dp, SlateBorder),
+                color = StitchSurfaceLowest,
+                border = BorderStroke(1.dp, StitchBorderSubtle),
                 modifier = Modifier.fillMaxWidth().height(150.dp)
             ) {
                 Canvas(
@@ -472,29 +493,29 @@ fun TextAnimControlsTab(
                     // Grid
                     for (i in 1..3) {
                         val f = i / 4f
-                        drawLine(Color.White.copy(alpha = 0.08f), Offset(0f, h * f), Offset(w, h * f), 1f)
-                        drawLine(Color.White.copy(alpha = 0.08f), Offset(w * f, 0f), Offset(w * f, h), 1f)
+                        drawLine(StitchHairline, Offset(0f, h * f), Offset(w, h * f), 1f)
+                        drawLine(StitchHairline, Offset(w * f, 0f), Offset(w * f, h), 1f)
                     }
                     val p0 = Offset(0f, h)
                     val p1 = Offset(anim.bezierX1 * w, (1f - anim.bezierY1) * h)
                     val p2 = Offset(anim.bezierX2 * w, (1f - anim.bezierY2) * h)
                     val p3 = Offset(w, 0f)
                     // Tangent handles
-                    drawLine(BeatMarkerGold.copy(alpha = 0.6f), p0, p1, 2f)
-                    drawLine(StatusEmerald.copy(alpha = 0.6f), p3, p2, 2f)
+                    drawLine(KeyframeGold.copy(alpha = 0.65f), p0, p1, 2f)
+                    drawLine(TrackAudio.copy(alpha = 0.65f), p3, p2, 2f)
                     // Velocity curve
                     val path = Path().apply {
                         moveTo(p0.x, p0.y)
                         cubicTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y)
                     }
-                    drawPath(path, color = ElectricViolet, style = Stroke(width = 4.5f))
-                    drawCircle(BeatMarkerGold, radius = 9f, center = p1)
-                    drawCircle(StatusEmerald, radius = 9f, center = p2)
+                    drawPath(path, color = StitchPrimary, style = Stroke(width = 4.5f))
+                    drawCircle(KeyframeGold, radius = 9f, center = p1)
+                    drawCircle(TrackAudio, radius = 9f, center = p2)
                 }
             }
             Text(
                 String.format("Cubic-Bezier(%.2f, %.2f, %.2f, %.2f) — drag handles", anim.bezierX1, anim.bezierY1, anim.bezierX2, anim.bezierY2),
-                color = SoftLavender, fontSize = 10.sp, fontFamily = JetBrainsMonoFamily
+                color = StitchOnSurfaceVariant, fontSize = 10.sp, fontFamily = SplineSansMonoFamily
             )
             if (anim.easing == TextEaseType.OVERSHOOT) {
                 TxtSliderRow("Overshoot Tension", anim.overshoot, 0.3f..3.2f, String.format("%.2f", anim.overshoot), {
@@ -529,9 +550,17 @@ fun TextAnimControlsTab(
                 OutlinedTextField(
                     value = animPresetName,
                     onValueChange = { animPresetName = it },
-                    placeholder = { Text("Motion preset name…", color = TextSecondary, fontSize = 11.sp) },
+                    placeholder = { Text("Motion preset name…", color = StitchOnSurfaceVariant, fontSize = 11.sp) },
                     singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = ElectricViolet, unfocusedBorderColor = SlateBorder, focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = StitchPrimary,
+                        unfocusedBorderColor = StitchBorderSubtle,
+                        focusedTextColor = StitchOnSurface,
+                        unfocusedTextColor = StitchOnSurface,
+                        focusedContainerColor = StitchSurfaceHighOpaque,
+                        unfocusedContainerColor = StitchSurfaceHighOpaque,
+                        cursorColor = StitchPrimary
+                    ),
                     modifier = Modifier.weight(1f)
                 )
                 Button(
@@ -539,12 +568,12 @@ fun TextAnimControlsTab(
                         onSaveAnimPreset(animPresetName.ifBlank { "Custom Motion" })
                         animPresetName = ""
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
+                    colors = stitchPrimaryButtonColors(),
                     shape = CircleShape
                 ) {
                     Icon(Icons.Rounded.BookmarkAdd, null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Save", fontSize = 11.sp)
+                    Text("Save", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
             }
             uiState.savedTextAnimPresets.forEach { ap ->
@@ -554,9 +583,9 @@ fun TextAnimControlsTab(
                         kotlinx.serialization.json.Json { ignoreUnknownKeys = true }.decodeFromString<TextAnimationConfig>(ap.payloadJson)
                     }.getOrNull()?.let { onApplyAnimPreset(it) }
                 }.padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text(ap.name, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                    Text(ap.name, color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                     IconButton(onClick = { onDeleteAnimPreset(ap.id) }) {
-                        Icon(Icons.Rounded.DeleteOutline, "Delete animation preset", tint = StatusRose, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.DeleteOutline, "Delete animation preset", tint = StitchDelete, modifier = Modifier.size(16.dp))
                     }
                 }
             }

@@ -39,15 +39,17 @@ import com.lestudio.editor.model.AdvancedColorToolsSettings
 import com.lestudio.editor.model.CinematicFilmLook
 import com.lestudio.editor.model.ColorGradeProfile
 import com.lestudio.editor.model.ShiftChannelSource
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
 import com.lestudio.editor.ui.theme.StatusEmerald
 import com.lestudio.editor.ui.theme.StatusRose
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchHairline
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
 
 @Composable
 fun AdvancedColorToolsTab(
@@ -80,7 +82,7 @@ fun AdvancedColorToolsTab(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(toolNames[selectedTool], color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text(toolNames[selectedTool], color = StitchOnSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         TextButton(onClick = { push(AdvancedColorToolsSettings()) }) {
             Text("Reset Tools", color = StatusRose, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
@@ -113,7 +115,7 @@ fun AdvancedColorToolsTab(
             ProChoiceChip(
                 label = if (isToolActive) "• $name" else name,
                 selected = selectedTool == idx,
-                accent = if (isToolActive) StatusEmerald else ElectricViolet,
+                accent = if (isToolActive) StatusEmerald else StitchPrimary,
                 onClick = { selectedTool = idx }
             )
         }
@@ -121,8 +123,8 @@ fun AdvancedColorToolsTab(
 
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = SlateElevated,
-        border = BorderStroke(1.dp, SlateBorder),
+        color = StitchSurfaceHighOpaque.copy(alpha = 0.72f),
+        border = BorderStroke(1.dp, StitchBorderSubtle),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -242,8 +244,8 @@ fun CinematicFilmLooksTab(
                     val selected = profile.filmLook == look
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = if (selected) MidnightPurple.copy(alpha = 0.32f) else SlateElevated,
-                        border = BorderStroke(1.5.dp, if (selected) ElectricViolet else SlateBorder),
+                        color = if (selected) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+                        border = BorderStroke(1.5.dp, if (selected) StitchPrimary else StitchHairline),
                         modifier = Modifier
                             .weight(1f)
                             .minimumInteractiveComponentSize()
@@ -261,21 +263,21 @@ fun CinematicFilmLooksTab(
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(
                                         Brush.horizontalGradient(
-                                            listOf(Color(look.accentHex), Color(look.accentHex).copy(alpha = 0.35f), SlateCard)
+                                            listOf(Color(look.accentHex), Color(look.accentHex).copy(alpha = 0.35f), StitchSurfaceContainerOpaque)
                                         )
                                     )
                             )
                             Spacer(modifier = Modifier.height(5.dp))
                             Text(
                                 text = look.displayName,
-                                color = if (selected) Color.White else TextPrimary,
+                                color = if (selected) StitchPrimary else StitchOnSurface,
                                 fontSize = 11.sp,
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                 maxLines = 1
                             )
                             Text(
                                 text = look.category,
-                                color = TextSecondary,
+                                color = StitchOnSurfaceVariant,
                                 fontSize = 9.sp,
                                 maxLines = 1
                             )
@@ -295,18 +297,18 @@ private fun ToolEnableSwitch(label: String, checked: Boolean, onToggle: (Boolean
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(label, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Text(label, color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         Switch(
             checked = checked,
             onCheckedChange = onToggle,
-            colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = MidnightPurple)
+            colors = SwitchDefaults.colors(checkedThumbColor = StitchOnPrimary, checkedTrackColor = StitchPrimary)
         )
     }
 }
 
 @Composable
 private fun ShiftChannelRow(title: String, selected: ShiftChannelSource, onSelect: (ShiftChannelSource) -> Unit) {
-    Text(title, color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+    Text(title, color = StitchOnSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
     Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(5.dp)
@@ -325,7 +327,7 @@ private fun PaletteSwatchRow(label: String, activeHex: Long, onPick: (Long) -> U
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(label, color = TextSecondary, fontSize = 11.sp)
+        Text(label, color = StitchOnSurfaceVariant, fontSize = 11.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             swatches.forEach { hex ->
                 val sel = hex == activeHex
@@ -339,7 +341,7 @@ private fun PaletteSwatchRow(label: String, activeHex: Long, onPick: (Long) -> U
                     Surface(
                         shape = CircleShape,
                         color = Color(hex),
-                        border = BorderStroke(if (sel) 2.5.dp else 1.dp, if (sel) Color.White else SlateBorder),
+                        border = BorderStroke(if (sel) 2.5.dp else 1.dp, if (sel) Color.White else StitchHairline),
                         modifier = Modifier.size(22.dp)
                     ) {}
                 }

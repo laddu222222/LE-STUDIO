@@ -43,15 +43,16 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.FileProvider
 import com.lestudio.editor.model.ExportUiState
 import com.lestudio.editor.ui.editor.EditorViewModel
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.StatusEmerald
-import com.lestudio.editor.ui.theme.StatusRose
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchDelete
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSuccess
+import com.lestudio.editor.ui.theme.StitchSurfaceHighest
 import com.lestudio.editor.ui.theme.liquidGlassCard
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
 import java.io.File
 
 @Composable
@@ -84,22 +85,50 @@ fun ExportStatusDialog(
             ) {
                 when (exportState) {
                     is ExportUiState.Exporting -> {
-                        val progress = (exportState.progressPercent / 100f).coerceIn(0f, 1f)
-                        Text("Render & Export", style = MaterialTheme.typography.titleLarge, color = TextPrimary, fontWeight = FontWeight.Bold)
-                        Spacer(modifier = Modifier.height(18.dp))
-                        Surface(color = SlateSurface, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, SlateBorder), modifier = Modifier.fillMaxWidth()) {
-                            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                    Text("Exporting video", color = TextPrimary, fontWeight = FontWeight.SemiBold)
-                                    Text("${exportState.progressPercent.coerceIn(0, 100)}%", color = TextPrimary)
-                                }
-                                LinearProgressIndicator(progress = { progress }, color = Color.White, trackColor = SlateBorder, modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape))
-                                Text(text = exportState.stage, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                            }
+                        Box(
+                            modifier = Modifier.size(72.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(
+                                progress = { exportState.progressPercent / 100f },
+                                color = StitchPrimary,
+                                trackColor = StitchSurfaceHighest,
+                                strokeWidth = 5.dp,
+                                modifier = Modifier.size(72.dp)
+                            )
+                            Text(
+                                text = "${exportState.progressPercent}%",
+                                fontFamily = SplineSansMonoFamily,
+                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = StitchPrimary
+                            )
                         }
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = "Exporting with Media3…",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = StitchOnSurface
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = exportState.stage,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = StitchOnSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(14.dp))
+                        LinearProgressIndicator(
+                            progress = { exportState.progressPercent / 100f },
+                            color = StitchPrimary,
+                            trackColor = StitchSurfaceHighest,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(6.dp)
+                                .clip(CircleShape)
+                        )
                         Spacer(modifier = Modifier.height(14.dp))
                         TextButton(onClick = onCancel) {
-                            Text("Cancel Render", color = StatusRose)
+                            Text("Cancel", color = StitchDelete, fontWeight = FontWeight.SemiBold)
                         }
                     }
 
@@ -108,28 +137,29 @@ fun ExportStatusDialog(
                             modifier = Modifier
                                 .size(60.dp)
                                 .clip(CircleShape)
-                                .background(StatusEmerald.copy(alpha = 0.16f)),
+                                .background(StitchSuccess.copy(alpha = 0.16f)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.CheckCircle,
                                 contentDescription = null,
-                                tint = StatusEmerald,
+                                tint = StitchSuccess,
                                 modifier = Modifier.size(34.dp)
                             )
                         }
                         Spacer(modifier = Modifier.height(14.dp))
                         Text(
-                            text = "Export Complete",
+                            text = "Exported to Gallery",
                             style = MaterialTheme.typography.titleLarge,
-                            color = TextPrimary
+                            color = StitchOnSurface
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         val sizeMb = exportState.sizeBytes / (1024.0 * 1024.0)
                         Text(
                             text = "${exportState.resolutionLabel} · ${EditorViewModel.formatTimecode(exportState.durationMs)} · ${String.format("%.1f MB", sizeMb)}",
+                            fontFamily = SplineSansMonoFamily,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TextSecondary,
+                            color = StitchOnSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
                         Spacer(modifier = Modifier.height(20.dp))
@@ -139,28 +169,27 @@ fun ExportStatusDialog(
                         ) {
                             Button(
                                 onClick = {
-                                    val shareUri = exportState.contentUri ?: try {
+                                    val shareUri = try {
                                         FileProvider.getUriForFile(
                                             context,
                                             "${context.packageName}.fileprovider",
                                             File(exportState.outputPath)
                                         )
                                     } catch (_: Exception) {
-                                        null
+                                        exportState.contentUri
                                     }
                                     if (shareUri != null) {
+                                        val isGif = exportState.outputPath.endsWith(".gif", ignoreCase = true)
                                         val intent = Intent(Intent.ACTION_SEND).apply {
-                                            type = "video/mp4"
+                                            type = if (isGif) "image/gif" else "video/mp4"
                                             putExtra(Intent.EXTRA_STREAM, shareUri)
                                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                         }
-                                        context.startActivity(Intent.createChooser(intent, "Share LSTUDIO Video"))
+                                        val title = if (isGif) "Share LSTUDIO GIF" else "Share LSTUDIO Video"
+                                        context.startActivity(Intent.createChooser(intent, title))
                                     }
                                 },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MidnightPurple,
-                                    contentColor = Color.White
-                                ),
+                                colors = stitchPrimaryButtonColors(),
                                 shape = CircleShape,
                                 modifier = Modifier.weight(1f)
                             ) {
@@ -172,7 +201,7 @@ fun ExportStatusDialog(
                                 onClick = onDismiss,
                                 modifier = Modifier.weight(0.7f)
                             ) {
-                                Text("Done", color = TextPrimary, fontWeight = FontWeight.SemiBold)
+                                Text("Done", color = StitchOnSurface, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -181,25 +210,25 @@ fun ExportStatusDialog(
                         Icon(
                             imageVector = Icons.Rounded.ErrorOutline,
                             contentDescription = null,
-                            tint = StatusRose,
+                            tint = StitchDelete,
                             modifier = Modifier.size(44.dp)
                         )
                         Spacer(modifier = Modifier.height(10.dp))
-                        Text("Export Failed", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                        Text("Export Failed", style = MaterialTheme.typography.titleMedium, color = StitchOnSurface)
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = exportState.message,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TextSecondary,
+                            color = StitchOnSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Button(
                             onClick = onDismiss,
-                            colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple),
+                            colors = stitchPrimaryButtonColors(),
                             shape = CircleShape
                         ) {
-                            Text("Close", color = Color.White)
+                            Text("Close", fontWeight = FontWeight.SemiBold)
                         }
                     }
 
@@ -209,3 +238,4 @@ fun ExportStatusDialog(
         }
     }
 }
+

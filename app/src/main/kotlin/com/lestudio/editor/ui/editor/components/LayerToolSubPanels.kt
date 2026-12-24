@@ -38,9 +38,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -69,24 +71,25 @@ import com.lestudio.editor.model.TextStyleOption
 import com.lestudio.editor.model.VideoClipItem
 import com.lestudio.editor.model.VideoEffectPreset
 import com.lestudio.editor.model.VideoFilterPreset
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SlateHairline
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.StatusEmerald
-import com.lestudio.editor.ui.theme.StatusRose
-import com.lestudio.editor.ui.theme.SliderCyan
-import com.lestudio.editor.ui.theme.SliderPanelDark
-import com.lestudio.editor.ui.theme.TextMuted
+import com.lestudio.editor.ui.theme.KeyframeGold
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchGlassIconButton
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPanelFooterBar
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighest
+import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.TrackAudio
+import com.lestudio.editor.ui.theme.TrackOverlay
+import com.lestudio.editor.ui.theme.TrackText
+import com.lestudio.editor.ui.theme.TrackVideo
 import com.lestudio.editor.ui.theme.liquidGlassBar
 import com.lestudio.editor.ui.theme.liquidGlassSheet
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
 import kotlin.math.roundToInt
 
 @Composable
@@ -123,91 +126,58 @@ fun LayerToolSubPanelCard(
             .liquidGlassSheet(topCornerRadius = 22.dp)
             .testTag("layer_tool_sub_panel")
     ) {
+        val layerTint = when (target) {
+            is SelectedTimelineTarget.Clip -> TrackVideo
+            is SelectedTimelineTarget.Audio -> TrackAudio
+            is SelectedTimelineTarget.Text -> TrackText
+            else -> TrackOverlay
+        }
         Column(modifier = Modifier.fillMaxWidth()) {
-            // Header with Back, Title + Layer badge, Keyframe, Full Studio, Reset, Cancel, Apply
+            // Stitch Header: Back glass tile, Title + Layer badge, Keyframe diamond
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = 50.dp)
                     .liquidGlassBar(edgeBottom = true)
-                    .padding(horizontal = 4.dp),
+                    .padding(horizontal = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(
+                StitchGlassIconButton(
+                    icon = Icons.Rounded.ChevronLeft,
+                    contentDescription = "Back to layer toolbar",
                     onClick = onBack,
                     modifier = Modifier.testTag("subpanel_back_btn")
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.ChevronLeft,
-                        contentDescription = "Back to layer toolbar",
-                        tint = TextPrimary,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
+                )
+                Spacer(Modifier.width(4.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = panelKind.title,
-                        color = TextPrimary,
-                        fontSize = 13.sp,
+                        color = StitchOnSurface,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = uiState.selectedLayerKind.displayName,
-                        color = SoftLavender,
+                        color = layerTint,
+                        fontFamily = SplineSansMonoFamily,
                         fontSize = 10.sp,
+                        fontWeight = FontWeight.Medium,
                         maxLines = 1,
                         softWrap = false
                     )
                 }
-                IconButton(
+                StitchGlassIconButton(
+                    icon = Icons.Rounded.Key,
+                    contentDescription = "Add keyframe",
                     onClick = onAddKeyframeAtPlayhead,
+                    tint = KeyframeGold,
                     modifier = Modifier.testTag("subpanel_keyframe_btn")
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Key,
-                        contentDescription = "Add keyframe",
-                        tint = SoftLavender,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-                IconButton(
-                    onClick = onReset,
-                    modifier = Modifier.testTag("subpanel_reset_btn")
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.RestartAlt,
-                        contentDescription = "Reset values",
-                        tint = TextSecondary,
-                        modifier = Modifier.size(19.dp)
-                    )
-                }
-                IconButton(
-                    onClick = onCancel,
-                    modifier = Modifier.testTag("subpanel_cancel_btn")
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Close,
-                        contentDescription = "Cancel changes",
-                        tint = StatusRose,
-                        modifier = Modifier.size(19.dp)
-                    )
-                }
-                IconButton(
-                    onClick = onApply,
-                    modifier = Modifier.testTag("subpanel_apply_btn")
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Check,
-                        contentDescription = "Apply changes",
-                        tint = SliderCyan,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
+                )
             }
 
-            HorizontalDivider(color = SlateHairline, thickness = 0.8.dp)
+            HorizontalDivider(color = StitchBorderSubtle, thickness = 0.8.dp)
 
             Column(
                 modifier = Modifier
@@ -598,25 +568,27 @@ fun LayerToolSubPanelCard(
                     if (studioSheet != EditorSheet.NONE) {
                         Surface(
                             shape = CircleShape,
-                            color = MidnightPurple.copy(alpha = 0.22f),
-                            border = BorderStroke(1.dp, ElectricViolet.copy(alpha = 0.55f)),
+                            color = StitchSecondaryContainer,
+                            border = BorderStroke(1.dp, StitchPrimary.copy(alpha = 0.7f)),
                             onClick = { onOpenFullSheet(studioSheet) },
-                            modifier = Modifier.testTag("subpanel_open_full_editor")
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .testTag("subpanel_open_full_editor")
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.OpenInFull,
                                     contentDescription = "Open full editor",
-                                    tint = SoftLavender,
+                                    tint = StitchPrimary,
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Spacer(Modifier.width(6.dp))
                                 Text(
                                     text = "Full Editor",
-                                    color = SoftLavender,
+                                    color = StitchPrimary,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
@@ -627,6 +599,15 @@ fun LayerToolSubPanelCard(
                     }
                 }
             }
+
+            StitchPanelFooterBar(
+                onReset = onReset,
+                onCancel = onCancel,
+                onApply = onApply,
+                resetTestTag = "subpanel_reset_btn",
+                cancelTestTag = "subpanel_cancel_btn",
+                applyTestTag = "subpanel_apply_btn"
+            )
         }
     }
 }
@@ -661,13 +642,15 @@ private fun SubPanelToggle(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+        Text(label, color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.Medium)
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.White,
-                checkedTrackColor = ElectricViolet
+                checkedThumbColor = StitchOnPrimary,
+                checkedTrackColor = StitchPrimary,
+                uncheckedThumbColor = StitchOnSurfaceVariant,
+                uncheckedTrackColor = StitchSurfaceHighest
             )
         )
     }
@@ -682,7 +665,7 @@ private fun <T> SubPanelChipRow(
     onSelect: (T) -> Unit
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text(title, color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+        Text(title, color = StitchOnSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Medium)
         Spacer(Modifier.height(4.dp))
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -691,19 +674,20 @@ private fun <T> SubPanelChipRow(
             items(options) { item ->
                 val isSel = item == selected
                 Surface(
-                    shape = CircleShape,
-                    color = if (isSel) ElectricViolet else SlateCard,
-                    border = BorderStroke(1.dp, if (isSel) Color.White else SlateBorder),
-                    onClick = { onSelect(item) }
+                    shape = RoundedCornerShape(10.dp),
+                    color = if (isSel) StitchSecondaryContainer else StitchSurfaceHighOpaque,
+                    border = BorderStroke(1.dp, if (isSel) StitchPrimary else StitchBorderSubtle),
+                    onClick = { onSelect(item) },
+                    modifier = Modifier.minimumInteractiveComponentSize()
                 ) {
                     Text(
                         text = labelOf(item),
-                        color = if (isSel) Color.White else TextSecondary,
+                        color = if (isSel) StitchPrimary else StitchOnSurfaceVariant,
                         fontSize = 11.sp,
-                        fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
+                        fontWeight = if (isSel) FontWeight.SemiBold else FontWeight.Medium,
                         maxLines = 1,
                         softWrap = false,
-                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp)
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                     )
                 }
             }

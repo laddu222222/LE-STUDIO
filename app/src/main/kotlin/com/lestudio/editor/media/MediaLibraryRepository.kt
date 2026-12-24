@@ -91,7 +91,8 @@ object MediaLibraryRepository {
     suspend fun removeCachedAsset(context: Context, asset: LibraryAsset): Boolean = withContext(Dispatchers.IO) {
         val f = cachedFile(context, asset)
         val removed = if (f.exists()) f.delete() else true
-        thumbCache.remove(asset.id)
+        val prefix = "${asset.id}_"
+        thumbCache.snapshot().keys.filter { it == asset.id || it.startsWith(prefix) }.forEach { thumbCache.remove(it) }
         waveformCache.remove(asset.id)
         MediaLibraryStore.markDownloaded(context, asset.id, false)
         removed
@@ -112,7 +113,8 @@ object MediaLibraryRepository {
 
     suspend fun loadThumbnail(context: Context, asset: LibraryAsset, maxDim: Int = 360): Bitmap? =
         withContext(Dispatchers.IO) {
-            thumbCache.get(asset.id)?.takeIf { !it.isRecycled }?.let { return@withContext it }
+            val cacheKey = "${asset.id}_$maxDim"
+            thumbCache.get(cacheKey)?.takeIf { !it.isRecycled }?.let { return@withContext it }
             if (asset.type == LibraryAssetType.AUDIO) return@withContext null
 
             val bmp: Bitmap? = try {
@@ -155,7 +157,7 @@ object MediaLibraryRepository {
             }
 
             if (bmp != null && !bmp.isRecycled) {
-                thumbCache.put(asset.id, bmp)
+                thumbCache.put(cacheKey, bmp)
             }
             bmp
         }

@@ -44,13 +44,17 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lestudio.editor.model.LoudnessMeterData
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.StatusEmerald
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.KeyframeGold
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchDelete
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowest
+import com.lestudio.editor.ui.theme.TrackAudio
+import com.lestudio.editor.ui.theme.TrackVideo
 import kotlin.math.roundToInt
 
 /**
@@ -68,8 +72,8 @@ fun FloatingLoudnessMeterHud(
 
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = SlateCard.copy(alpha = 0.90f),
-        border = BorderStroke(1.dp, if (meter.isClipping) Color(0xFFF43F5E) else SlateBorder),
+        color = StitchSurfaceLowOpaque.copy(alpha = 0.92f),
+        border = BorderStroke(1.dp, if (meter.isClipping) StitchDelete else StitchBorderSubtle),
         shadowElevation = 8.dp,
         modifier = modifier
             .offset { IntOffset(offsetX.roundToInt(), offsetY.roundToInt()) }
@@ -90,21 +94,21 @@ fun FloatingLoudnessMeterHud(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = SoftLavender, modifier = Modifier.size(14.dp))
-                    Text("LUFS", color = TextPrimary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = TrackAudio, modifier = Modifier.size(14.dp))
+                    Text("LUFS", color = StitchOnSurface, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     if (meter.isClipping) {
                         Box(
                             modifier = Modifier
                                 .clip(CircleShape)
-                                .background(Color(0xFFF43F5E))
+                                .background(StitchDelete)
                                 .padding(horizontal = 4.dp, vertical = 1.dp)
                         ) {
-                            Text("CLIP", color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("CLIP", color = StitchPrimary, fontSize = 8.sp, fontWeight = FontWeight.ExtraBold)
                         }
                     }
                 }
                 IconButton(onClick = onClose, modifier = Modifier.testTag("close_lufs_meter_button")) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Close loudness meter", tint = TextSecondary, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Rounded.Close, contentDescription = "Close loudness meter", tint = StitchOnSurfaceVariant, modifier = Modifier.size(14.dp))
                 }
             }
 
@@ -117,31 +121,31 @@ fun FloatingLoudnessMeterHud(
                 val rNorm = ((meter.rightRmsDb + 60f) / 60f).coerceIn(0f, 1f)
                 val pkNorm = ((meter.truePeakDb + 60f) / 60f).coerceIn(0f, 1f)
                 val grad = Brush.horizontalGradient(
-                    0f to StatusEmerald,
-                    0.75f to Color(0xFFF59E0B),
-                    0.96f to Color(0xFFF43F5E)
+                    0f to TrackAudio,
+                    0.75f to KeyframeGold,
+                    0.96f to StitchDelete
                 )
                 // Track L
-                drawRoundRect(Color(0xFF0F172A), Offset.Zero, Size(w, barH), CornerRadius(3f, 3f))
+                drawRoundRect(StitchSurfaceLowest, Offset.Zero, Size(w, barH), CornerRadius(3f, 3f))
                 drawRoundRect(grad, Offset.Zero, Size(w * lNorm, barH), CornerRadius(3f, 3f))
                 // Track R
-                drawRoundRect(Color(0xFF0F172A), Offset(0f, barH + gap), Size(w, barH), CornerRadius(3f, 3f))
+                drawRoundRect(StitchSurfaceLowest, Offset(0f, barH + gap), Size(w, barH), CornerRadius(3f, 3f))
                 drawRoundRect(grad, Offset(0f, barH + gap), Size(w * rNorm, barH), CornerRadius(3f, 3f))
                 // Peak marker
-                drawLine(Color.White, Offset(w * pkNorm, 0f), Offset(w * pkNorm, barH * 2 + gap), strokeWidth = 2f)
+                drawLine(StitchPrimary, Offset(w * pkNorm, 0f), Offset(w * pkNorm, barH * 2 + gap), strokeWidth = 2f)
             }
 
             Spacer(Modifier.height(4.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                MeterReadout("M", meter.momentaryLufs, SoftLavender)
-                MeterReadout("INT", meter.integratedLufs, StatusEmerald)
-                MeterReadout("PK", meter.truePeakDb, if (meter.isClipping) Color(0xFFF43F5E) else Color(0xFFF59E0B))
+                MeterReadout("M", meter.momentaryLufs, StitchPrimary)
+                MeterReadout("INT", meter.integratedLufs, TrackAudio)
+                MeterReadout("PK", meter.truePeakDb, if (meter.isClipping) StitchDelete else KeyframeGold)
             }
             if (meter.gainReductionDb < -0.2f) {
                 Text(
                     text = "GR ${String.format("%.1f", meter.gainReductionDb)} dB",
-                    fontFamily = JetBrainsMonoFamily,
-                    color = Color(0xFF38BDF8),
+                    fontFamily = SplineSansMonoFamily,
+                    color = TrackVideo,
                     fontSize = 9.sp,
                     modifier = Modifier.padding(top = 2.dp)
                 )
@@ -153,10 +157,10 @@ fun FloatingLoudnessMeterHud(
 @Composable
 private fun MeterReadout(label: String, dbVal: Float, accent: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(label, color = TextSecondary, fontSize = 8.sp, fontWeight = FontWeight.SemiBold)
+        Text(label, color = StitchOnSurfaceVariant, fontSize = 8.sp, fontWeight = FontWeight.SemiBold)
         Text(
             text = if (dbVal <= -58f) "-∞" else String.format("%.1f", dbVal),
-            fontFamily = JetBrainsMonoFamily,
+            fontFamily = SplineSansMonoFamily,
             color = accent,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold

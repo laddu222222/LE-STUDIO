@@ -51,17 +51,16 @@ import androidx.compose.ui.unit.sp
 import com.lestudio.editor.model.TeluguVoicePreset
 import com.lestudio.editor.model.TtsVoiceOption
 import com.lestudio.editor.model.teluguSamplePhrases
-import com.lestudio.editor.ui.theme.BeatMarkerGold
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.StatusEmerald
-import com.lestudio.editor.ui.theme.TextMuted
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.KeyframeGold
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchMuted
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.TrackAudio
 
 /**
  * Compact top script & quick-phrase dock for the Telugu (56) tab.
@@ -80,16 +79,16 @@ fun TeluguScriptTopDock(
         OutlinedTextField(
             value = script,
             onValueChange = onScriptChange,
-            placeholder = { Text("ఇక్కడ తెలుగులో టైప్ చేయండి…", color = TextMuted, fontSize = 12.sp) },
+            placeholder = { Text("ఇక్కడ తెలుగులో టైప్ చేయండి…", color = StitchMuted, fontSize = 12.sp) },
             singleLine = true,
             shape = RoundedCornerShape(10.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = MidnightPurple,
-                unfocusedBorderColor = SlateBorder,
-                focusedContainerColor = SlateCard,
-                unfocusedContainerColor = SlateCard,
-                focusedTextColor = TextPrimary,
-                unfocusedTextColor = TextPrimary
+                focusedBorderColor = StitchPrimary,
+                unfocusedBorderColor = StitchBorderSubtle,
+                focusedContainerColor = StitchSurfaceContainerOpaque,
+                unfocusedContainerColor = StitchSurfaceContainerOpaque,
+                focusedTextColor = StitchOnSurface,
+                unfocusedTextColor = StitchOnSurface
             ),
             modifier = Modifier.fillMaxWidth().testTag("telugu_tts_input")
         )
@@ -111,8 +110,8 @@ fun TeluguScriptTopDock(
                             onRefreshLanguages()
                         },
                         colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = BeatMarkerGold.copy(alpha = 0.24f),
-                            contentColor = BeatMarkerGold
+                            containerColor = KeyframeGold.copy(alpha = 0.24f),
+                            contentColor = KeyframeGold
                         ),
                         contentPadding = PaddingValues(horizontal = 9.dp, vertical = 2.dp),
                         shape = CircleShape,
@@ -127,8 +126,8 @@ fun TeluguScriptTopDock(
             item(key = "te_captions_chip") {
                 Surface(
                     shape = CircleShape,
-                    color = if (autoCaptions) MidnightPurple.copy(alpha = 0.34f) else SlateCard,
-                    border = BorderStroke(1.dp, if (autoCaptions) ElectricViolet else SlateBorder),
+                    color = if (autoCaptions) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+                    border = BorderStroke(1.dp, if (autoCaptions) StitchPrimary else StitchBorderSubtle),
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
                         .heightIn(min = 30.dp)
@@ -144,12 +143,12 @@ fun TeluguScriptTopDock(
                         Icon(
                             imageVector = Icons.Rounded.Subtitles,
                             contentDescription = null,
-                            tint = if (autoCaptions) ElectricViolet else TextMuted,
+                            tint = if (autoCaptions) StitchPrimary else StitchMuted,
                             modifier = Modifier.size(13.dp)
                         )
                         Text(
                             text = if (autoCaptions) "Captions ON" else "Captions",
-                            color = if (autoCaptions) SoftLavender else TextMuted,
+                            color = if (autoCaptions) StitchPrimary else StitchMuted,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -160,8 +159,8 @@ fun TeluguScriptTopDock(
                 val selected = script == sample.text
                 Surface(
                     shape = CircleShape,
-                    color = if (selected) StatusEmerald.copy(alpha = 0.2f) else SlateCard,
-                    border = BorderStroke(1.dp, if (selected) StatusEmerald else SlateBorder),
+                    color = if (selected) TrackAudio.copy(alpha = 0.2f) else StitchSurfaceContainerOpaque,
+                    border = BorderStroke(1.dp, if (selected) TrackAudio else StitchBorderSubtle),
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
                         .heightIn(min = 30.dp)
@@ -170,7 +169,7 @@ fun TeluguScriptTopDock(
                         .testTag("telugu_sample_${sample.chipLabel.lowercase()}")
                 ) {
                     Box(modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp), contentAlignment = Alignment.Center) {
-                        Text(sample.chipLabel, color = if (selected) StatusEmerald else TextSecondary, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                        Text(sample.chipLabel, color = if (selected) TrackAudio else StitchOnSurfaceVariant, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -202,33 +201,33 @@ fun TeluguModelRack(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 item(key = "te_v_lbl") {
-                    Text("Voice:", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Voice:", color = StitchMuted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                 }
                 item(key = "te_voice_default") {
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = if (selectedVoiceName == null) ElectricViolet.copy(alpha = 0.25f) else SlateCard,
-                        border = BorderStroke(1.dp, if (selectedVoiceName == null) ElectricViolet else SlateBorder),
+                        color = if (selectedVoiceName == null) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+                        border = BorderStroke(1.dp, if (selectedVoiceName == null) StitchPrimary else StitchBorderSubtle),
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
                             .clip(RoundedCornerShape(8.dp))
                             .clickable { onSelectVoiceName(null) }
                     ) {
-                        Text("Default", color = SoftLavender, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                        Text("Default", color = if (selectedVoiceName == null) StitchPrimary else StitchOnSurfaceVariant, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
                     }
                 }
                 items(teluguVoices.take(8), key = { it.name }) { voice ->
                     val active = selectedVoiceName == voice.name
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = if (active) ElectricViolet.copy(alpha = 0.25f) else SlateCard,
-                        border = BorderStroke(1.dp, if (active) ElectricViolet else SlateBorder),
+                        color = if (active) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+                        border = BorderStroke(1.dp, if (active) StitchPrimary else StitchBorderSubtle),
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
                             .clip(RoundedCornerShape(8.dp))
                             .clickable { onSelectVoiceName(voice.name) }
                     ) {
-                        Text(voice.label, color = if (active) SoftLavender else TextSecondary, fontSize = 10.sp, maxLines = 1, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                        Text(voice.label, color = if (active) StitchPrimary else StitchOnSurfaceVariant, fontSize = 10.sp, maxLines = 1, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
                     }
                 }
             }
@@ -289,8 +288,8 @@ private fun TeluguModelCard(
 ) {
     Surface(
         shape = RoundedCornerShape(11.dp),
-        color = if (isSelected) preset.badgeColor.copy(alpha = 0.24f) else SlateElevated,
-        border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, if (isSelected) preset.badgeColor else SlateBorder),
+        color = if (isSelected) preset.badgeColor.copy(alpha = 0.24f) else StitchSurfaceHighOpaque,
+        border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, if (isSelected) preset.badgeColor else StitchBorderSubtle),
         modifier = modifier
             .clip(RoundedCornerShape(11.dp))
             .clickable(onClick = onClick)
@@ -310,7 +309,7 @@ private fun TeluguModelCard(
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = preset.displayName,
-                    color = TextPrimary,
+                    color = StitchOnSurface,
                     fontSize = 11.sp,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
                     maxLines = 1,
@@ -318,7 +317,7 @@ private fun TeluguModelCard(
                 )
                 Text(
                     text = preset.teluguLabel,
-                    color = if (isSelected) SoftLavender else TextMuted,
+                    color = if (isSelected) StitchPrimary else StitchMuted,
                     fontSize = 9.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -336,7 +335,7 @@ private fun TeluguModelCard(
                 Icon(
                     imageVector = if (isFavorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
                     contentDescription = if (isFavorite) "Remove favorite" else "Favorite model",
-                    tint = if (isFavorite) BeatMarkerGold else TextMuted,
+                    tint = if (isFavorite) KeyframeGold else StitchMuted,
                     modifier = Modifier.size(13.dp)
                 )
             }

@@ -60,22 +60,19 @@ import com.lestudio.editor.model.HslColorChannel
 import com.lestudio.editor.model.LutLibraryItem
 import com.lestudio.editor.model.SelectedTimelineTarget
 import com.lestudio.editor.model.VideoClipItem
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.StatusEmerald
 import com.lestudio.editor.ui.editor.components.PrecisionSliderRow
-import com.lestudio.editor.ui.theme.SliderCyan
-import com.lestudio.editor.ui.theme.SliderPanelDark
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchHairline
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurface
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
 import com.lestudio.editor.ui.theme.liquidGlassBar
 import com.lestudio.editor.ui.theme.liquidGlassSheet
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
 import kotlin.math.roundToInt
 
 @Composable
@@ -167,7 +164,7 @@ fun ColorGradingWorkstation(
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.Undo,
                             contentDescription = "Undo grade",
-                            tint = if (uiState.canUndo) TextPrimary else TextSecondary.copy(alpha = 0.35f),
+                            tint = if (uiState.canUndo) StitchOnSurface else StitchOnSurfaceVariant.copy(alpha = 0.35f),
                             modifier = Modifier.size(19.dp)
                         )
                     }
@@ -179,14 +176,14 @@ fun ColorGradingWorkstation(
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.Redo,
                             contentDescription = "Redo grade",
-                            tint = if (uiState.canRedo) TextPrimary else TextSecondary.copy(alpha = 0.35f),
+                            tint = if (uiState.canRedo) StitchOnSurface else StitchOnSurfaceVariant.copy(alpha = 0.35f),
                             modifier = Modifier.size(19.dp)
                         )
                     }
                     Text(
                         text = uiState.adjustTab.fullTitle,
                         style = MaterialTheme.typography.labelLarge,
-                        color = TextPrimary,
+                        color = StitchOnSurface,
                         maxLines = 1,
                         softWrap = false,
                         modifier = Modifier.padding(horizontal = 4.dp)
@@ -198,7 +195,7 @@ fun ColorGradingWorkstation(
                         Icon(
                             imageVector = Icons.Rounded.Analytics,
                             contentDescription = "Toggle floating scopes",
-                            tint = if (uiState.colorAnalysis.scopesVisible) ElectricViolet else TextSecondary,
+                            tint = if (uiState.colorAnalysis.scopesVisible) StitchPrimary else StitchOnSurfaceVariant,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -220,7 +217,7 @@ fun ColorGradingWorkstation(
                         Icon(
                             imageVector = Icons.Rounded.Compare,
                             contentDescription = "Before/After split or hold",
-                            tint = if (uiState.colorAnalysis.beforeAfterEnabled) ElectricViolet else TextSecondary,
+                            tint = if (uiState.colorAnalysis.beforeAfterEnabled) StitchPrimary else StitchOnSurfaceVariant,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -231,7 +228,7 @@ fun ColorGradingWorkstation(
                         Icon(
                             imageVector = Icons.Rounded.DoneAll,
                             contentDescription = "Apply grade to all clips",
-                            tint = SoftLavender,
+                            tint = StitchPrimary,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -245,25 +242,34 @@ fun ColorGradingWorkstation(
                     Icon(
                         imageVector = Icons.Rounded.RestartAlt,
                         contentDescription = "Reset grading",
-                        tint = TextSecondary,
+                        tint = StitchOnSurfaceVariant,
                         modifier = Modifier.size(19.dp)
                     )
                 }
-                TextButton(
-                    onClick = onDismiss,
-                    colors = ButtonDefaults.textButtonColors(contentColor = SliderCyan),
-                    contentPadding = PaddingValues(horizontal = 10.dp),
-                    modifier = Modifier.testTag("workstation_done_button")
+                Surface(
+                    shape = CircleShape,
+                    color = StitchPrimary,
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .clip(CircleShape)
+                        .clickable(onClick = onDismiss)
+                        .testTag("workstation_done_button")
                 ) {
-                    Icon(Icons.Rounded.Check, contentDescription = "Apply grading", modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(3.dp))
-                    Text(
-                        text = "Apply",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp,
-                        maxLines = 1,
-                        softWrap = false
-                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(Icons.Rounded.Check, contentDescription = "Apply grading", tint = StitchOnPrimary, modifier = Modifier.size(15.dp))
+                        Text(
+                            text = "Apply",
+                            color = StitchOnPrimary,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 11.sp,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
                 }
             }
 
@@ -271,7 +277,7 @@ fun ColorGradingWorkstation(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(SlateSurface)
+                    .background(StitchSurface.copy(alpha = 0.85f))
                     .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 10.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -280,8 +286,8 @@ fun ColorGradingWorkstation(
                     val active = tab == uiState.adjustTab
                     Surface(
                         shape = CircleShape,
-                        color = if (active) MidnightPurple else SlateCard,
-                        border = BorderStroke(1.dp, if (active) ElectricViolet else SlateBorder),
+                        color = if (active) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+                        border = BorderStroke(1.dp, if (active) StitchPrimary else StitchHairline),
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
                             .clickable { onSelectTab(tab) }
@@ -293,7 +299,7 @@ fun ColorGradingWorkstation(
                         ) {
                             Text(
                                 text = tab.shortTitle,
-                                color = if (active) Color.White else TextSecondary,
+                                color = if (active) StitchPrimary else StitchOnSurfaceVariant,
                                 fontSize = 11.sp,
                                 fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                                 maxLines = 1,
@@ -313,7 +319,7 @@ fun ColorGradingWorkstation(
             ) {
                 if (clip == null) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("Import or select a video clip to start color grading.", color = TextSecondary)
+                        Text("Import or select a video clip to start color grading.", color = StitchOnSurfaceVariant)
                     }
                 } else {
                     Column(
@@ -433,14 +439,14 @@ fun ProSliderRow(
 fun ProChoiceChip(
     label: String,
     selected: Boolean,
-    accent: Color = ElectricViolet,
+    accent: Color = StitchPrimary,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
         shape = CircleShape,
-        color = if (selected) MidnightPurple else SlateCard,
-        border = BorderStroke(1.dp, if (selected) accent else SlateBorder),
+        color = if (selected) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+        border = BorderStroke(1.dp, if (selected) accent else StitchHairline),
         modifier = modifier
             .minimumInteractiveComponentSize()
             .clip(CircleShape)
@@ -452,7 +458,7 @@ fun ProChoiceChip(
         ) {
             Text(
                 text = label,
-                color = if (selected) Color.White else TextSecondary,
+                color = if (selected) StitchPrimary else StitchOnSurfaceVariant,
                 fontSize = 11.sp,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                 maxLines = 1,

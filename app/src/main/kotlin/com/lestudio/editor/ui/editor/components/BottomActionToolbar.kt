@@ -104,19 +104,19 @@ import com.lestudio.editor.model.SelectedTimelineTarget
 import com.lestudio.editor.model.StickerItem
 import com.lestudio.editor.model.TextOverlayItem
 import com.lestudio.editor.model.VideoClipItem
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.PureBlack
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SlateHairline
-import com.lestudio.editor.ui.theme.SoftLavender
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
 import com.lestudio.editor.ui.theme.StatusRose
+import com.lestudio.editor.ui.theme.StitchHairline
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
 import com.lestudio.editor.ui.theme.TextMuted
-import com.lestudio.editor.ui.theme.SliderCyan
-import com.lestudio.editor.ui.theme.liquidGlassBar
-import com.lestudio.editor.ui.theme.liquidGlassSurface
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.liquidGlassBar
+import com.lestudio.editor.ui.theme.liquidGlassSurface
 
 /**
  * CapCut-inspired 3-level action stack (Main -> Sub -> Sub-sub) + Layer-Contextual Toolbars.
@@ -499,7 +499,7 @@ fun BottomActionToolbar(
                 )
             }
 
-            HorizontalDivider(color = SlateHairline, thickness = 0.8.dp)
+            HorizontalDivider(color = StitchHairline, thickness = 0.8.dp)
 
             // Context breadcrumb strip when a layer is selected or inside a subfolder
             if (isLayerMode || stack.size > 1) {
@@ -507,7 +507,7 @@ fun BottomActionToolbar(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 28.dp)
-                        .background(SlateElevated.copy(alpha = 0.72f))
+                        .background(StitchSurfaceHighOpaque.copy(alpha = 0.85f))
                         .padding(horizontal = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
@@ -541,7 +541,7 @@ fun BottomActionToolbar(
                             ) {
                                 Text(
                                     text = "${layerKind.displayName} Tools",
-                                    color = if (activeSubPanel == null) SoftLavender else TextMuted,
+                                    color = if (activeSubPanel == null) StitchPrimary else TextMuted,
                                     fontSize = 10.sp,
                                     fontWeight = if (activeSubPanel == null) FontWeight.Bold else FontWeight.Medium,
                                     maxLines = 1,
@@ -552,7 +552,7 @@ fun BottomActionToolbar(
                                 Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = TextMuted, modifier = Modifier.size(12.dp))
                                 Text(
                                     text = activeSubPanel.title,
-                                    color = SoftLavender,
+                                    color = StitchPrimary,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
@@ -561,16 +561,17 @@ fun BottomActionToolbar(
                                 )
                             }
                         }
-                        Surface(shape = CircleShape, color = SlateCard) {
+                        Surface(shape = CircleShape, color = StitchSurfaceContainerOpaque) {
                             Text(
                                 text = layerKind.displayName.uppercase(),
-                                color = ElectricViolet,
+                                color = StitchPrimary,
+                                fontFamily = SplineSansMonoFamily,
                                 fontSize = 8.sp,
-                                fontWeight = FontWeight.ExtraBold,
+                                fontWeight = FontWeight.Bold,
                                 letterSpacing = 0.6.sp,
                                 maxLines = 1,
                                 softWrap = false,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                             )
                         }
                     } else {
@@ -594,7 +595,7 @@ fun BottomActionToolbar(
                                 ) {
                                     Text(
                                         text = menu.title,
-                                        color = if (isLast) SoftLavender else TextMuted,
+                                        color = if (isLast) StitchPrimary else TextMuted,
                                         fontSize = 10.sp,
                                         fontWeight = if (isLast) FontWeight.Bold else FontWeight.Medium,
                                         maxLines = 1,
@@ -606,16 +607,17 @@ fun BottomActionToolbar(
                                 }
                             }
                         }
-                        Surface(shape = CircleShape, color = SlateCard) {
+                        Surface(shape = CircleShape, color = StitchSurfaceContainerOpaque) {
                             Text(
                                 text = if (stack.size == 2) "SUB" else "SUB-SUB",
-                                color = ElectricViolet,
+                                color = StitchPrimary,
+                                fontFamily = SplineSansMonoFamily,
                                 fontSize = 8.sp,
-                                fontWeight = FontWeight.ExtraBold,
+                                fontWeight = FontWeight.Bold,
                                 letterSpacing = 0.6.sp,
                                 maxLines = 1,
                                 softWrap = false,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                             )
                         }
                     }
@@ -654,7 +656,7 @@ fun BottomActionToolbar(
                         modifier = Modifier
                             .width(1.dp)
                             .height(26.dp)
-                            .background(SlateHairline)
+                            .background(StitchHairline)
                     )
                     Spacer(modifier = Modifier.width(2.dp))
                 }
@@ -670,18 +672,11 @@ fun BottomActionToolbar(
                         val isSelected = (btn.sheet != null && activeSheet == btn.sheet) ||
                             (btn.toolPanel != null && activeSubPanel == btn.toolPanel)
                         val hasSubMenu = btn.nextMenu != null || btn.toolPanel != null
-                        // Clip-only controls cannot operate on an empty main track.
-                        val needsMainClip = !isLayerMode && (
-                            activeMenu.name.startsWith("EDIT") ||
-                                btn.id == "cat_edit" || btn.id == "studio_color"
-                            )
-                        val actionEnabled = !needsMainClip || uiState.clips.isNotEmpty()
                         val iconTint = when {
-                            !actionEnabled -> TextMuted
-                            isSelected -> SliderCyan
+                            isSelected -> StitchPrimary
                             btn.isDestructive -> StatusRose
-                            btn.isAccent -> SliderCyan
-                            else -> TextPrimary
+                            btn.isAccent -> StitchPrimary
+                            else -> StitchOnSurface
                         }
                         Column(
                             modifier = Modifier
@@ -695,7 +690,7 @@ fun BottomActionToolbar(
                                         topSheen = true
                                     ) else Modifier.clip(RoundedCornerShape(12.dp))
                                 )
-                                .clickable(enabled = actionEnabled) {
+                                .clickable {
                                     when {
                                         btn.toolPanel != null -> onOpenToolPanel(btn.toolPanel)
                                         btn.nextMenu != null -> stack = stack + btn.nextMenu
@@ -720,7 +715,7 @@ fun BottomActionToolbar(
                                         modifier = Modifier
                                             .size(5.dp)
                                             .clip(CircleShape)
-                                            .background(ElectricViolet.copy(alpha = 0.85f))
+                                            .background(StitchPrimary.copy(alpha = 0.85f))
                                     )
                                 }
                             }
@@ -728,11 +723,10 @@ fun BottomActionToolbar(
                             Text(
                                 text = if (btn.nextMenu != null) "${btn.label} ›" else btn.label,
                                 color = when {
-                                    !actionEnabled -> TextMuted
-                                    isSelected -> Color.White
+                                    isSelected -> StitchPrimary
                                     btn.isDestructive -> StatusRose
-                                    btn.isAccent -> SoftLavender
-                                    else -> TextSecondary
+                                    btn.isAccent -> StitchPrimary
+                                    else -> StitchOnSurfaceVariant
                                 },
                                 fontSize = 10.sp,
                                 fontWeight = if (isSelected || btn.isAccent) FontWeight.SemiBold else FontWeight.Normal,
@@ -745,7 +739,7 @@ fun BottomActionToolbar(
                                 modifier = Modifier
                                     .width(if (isSelected) 16.dp else 0.dp)
                                     .height(2.dp)
-                                    .background(if (isSelected) ElectricViolet else Color.Transparent)
+                                    .background(if (isSelected) StitchPrimary else Color.Transparent)
                             )
                         }
                     }

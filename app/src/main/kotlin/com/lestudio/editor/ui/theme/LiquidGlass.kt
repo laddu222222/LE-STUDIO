@@ -24,12 +24,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Ambient Dark Obsidian backdrop with faint smoked indigo and cyan caustic orbs
- * floating behind translucent liquid-glass panels.
- *
- * Uses soft radial gradients on all Android versions and gentle blur strictly on
- * background ambient light layers on Android 12+ (API 31+) so UI text and video
- * preview frames remain razor sharp at 60–120 fps.
+ * Ambient Stitch Monochrome Obsidian backdrop (#131313) with soft white/silver
+ * radial studio lighting matching the Stitch design system.
  */
 @Composable
 fun LiquidGlassBackdrop(
@@ -40,12 +36,12 @@ fun LiquidGlassBackdrop(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(ObsidianVoid)
+            .background(StitchSurface)
     ) {
         val orbModifier = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             Modifier
                 .fillMaxSize()
-                .blur(if (subtle) 48.dp else 64.dp)
+                .blur(if (subtle) 42.dp else 56.dp)
         } else {
             Modifier.fillMaxSize()
         }
@@ -55,46 +51,32 @@ fun LiquidGlassBackdrop(
             val h = size.height
             val alphaScale = if (subtle) 0.55f else 1.0f
 
-            // Top-left faint indigo-obsidian caustic glow
+            // Top-left subtle white radial highlight (matches Stitch radial-gradient 15% 10%)
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        GlassCausticIndigo.copy(alpha = GlassCausticIndigo.alpha * alphaScale),
+                        Color.White.copy(alpha = 0.09f * alphaScale),
                         Color.Transparent
                     ),
-                    center = Offset(w * 0.16f, h * 0.12f),
-                    radius = (w.coerceAtLeast(h) * 0.52f).coerceAtLeast(1f)
-                ),
-                radius = (w.coerceAtLeast(h) * 0.52f).coerceAtLeast(1f),
-                center = Offset(w * 0.16f, h * 0.12f)
-            )
-
-            // Upper-right whisper-soft liquid cyan caustic reflection
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        GlassCausticCyan.copy(alpha = GlassCausticCyan.alpha * alphaScale),
-                        Color.Transparent
-                    ),
-                    center = Offset(w * 0.88f, h * 0.24f),
+                    center = Offset(w * 0.15f, h * 0.10f),
                     radius = (w.coerceAtLeast(h) * 0.44f).coerceAtLeast(1f)
                 ),
                 radius = (w.coerceAtLeast(h) * 0.44f).coerceAtLeast(1f),
-                center = Offset(w * 0.88f, h * 0.24f)
+                center = Offset(w * 0.15f, h * 0.10f)
             )
 
-            // Lower-center deep smoked cyan-slate pool behind floating bottom bars
+            // Lower-right cool silver ambient studio reflection (matches Stitch radial-gradient 85% 75%)
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        Color(0x1C0E7490).copy(alpha = 0.14f * alphaScale),
+                        StitchOnSurfaceVariant.copy(alpha = 0.06f * alphaScale),
                         Color.Transparent
                     ),
-                    center = Offset(w * 0.45f, h * 0.92f),
+                    center = Offset(w * 0.85f, h * 0.75f),
                     radius = (w.coerceAtLeast(h) * 0.48f).coerceAtLeast(1f)
                 ),
                 radius = (w.coerceAtLeast(h) * 0.48f).coerceAtLeast(1f),
-                center = Offset(w * 0.45f, h * 0.92f)
+                center = Offset(w * 0.85f, h * 0.75f)
             )
         }
 
@@ -103,11 +85,10 @@ fun LiquidGlassBackdrop(
 }
 
 /**
- * Applies a layered Dark Obsidian Smoked Liquid Glass finish:
- * - Multi-stop translucent smoked obsidian gradient fill
- * - Crisp diagonal specular rim border (top-left bright catch → bottom-right fade)
- * - Optional faint Cyan specular rim when active/selected
- * - Subtle inner top-edge luminous sheen arc
+ * Applies Stitch Obsidian Frosted Glass finish:
+ * - Translucent #1F1F1F / #2A2A2A / #1B1B1B fill (or #474747 secondary-container when active)
+ * - Subtle top-edge inner sheen highlight (inset 0 1px 0 rgba(255,255,255,0.15))
+ * - Crisp hairline white/15 border (or pure #FFFFFF active border)
  */
 fun Modifier.liquidGlassSurface(
     shape: Shape,
@@ -116,26 +97,23 @@ fun Modifier.liquidGlassSurface(
     topSheen: Boolean = true,
     borderWidth: Dp = 1.dp
 ): Modifier {
-    val fillBrush = if (activeCyan) {
-        Brush.linearGradient(
+    val fillBrush = when {
+        activeCyan -> Brush.linearGradient(
             colors = listOf(
-                GlassActiveCyanFill,
-                GlassCardTop,
-                GlassSmokeBottom
+                Color(0xFF4E4E4E),
+                StitchSecondaryContainer
             )
         )
-    } else if (elevated) {
-        Brush.linearGradient(
+        elevated -> Brush.linearGradient(
             colors = listOf(
-                GlassCardTop,
-                GlassCardBottom
+                Color(0xCC2C2C2C),
+                Color(0xB8222222)
             )
         )
-    } else {
-        Brush.linearGradient(
+        else -> Brush.linearGradient(
             colors = listOf(
-                GlassSmokeTop,
-                GlassSmokeBottom
+                Color(0xD41F1F1F),
+                Color(0xE0181818)
             )
         )
     }
@@ -143,17 +121,17 @@ fun Modifier.liquidGlassSurface(
     val rimBrush = if (activeCyan) {
         Brush.linearGradient(
             colors = listOf(
-                GlassActiveCyanBorder,
-                GlassRimMid.copy(alpha = 0.28f),
-                GlassActiveCyanBorder.copy(alpha = 0.4f)
+                StitchPrimary,
+                StitchPrimary.copy(alpha = 0.82f),
+                StitchPrimary
             )
         )
     } else {
         Brush.linearGradient(
             colors = listOf(
-                GlassRimTop,
-                GlassRimMid,
-                GlassRimBottom
+                Color(0x2EFFFFFF),
+                StitchBorderSubtle,
+                Color(0x18FFFFFF)
             )
         )
     }
@@ -164,17 +142,17 @@ fun Modifier.liquidGlassSurface(
         .then(
             if (topSheen) {
                 Modifier.drawBehind {
-                    val sheenHeight = 1.25.dp.toPx()
+                    val sheenHeight = 1.dp.toPx()
                     drawRoundRect(
                         brush = Brush.horizontalGradient(
                             colors = listOf(
                                 Color.Transparent,
-                                if (activeCyan) SliderCyan.copy(alpha = 0.42f) else GlassSheenTop,
+                                if (activeCyan) StitchPrimary.copy(alpha = 0.35f) else StitchInnerSheen,
                                 Color.Transparent
                             )
                         ),
-                        topLeft = Offset(size.width * 0.08f, 0.5f),
-                        size = Size(size.width * 0.84f, sheenHeight),
+                        topLeft = Offset(size.width * 0.06f, 0.5f),
+                        size = Size(size.width * 0.88f, sheenHeight),
                         cornerRadius = CornerRadius(sheenHeight, sheenHeight)
                     )
                 }
@@ -186,7 +164,7 @@ fun Modifier.liquidGlassSurface(
 }
 
 fun Modifier.liquidGlassCard(
-    cornerRadius: Dp = 18.dp,
+    cornerRadius: Dp = 16.dp,
     activeCyan: Boolean = false
 ): Modifier = liquidGlassSurface(
     shape = RoundedCornerShape(cornerRadius),
@@ -207,7 +185,7 @@ fun Modifier.liquidGlassPill(
 )
 
 fun Modifier.liquidGlassSheet(
-    topCornerRadius: Dp = 24.dp
+    topCornerRadius: Dp = 22.dp
 ): Modifier = liquidGlassSurface(
     shape = RoundedCornerShape(topStart = topCornerRadius, topEnd = topCornerRadius),
     elevated = false,
@@ -223,24 +201,16 @@ fun Modifier.liquidGlassBar(
     .background(
         brush = Brush.verticalGradient(
             colors = listOf(
-                GlassSmokeTop,
-                GlassSmokeBottom
+                Color(0xEB1D1D1D),
+                Color(0xF2151515)
             )
         )
     )
     .drawBehind {
-        val stroke = 0.9.dp.toPx()
+        val stroke = 0.85.dp.toPx()
         if (edgeTop) {
             drawLine(
-                brush = Brush.horizontalGradient(
-                    colors = listOf(
-                        Color.Transparent,
-                        GlassRimTop,
-                        GlassRimMid,
-                        GlassRimTop.copy(alpha = 0.5f),
-                        Color.Transparent
-                    )
-                ),
+                color = StitchBorderSubtle,
                 start = Offset(0f, stroke * 0.5f),
                 end = Offset(size.width, stroke * 0.5f),
                 strokeWidth = stroke
@@ -248,15 +218,7 @@ fun Modifier.liquidGlassBar(
         }
         if (edgeBottom) {
             drawLine(
-                brush = Brush.horizontalGradient(
-                    colors = listOf(
-                        Color.Transparent,
-                        GlassRimMid,
-                        GlassRimTop.copy(alpha = 0.65f),
-                        GlassRimMid,
-                        Color.Transparent
-                    )
-                ),
+                color = StitchBorderSubtle,
                 start = Offset(0f, size.height - stroke * 0.5f),
                 end = Offset(size.width, size.height - stroke * 0.5f),
                 strokeWidth = stroke

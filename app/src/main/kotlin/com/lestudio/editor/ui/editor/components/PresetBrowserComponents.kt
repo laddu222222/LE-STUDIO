@@ -51,16 +51,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.lestudio.editor.ui.theme.BeatMarkerGold
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.MidnightPurple
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.TextMuted
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
+import com.lestudio.editor.ui.theme.KeyframeGold
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchHairline
+import com.lestudio.editor.ui.theme.StitchMuted
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
 
 /**
  * Lightweight on-device SharedPreferences store for starred preset Favorites.
@@ -115,25 +115,25 @@ fun PresetSearchBar(
                 keyboardController?.hide()
             }
         ),
-        placeholder = { Text(placeholder, color = TextMuted, fontSize = 12.sp) },
+        placeholder = { Text(placeholder, color = StitchMuted, fontSize = 12.sp) },
         leadingIcon = {
-            Icon(Icons.Rounded.Search, contentDescription = null, tint = TextMuted, modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.Search, contentDescription = null, tint = StitchMuted, modifier = Modifier.size(18.dp))
         },
         trailingIcon = {
             if (query.isNotEmpty()) {
                 IconButton(onClick = { onQueryChange("") }) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Clear search", tint = TextSecondary, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.Close, contentDescription = "Clear search", tint = StitchOnSurfaceVariant, modifier = Modifier.size(16.dp))
                 }
             }
         },
         shape = CircleShape,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = MidnightPurple,
-            unfocusedBorderColor = SlateBorder,
-            focusedContainerColor = SlateElevated,
-            unfocusedContainerColor = SlateElevated,
-            focusedTextColor = TextPrimary,
-            unfocusedTextColor = TextPrimary
+            focusedBorderColor = StitchPrimary,
+            unfocusedBorderColor = StitchHairline,
+            focusedContainerColor = StitchSurfaceHighOpaque,
+            unfocusedContainerColor = StitchSurfaceContainerOpaque,
+            focusedTextColor = StitchOnSurface,
+            unfocusedTextColor = StitchOnSurface
         ),
         modifier = modifier.fillMaxWidth()
     )
@@ -163,15 +163,15 @@ fun PresetChipStrip(
                 shape = CircleShape,
                 color = when {
                     sel && isFav -> Color(0xFF422006)
-                    sel -> MidnightPurple
-                    else -> SlateCard
+                    sel -> StitchSecondaryContainer
+                    else -> StitchSurfaceContainerOpaque
                 },
                 border = BorderStroke(
                     width = 1.dp,
                     color = when {
-                        sel && isFav -> BeatMarkerGold
-                        sel -> ElectricViolet
-                        else -> SlateBorder
+                        sel && isFav -> KeyframeGold
+                        sel -> StitchPrimary
+                        else -> StitchHairline
                     }
                 )
             ) {
@@ -184,12 +184,12 @@ fun PresetChipStrip(
                         Icon(
                             imageVector = Icons.Rounded.Star,
                             contentDescription = "Favorites",
-                            tint = if (sel) BeatMarkerGold else TextMuted,
+                            tint = if (sel) KeyframeGold else StitchMuted,
                             modifier = Modifier.size(13.dp)
                         )
                         Text(
                             text = if (favCount > 0) "Favs ($favCount)" else "Favs",
-                            color = if (sel) BeatMarkerGold else TextSecondary,
+                            color = if (sel) KeyframeGold else StitchOnSurfaceVariant,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
@@ -198,7 +198,7 @@ fun PresetChipStrip(
                     } else {
                         Text(
                             text = cat,
-                            color = if (sel) Color.White else TextSecondary,
+                            color = if (sel) StitchPrimary else StitchOnSurfaceVariant,
                             fontSize = 11.sp,
                             fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Medium,
                             maxLines = 1,
@@ -235,7 +235,7 @@ fun PresetSwatchCard(
                 .clip(RoundedCornerShape(12.dp))
                 .background(
                     Brush.linearGradient(
-                        colors = listOf(accentColor.copy(alpha = 0.85f), SlateCard)
+                        colors = listOf(accentColor.copy(alpha = 0.85f), StitchSurfaceContainerOpaque)
                     )
                 ),
             contentAlignment = Alignment.Center
@@ -245,7 +245,7 @@ fun PresetSwatchCard(
                 color = Color.Transparent,
                 border = BorderStroke(
                     width = if (isSelected) 2.dp else 1.dp,
-                    color = if (isSelected) ElectricViolet else SlateBorder
+                    color = if (isSelected) StitchPrimary else StitchHairline
                 ),
                 modifier = Modifier.matchParentSize()
             ) {}
@@ -273,7 +273,7 @@ fun PresetSwatchCard(
                 Icon(
                     imageVector = if (isFavorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
                     contentDescription = if (isFavorite) "Remove favorite" else "Add favorite",
-                    tint = if (isFavorite) BeatMarkerGold else Color.White.copy(alpha = 0.7f),
+                    tint = if (isFavorite) KeyframeGold else Color.White.copy(alpha = 0.7f),
                     modifier = Modifier.size(15.dp)
                 )
             }
@@ -281,7 +281,7 @@ fun PresetSwatchCard(
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = label,
-            color = if (isSelected) SoftLavender else TextSecondary,
+            color = if (isSelected) StitchPrimary else StitchOnSurfaceVariant,
             fontSize = 10.sp,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
             textAlign = TextAlign.Center,
@@ -296,8 +296,8 @@ fun PresetSwatchCard(
 fun EmptyFavoritesNotice(categoryName: String) {
     Surface(
         shape = RoundedCornerShape(12.dp),
-        color = SlateElevated,
-        border = BorderStroke(1.dp, SlateBorder),
+        color = StitchSurfaceHighOpaque,
+        border = BorderStroke(1.dp, StitchBorderSubtle),
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
     ) {
         Row(
@@ -305,11 +305,11 @@ fun EmptyFavoritesNotice(categoryName: String) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
-            Icon(Icons.Rounded.StarBorder, contentDescription = null, tint = BeatMarkerGold, modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.StarBorder, contentDescription = null, tint = KeyframeGold, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = "Tap the star on any $categoryName preset to save it here.",
-                color = TextSecondary,
+                color = StitchOnSurfaceVariant,
                 fontSize = 11.sp
             )
         }

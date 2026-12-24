@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -73,21 +74,22 @@ import com.lestudio.editor.model.LayerPresetItem
 import com.lestudio.editor.model.LayerStudioTab
 import com.lestudio.editor.model.LayerType
 import com.lestudio.editor.model.MAIN_COMP_ID
-import com.lestudio.editor.ui.theme.ElectricViolet
-import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
-import com.lestudio.editor.ui.theme.SlateBorder
-import com.lestudio.editor.ui.theme.SlateCard
-import com.lestudio.editor.ui.theme.SlateElevated
-import com.lestudio.editor.ui.theme.SlateSurface
-import com.lestudio.editor.ui.theme.SoftLavender
-import com.lestudio.editor.ui.theme.StatusEmerald
 import com.lestudio.editor.model.LayerTransform3D
-import com.lestudio.editor.ui.theme.SliderCyan
-import com.lestudio.editor.ui.theme.SliderPanelDark
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StitchBorderSubtle
+import com.lestudio.editor.ui.theme.StitchMuted
+import com.lestudio.editor.ui.theme.StitchOnPrimary
+import com.lestudio.editor.ui.theme.StitchOnSurface
+import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
+import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSuccess
+import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
+import com.lestudio.editor.ui.theme.TrackOverlay
 import com.lestudio.editor.ui.theme.liquidGlassBar
 import com.lestudio.editor.ui.theme.liquidGlassSheet
-import com.lestudio.editor.ui.theme.TextPrimary
-import com.lestudio.editor.ui.theme.TextSecondary
 
 data class LayersCallbacks(
     val onSelectTab: (LayerStudioTab) -> Unit,
@@ -187,7 +189,7 @@ fun LayersWorkstation(
                         Icon(
                             Icons.AutoMirrored.Rounded.Undo,
                             contentDescription = "Undo",
-                            tint = if (uiState.canUndo) TextPrimary else TextSecondary.copy(alpha = 0.4f),
+                            tint = if (uiState.canUndo) StitchOnSurface else StitchMuted,
                             modifier = Modifier.size(19.dp)
                         )
                     }
@@ -199,7 +201,7 @@ fun LayersWorkstation(
                         Icon(
                             Icons.AutoMirrored.Rounded.Redo,
                             contentDescription = "Redo",
-                            tint = if (uiState.canRedo) TextPrimary else TextSecondary.copy(alpha = 0.4f),
+                            tint = if (uiState.canRedo) StitchOnSurface else StitchMuted,
                             modifier = Modifier.size(19.dp)
                         )
                     }
@@ -207,9 +209,9 @@ fun LayersWorkstation(
                     // Breadcrumb navigation for Nested Comps
                     if (uiState.activeCompId != MAIN_COMP_ID) {
                         Surface(
-                            color = SlateElevated,
+                            color = StitchSurfaceHighOpaque,
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, SlateBorder),
+                            border = BorderStroke(1.dp, StitchBorderSubtle),
                             onClick = { callbacks.onOpenComp(MAIN_COMP_ID) },
                             modifier = Modifier.testTag("layers_comp_back_main")
                         ) {
@@ -217,17 +219,17 @@ fun LayersWorkstation(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
                             ) {
-                                Text("Main", color = SoftLavender, fontSize = 11.sp, maxLines = 1)
-                                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(14.dp))
-                                Text(uiState.activeCompName, color = TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                Text("Main", color = TrackOverlay, fontSize = 11.sp, maxLines = 1)
+                                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = StitchOnSurfaceVariant, modifier = Modifier.size(14.dp))
+                                Text(uiState.activeCompName, color = StitchPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                             }
                         }
                     } else {
-                        Icon(Icons.Rounded.Layers, contentDescription = null, tint = SoftLavender, modifier = Modifier.size(17.dp))
+                        Icon(Icons.Rounded.Layers, contentDescription = null, tint = TrackOverlay, modifier = Modifier.size(17.dp))
                         Spacer(Modifier.width(4.dp))
                         Text(
                             text = "Layers (${uiState.activeCompLayers.size})",
-                            color = TextPrimary,
+                            color = StitchOnSurface,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
@@ -244,7 +246,7 @@ fun LayersWorkstation(
                         Icon(
                             Icons.Rounded.Search,
                             contentDescription = "Search layers",
-                            tint = if (showSearch || uiState.layerSearchQuery.isNotBlank()) ElectricViolet else TextSecondary,
+                            tint = if (showSearch || uiState.layerSearchQuery.isNotBlank()) StitchPrimary else StitchOnSurfaceVariant,
                             modifier = Modifier.size(19.dp)
                         )
                     }
@@ -255,14 +257,15 @@ fun LayersWorkstation(
                         Icon(
                             Icons.Rounded.Sync,
                             contentDescription = "Sync scene clips to layers",
-                            tint = TextSecondary,
+                            tint = StitchOnSurfaceVariant,
                             modifier = Modifier.size(18.dp)
                         )
                     }
                     if (uiState.multiSelectedLayerIds.isNotEmpty()) {
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = ElectricViolet.copy(alpha = 0.22f),
+                            color = StitchSecondaryContainer,
+                            border = BorderStroke(1.dp, TrackOverlay),
                             onClick = callbacks.onClearMultiSelect,
                             modifier = Modifier.testTag("layers_clear_multiselect")
                         ) {
@@ -270,16 +273,16 @@ fun LayersWorkstation(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
                             ) {
-                                Icon(Icons.Rounded.SelectAll, contentDescription = null, tint = SoftLavender, modifier = Modifier.size(14.dp))
+                                Icon(Icons.Rounded.SelectAll, contentDescription = null, tint = StitchPrimary, modifier = Modifier.size(14.dp))
                                 Spacer(Modifier.width(3.dp))
-                                Text("${uiState.multiSelectedLayerIds.size}", color = SoftLavender, fontSize = 11.sp, fontFamily = JetBrainsMonoFamily)
+                                Text("${uiState.multiSelectedLayerIds.size}", color = StitchPrimary, fontSize = 11.sp, fontFamily = SplineSansMonoFamily)
                             }
                         }
                     }
 
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = ElectricViolet,
+                        color = StitchPrimary,
                         onClick = { showAddDialog = true },
                         modifier = Modifier.testTag("layers_add_btn")
                     ) {
@@ -287,9 +290,9 @@ fun LayersWorkstation(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
                         ) {
-                            Icon(Icons.Rounded.Add, contentDescription = "Add layer", tint = Color.White, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.Add, contentDescription = "Add layer", tint = StitchOnPrimary, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(2.dp))
-                            Text("Add", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                            Text("Add", color = StitchOnPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                         }
                     }
                 }
@@ -303,7 +306,7 @@ fun LayersWorkstation(
                         Icon(
                             Icons.Rounded.RestartAlt,
                             contentDescription = "Reset layer transform",
-                            tint = TextSecondary,
+                            tint = StitchOnSurfaceVariant,
                             modifier = Modifier.size(19.dp)
                         )
                     }
@@ -312,7 +315,7 @@ fun LayersWorkstation(
                 TextButton(
                     onClick = callbacks.onDismiss,
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                    colors = ButtonDefaults.textButtonColors(contentColor = SliderCyan),
+                    colors = ButtonDefaults.textButtonColors(contentColor = StitchPrimary),
                     modifier = Modifier.testTag("layers_done_btn")
                 ) {
                     Icon(Icons.Rounded.Check, contentDescription = "Apply layers", modifier = Modifier.size(16.dp))
@@ -338,18 +341,18 @@ fun LayersWorkstation(
                     val selected = uiState.layerStudioTab == tab
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = if (selected) ElectricViolet else SlateCard,
-                        border = BorderStroke(1.dp, if (selected) SoftLavender.copy(alpha = 0.7f) else SlateBorder),
+                        color = if (selected) StitchSecondaryContainer else StitchSurfaceHighOpaque,
+                        border = BorderStroke(1.dp, if (selected) StitchPrimary else StitchBorderSubtle),
                         onClick = { callbacks.onSelectTab(tab) },
                         modifier = Modifier
                             .weight(1f)
-                            .height(40.dp)
+                            .heightIn(min = 48.dp)
                             .testTag("layers_tab_${tab.name.lowercase()}")
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Text(
                                 text = tab.label,
-                                color = if (selected) Color.White else TextSecondary,
+                                color = if (selected) StitchPrimary else StitchOnSurfaceVariant,
                                 fontSize = 12.sp,
                                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                                 maxLines = 1,
@@ -369,24 +372,25 @@ fun LayersWorkstation(
                 OutlinedTextField(
                     value = uiState.layerSearchQuery,
                     onValueChange = callbacks.onSearchChange,
-                    placeholder = { Text("Search layers…", fontSize = 12.sp, color = TextSecondary) },
+                    placeholder = { Text("Search layers…", fontSize = 12.sp, color = StitchMuted) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus(); keyboardController?.hide() }),
                     trailingIcon = {
                         if (uiState.layerSearchQuery.isNotEmpty()) {
                             IconButton(onClick = { callbacks.onSearchChange("") }) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Clear search", tint = TextSecondary, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Rounded.Close, contentDescription = "Clear search", tint = StitchOnSurfaceVariant, modifier = Modifier.size(16.dp))
                             }
                         }
                     },
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = ElectricViolet,
-                        unfocusedBorderColor = SlateBorder,
-                        focusedTextColor = TextPrimary,
-                        unfocusedTextColor = TextPrimary,
-                        focusedContainerColor = SlateCard,
-                        unfocusedContainerColor = SlateCard
+                        focusedBorderColor = StitchPrimary,
+                        unfocusedBorderColor = StitchBorderSubtle,
+                        focusedTextColor = StitchOnSurface,
+                        unfocusedTextColor = StitchOnSurface,
+                        focusedContainerColor = StitchSurfaceContainerOpaque,
+                        unfocusedContainerColor = StitchSurfaceContainerOpaque,
+                        cursorColor = StitchPrimary
                     ),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
@@ -408,14 +412,14 @@ fun LayersWorkstation(
                         val active = uiState.layerFilterCategory == cat
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = if (active) ElectricViolet.copy(alpha = 0.28f) else SlateCard,
-                            border = BorderStroke(1.dp, if (active) SoftLavender else SlateBorder),
+                            color = if (active) StitchSecondaryContainer else StitchSurfaceLowOpaque,
+                            border = BorderStroke(1.dp, if (active) StitchPrimary else StitchBorderSubtle),
                             onClick = { callbacks.onFilterChange(cat) },
                             modifier = Modifier.testTag("layers_filter_${cat.name.lowercase()}")
                         ) {
                             Text(
                                 text = cat.label,
-                                color = if (active) SoftLavender else TextSecondary,
+                                color = if (active) StitchPrimary else StitchOnSurfaceVariant,
                                 fontSize = 11.sp,
                                 fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
                                 maxLines = 1,
@@ -470,8 +474,8 @@ fun LayersWorkstation(
         var text by remember(target.id) { mutableStateOf(target.name) }
         AlertDialog(
             onDismissRequest = { renameTarget = null },
-            containerColor = SlateElevated,
-            title = { Text("Rename Layer", color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
+            containerColor = StitchSurfaceContainerOpaque,
+            title = { Text("Rename Layer", color = StitchOnSurface, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
             text = {
                 val dlgFocus = LocalFocusManager.current
                 val dlgKb = LocalSoftwareKeyboardController.current
@@ -482,10 +486,11 @@ fun LayersWorkstation(
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { dlgFocus.clearFocus(); dlgKb?.hide() }),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = ElectricViolet,
-                        unfocusedBorderColor = SlateBorder,
-                        focusedTextColor = TextPrimary,
-                        unfocusedTextColor = TextPrimary
+                        focusedBorderColor = StitchPrimary,
+                        unfocusedBorderColor = StitchBorderSubtle,
+                        focusedTextColor = StitchOnSurface,
+                        unfocusedTextColor = StitchOnSurface,
+                        cursorColor = StitchPrimary
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -499,10 +504,10 @@ fun LayersWorkstation(
                         renameTarget = null
                     },
                     modifier = Modifier.testTag("layer_rename_confirm")
-                ) { Text("Save", color = StatusEmerald) }
+                ) { Text("Save", color = StitchSuccess, fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
-                TextButton(onClick = { renameTarget = null }) { Text("Cancel", color = TextSecondary) }
+                TextButton(onClick = { renameTarget = null }) { Text("Cancel", color = StitchOnSurfaceVariant) }
             }
         )
     }
@@ -524,8 +529,8 @@ private fun AddLayerPickerDialog(
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(20.dp),
-            color = SlateSurface,
-            border = BorderStroke(1.dp, SlateBorder),
+            color = StitchSurfaceContainerOpaque,
+            border = BorderStroke(1.dp, StitchBorderSubtle),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(480.dp)
@@ -538,13 +543,13 @@ private fun AddLayerPickerDialog(
                 ) {
                     Text(
                         text = "Add Layer (${LayerType.entries.size} types)",
-                        color = TextPrimary,
+                        color = StitchOnSurface,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Close", tint = TextSecondary)
+                        Icon(Icons.Rounded.Close, contentDescription = "Close", tint = StitchOnSurfaceVariant)
                     }
                 }
 
@@ -567,13 +572,15 @@ private fun AddLayerPickerDialog(
                         val active = category == cat
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = if (active) ElectricViolet else SlateCard,
+                            color = if (active) StitchSecondaryContainer else StitchSurfaceHighOpaque,
+                            border = BorderStroke(1.dp, if (active) StitchPrimary else StitchBorderSubtle),
                             onClick = { category = cat }
                         ) {
                             Text(
                                 text = cat.label,
-                                color = if (active) Color.White else TextSecondary,
+                                color = if (active) StitchPrimary else StitchOnSurfaceVariant,
                                 fontSize = 11.sp,
+                                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                             )
                         }
@@ -592,8 +599,8 @@ private fun AddLayerPickerDialog(
                         val accent = Color(type.defaultAccentHex)
                         Surface(
                             shape = RoundedCornerShape(14.dp),
-                            color = SlateCard,
-                            border = BorderStroke(1.dp, accent.copy(alpha = 0.45f)),
+                            color = StitchSurfaceHighOpaque,
+                            border = BorderStroke(1.dp, accent.copy(alpha = 0.5f)),
                             onClick = { onSelect(type) },
                             modifier = Modifier.testTag("add_layer_type_${type.name.lowercase()}")
                         ) {
@@ -610,7 +617,7 @@ private fun AddLayerPickerDialog(
                                             text = type.badge,
                                             color = accent,
                                             fontSize = 10.sp,
-                                            fontFamily = JetBrainsMonoFamily,
+                                            fontFamily = SplineSansMonoFamily,
                                             fontWeight = FontWeight.Bold
                                         )
                                     }
@@ -625,7 +632,7 @@ private fun AddLayerPickerDialog(
                                 Spacer(Modifier.height(6.dp))
                                 Text(
                                     text = type.displayName,
-                                    color = TextPrimary,
+                                    color = StitchOnSurface,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
@@ -633,7 +640,7 @@ private fun AddLayerPickerDialog(
                                 )
                                 Text(
                                     text = type.description,
-                                    color = TextSecondary,
+                                    color = StitchOnSurfaceVariant,
                                     fontSize = 10.sp,
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,
