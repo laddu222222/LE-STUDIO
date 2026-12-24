@@ -26,18 +26,18 @@ val GlassActiveCyanBorder = Color(0xFFFFFFFF) // Crisp white active border
 val GlassCausticCyan = Color(0x0DFFFFFF)      // Whisper ambient monochrome sheen
 val GlassCausticIndigo = Color(0x0AFFFFFF)    // Whisper ambient monochrome depth
 
-// Midnight Purple Brand Accents (Preserved for subtle legacy harmony)
-val MidnightPurple = Color(0xFF7C3AED)
-val ElectricViolet = Color(0xFFA855F7)
-val SoftLavender = Color(0xFFC4B5FD)
-val DeepPlum = Color(0xFF23163D)
-val PurpleGlow = Color(0xFF6D28D9)
+// Legacy accent aliases mapped to the monochrome studio design system.
+val MidnightPurple = Color(0xFFB0B0B0)
+val ElectricViolet = Color(0xFFFFFFFF)
+val SoftLavender = Color(0xFFC6C6C6)
+val DeepPlum = Color(0xFF1F1F1F)
+val PurpleGlow = Color(0xFFD4D4D4)
 
 // Semantic / Track Accents
 val PlayheadWhite = Color(0xFFFFFFFF)
-val AudioWaveFill = Color(0xFF8B5CF6)
-val AudioTrackBg = Color(0xBF1E1638)
-val TextTrackBg = Color(0xBF142130)
+val AudioWaveFill = Color(0xFF34D399)
+val AudioTrackBg = Color(0xBF1B352C)
+val TextTrackBg = Color(0xBF382E18)
 val BeatMarkerGold = Color(0xFFFBBF24)
 val StatusEmerald = Color(0xFF10B981)
 val StatusRose = Color(0xFFF43F5E)
