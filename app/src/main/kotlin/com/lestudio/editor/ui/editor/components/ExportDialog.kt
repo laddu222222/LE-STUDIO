@@ -120,7 +120,7 @@ fun ExportStatusDialog(
                         }
                         Spacer(modifier = Modifier.height(14.dp))
                         Text(
-                            text = "Exported to Gallery",
+                            text = "Export Complete",
                             style = MaterialTheme.typography.titleLarge,
                             color = TextPrimary
                         )
@@ -139,14 +139,14 @@ fun ExportStatusDialog(
                         ) {
                             Button(
                                 onClick = {
-                                    val shareUri = try {
+                                    val shareUri = exportState.contentUri ?: try {
                                         FileProvider.getUriForFile(
                                             context,
                                             "${context.packageName}.fileprovider",
                                             File(exportState.outputPath)
                                         )
                                     } catch (_: Exception) {
-                                        exportState.contentUri
+                                        null
                                     }
                                     if (shareUri != null) {
                                         val intent = Intent(Intent.ACTION_SEND).apply {
