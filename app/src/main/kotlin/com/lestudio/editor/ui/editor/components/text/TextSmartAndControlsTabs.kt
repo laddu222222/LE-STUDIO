@@ -46,12 +46,17 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -103,6 +108,7 @@ fun TextSmartTab(
     onUpdateTextItem: (TextOverlayItem, Boolean) -> Unit = { _, _ -> }
 ) {
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     var topic by remember { mutableStateOf("") }
     var scriptInput by remember { mutableStateOf("Welcome to LSTUDIO\nEvery frame tells a story\nSubscribe for more edits") }
     var targetLang by remember { mutableStateOf(SmartTextLang.TE) }
@@ -153,34 +159,44 @@ fun TextSmartTab(
     var srtStatus by remember { mutableStateOf<String?>(null) }
     val srtImportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        runCatching {
-            val content = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }.orEmpty()
-            val parsed = com.lestudio.editor.media.SrtCaptionEngine.parse(content)
-            if (parsed.cues.isEmpty()) {
-                srtStatus = "No valid SRT cues found in that file."
-            } else {
-                onImportSrt(content)
-                val skipNote = if (parsed.skippedBlocks > 0) " (${parsed.skippedBlocks} skipped)" else ""
-                srtStatus = "Imported ${parsed.cues.size} captions$skipNote."
+        coroutineScope.launch {
+            val contentResult = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }.orEmpty()
+                }
             }
-        }.onFailure {
-            srtStatus = "Failed to read .SRT file."
+            contentResult.onSuccess { content ->
+                if (content.isBlank()) {
+                    srtStatus = "Selected .SRT file is empty."
+                } else {
+                    onImportSrt(content)
+                    srtStatus = "Loaded .SRT file — see banner for cue count."
+                }
+            }.onFailure {
+                srtStatus = "Failed to read .SRT file."
+            }
         }
     }
     val srtExportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/x-subrip")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        runCatching {
-            val cues = uiState.textOverlays.sortedBy { it.startMs }.mapIndexed { idx, item ->
-                com.lestudio.editor.media.SrtCue(idx + 1, item.startMs, item.endMs, item.text)
+        val cuesSnapshot = uiState.textOverlays.sortedBy { it.startMs }.mapIndexed { idx, item ->
+            com.lestudio.editor.media.SrtCue(idx + 1, item.startMs, item.endMs, item.text)
+        }
+        coroutineScope.launch {
+            val writeResult = withContext(Dispatchers.IO) {
+                runCatching {
+                    val srtText = com.lestudio.editor.media.SrtCaptionEngine.export(cuesSnapshot)
+                    context.contentResolver.openOutputStream(uri)?.use { out ->
+                        out.write(srtText.toByteArray(Charsets.UTF_8))
+                        out.flush()
+                    } ?: error("Output stream unavailable")
+                }
             }
-            val srtText = com.lestudio.editor.media.SrtCaptionEngine.export(cues)
-            context.contentResolver.openOutputStream(uri)?.use { out ->
-                out.write(srtText.toByteArray(Charsets.UTF_8))
-                out.flush()
+            writeResult.onSuccess {
+                srtStatus = "Exported ${cuesSnapshot.size} cues to .SRT."
+            }.onFailure {
+                srtStatus = "Failed to export .SRT file."
             }
-            srtStatus = "Exported ${cues.size} cues to .SRT."
-        }.onFailure {
-            srtStatus = "Failed to export .SRT file."
         }
     }
 
@@ -213,7 +229,7 @@ fun TextSmartTab(
                     shape = RoundedCornerShape(10.dp),
                     color = SlateElevated,
                     border = BorderStroke(1.dp, SlateBorder),
-                    modifier = Modifier.fillMaxWidth().clickable { onApplySuggestion(sug.title, sug.presetId) }
+                    modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().clickable { onApplySuggestion(sug.title, sug.presetId) }
                 ) {
                     Row(Modifier.padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -532,7 +548,7 @@ fun TextAnimControlsTab(
                 }
             }
             uiState.savedTextAnimPresets.forEach { ap ->
-                Row(Modifier.fillMaxWidth().clickable {
+                Row(Modifier.fillMaxWidth().minimumInteractiveComponentSize().clickable {
                     // Decode handled in VM via preset ID or pass config directly
                     runCatching {
                         kotlinx.serialization.json.Json { ignoreUnknownKeys = true }.decodeFromString<TextAnimationConfig>(ap.payloadJson)

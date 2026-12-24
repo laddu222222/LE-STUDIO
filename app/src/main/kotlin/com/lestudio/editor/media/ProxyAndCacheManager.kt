@@ -88,8 +88,7 @@ object ProxyAndCacheManager {
     }
 
     fun onTrimMemory(level: Int) {
-        val aggressive = level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
-            level >= android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND
+        val aggressive = level >= android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND
         WaveformCache.trimMemory(aggressive)
         if (aggressive) {
             FrameCacheManager.clearAll()
@@ -135,7 +134,8 @@ object ProxyAndCacheManager {
             )
             .build()
 
-        val transformer = Transformer.Builder(context)
+        val appContext = context.applicationContext
+        val transformer = Transformer.Builder(appContext)
             .setVideoMimeType(MimeTypes.VIDEO_H264)
             .setAudioMimeType(MimeTypes.AUDIO_AAC)
             .addListener(object : Transformer.Listener {
@@ -270,8 +270,9 @@ object ProxyAndCacheManager {
 
     private fun fingerprint(context: Context, uri: Uri): String {
         var raw = uri.toString()
-        if (uri.scheme == "file" && uri.path != null) {
-            val f = File(uri.path!!)
+        val filePath = uri.path
+        if (uri.scheme == "file" && !filePath.isNullOrBlank()) {
+            val f = File(filePath)
             if (f.exists()) raw += "|${f.length()}|${f.lastModified()}"
         } else {
             runCatching {

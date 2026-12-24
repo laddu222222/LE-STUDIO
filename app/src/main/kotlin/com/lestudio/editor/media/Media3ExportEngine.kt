@@ -193,10 +193,38 @@ class Media3ExportEngine(private val context: Context) {
         val videoSequence = EditedMediaItemSequence.Builder(editedVideoItems).build()
         val sequences = mutableListOf(videoSequence)
 
-        // Video PiP overlays composed in parallel sequence via VideoCompositorSettings with matching grading & masks
+        // Video PiP overlays composed in parallel sequence via VideoCompositorSettings with matching grading, masks & startMs lead-in
         val videoPipOverlays = overlays.filter { it.isVideo && it.isVisible }.sortedBy { it.zIndex }.take(2)
-        videoPipOverlays.forEach { ov ->
+        videoPipOverlays.forEachIndexed { pipIdx, ov ->
             val ovDurationSrc = (ov.endMs - ov.startMs).coerceAtLeast(250L)
+            val pipW = (targetW * 0.45f).toInt().coerceAtLeast(160)
+            val pipH = (targetH * 0.45f).toInt().coerceAtLeast(160)
+            val pipLaneItems = mutableListOf<EditedMediaItem>()
+            if (ov.startMs >= 33L) {
+                val spacerFile = File(exportDir, "pip_gap_${pipIdx}_${System.nanoTime()}.png")
+                runCatching {
+                    val bmp = android.graphics.Bitmap.createBitmap(pipW, pipH, android.graphics.Bitmap.Config.ARGB_8888)
+                    try {
+                        java.io.FileOutputStream(spacerFile).use { out ->
+                            bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
+                            out.flush()
+                        }
+                    } finally {
+                        bmp.recycle()
+                    }
+                    tempGapFiles.add(spacerFile)
+                    val spacerItem = MediaItem.Builder()
+                        .setUri(Uri.fromFile(spacerFile))
+                        .setImageDurationMs(ov.startMs)
+                        .build()
+                    pipLaneItems.add(
+                        EditedMediaItem.Builder(spacerItem)
+                            .setRemoveAudio(true)
+                            .setFrameRate(exportSettings.frameRate.fps)
+                            .build()
+                    )
+                }
+            }
             val pipClipping = MediaItem.ClippingConfiguration.Builder()
                 .setStartPositionMs(ov.sourceTrimStartMs.coerceAtLeast(0L))
                 .setEndPositionMs((ov.sourceTrimStartMs + ovDurationSrc).coerceAtLeast(ov.sourceTrimStartMs + 250L))
@@ -205,8 +233,6 @@ class Media3ExportEngine(private val context: Context) {
                 .setUri(ov.uri)
                 .setClippingConfiguration(pipClipping)
                 .build()
-            val pipW = (targetW * 0.45f).toInt().coerceAtLeast(160)
-            val pipH = (targetH * 0.45f).toInt().coerceAtLeast(160)
             val syntheticPipClip = VideoClipItem(
                 id = "pip_${ov.id}",
                 uri = ov.uri,
@@ -220,7 +246,11 @@ class Media3ExportEngine(private val context: Context) {
                 filterIntensity = ov.filterIntensity,
                 adjust = ov.adjust,
                 colorGrade = ov.colorGrade,
-                maskShape = ov.mask
+                maskShape = ov.mask,
+                cutoutMode = com.lestudio.editor.model.CutoutMode.NONE,
+                chromaEnabled = ov.chromaEnabled,
+                chromaColorHex = ov.chromaColorHex,
+                chromaIntensity = ov.chromaIntensity
             )
             val pipEffects = Media3VideoEffects.buildClipExportEffects(
                 clip = syntheticPipClip,
@@ -234,7 +264,8 @@ class Media3ExportEngine(private val context: Context) {
                 .setRemoveAudio(true)
                 .setEffects(Effects(emptyList(), pipEffects))
                 .build()
-            sequences.add(EditedMediaItemSequence.Builder(listOf(pipItem)).build())
+            pipLaneItems.add(pipItem)
+            sequences.add(EditedMediaItemSequence.Builder(pipLaneItems).build())
         }
 
         // Parallel offset-aligned multi-track audio lanes (no sequential concatenation bug!)

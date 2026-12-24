@@ -207,7 +207,7 @@ fun EditorToolSheetHost(
     onExportNow: () -> Unit
 ) {
     val sheet = uiState.activeSheet
-    if (sheet == EditorSheet.NONE || sheet == EditorSheet.VOICE_CHARACTER || sheet == EditorSheet.DRAW || sheet == EditorSheet.ADJUST || sheet == EditorSheet.AUDIO_STUDIO || sheet == EditorSheet.TEXT_STUDIO || sheet == EditorSheet.LAYERS_STUDIO || sheet == EditorSheet.EFFECTS) return
+    if (sheet == EditorSheet.NONE || sheet == EditorSheet.VOICE_CHARACTER || sheet == EditorSheet.DRAW || sheet == EditorSheet.ADJUST || sheet == EditorSheet.AUDIO_STUDIO || sheet == EditorSheet.TEXT_STUDIO || sheet == EditorSheet.LAYERS_STUDIO || sheet == EditorSheet.EFFECTS || sheet == EditorSheet.ASSETS) return
 
     val title = when (sheet) {
         EditorSheet.SPEED -> "Speed & Curve"

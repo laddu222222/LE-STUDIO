@@ -229,8 +229,9 @@ object WaveformCache {
         uri: Uri,
         knownDurationMs: Long
     ): CachedAudioEnvelope? {
-        if (uri.scheme == "file" && uri.path?.endsWith(".wav", ignoreCase = true) == true) {
-            val file = File(uri.path!!)
+        val filePath = uri.path
+        if (uri.scheme == "file" && filePath != null && filePath.endsWith(".wav", ignoreCase = true)) {
+            val file = File(filePath)
             if (file.exists() && file.length() > 44L) {
                 val wav = decodeWavEnvelope(file)
                 if (wav != null) return wav
@@ -434,8 +435,9 @@ object WaveformCache {
 
     private fun buildDiskKey(context: Context, uri: Uri): String {
         var fingerprint = uri.toString()
-        if (uri.scheme == "file" && uri.path != null) {
-            val f = File(uri.path!!)
+        val filePath = uri.path
+        if (uri.scheme == "file" && !filePath.isNullOrBlank()) {
+            val f = File(filePath)
             if (f.exists()) fingerprint += "|${f.length()}|${f.lastModified()}"
         } else {
             runCatching {

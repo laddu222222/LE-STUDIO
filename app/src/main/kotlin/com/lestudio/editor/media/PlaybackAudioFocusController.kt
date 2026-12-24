@@ -8,6 +8,8 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import androidx.core.content.ContextCompat
 
 enum class AudioFocusState {
@@ -19,7 +21,7 @@ enum class AudioFocusState {
 
 /**
  * Manages Android AudioFocus (API 24–36+) and headphone-unplug (`ACTION_AUDIO_BECOMING_NOISY`)
- * lifecycle safely so video/audio playback ducks or pauses cleanly on system interruptions.
+ * lifecycle safely so video/audio playback ducks or pauses cleanly on the main thread.
  */
 class PlaybackAudioFocusController(
     private val context: Context,
@@ -27,9 +29,10 @@ class PlaybackAudioFocusController(
     private val onBecomingNoisy: () -> Unit
 ) {
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+    private val mainHandler: Handler by lazy { Handler(Looper.getMainLooper()) }
     private var focusRequest: AudioFocusRequest? = null
     private var noisyReceiverRegistered = false
-    private var currentState: AudioFocusState = AudioFocusState.RELEASED
+    @Volatile private var currentState: AudioFocusState = AudioFocusState.RELEASED
 
     private val focusChangeListener = AudioManager.OnAudioFocusChangeListener { change ->
         val next = when (change) {
@@ -43,21 +46,31 @@ class PlaybackAudioFocusController(
         }
         if (next != currentState) {
             currentState = next
-            onStateChanged(next)
+            dispatchOnMain { onStateChanged(next) }
         }
     }
 
     private val becomingNoisyReceiver = object : BroadcastReceiver() {
         override fun onReceive(ctx: Context?, intent: Intent?) {
             if (intent?.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) {
-                onBecomingNoisy()
+                dispatchOnMain { onBecomingNoisy() }
             }
         }
     }
 
+    private fun dispatchOnMain(block: () -> Unit) {
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            block()
+        } else {
+            mainHandler.post(block)
+        }
+    }
+
     fun requestFocus(): Boolean {
-        val manager = audioManager ?: return true
-        registerNoisyReceiver()
+        val manager = audioManager ?: run {
+            currentState = AudioFocusState.GAINED
+            return true
+        }
         val granted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val attrs = AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -67,7 +80,7 @@ class PlaybackAudioFocusController(
                 .setAudioAttributes(attrs)
                 .setAcceptsDelayedFocusGain(false)
                 .setWillPauseWhenDucked(false)
-                .setOnAudioFocusChangeListener(focusChangeListener)
+                .setOnAudioFocusChangeListener(focusChangeListener, mainHandler)
                 .build()
                 .also { focusRequest = it }
             manager.requestAudioFocus(req) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
@@ -80,11 +93,11 @@ class PlaybackAudioFocusController(
             ) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
         }
         if (granted) {
+            registerNoisyReceiver()
             currentState = AudioFocusState.GAINED
-            onStateChanged(AudioFocusState.GAINED)
+            dispatchOnMain { onStateChanged(AudioFocusState.GAINED) }
         } else {
-            currentState = AudioFocusState.LOST
-            onStateChanged(AudioFocusState.LOST)
+            currentState = AudioFocusState.RELEASED
         }
         return granted
     }
@@ -104,7 +117,7 @@ class PlaybackAudioFocusController(
             }
         }
         currentState = AudioFocusState.RELEASED
-        onStateChanged(AudioFocusState.RELEASED)
+        dispatchOnMain { onStateChanged(AudioFocusState.RELEASED) }
     }
 
     fun release() {

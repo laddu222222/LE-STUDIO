@@ -1,5 +1,6 @@
 package com.lestudio.editor.media
 
+import android.Manifest
 import android.app.Activity
 import android.app.Notification
 import android.app.NotificationChannel
@@ -8,7 +9,9 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import androidx.core.content.ContextCompat
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
 import android.media.MediaRecorder
@@ -51,6 +54,7 @@ class ScreenRecordService : Service() {
     private var elapsedSec = 0
     private val mainHandler = Handler(Looper.getMainLooper())
     private var isFinalizing = false
+    private var recorderStarted = false
 
     private val timerRunnable = object : Runnable {
         override fun run() {
@@ -89,11 +93,13 @@ class ScreenRecordService : Service() {
                     return START_NOT_STICKY
                 }
                 ensureChannel()
-                promoteToForeground()
+                if (!promoteToForeground()) {
+                    return START_NOT_STICKY
+                }
                 startCapture(resultCode, resultData, recordMic)
             }
             ACTION_TOGGLE_PAUSE -> {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && mediaRecorder != null) {
+                if (mediaRecorder != null) {
                     runCatching {
                         if (isPaused) {
                             mediaRecorder?.resume()
@@ -114,22 +120,32 @@ class ScreenRecordService : Service() {
         return START_NOT_STICKY
     }
 
-    private fun promoteToForeground() {
+    private fun promoteToForeground(): Boolean {
         val notification = buildNotification()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(
-                NOTIFICATION_ID,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(
+                    NOTIFICATION_ID,
+                    notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+                )
+            } else {
+                startForeground(NOTIFICATION_ID, notification)
+            }
+            true
+        } catch (t: Throwable) {
+            _state.value = ScreenRecordState.Error(
+                t.localizedMessage ?: "Screen recording could not start in the foreground."
             )
-        } else {
-            startForeground(NOTIFICATION_ID, notification)
+            stopSelf()
+            false
         }
     }
 
     private fun startCapture(resultCode: Int, resultData: Intent, recordMic: Boolean) {
         try {
             isFinalizing = false
+            recorderStarted = false
             isPaused = false
             elapsedSec = 0
 
@@ -160,20 +176,21 @@ class ScreenRecordService : Service() {
             }
             mediaRecorder = recorder
 
-            if (recordMic) {
-                runCatching { recorder.setAudioSource(MediaRecorder.AudioSource.MIC) }
+            val useMic = recordMic &&
+                ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
+                PackageManager.PERMISSION_GRANTED
+            if (useMic) {
+                recorder.setAudioSource(MediaRecorder.AudioSource.MIC)
             }
             recorder.setVideoSource(MediaRecorder.VideoSource.SURFACE)
             recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
             recorder.setOutputFile(file.absolutePath)
             recorder.setVideoSize(recW.coerceAtLeast(360), recH.coerceAtLeast(360))
             recorder.setVideoEncoder(MediaRecorder.VideoEncoder.H264)
-            if (recordMic) {
-                runCatching {
-                    recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-                    recorder.setAudioSamplingRate(44100)
-                    recorder.setAudioEncodingBitRate(96_000)
-                }
+            if (useMic) {
+                recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+                recorder.setAudioSamplingRate(44100)
+                recorder.setAudioEncodingBitRate(96_000)
             }
             recorder.setVideoEncodingBitRate(4_000_000)
             recorder.setVideoFrameRate(30)
@@ -190,6 +207,7 @@ class ScreenRecordService : Service() {
                 mainHandler
             )
             recorder.start()
+            recorderStarted = true
             _state.value = ScreenRecordState.Recording(isPaused = false, elapsedSec = 0)
             mainHandler.removeCallbacks(timerRunnable)
             mainHandler.postDelayed(timerRunnable, 1000L)
@@ -230,11 +248,15 @@ class ScreenRecordService : Service() {
         var stopOk = false
         try {
             mediaRecorder?.let { rec ->
-                runCatching { rec.stop() }.onSuccess { stopOk = true }
+                if (recorderStarted) {
+                    runCatching { rec.stop() }.onSuccess { stopOk = true }
+                }
+                recorderStarted = false
                 runCatching { rec.reset() }
                 runCatching { rec.release() }
             }
         } finally {
+            recorderStarted = false
             mediaRecorder = null
         }
 

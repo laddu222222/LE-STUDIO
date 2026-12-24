@@ -375,7 +375,8 @@ object Media3OverlayRenderer {
         canvas.rotate(item.rotationDeg + item.curveBend * 0.45f)
         canvas.scale(item.scale, item.scale)
 
-        if (hasPillBg) {
+        val bgColor = item.style.backgroundColor
+        if (hasPillBg && bgColor != null) {
             val padX = minDim * 0.032f
             val padY = minDim * 0.018f
             val rect = RectF(
@@ -385,7 +386,7 @@ object Media3OverlayRenderer {
                 totalH / 2f + padY
             )
             val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = item.style.backgroundColor!!.toArgb()
+                color = bgColor.toArgb()
                 alpha = (item.opacity.coerceIn(0.1f, 1f) * Color.alpha(color)).toInt().coerceIn(0, 255)
             }
             val radius = minDim * 0.025f

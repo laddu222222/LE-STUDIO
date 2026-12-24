@@ -144,6 +144,7 @@ fun AudioWaveformTrack(
                 val startX = dpPerSecond * (track.startOnTimelineMs / 1000f)
                 val trackWidth = (dpPerSecond * (track.durationMs / 1000f)).coerceAtLeast(86.dp)
                 val latestTrack by rememberUpdatedState(track)
+                val latestDragState by rememberUpdatedState(dragState)
                 var dragStartMs by remember(track.id) { mutableStateOf(0L) }
                 var lastEmittedDeltaMs by remember(track.id) { mutableStateOf(0L) }
                 var liveUndoPushed by remember(track.id) { mutableStateOf(false) }
@@ -269,10 +270,10 @@ fun AudioWaveformTrack(
                                         liveUndoPushed = true
                                     }
                                     lastEmittedDeltaMs = targetDelta
-                                    onLiveDragStep(dragState.memberKeys, stepDelta, dragState.activeTarget)
+                                    onLiveDragStep(latestDragState.memberKeys, stepDelta, latestDragState.activeTarget)
                                 }
                                 onDragStateChange(
-                                    dragState.copy(
+                                    latestDragState.copy(
                                         snappedDeltaMs = targetDelta,
                                         targetLaneDelta = laneSteps,
                                         guideMs = snap.guideMs,
@@ -281,7 +282,7 @@ fun AudioWaveformTrack(
                                 )
                             },
                             onDragEnd = {
-                                val finished = dragState
+                                val finished = latestDragState
                                 snapHaptics.reset()
                                 onSnapGuideChange(null)
                                 onDragStateChange(TimelineDragState())

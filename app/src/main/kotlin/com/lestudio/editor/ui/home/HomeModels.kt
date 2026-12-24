@@ -14,6 +14,7 @@ enum class AppRoute {
 
 enum class HomeTab(val label: String) {
     EDIT("Edit"),
+    ASSETS("Assets"),
     TEMPLATES("Templates"),
     TOOLS("Tools"),
     PROJECTS("Projects")

@@ -109,6 +109,9 @@ fun LStudioEditorScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val missingMediaIds by viewModel.missingMediaClipIds.collectAsStateWithLifecycle()
+    val mediaLibrarySnapshot by viewModel.mediaLibrarySnapshot.collectAsStateWithLifecycle()
+    var draggedLibraryAsset by remember { mutableStateOf<com.lestudio.editor.model.LibraryAsset?>(null) }
+    var draggedLibraryOffsetY by remember { mutableStateOf(0f) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var renameDraft by remember(uiState.projectName) { mutableStateOf(uiState.projectName) }
     var contextMenuTarget by remember { mutableStateOf<SelectedTimelineTarget?>(null) }
@@ -189,8 +192,13 @@ fun LStudioEditorScreen(
     val isTextStudioMode = uiState.activeSheet == EditorSheet.TEXT_STUDIO
     val isLayersStudioMode = uiState.activeSheet == EditorSheet.LAYERS_STUDIO
     val isEffectsStudioMode = uiState.activeSheet == EditorSheet.EFFECTS
-    val isAnyStudioMode = isVoiceStudioMode || isAdjustMode || isAudioStudioMode || isTextStudioMode || isLayersStudioMode || isEffectsStudioMode
+    val isAssetsStudioMode = uiState.activeSheet == EditorSheet.ASSETS
+    val isAnyStudioMode = isVoiceStudioMode || isAdjustMode || isAudioStudioMode || isTextStudioMode || isLayersStudioMode || isEffectsStudioMode || isAssetsStudioMode
     val isAnyFullscreen = uiState.isFullscreen || uiState.workspaceLayout.fullscreenMode != FullscreenPanelMode.NONE
+
+    LaunchedEffect(isAssetsStudioMode) {
+        if (isAssetsStudioMode) viewModel.refreshMediaLibrarySnapshot()
+    }
 
     val sharedLayersCallbacks = rememberSharedLayersCallbacks(
         viewModel = viewModel,
@@ -315,6 +323,23 @@ fun LStudioEditorScreen(
                     isTextStudioMode = isTextStudioMode,
                     isLayersStudioMode = isLayersStudioMode,
                     isEffectsStudioMode = isEffectsStudioMode,
+                    isAssetsStudioMode = isAssetsStudioMode,
+                    mediaLibrarySnapshot = mediaLibrarySnapshot,
+                    onDragStartAsset = { asset ->
+                        draggedLibraryAsset = asset
+                        draggedLibraryOffsetY = 0f
+                    },
+                    onDragDeltaAsset = { _, dy ->
+                        draggedLibraryOffsetY += dy
+                    },
+                    onDragEndAsset = { asset ->
+                        val dropTriggered = draggedLibraryOffsetY < -64f
+                        draggedLibraryAsset = null
+                        draggedLibraryOffsetY = 0f
+                        if (dropTriggered) {
+                            viewModel.insertLibraryAsset(asset, preferOverlay = false)
+                        }
+                    },
                     onPickAudio = { audioPickerLauncher.launch(arrayOf("audio/*")) },
                     onPickLut = { lutImportLauncher.launch(arrayOf("*/*")) },
                     onExportLut = { item ->
@@ -351,6 +376,28 @@ fun LStudioEditorScreen(
         ) {
             Surface(shape = CircleShape, color = SlateCard.copy(alpha = 0.94f), border = BorderStroke(1.dp, MidnightPurple.copy(alpha = 0.65f)), shadowElevation = 6.dp) {
                 Text(uiState.toastMessage ?: "", color = TextPrimary, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            }
+        }
+
+        draggedLibraryAsset?.let { asset ->
+            val armed = draggedLibraryOffsetY < -64f
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = SlateSurface.copy(alpha = 0.94f),
+                border = BorderStroke(2.dp, if (armed) com.lestudio.editor.ui.theme.StatusEmerald else SliderCyan),
+                shadowElevation = 10.dp,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .statusBarsPadding()
+                    .padding(top = 112.dp)
+            ) {
+                Text(
+                    text = if (armed) "Release to drop \"${asset.title}\" onto timeline" else "Drag up to drop \"${asset.title}\"",
+                    color = if (armed) com.lestudio.editor.ui.theme.StatusEmerald else TextPrimary,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                )
             }
         }
     }
@@ -703,6 +750,11 @@ private fun DockedStudioHostSection(
     isTextStudioMode: Boolean,
     isLayersStudioMode: Boolean,
     isEffectsStudioMode: Boolean,
+    isAssetsStudioMode: Boolean,
+    mediaLibrarySnapshot: com.lestudio.editor.model.MediaLibrarySnapshot,
+    onDragStartAsset: (com.lestudio.editor.model.LibraryAsset) -> Unit,
+    onDragDeltaAsset: (Float, Float) -> Unit,
+    onDragEndAsset: (com.lestudio.editor.model.LibraryAsset) -> Unit,
     onPickAudio: () -> Unit,
     onPickLut: () -> Unit,
     onExportLut: (LutLibraryItem) -> Unit,
@@ -924,6 +976,53 @@ private fun DockedStudioHostSection(
             onApply = { viewModel.applyEffectsSession() },
             modifier = modifier
         )
+    }
+
+    if (isAssetsStudioMode && !uiState.isFullscreen) {
+        Surface(
+            color = Color.Transparent,
+            shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
+            modifier = modifier
+                .fillMaxWidth()
+                .liquidGlassSheet(topCornerRadius = 22.dp)
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "Long-press & drag up to drop onto timeline",
+                        color = TextSecondary,
+                        fontSize = 10.5.sp
+                    )
+                    TextButton(onClick = { viewModel.closeSheet() }) {
+                        Text("Done", color = SliderCyan, fontWeight = FontWeight.Bold)
+                    }
+                }
+                com.lestudio.editor.ui.library.MediaLibraryBrowser(
+                    snapshot = mediaLibrarySnapshot,
+                    isInsideEditor = true,
+                    onInsertAsset = { asset, preferOverlay -> viewModel.insertLibraryAsset(asset, preferOverlay) },
+                    onInsertBatch = { batch -> viewModel.insertLibraryAssetsBatch(batch) },
+                    onToggleFavorite = { viewModel.toggleLibraryFavorite(it) },
+                    onDownloadAsset = { viewModel.downloadLibraryAsset(it) },
+                    onRemoveCachedAsset = { viewModel.removeCachedLibraryAsset(it) },
+                    onPrepareAll = { viewModel.prepareAllLibraryAssets() },
+                    onClearAllCache = { viewModel.clearLibraryCache() },
+                    onCopyAttribution = { viewModel.showToast("Copied license note") },
+                    onDragStartAsset = onDragStartAsset,
+                    onDragDeltaAsset = onDragDeltaAsset,
+                    onDragEndAsset = onDragEndAsset,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                )
+            }
+        }
     }
 
     if (isDrawMode && !uiState.isFullscreen) {
