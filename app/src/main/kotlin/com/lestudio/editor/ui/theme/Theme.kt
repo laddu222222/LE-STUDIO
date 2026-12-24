@@ -5,35 +5,36 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 private val LStudioDarkColorScheme = darkColorScheme(
-    primary = SliderCyan,
-    onPrimary = ObsidianVoid,
-    primaryContainer = GlassActiveCyanFill,
-    onPrimaryContainer = TextPrimary,
-    secondary = ElectricViolet,
+    primary = PlayheadWhite,
+    onPrimary = PureBlack,
+    primaryContainer = Color(0xFFD4D4D4),
+    onPrimaryContainer = PureBlack,
+    secondary = TextSecondary,
     onSecondary = PureBlack,
-    secondaryContainer = SlateCard,
+    secondaryContainer = SlateBorder,
     onSecondaryContainer = TextPrimary,
-    tertiary = BeatMarkerGold,
+    tertiary = TextPrimary,
     onTertiary = PureBlack,
     background = ObsidianVoid,
     onBackground = TextPrimary,
-    surface = SlateSurface,
+    surface = ObsidianVoid,
     onSurface = TextPrimary,
-    surfaceVariant = SlateElevated,
+    surfaceVariant = SlateBorder,
     onSurfaceVariant = TextSecondary,
-    outline = SlateBorder,
-    outlineVariant = SlateHairline,
-    error = StatusRose,
-    onError = TextPrimary
+    outline = TextMuted,
+    outlineVariant = SlateBorder,
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005)
 )
 
 private val LStudioShapes = Shapes(
     small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(18.dp),
-    large = RoundedCornerShape(24.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(22.dp),
     extraLarge = RoundedCornerShape(28.dp)
 )
 
