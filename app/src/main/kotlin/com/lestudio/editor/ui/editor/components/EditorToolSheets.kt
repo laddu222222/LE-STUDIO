@@ -207,7 +207,16 @@ fun EditorToolSheetHost(
     onExportNow: () -> Unit
 ) {
     val sheet = uiState.activeSheet
+    var showExportPreflight by remember(sheet) { mutableStateOf(false) }
     if (sheet == EditorSheet.NONE || sheet == EditorSheet.VOICE_CHARACTER || sheet == EditorSheet.DRAW || sheet == EditorSheet.ADJUST || sheet == EditorSheet.AUDIO_STUDIO || sheet == EditorSheet.TEXT_STUDIO || sheet == EditorSheet.LAYERS_STUDIO || sheet == EditorSheet.EFFECTS || sheet == EditorSheet.ASSETS) return
+
+    if (showExportPreflight && sheet == EditorSheet.EXPORT_SETTINGS) {
+        ExportPreflightDialog(
+            uiState = uiState,
+            onDismiss = { showExportPreflight = false },
+            onConfirm = { showExportPreflight = false; onDismiss(); onExportNow() }
+        )
+    }
 
     val title = when (sheet) {
         EditorSheet.SPEED -> "Speed & Curve"
@@ -350,7 +359,7 @@ fun EditorToolSheetHost(
                             colors = SwitchDefaults.colors(checkedTrackColor = MidnightPurple)
                         )
                     }
-                    ExportSettingsSheetBody(uiState.resolution, uiState.exportSettings, uiState.totalDurationMs, onSelectResolution, onUpdateExportSettings) { onDismiss(); onExportNow() }
+                    ExportSettingsSheetBody(uiState.resolution, uiState.exportSettings, uiState.totalDurationMs, onSelectResolution, onUpdateExportSettings) { showExportPreflight = true }
                 }
                 else -> Unit
             }
@@ -672,4 +681,40 @@ private fun RatioSheetBody(active: AspectRatioOption, onSelect: (AspectRatioOpti
             }
         }
     }
+}
+
+@Composable
+private fun ExportPreflightDialog(
+    uiState: EditorUiState,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val freeBytes = remember { context.filesDir.usableSpace }
+    val hasDuration = uiState.totalDurationMs > 0L
+    val storageLabel = if (freeBytes > 0L) {
+        String.format(java.util.Locale.US, "%.1f GB free", freeBytes / 1_000_000_000.0)
+    } else "Storage availability unknown"
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = SlateSurface,
+        title = { Text("Export pre-flight", color = TextPrimary, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Review render settings", color = TextPrimary, fontWeight = FontWeight.SemiBold)
+                Text("Resolution: ${if (uiState.exportSettings.ultraHd) "4K" else uiState.resolution.label}", color = TextSecondary)
+                Text("Frame rate: ${uiState.exportSettings.frameRate.fps} fps", color = TextSecondary)
+                Text("Codec: ${uiState.exportSettings.codec.label} · ${uiState.exportSettings.format.label}", color = TextSecondary)
+                Text("Timeline: ${if (hasDuration) "Ready" else "Empty"}", color = if (hasDuration) TextPrimary else StatusRose)
+                Text("App storage: $storageLabel", color = TextSecondary)
+                Text("Source media and codec compatibility are checked by the renderer during export.", color = TextSecondary, fontSize = 12.sp)
+            }
+        },
+        confirmButton = {
+            Button(onClick = onConfirm, enabled = hasDuration, colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple)) {
+                Text("Start Export")
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Back", color = TextPrimary) } }
+    )
 }
