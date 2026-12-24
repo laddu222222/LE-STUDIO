@@ -297,6 +297,33 @@ fun CoverSheetBody(
     var frameMs by remember(initial) { mutableLongStateOf(initial.frameTimeMs) }
     var style by remember(initial) { mutableStateOf(initial.style) }
 
+    // Typography-only preview; the selected frame is stored separately.
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = Color(0xFF181818),
+        border = BorderStroke(1.dp, SlateBorder)
+    ) {
+        Box(
+            modifier = Modifier.fillMaxWidth().height(120.dp).padding(12.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Surface(
+                shape = RoundedCornerShape(if (style.backgroundColor != null) 8.dp else 0.dp),
+                color = style.backgroundColor ?: Color.Transparent
+            ) {
+                androidx.compose.material3.Text(
+                    text = title.ifBlank { "Cover headline" },
+                    color = style.textColor,
+                    fontSize = if (template == "Bold" || template == "Cinema") 22.sp else 18.sp,
+                    fontWeight = if (template == "Minimal") FontWeight.Medium else FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                )
+            }
+        }
+    }
+    Text("Title style preview · not the rendered frame", color = TextSecondary, fontSize = 10.sp)
+    Spacer(modifier = Modifier.height(10.dp))
     OutlinedTextField(
         value = title,
         onValueChange = { title = it },
@@ -330,7 +357,7 @@ fun CoverSheetBody(
     }
     Spacer(modifier = Modifier.height(8.dp))
     if (totalDurationMs > 0L) {
-        LabeledSlider("Frame", "${frameMs / 1000f}s", frameMs.toFloat(), 0f..totalDurationMs.toFloat()) { frameMs = it.toLong() }
+        LabeledSlider("Cover frame time", "${frameMs / 1000f}s", frameMs.toFloat().coerceIn(0f, totalDurationMs.toFloat()), 0f..totalDurationMs.toFloat()) { frameMs = it.toLong() }
     }
     Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         TextStyleOption.entries.forEach { st ->
