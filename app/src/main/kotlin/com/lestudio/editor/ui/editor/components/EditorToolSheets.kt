@@ -691,6 +691,17 @@ private fun ExportPreflightDialog(
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val freeBytes = remember { context.filesDir.usableSpace }
+    val sources = uiState.clips.map { it.uri }.distinct()
+    val missingSources by androidx.compose.runtime.produceState<Int?>(initialValue = null, key1 = sources) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            sources.count { uri ->
+                try {
+                    context.contentResolver.openAssetFileDescriptor(uri, "r")?.use { } ?: return@count true
+                    false
+                } catch (_: Exception) { true }
+            }
+        }
+    }
     val hasDuration = uiState.totalDurationMs > 0L
     val storageLabel = if (freeBytes > 0L) {
         String.format(java.util.Locale.US, "%.1f GB free", freeBytes / 1_000_000_000.0)
@@ -707,11 +718,16 @@ private fun ExportPreflightDialog(
                 Text("Codec: ${uiState.exportSettings.codec.label} · ${uiState.exportSettings.format.label}", color = TextSecondary)
                 Text("Timeline: ${if (hasDuration) "Ready" else "Empty"}", color = if (hasDuration) TextPrimary else StatusRose)
                 Text("App storage: $storageLabel", color = TextSecondary)
-                Text("Source media and codec compatibility are checked by the renderer during export.", color = TextSecondary, fontSize = 12.sp)
+                Text("Source media: ${when (missingSources) {
+                    null -> "Checking…"
+                    0 -> "All video sources readable"
+                    else -> "$missingSources unavailable"
+                }}", color = if (missingSources != null && missingSources != 0) StatusRose else TextSecondary)
+                Text("Audio, overlay and codec compatibility are checked during export.", color = TextSecondary, fontSize = 12.sp)
             }
         },
         confirmButton = {
-            Button(onClick = onConfirm, enabled = hasDuration, colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple)) {
+            Button(onClick = onConfirm, enabled = hasDuration && missingSources == 0, colors = ButtonDefaults.buttonColors(containerColor = MidnightPurple)) {
                 Text("Start Export")
             }
         },
