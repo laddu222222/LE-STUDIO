@@ -670,7 +670,14 @@ fun BottomActionToolbar(
                         val isSelected = (btn.sheet != null && activeSheet == btn.sheet) ||
                             (btn.toolPanel != null && activeSubPanel == btn.toolPanel)
                         val hasSubMenu = btn.nextMenu != null || btn.toolPanel != null
+                        // Clip-only controls cannot operate on an empty main track.
+                        val needsMainClip = !isLayerMode && (
+                            activeMenu.name.startsWith("EDIT") ||
+                                btn.id == "cat_edit" || btn.id == "studio_color"
+                            )
+                        val actionEnabled = !needsMainClip || uiState.clips.isNotEmpty()
                         val iconTint = when {
+                            !actionEnabled -> TextMuted
                             isSelected -> SliderCyan
                             btn.isDestructive -> StatusRose
                             btn.isAccent -> SliderCyan
@@ -688,7 +695,7 @@ fun BottomActionToolbar(
                                         topSheen = true
                                     ) else Modifier.clip(RoundedCornerShape(12.dp))
                                 )
-                                .clickable {
+                                .clickable(enabled = actionEnabled) {
                                     when {
                                         btn.toolPanel != null -> onOpenToolPanel(btn.toolPanel)
                                         btn.nextMenu != null -> stack = stack + btn.nextMenu
@@ -721,6 +728,7 @@ fun BottomActionToolbar(
                             Text(
                                 text = if (btn.nextMenu != null) "${btn.label} ›" else btn.label,
                                 color = when {
+                                    !actionEnabled -> TextMuted
                                     isSelected -> Color.White
                                     btn.isDestructive -> StatusRose
                                     btn.isAccent -> SoftLavender
