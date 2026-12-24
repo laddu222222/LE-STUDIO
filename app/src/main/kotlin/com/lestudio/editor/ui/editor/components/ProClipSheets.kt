@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.material.icons.rounded.ArrowBack
@@ -35,6 +36,7 @@ import androidx.compose.material.icons.rounded.Undo
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -46,6 +48,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -61,9 +64,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.util.Locale
 import com.lestudio.editor.model.AdjustSettings
 import com.lestudio.editor.model.AnimationCategory
 import com.lestudio.editor.model.BlendModeOption
@@ -81,6 +86,7 @@ import com.lestudio.editor.model.MotionBlurSettings
 import com.lestudio.editor.model.RetouchSettings
 import com.lestudio.editor.model.StabilizeLevel
 import com.lestudio.editor.model.VideoClipItem
+import com.lestudio.editor.ui.theme.SplineSansMonoFamily
 import com.lestudio.editor.ui.theme.StatusRose
 import com.lestudio.editor.ui.theme.StitchBorderSubtle
 import com.lestudio.editor.ui.theme.StitchHairline
@@ -101,25 +107,26 @@ fun AnimationSheetBody(
 ) {
     val (favs, toggleFav) = rememberPresetFavorites("animations")
     var query by remember { mutableStateOf("") }
-    var selectedTab by remember(clip?.id, initialCategory) { mutableStateOf((initialCategory ?: clip?.animationCategory ?: AnimationCategory.IN).label) }
+    var selectedTab by remember(clip?.id, initialCategory) {
+        mutableStateOf((initialCategory ?: clip?.animationCategory ?: AnimationCategory.IN).label)
+    }
     var preset by remember(clip?.id) { mutableStateOf(clip?.animation ?: ClipAnimationPreset.NONE) }
     var durationMs by remember(clip?.id) { mutableLongStateOf(clip?.animationDurationMs ?: 600L) }
+    var isDraggingDuration by remember { mutableStateOf(false) }
+
+    LaunchedEffect(clip?.animation) {
+        if (clip != null && clip.animation != preset) {
+            preset = clip.animation
+        }
+    }
+    LaunchedEffect(clip?.animationDurationMs, isDraggingDuration) {
+        if (clip != null && !isDraggingDuration && clip.animationDurationMs != durationMs) {
+            durationMs = clip.animationDurationMs
+        }
+    }
 
     val categories = remember { listOf("In", "Out", "Combo", "All") }
-    PresetSearchBar(query = query, onQueryChange = { query = it }, placeholder = "Search 36 animations…")
-    Spacer(modifier = Modifier.height(8.dp))
-    PresetChipStrip(
-        categories = categories,
-        selectedCategory = selectedTab,
-        favCount = favs.size,
-        onSelect = { tab ->
-            selectedTab = tab
-            val targetCat = AnimationCategory.entries.find { it.label == tab }
-            if (targetCat != null) onSelect(targetCat, preset, durationMs)
-        }
-    )
-    Spacer(modifier = Modifier.height(10.dp))
-
+    val durationPresets = remember { listOf(300L, 600L, 1000L, 1500L, 2000L) }
     val trimmed = query.trim()
     val filtered = remember(selectedTab, trimmed, favs) {
         ClipAnimationPreset.entries.filter { anim ->
@@ -135,38 +142,158 @@ fun AnimationSheetBody(
         }
     }
 
-    if (selectedTab == "Favs" && filtered.isEmpty()) {
-        EmptyFavoritesNotice("animation")
-    } else if (filtered.isEmpty()) {
-        Text("No animations match \"$trimmed\".", color = StitchOnSurfaceVariant, fontSize = 11.sp, modifier = Modifier.padding(vertical = 8.dp))
+    val activeCategory = if (preset != ClipAnimationPreset.NONE) {
+        preset.category
     } else {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            filtered.chunked(3).forEach { rowItems ->
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    rowItems.forEach { anim ->
-                        PresetSwatchCard(
-                            label = anim.label,
-                            accentColor = if (anim == ClipAnimationPreset.NONE) StitchSurfaceContainerOpaque else Color(anim.accentHex),
-                            isSelected = anim == preset,
-                            isFavorite = anim.name in favs,
-                            badge = if (anim == ClipAnimationPreset.NONE) "OFF" else anim.category.label.take(3).uppercase(),
-                            onClick = {
-                                preset = anim
-                                onSelect(anim.category, anim, durationMs)
-                            },
-                            onToggleFavorite = { toggleFav(anim.name) },
-                            modifier = Modifier.weight(1f)
-                        )
+        AnimationCategory.entries.find { it.label == selectedTab } ?: AnimationCategory.IN
+    }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        PresetSearchBar(query = query, onQueryChange = { query = it }, placeholder = "Search 36 animations…")
+        Spacer(modifier = Modifier.height(8.dp))
+        PresetChipStrip(
+            categories = categories,
+            selectedCategory = selectedTab,
+            favCount = favs.size,
+            onSelect = { tab -> selectedTab = tab }
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (selectedTab == "Favs" && filtered.isEmpty()) {
+                EmptyFavoritesNotice("animation")
+            } else if (filtered.isEmpty()) {
+                Text(
+                    "No animations match \"$trimmed\".",
+                    color = StitchOnSurfaceVariant,
+                    fontSize = 11.sp,
+                    modifier = Modifier.padding(vertical = 8.dp)
+                )
+            } else {
+                filtered.chunked(3).forEach { rowItems ->
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        rowItems.forEach { anim ->
+                            PresetSwatchCard(
+                                label = anim.label,
+                                accentColor = if (anim == ClipAnimationPreset.NONE) StitchSurfaceContainerOpaque else Color(anim.accentHex),
+                                isSelected = anim == preset,
+                                isFavorite = anim.name in favs,
+                                badge = if (anim == ClipAnimationPreset.NONE) "OFF" else anim.category.label.take(3).uppercase(),
+                                onClick = {
+                                    preset = anim
+                                    onSelect(anim.category, anim, durationMs)
+                                },
+                                onToggleFavorite = { toggleFav(anim.name) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("animation_preset_${anim.name.lowercase(Locale.US)}")
+                            )
+                        }
+                        repeat(3 - rowItems.size) { Spacer(modifier = Modifier.weight(1f)) }
                     }
-                    repeat(3 - rowItems.size) { Spacer(modifier = Modifier.weight(1f)) }
                 }
             }
         }
-    }
-    Spacer(modifier = Modifier.height(10.dp))
-    LabeledSlider("Duration", "${String.format("%.1f", durationMs / 1000f)}s", durationMs.toFloat(), 200f..2000f) {
-        durationMs = it.toLong()
-        onSelect(AnimationCategory.entries.find { c -> c.label == selectedTab } ?: preset.category, preset, durationMs)
+
+        HorizontalDivider(color = StitchHairline, thickness = 0.8.dp)
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("animation_adjustment_panel"),
+            shape = RoundedCornerShape(14.dp),
+            color = StitchSurfaceContainerOpaque,
+            border = BorderStroke(1.dp, StitchBorderSubtle)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Adjustment",
+                        color = StitchOnSurface,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = if (preset == ClipAnimationPreset.NONE) "No animation" else "${preset.label} · ${preset.category.label}",
+                        color = if (preset == ClipAnimationPreset.NONE) StitchOnSurfaceVariant else StitchPrimary,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1
+                    )
+                }
+
+                PrecisionSliderRow(
+                    label = "Duration",
+                    value = durationMs.toFloat().coerceIn(200f, 2000f),
+                    valueRange = 200f..2000f,
+                    defaultValue = 600f,
+                    readout = "${String.format(Locale.US, "%.1f", durationMs / 1000f)}s",
+                    activeColor = StitchPrimary,
+                    testTag = "animation_duration_slider",
+                    onValueChange = { nextValue ->
+                        isDraggingDuration = true
+                        val clamped = nextValue.toLong().coerceIn(200L, 2000L)
+                        durationMs = clamped
+                        onSelect(activeCategory, preset, clamped)
+                    },
+                    onValueChangeFinished = {
+                        isDraggingDuration = false
+                    }
+                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    durationPresets.forEach { ms ->
+                        val selected = kotlin.math.abs(durationMs - ms) < 50L
+                        val label = "${String.format(Locale.US, "%.1f", ms / 1000f)}s"
+                        Surface(
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .clickable {
+                                    isDraggingDuration = false
+                                    durationMs = ms
+                                    onSelect(activeCategory, preset, ms)
+                                }
+                                .testTag("animation_duration_$ms"),
+                            shape = CircleShape,
+                            color = if (selected) StitchSecondaryContainer else StitchSurfaceHighOpaque,
+                            border = BorderStroke(1.dp, if (selected) StitchPrimary else StitchHairline)
+                        ) {
+                            Text(
+                                text = label,
+                                color = if (selected) StitchPrimary else StitchOnSurfaceVariant,
+                                fontFamily = SplineSansMonoFamily,
+                                fontSize = 10.sp,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

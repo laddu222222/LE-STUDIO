@@ -91,11 +91,11 @@ fun TextLayerLane(
     onCommitLaneDrop: (Set<String>, SelectedTimelineTarget, Int) -> Unit,
     onLockedDragAttempt: () -> Unit
 ) {
-    val lanePitchPx = with(LocalDensity.current) { 36.dp.toPx() }
+    val lanePitchPx = with(LocalDensity.current) { 44.dp.toPx() }
     Box(
         modifier = Modifier
             .width(totalTimelineWidth)
-            .height(30.dp),
+            .height(40.dp),
         contentAlignment = Alignment.CenterStart
     ) {
         if (textOverlays.isEmpty()) {
@@ -339,11 +339,11 @@ fun OverlayMediaLane(
     onCommitLaneDrop: (Set<String>, SelectedTimelineTarget, Int) -> Unit,
     onLockedDragAttempt: () -> Unit
 ) {
-    val lanePitchPx = with(LocalDensity.current) { 36.dp.toPx() }
+    val lanePitchPx = with(LocalDensity.current) { 44.dp.toPx() }
     Box(
         modifier = Modifier
             .width(totalTimelineWidth)
-            .height(30.dp),
+            .height(40.dp),
         contentAlignment = Alignment.CenterStart
     ) {
         if (overlays.isEmpty()) {
@@ -582,11 +582,11 @@ fun StickerMediaLane(
     onCommitLaneDrop: (Set<String>, SelectedTimelineTarget, Int) -> Unit,
     onLockedDragAttempt: () -> Unit
 ) {
-    val lanePitchPx = with(LocalDensity.current) { 36.dp.toPx() }
+    val lanePitchPx = with(LocalDensity.current) { 44.dp.toPx() }
     Box(
         modifier = Modifier
             .width(totalTimelineWidth)
-            .height(30.dp),
+            .height(40.dp),
         contentAlignment = Alignment.CenterStart
     ) {
         if (stickers.isEmpty()) {
@@ -812,11 +812,11 @@ fun ProLayerSingleLane(
     onCommitLaneDrop: (Set<String>, SelectedTimelineTarget, Int) -> Unit,
     onLockedDragAttempt: () -> Unit
 ) {
-    val lanePitchPx = with(LocalDensity.current) { 36.dp.toPx() }
+    val lanePitchPx = with(LocalDensity.current) { 44.dp.toPx() }
     Box(
         modifier = Modifier
             .width(totalTimelineWidth)
-            .height(30.dp),
+            .height(40.dp),
         contentAlignment = Alignment.CenterStart
     ) {
         if (rowLayers.isEmpty()) {

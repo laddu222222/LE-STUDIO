@@ -63,6 +63,7 @@ import androidx.compose.material.icons.rounded.RotateRight
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material.icons.rounded.Timeline
 import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material.icons.rounded.Transform
 import androidx.compose.material.icons.rounded.Tune
@@ -406,7 +407,7 @@ fun BottomActionToolbar(
         )
         ToolbarMenu.EDIT_SPEED -> listOf(
             ToolbarActionItem("spd_normal", "Normal", Icons.Rounded.Speed, sheet = EditorSheet.SPEED),
-            ToolbarActionItem("spd_curve", "Curve", Icons.Rounded.GraphicEq, sheet = EditorSheet.SPEED),
+            ToolbarActionItem("spd_curve", "Curve", Icons.Rounded.Timeline, sheet = EditorSheet.SPEED),
             ToolbarActionItem("spd_freeze", "Freeze", Icons.Rounded.AcUnit, directAction = onFreeze),
             ToolbarActionItem("spd_reverse", "Reverse", Icons.Rounded.Undo, directAction = onReverse)
         )
@@ -500,129 +501,6 @@ fun BottomActionToolbar(
             }
 
             HorizontalDivider(color = StitchHairline, thickness = 0.8.dp)
-
-            // Context breadcrumb strip when a layer is selected or inside a subfolder
-            if (isLayerMode || stack.size > 1) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 28.dp)
-                        .background(StitchSurfaceHighOpaque.copy(alpha = 0.85f))
-                        .padding(horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    if (isLayerMode) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            modifier = Modifier
-                                .weight(1f)
-                                .horizontalScroll(rememberScrollState())
-                                .padding(end = 6.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .clickable {
-                                        onCancelToolPanel()
-                                        onClearLayerSelection()
-                                    }
-                                    .padding(horizontal = 6.dp, vertical = 2.dp)
-                            ) {
-                                Text("Main", color = TextMuted, fontSize = 10.sp, maxLines = 1, softWrap = false)
-                            }
-                            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = TextMuted, modifier = Modifier.size(12.dp))
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .clickable(enabled = activeSubPanel != null) { onBackFromToolPanel() }
-                                    .padding(horizontal = 6.dp, vertical = 2.dp)
-                            ) {
-                                Text(
-                                    text = "${layerKind.displayName} Tools",
-                                    color = if (activeSubPanel == null) StitchPrimary else TextMuted,
-                                    fontSize = 10.sp,
-                                    fontWeight = if (activeSubPanel == null) FontWeight.Bold else FontWeight.Medium,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                            if (activeSubPanel != null) {
-                                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = TextMuted, modifier = Modifier.size(12.dp))
-                                Text(
-                                    text = activeSubPanel.title,
-                                    color = StitchPrimary,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    modifier = Modifier.padding(horizontal = 4.dp)
-                                )
-                            }
-                        }
-                        Surface(shape = CircleShape, color = StitchSurfaceContainerOpaque) {
-                            Text(
-                                text = layerKind.displayName.uppercase(),
-                                color = StitchPrimary,
-                                fontFamily = SplineSansMonoFamily,
-                                fontSize = 8.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 0.6.sp,
-                                maxLines = 1,
-                                softWrap = false,
-                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
-                            )
-                        }
-                    } else {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            modifier = Modifier
-                                .weight(1f)
-                                .horizontalScroll(rememberScrollState())
-                                .padding(end = 6.dp)
-                        ) {
-                            stack.forEachIndexed { idx, menu ->
-                                val isLast = idx == stack.lastIndex
-                                Box(
-                                    modifier = Modifier
-                                        .then(if (!isLast) Modifier.minimumInteractiveComponentSize() else Modifier)
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .clickable(enabled = !isLast) { stack = stack.take(idx + 1) }
-                                        .padding(horizontal = 6.dp, vertical = 2.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        text = menu.title,
-                                        color = if (isLast) StitchPrimary else TextMuted,
-                                        fontSize = 10.sp,
-                                        fontWeight = if (isLast) FontWeight.Bold else FontWeight.Medium,
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
-                                }
-                                if (!isLast) {
-                                    Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = TextMuted, modifier = Modifier.size(12.dp))
-                                }
-                            }
-                        }
-                        Surface(shape = CircleShape, color = StitchSurfaceContainerOpaque) {
-                            Text(
-                                text = if (stack.size == 2) "SUB" else "SUB-SUB",
-                                color = StitchPrimary,
-                                fontFamily = SplineSansMonoFamily,
-                                fontSize = 8.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 0.6.sp,
-                                maxLines = 1,
-                                softWrap = false,
-                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
-                            )
-                        }
-                    }
-                }
-            }
 
             Row(
                 modifier = Modifier

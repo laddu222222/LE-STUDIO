@@ -290,6 +290,7 @@ fun EditorToolSheetHost(
                 // Non-scrolling fixed dark-grey header with Reset + Apply ✓
                 val resetAction: (() -> Unit)? = when (sheet) {
                     EditorSheet.SPEED -> { { onSetSpeed(1f); onSetSpeedCurve(SpeedCurvePreset.NONE); onSetSmoothSlowMo(false) } }
+                    EditorSheet.ANIMATION -> { { onSetAnimation(AnimationCategory.IN, ClipAnimationPreset.NONE, 600L) } }
                     EditorSheet.FILTERS -> { { onSetFilter(VideoFilterPreset.NONE, 1f) } }
                     EditorSheet.OPACITY_BLEND -> { { onSetOpacityBlend(1f, BlendModeOption.NORMAL) } }
                     EditorSheet.MOTION_BLUR -> { { onSetMotionBlur(MotionBlurSettings()) } }
@@ -309,19 +310,29 @@ fun EditorToolSheetHost(
                     applyTestTag = "sheet_done_check"
                 )
 
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 420.dp)
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp)
-                        .padding(bottom = 18.dp)
-                ) {
+                val clip = uiState.selectedClip
+                if (sheet == EditorSheet.ANIMATION) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 420.dp)
+                            .padding(horizontal = 16.dp)
+                            .padding(bottom = 18.dp)
+                    ) {
+                        AnimationSheetBody(clip, onSetAnimation, uiState.animationInitialCategory)
+                    }
+                } else {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 420.dp)
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 16.dp)
+                            .padding(bottom = 18.dp)
+                    ) {
 
-            val clip = uiState.selectedClip
             when (sheet) {
                 EditorSheet.SPEED -> SpeedSheetBody(clip?.speed ?: 1f, clip?.speedCurve ?: SpeedCurvePreset.NONE, clip?.smoothSlowMo ?: false, onSetSpeed, onSetSpeedCurve, onSetSmoothSlowMo, if (uiState.clips.isNotEmpty()) onDeleteSelectedClip else null, uiState.speedSheetTab)
-                EditorSheet.ANIMATION -> AnimationSheetBody(clip, onSetAnimation, uiState.animationInitialCategory)
                 EditorSheet.EDIT_TRANSFORM -> EditTransformSheetBody(clip, onRotateClip, onMirrorH, onMirrorV, onSetCropZoom, onSetLensCorrection, onReplaceClip, onDuplicateClip, onFreezeClip, onReverseClip, onToggleKeyframe, onSetKeyframeEase, onPrevKeyframe, onNextKeyframe, onReorderLeft, onReorderRight, onSendClipToOverlay, onDeleteSelectedClip)
                 EditorSheet.STYLE -> StyleSheetBody(clip?.stylePreset ?: ClipStylePreset.NONE, onSetStyle)
                 EditorSheet.AUDIO -> AudioSheetBody(uiState, onImportAudio, onExtractAudio, { onOpenSheet(EditorSheet.SFX) }, { onOpenSheet(EditorSheet.VOICE_CHARACTER) }, onSetClipAudio, onSetVoiceIsolation, onSetEnhanceVoice, onSetAudioTrackProps, onSetAudioExtras, onSplitAudio, onDuplicateAudio, onDeleteAudioTrack)
@@ -365,6 +376,7 @@ fun EditorToolSheetHost(
                 }
                 else -> Unit
             }
+                    }
                 }
             }
         }
@@ -415,18 +427,43 @@ private fun SpeedSheetBody(
             Switch(checked = smoothSlowMo, onCheckedChange = onToggleSmooth, colors = SwitchDefaults.colors(checkedThumbColor = StitchOnPrimary, checkedTrackColor = StitchPrimary))
         }
     } else {
+        SpeedCurveGraphCard(curve = currentCurve)
+        Spacer(modifier = Modifier.height(10.dp))
         Text("Speed Curves", style = MaterialTheme.typography.titleSmall, color = StitchOnSurface)
         Spacer(modifier = Modifier.height(6.dp))
         Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SpeedCurvePreset.entries.forEach { curve ->
                 val sel = curve == currentCurve
-                Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { onSelectCurve(curve) }, shape = RoundedCornerShape(12.dp), color = if (sel) StitchSecondaryContainer else StitchSurfaceContainerOpaque, border = BorderStroke(if (sel) 1.5.dp else 1.dp, if (sel) StitchPrimary else StitchHairline)) {
-                    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(curve.label, color = if (sel) StitchPrimary else StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                        Text("${curve.avgSpeed}× avg", color = StitchOnSurfaceVariant, fontFamily = SplineSansMonoFamily, fontSize = 10.sp)
+                Surface(
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .clickable { onSelectCurve(curve) }
+                        .testTag("speed_curve_preset_${curve.name.lowercase()}"),
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (sel) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
+                    border = BorderStroke(if (sel) 1.5.dp else 1.dp, if (sel) StitchPrimary else StitchHairline)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        SpeedCurveMiniSparkline(
+                            points = curve.points,
+                            isSelected = sel,
+                            isNeutral = curve == SpeedCurvePreset.NONE,
+                            modifier = Modifier.width(58.dp).height(22.dp)
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(curve.label, color = if (sel) StitchPrimary else StitchOnSurface, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        Text("${curve.avgSpeed}× avg", color = StitchOnSurfaceVariant, fontFamily = SplineSansMonoFamily, fontSize = 9.sp, maxLines = 1)
                     }
                 }
             }
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Smooth Slow-Mo (Optical Flow)", color = StitchOnSurface, fontSize = 13.sp)
+            Switch(checked = smoothSlowMo, onCheckedChange = onToggleSmooth, colors = SwitchDefaults.colors(checkedThumbColor = StitchOnPrimary, checkedTrackColor = StitchPrimary))
         }
     }
     if (onDeleteClip != null) {

@@ -102,12 +102,12 @@ fun AudioWaveformTrack(
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
-    val audioLanePitchPx = with(density) { 50.dp.toPx() }
+    val audioLanePitchPx = with(density) { 44.dp.toPx() }
 
     Box(
         modifier = Modifier
             .width(totalTimelineWidth)
-            .height(44.dp),
+            .height(40.dp),
         contentAlignment = Alignment.CenterStart
     ) {
         if (audioTracks.isEmpty()) {
@@ -296,7 +296,7 @@ fun AudioWaveformTrack(
                         )
                         .testTag("audio_track_${track.id}")
                 ) {
-                    Canvas(modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 5.dp)) {
+                    Canvas(modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 4.dp)) {
                         val step = size.width / peaks.size.coerceAtLeast(1)
                         val barW = (step * 0.64f).coerceAtLeast(1.8f)
                         val gainMult = track.volume.coerceIn(0.18f, 1.35f)
@@ -373,7 +373,7 @@ fun AudioWaveformTrack(
                     Row(
                         modifier = Modifier
                             .align(Alignment.TopStart)
-                            .padding(horizontal = 12.dp, vertical = 3.dp),
+                            .padding(horizontal = 10.dp, vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
@@ -381,7 +381,7 @@ fun AudioWaveformTrack(
                             imageVector = if (track.isTts || track.isVoiceover) Icons.Rounded.RecordVoiceOver else Icons.Rounded.GraphicEq,
                             contentDescription = null,
                             tint = TrackAudio,
-                            modifier = Modifier.size(11.dp)
+                            modifier = Modifier.size(10.dp)
                         )
                         Text(
                             text = when {
@@ -391,7 +391,7 @@ fun AudioWaveformTrack(
                                 else -> track.title
                             },
                             color = if (peaks.isEmpty() && decodeFinished) TextMuted else TextPrimary,
-                            fontSize = 9.sp,
+                            fontSize = 8.5.sp,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
