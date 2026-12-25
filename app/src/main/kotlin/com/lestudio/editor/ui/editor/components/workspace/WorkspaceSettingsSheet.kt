@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -106,7 +107,7 @@ fun WorkspaceSettingsSheet(
     onTogglePanelMaximize: (WorkspacePanelId) -> Unit,
     onMovePanelOrder: (WorkspacePanelId, Int) -> Unit,
     onTogglePanelDockZone: (WorkspacePanelId) -> Unit,
-    onSetPanelSizeFraction: (WorkspacePanelId, Float) -> Unit,
+    onSetPanelSizeFraction: (WorkspacePanelId, Float, Boolean) -> Unit,
     onSetHorizontalSplitRatio: (Float) -> Unit,
     onSwapInspectorSide: () -> Unit
 ) {
@@ -120,13 +121,14 @@ fun WorkspaceSettingsSheet(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Box(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.65f))
                 .clickable(onClick = onDismiss),
             contentAlignment = Alignment.BottomCenter
         ) {
+            val isWideLayout = maxWidth >= 600.dp || maxWidth > maxHeight
             Surface(
                 color = androidx.compose.ui.graphics.Color.Transparent,
                 shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
@@ -545,20 +547,21 @@ fun WorkspaceSettingsSheet(
                                                     )
                                                 }
                                             }
+                                            val activeWeight = if (isWideLayout) p.landscapeWeight else p.portraitWeight
                                             Row(
                                                 modifier = Modifier.fillMaxWidth(),
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
                                                 Text(
-                                                    text = "Size ${(p.portraitWeight * 100).roundToInt()}%",
+                                                    text = "Size ${(activeWeight * 100).roundToInt()}%",
                                                     color = StitchMuted,
                                                     fontFamily = SplineSansMonoFamily,
                                                     fontSize = 10.sp,
                                                     modifier = Modifier.width(64.dp)
                                                 )
                                                 PrecisionCyanSlider(
-                                                    value = p.portraitWeight.coerceIn(p.panelId.minFraction, p.panelId.maxFraction),
-                                                    onValueChange = { onSetPanelSizeFraction(p.panelId, it) },
+                                                    value = activeWeight.coerceIn(p.panelId.minFraction, p.panelId.maxFraction),
+                                                    onValueChange = { onSetPanelSizeFraction(p.panelId, it, isWideLayout) },
                                                     valueRange = p.panelId.minFraction..p.panelId.maxFraction,
                                                     modifier = Modifier.weight(1f)
                                                 )

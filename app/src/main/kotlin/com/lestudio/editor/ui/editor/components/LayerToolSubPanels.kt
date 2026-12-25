@@ -74,6 +74,8 @@ import com.lestudio.editor.model.SelectedTimelineTarget
 import com.lestudio.editor.model.StickerItem
 import com.lestudio.editor.model.TextOverlayItem
 import com.lestudio.editor.model.TextStyleOption
+import com.lestudio.editor.model.ToolPanelKeys
+import com.lestudio.editor.model.toolPanelState
 import com.lestudio.editor.model.VideoClipItem
 import com.lestudio.editor.model.VideoEffectPreset
 import com.lestudio.editor.model.VideoFilterPreset
@@ -116,7 +118,12 @@ fun LayerToolSubPanelCard(
     onAddKeyframeAtPlayhead: () -> Unit,
     onOpenFullSheet: (EditorSheet) -> Unit,
     modifier: Modifier = Modifier,
-    fillAvailableHeight: Boolean = false
+    fillAvailableHeight: Boolean = false,
+    onToolPanelHeightChange: (String, Float) -> Unit = { _, _ -> },
+    onToggleToolPanelCollapse: (String) -> Unit = {},
+    onToggleToolPanelMaximize: (String) -> Unit = {},
+    onResetToolPanelHeight: (String) -> Unit = {},
+    onToggleToolNestedSection: (String, String, Boolean) -> Unit = { _, _, _ -> }
 ) {
     val target = uiState.activeTimelineTarget
     val selectedClip = (target as? SelectedTimelineTarget.Clip)?.let { t -> uiState.clips.find { it.id == t.id } }
@@ -127,85 +134,21 @@ fun LayerToolSubPanelCard(
     val selectedLayer = (target as? SelectedTimelineTarget.ProLayer)?.let { t -> uiState.layers.find { it.id == t.id } }
     val bodyScroll = rememberSaveable(panelKind.name, saver = ScrollState.Saver) { ScrollState(0) }
 
-    Surface(
-        color = if (fillAvailableHeight) StitchSurface else Color.Transparent,
-        shape = RoundedCornerShape(topStart = if (fillAvailableHeight) 0.dp else 22.dp, topEnd = if (fillAvailableHeight) 0.dp else 22.dp),
-        modifier = modifier
-            .fillMaxWidth()
-            .then(
-                if (fillAvailableHeight) Modifier
-                else Modifier.liquidGlassSheet(topCornerRadius = 22.dp)
-            )
-            .testTag("layer_tool_sub_panel")
-    ) {
-        val layerTint = when (target) {
-            is SelectedTimelineTarget.Clip -> TrackVideo
-            is SelectedTimelineTarget.Audio -> TrackAudio
-            is SelectedTimelineTarget.Text -> TrackText
-            else -> TrackOverlay
-        }
+    val subPanelKey = ToolPanelKeys.forLayerSubPanel(panelKind)
+    val subPanelState = uiState.workspaceLayout.toolPanelState(subPanelKey)
+    val layerTint = when (target) {
+        is SelectedTimelineTarget.Clip -> TrackVideo
+        is SelectedTimelineTarget.Audio -> TrackAudio
+        is SelectedTimelineTarget.Text -> TrackText
+        else -> TrackOverlay
+    }
+
+    val panelBodyContent: @Composable () -> Unit = {
         Column(
-            modifier = if (fillAvailableHeight) Modifier.fillMaxSize() else Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Stitch Header: Back glass tile, Title + Layer badge, Keyframe diamond
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 50.dp)
-                    .liquidGlassBar(edgeBottom = true)
-                    .padding(horizontal = 6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                StitchGlassIconButton(
-                    icon = Icons.Rounded.ChevronLeft,
-                    contentDescription = "Back to layer toolbar",
-                    onClick = onBack,
-                    modifier = Modifier.testTag("subpanel_back_btn")
-                )
-                Spacer(Modifier.width(4.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = panelKind.title,
-                        color = StitchOnSurface,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = uiState.selectedLayerKind.displayName,
-                        color = layerTint,
-                        fontFamily = SplineSansMonoFamily,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-                StitchGlassIconButton(
-                    icon = Icons.Rounded.Key,
-                    contentDescription = "Add keyframe",
-                    onClick = onAddKeyframeAtPlayhead,
-                    tint = KeyframeGold,
-                    modifier = Modifier.testTag("subpanel_keyframe_btn")
-                )
-            }
-
-            HorizontalDivider(color = StitchBorderSubtle, thickness = 0.8.dp)
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .then(
-                        if (fillAvailableHeight) Modifier.weight(1f)
-                        else Modifier.heightIn(max = 210.dp)
-                    )
-                    .verticalScroll(bodyScroll)
-                    .padding(horizontal = 14.dp, vertical = 10.dp)
-                    .testTag("subpanel_scroll_body"),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                when (panelKind) {
+            when (panelKind) {
                     LayerToolPanelKind.TRANSFORM -> when {
                         selectedLayer != null -> {
                             val t = selectedLayer.transform
@@ -700,16 +643,127 @@ fun LayerToolSubPanelCard(
                     }
                 }
             }
-
-            StitchPanelFooterBar(
-                onReset = onReset,
-                onCancel = onCancel,
-                onApply = onApply,
-                resetTestTag = "subpanel_reset_btn",
-                cancelTestTag = "subpanel_cancel_btn",
-                applyTestTag = "subpanel_apply_btn"
-            )
         }
+
+    if (fillAvailableHeight) {
+        Surface(
+            color = StitchSurface,
+            shape = RoundedCornerShape(0.dp),
+            modifier = modifier
+                .fillMaxWidth()
+                .testTag("layer_tool_sub_panel")
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 50.dp)
+                        .liquidGlassBar(edgeBottom = true)
+                        .padding(horizontal = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    StitchGlassIconButton(
+                        icon = Icons.Rounded.ChevronLeft,
+                        contentDescription = "Back to layer toolbar",
+                        onClick = onBack,
+                        modifier = Modifier.testTag("subpanel_back_btn")
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = panelKind.title,
+                            color = StitchOnSurface,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = uiState.selectedLayerKind.displayName,
+                            color = layerTint,
+                            fontFamily = SplineSansMonoFamily,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                    StitchGlassIconButton(
+                        icon = Icons.Rounded.Key,
+                        contentDescription = "Add keyframe",
+                        onClick = onAddKeyframeAtPlayhead,
+                        tint = KeyframeGold,
+                        modifier = Modifier.testTag("subpanel_keyframe_btn")
+                    )
+                }
+
+                HorizontalDivider(color = StitchBorderSubtle, thickness = 0.8.dp)
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .verticalScroll(bodyScroll)
+                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                        .testTag("subpanel_scroll_body")
+                ) {
+                    panelBodyContent()
+                }
+
+                StitchPanelFooterBar(
+                    onReset = onReset,
+                    onCancel = onCancel,
+                    onApply = onApply,
+                    resetTestTag = "subpanel_reset_btn",
+                    cancelTestTag = "subpanel_cancel_btn",
+                    applyTestTag = "subpanel_apply_btn"
+                )
+            }
+        }
+    } else {
+        UniversalToolPanel(
+            toolKey = subPanelKey,
+            title = panelKind.title,
+            subtitle = uiState.selectedLayerKind.displayName,
+            state = subPanelState,
+            availableHeightDp = 520f,
+            manageBodyScroll = true,
+            topCornerRadius = 22.dp,
+            onHeightFractionChange = { f -> onToolPanelHeightChange(subPanelKey, f) },
+            onToggleCollapse = { onToggleToolPanelCollapse(subPanelKey) },
+            onToggleMaximize = { onToggleToolPanelMaximize(subPanelKey) },
+            onResetHeight = { onResetToolPanelHeight(subPanelKey) },
+            onToggleNestedSection = { sec, def -> onToggleToolNestedSection(subPanelKey, sec, def) },
+            headerLeading = {
+                StitchGlassIconButton(
+                    icon = Icons.Rounded.ChevronLeft,
+                    contentDescription = "Back to layer toolbar",
+                    onClick = onBack,
+                    modifier = Modifier.testTag("subpanel_back_btn")
+                )
+            },
+            headerActions = {
+                StitchGlassIconButton(
+                    icon = Icons.Rounded.Key,
+                    contentDescription = "Add keyframe",
+                    onClick = onAddKeyframeAtPlayhead,
+                    tint = KeyframeGold,
+                    modifier = Modifier.testTag("subpanel_keyframe_btn")
+                )
+            },
+            footer = {
+                StitchPanelFooterBar(
+                    onReset = onReset,
+                    onCancel = onCancel,
+                    onApply = onApply,
+                    resetTestTag = "subpanel_reset_btn",
+                    cancelTestTag = "subpanel_cancel_btn",
+                    applyTestTag = "subpanel_apply_btn"
+                )
+            },
+            modifier = modifier.testTag("layer_tool_sub_panel"),
+            bodyContent = panelBodyContent
+        )
     }
 }
 

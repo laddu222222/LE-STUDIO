@@ -141,7 +141,13 @@ fun VoiceStudioDockedConsole(
 ) {
     val selectedTab = uiState.voiceStudioTab.coerceIn(0, 3)
     var ttsMode by remember { mutableIntStateOf(0) } // 0=Single Speaker, 1=Dialogue Builder
-    var dspExpanded by remember { mutableStateOf(false) }
+    val nestedCtx = LocalToolPanelNestedContext.current
+    var localDspExpanded by remember { mutableStateOf(false) }
+    val dspExpanded = nestedCtx?.state?.isSectionExpanded("dsp_rack", false) ?: localDspExpanded
+    val toggleDspExpanded: () -> Unit = {
+        if (nestedCtx != null) nestedCtx.onToggleSection("dsp_rack", false)
+        else localDspExpanded = !localDspExpanded
+    }
 
     // Independent per-tab state so switching tabs never loses tweaks
     var teluguScript by remember { mutableStateOf(teluguSamplePhrases.first().text) }
@@ -545,7 +551,7 @@ fun VoiceStudioDockedConsole(
                                 abs(teSpeed - selectedTeluguModel.speechRate) > 0.02f ||
                                 abs(teEcho - selectedTeluguModel.defaultEcho) > 0.02f,
                             expanded = dspExpanded,
-                            onToggleExpand = { dspExpanded = !dspExpanded },
+                            onToggleExpand = toggleDspExpanded,
                             onPitch = { tePitch = it },
                             onSpeed = { teSpeed = it },
                             onEcho = { teEcho = it },
@@ -568,7 +574,7 @@ fun VoiceStudioDockedConsole(
                                 abs(charSpeed - selectedCharacter.speechRate) > 0.02f ||
                                 abs(charEcho - selectedCharacter.defaultEcho) > 0.02f,
                             expanded = dspExpanded,
-                            onToggleExpand = { dspExpanded = !dspExpanded },
+                            onToggleExpand = toggleDspExpanded,
                             onPitch = { charPitch = it },
                             onSpeed = { charSpeed = it },
                             onEcho = { charEcho = it },
@@ -597,7 +603,7 @@ fun VoiceStudioDockedConsole(
                                     abs(cs - active.speedFactor) > 0.02f ||
                                     abs(ce - active.echoDecay) > 0.02f,
                                 expanded = dspExpanded,
-                                onToggleExpand = { dspExpanded = !dspExpanded },
+                                onToggleExpand = toggleDspExpanded,
                                 onPitch = { if (isSpace) spacePitch = it else fxPitch = it },
                                 onSpeed = { if (isSpace) spaceSpeed = it else fxSpeed = it },
                                 onEcho = { if (isSpace) spaceEcho = it else fxEcho = it },

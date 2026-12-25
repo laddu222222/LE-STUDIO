@@ -1,6 +1,7 @@
 package com.lestudio.editor.ui.editor.components.text
 
 import androidx.compose.foundation.BorderStroke
+import com.lestudio.editor.ui.editor.components.UniversalNestedSection
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -356,7 +357,14 @@ fun TextFontTab(
             }
         }
 
-        TxtSectionCard("Size, Weight & Style") {
+        UniversalNestedSection(
+            sectionKey = "typography_settings",
+            title = "Typography Settings",
+            subtitle = "${p.fontSizeSp.toInt()} sp · Weight ${p.fontWeight}",
+            badge = "TYPE",
+            defaultExpanded = true,
+            maxBodyHeightDp = 280.dp
+        ) {
             TxtSliderRow("Font Size", p.fontSizeSp, 16f..110f, "${p.fontSizeSp.toInt()} sp", {
                 onUpdateProfile(p.copy(fontSizeSp = it), false)
             })
@@ -376,7 +384,14 @@ fun TextFontTab(
             }
         }
 
-        TxtSectionCard("Spacing, Alignment & Direction") {
+        UniversalNestedSection(
+            sectionKey = "typography_spacing",
+            title = "Spacing, Alignment & Direction",
+            subtitle = "Letter, word & line spacing",
+            badge = "ALIGN",
+            defaultExpanded = false,
+            maxBodyHeightDp = 260.dp
+        ) {
             TxtSliderRow("Letter Spacing", active.letterSpacingSp, -2f..18f, String.format("%.1f", active.letterSpacingSp), {
                 onUpdateTextItem(active.copy(letterSpacingSp = it), false)
             })

@@ -7,9 +7,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,6 +25,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -117,15 +121,32 @@ fun KeyframeGraphPanel(
     val latestPoints by rememberUpdatedState(points)
     val latestTotalMs by rememberUpdatedState(totalMs)
 
-    Column(
+    val bodyScrollState = rememberSaveable("kfg_body_scroll", saver = ScrollState.Saver) { ScrollState(0) }
+
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .background(StitchSurface)
             .padding(horizontal = 10.dp, vertical = 6.dp)
-            .testTag("keyframe_graph_panel"),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+            .testTag("keyframe_graph_panel")
     ) {
-        // Parameter selector & keyframe controls
+        val isCompactBody = maxHeight < 196.dp
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(
+                    if (isCompactBody) {
+                        Modifier
+                            .verticalScroll(bodyScrollState)
+                            .testTag("keyframe_graph_scroll")
+                    } else {
+                        Modifier.testTag("keyframe_graph_scroll")
+                    }
+                ),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            // Parameter selector & keyframe controls
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -329,12 +350,14 @@ fun KeyframeGraphPanel(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f)
-                .heightIn(min = 84.dp)
+                .then(
+                    if (isCompactBody) Modifier.height(112.dp)
+                    else Modifier.weight(1f).heightIn(min = 96.dp)
+                )
                 .clip(RoundedCornerShape(10.dp))
-                .background(StitchSurfaceLowest)
-        ) {
-            var draggedKeyId by remember { mutableStateOf<String?>(null) }
+                        .background(StitchSurfaceLowest)
+                ) {
+                    var draggedKeyId by remember { mutableStateOf<String?>(null) }
 
             Canvas(
                 modifier = Modifier
@@ -503,6 +526,7 @@ fun KeyframeGraphPanel(
                     modifier = Modifier.align(Alignment.Center)
                 )
             }
+        }
         }
     }
 }

@@ -58,7 +58,8 @@ data class WorkspaceLayoutConfig(
     val maximizedPanel: WorkspacePanelId? = null,
     val preMaximizeBackup: List<PanelPlacement>? = null,
     val fullscreenMode: FullscreenPanelMode = FullscreenPanelMode.NONE,
-    val preFullscreenBackup: List<PanelPlacement>? = null
+    val preFullscreenBackup: List<PanelPlacement>? = null,
+    val toolPanelStates: Map<String, ToolPanelState> = emptyMap()
 ) {
     fun placement(id: WorkspacePanelId): PanelPlacement {
         return panels.find { it.panelId == id }

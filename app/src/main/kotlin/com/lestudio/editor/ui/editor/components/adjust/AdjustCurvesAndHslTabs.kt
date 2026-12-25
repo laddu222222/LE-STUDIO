@@ -57,6 +57,7 @@ import com.lestudio.editor.ui.theme.StitchBorderSubtle
 import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
 import com.lestudio.editor.ui.theme.StitchPrimary
 import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import com.lestudio.editor.ui.editor.components.UniversalNestedSection
 import kotlin.math.abs
 
 @Composable
@@ -107,17 +108,23 @@ fun RgbCurvesTab(
         onPointsChange = { pushPoints(it) }
     )
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+    UniversalNestedSection(
+        sectionKey = "channel_settings",
+        title = "Channel Settings",
+        subtitle = "${channelNames[channelIdx]} curve controls (${currentPoints.size} pts)",
+        badge = "RGB",
+        defaultExpanded = true,
+        maxBodyHeightDp = 180.dp
     ) {
         Text(
             text = "Tap grid to add point · Drag knot · Double-tap knot to remove",
             color = StitchOnSurfaceVariant,
             fontSize = 10.sp
         )
-        Row {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End
+        ) {
             TextButton(onClick = { pushPoints(listOf(CurvePoint(0f, 0f), CurvePoint(1f, 1f))) }) {
                 Text("Reset Ch", color = StitchPrimary, fontSize = 11.sp)
             }

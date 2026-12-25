@@ -54,6 +54,9 @@ import com.lestudio.editor.ui.theme.StitchSurfaceLowest
 internal const val WORKSPACE_COLLAPSED_PANEL_DP = 50f
 internal const val WORKSPACE_DIVIDER_DP = 14f
 
+internal fun shouldShowWorkspacePanelHeader(panelId: WorkspacePanelId): Boolean =
+    panelId != WorkspacePanelId.PREVIEW && panelId != WorkspacePanelId.TIMELINE
+
 /**
  * Computes concrete panel heights (in Dp) so panels:
  * - Never overlap or collapse to 0 height.
@@ -228,11 +231,15 @@ fun WorkspaceLayoutHost(
     // 2. Maximized Single Panel (preserves top bar & bottom toolbar and previous panel sizes)
     val maxPanel = layout.maximizedPanel
     if (maxPanel != null) {
+        val showMaxHeader = shouldShowWorkspacePanelHeader(maxPanel)
         Box(
             modifier = modifier
                 .fillMaxSize()
                 .background(StitchSurfaceLowest)
-                .padding(horizontal = 4.dp, vertical = 2.dp)
+                .then(
+                    if (showMaxHeader) Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                    else Modifier
+                )
         ) {
             WorkspacePanelFrame(
                 panelId = maxPanel,
@@ -240,7 +247,7 @@ fun WorkspaceLayoutHost(
                 isCollapsed = false,
                 isMaximized = true,
                 isFullscreen = false,
-                showHeaderBar = true,
+                showHeaderBar = showMaxHeader,
                 onToggleCollapse = { onToggleCollapse(maxPanel) },
                 onToggleMaximize = { onToggleMaximize(maxPanel) },
                 onToggleFullscreen = { onToggleFullscreenPanel(maxPanel) },
@@ -264,7 +271,6 @@ fun WorkspaceLayoutHost(
         modifier = modifier
             .fillMaxSize()
             .background(StitchSurfaceLowest)
-            .padding(horizontal = 6.dp)
             .testTag("workspace_layout_container")
     ) {
         val density = LocalDensity.current
@@ -478,9 +484,14 @@ private fun VerticalPanelColumn(
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberSaveable(columnKey, saver = ScrollState.Saver) { ScrollState(0) }
-    val heightsDp = remember(panels, viewportHeightDp, isLandscape) {
+    val effectivePanels = remember(panels) {
+        panels.map { p ->
+            if (!shouldShowWorkspacePanelHeader(p.panelId) && p.collapsed) p.copy(collapsed = false) else p
+        }
+    }
+    val heightsDp = remember(effectivePanels, viewportHeightDp, isLandscape) {
         computeVerticalPanelHeightsDp(
-            panels = panels,
+            panels = effectivePanels,
             viewportHeightDp = viewportHeightDp,
             isLandscape = isLandscape
         )
@@ -489,12 +500,12 @@ private fun VerticalPanelColumn(
     Column(
         modifier = modifier
             .verticalScroll(scrollState)
-            .padding(vertical = 4.dp)
             .testTag("workspace_scroll_$columnKey"),
         verticalArrangement = Arrangement.Top
     ) {
-        panels.forEachIndexed { idx, p ->
+        effectivePanels.forEachIndexed { idx, p ->
             key(p.panelId) {
+                val showHeader = shouldShowWorkspacePanelHeader(p.panelId)
                 val targetHeightDp = heightsDp[p.panelId] ?: if (p.collapsed) WORKSPACE_COLLAPSED_PANEL_DP else p.panelId.minHeightDp
 
                 WorkspacePanelFrame(
@@ -503,13 +514,14 @@ private fun VerticalPanelColumn(
                     isCollapsed = p.collapsed,
                     isMaximized = layout.maximizedPanel == p.panelId,
                     isFullscreen = layout.fullscreenMode.panelId == p.panelId,
-                    showHeaderBar = true,
+                    showHeaderBar = showHeader,
                     onToggleCollapse = { onToggleCollapse(p.panelId) },
                     onToggleMaximize = { onToggleMaximize(p.panelId) },
                     onToggleFullscreen = { onToggleFullscreenPanel(p.panelId) },
                     onHidePanel = { onHidePanel(p.panelId) },
                     modifier = Modifier
                         .fillMaxWidth()
+                        .then(if (showHeader) Modifier.padding(horizontal = 6.dp) else Modifier)
                         .height(targetHeightDp.dp)
                 ) {
                     WorkspacePanelContentHost(

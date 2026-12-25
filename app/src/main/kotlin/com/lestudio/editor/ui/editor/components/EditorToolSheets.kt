@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -101,6 +102,8 @@ import com.lestudio.editor.model.SpeedCurvePreset
 import com.lestudio.editor.model.SpeedPoint
 import com.lestudio.editor.model.StabilizeLevel
 import com.lestudio.editor.model.TextOverlayItem
+import com.lestudio.editor.model.ToolPanelKeys
+import com.lestudio.editor.model.toolPanelState
 import com.lestudio.editor.model.VideoClipItem
 import com.lestudio.editor.model.VideoEffectPreset
 import com.lestudio.editor.model.VideoFilterPreset
@@ -225,7 +228,12 @@ fun EditorToolSheetHost(
     onSetSpeedCurvePoints: (List<SpeedPoint>) -> Unit = {},
     onApplySpeed: () -> Unit = onDismiss,
     onCancelSpeed: () -> Unit = onDismiss,
-    onResetSpeed: () -> Unit = { onSetSpeed(1f); onSetSpeedCurve(SpeedCurvePreset.NONE); onSetSmoothSlowMo(false) }
+    onResetSpeed: () -> Unit = { onSetSpeed(1f); onSetSpeedCurve(SpeedCurvePreset.NONE); onSetSmoothSlowMo(false) },
+    onToolPanelHeightChange: (String, Float) -> Unit = { _, _ -> },
+    onToggleToolPanelCollapse: (String) -> Unit = {},
+    onToggleToolPanelMaximize: (String) -> Unit = {},
+    onResetToolPanelHeight: (String) -> Unit = {},
+    onToggleToolNestedSection: (String, String, Boolean) -> Unit = { _, _, _ -> }
 ) {
     val sheet = uiState.activeSheet
     var showExportPreflight by remember(sheet) { mutableStateOf(false) }
@@ -287,84 +295,79 @@ fun EditorToolSheetHost(
         scrimColor = Color.Black.copy(alpha = 0.42f),
         dragHandle = null
     ) {
-        Box(
+        val sheetToolKey = ToolPanelKeys.forSheet(sheet)
+        val sheetPanelState = uiState.workspaceLayout.toolPanelState(sheetToolKey)
+        val resetAction: (() -> Unit)? = when (sheet) {
+            EditorSheet.SPEED -> { { onResetSpeed() } }
+            EditorSheet.ANIMATION -> { { onSetAnimation(AnimationCategory.IN, ClipAnimationPreset.NONE, 600L) } }
+            EditorSheet.MASK -> { { onResetCompositing(EditorSheet.MASK) } }
+            EditorSheet.OPACITY_BLEND -> { { onResetCompositing(EditorSheet.OPACITY_BLEND) } }
+            EditorSheet.FILTERS -> { { onSetFilter(VideoFilterPreset.NONE, 1f) } }
+            EditorSheet.MOTION_BLUR -> { { onSetMotionBlur(MotionBlurSettings()) } }
+            EditorSheet.DENOISE -> { { onSetDenoise(0f) } }
+            EditorSheet.RETOUCH -> { { onSetRetouch(RetouchSettings()) } }
+            EditorSheet.RELIGHT -> { { onSetRelight(RelightSettings()) } }
+            EditorSheet.ENHANCE -> { { onSetEnhance(EnhanceSettings()) } }
+            EditorSheet.BACKGROUND -> { { onSetBackground(CanvasBackgroundMode.NONE, 0xFF000000L, 0) } }
+            EditorSheet.CAMERA_TRACKING -> { { onSetCameraTracking(CameraTrackingSettings()) } }
+            else -> null
+        }
+        val applyAction: () -> Unit = {
+            when {
+                isCompositingSheet -> onApplyCompositing()
+                isSpeedSheet -> onApplySpeed()
+                else -> onDismiss()
+            }
+        }
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .liquidGlassSheet(topCornerRadius = 26.dp)
-                .imePadding()
-                .windowInsetsPadding(WindowInsets.navigationBars),
-            contentAlignment = Alignment.TopCenter
+                .widthIn(max = 600.dp),
+            contentAlignment = Alignment.BottomCenter
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .widthIn(max = 600.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 10.dp, bottom = 4.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(width = 40.dp, height = 4.dp)
-                            .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.28f))
-                    )
-                }
-                // Non-scrolling fixed dark-grey header with Reset + Apply ✓
-                val resetAction: (() -> Unit)? = when (sheet) {
-                    EditorSheet.SPEED -> { { onResetSpeed() } }
-                    EditorSheet.ANIMATION -> { { onSetAnimation(AnimationCategory.IN, ClipAnimationPreset.NONE, 600L) } }
-                    EditorSheet.MASK -> { { onResetCompositing(EditorSheet.MASK) } }
-                    EditorSheet.OPACITY_BLEND -> { { onResetCompositing(EditorSheet.OPACITY_BLEND) } }
-                    EditorSheet.FILTERS -> { { onSetFilter(VideoFilterPreset.NONE, 1f) } }
-                    EditorSheet.MOTION_BLUR -> { { onSetMotionBlur(MotionBlurSettings()) } }
-                    EditorSheet.DENOISE -> { { onSetDenoise(0f) } }
-                    EditorSheet.RETOUCH -> { { onSetRetouch(RetouchSettings()) } }
-                    EditorSheet.RELIGHT -> { { onSetRelight(RelightSettings()) } }
-                    EditorSheet.ENHANCE -> { { onSetEnhance(EnhanceSettings()) } }
-                    EditorSheet.BACKGROUND -> { { onSetBackground(CanvasBackgroundMode.NONE, 0xFF000000L, 0) } }
-                    EditorSheet.CAMERA_TRACKING -> { { onSetCameraTracking(CameraTrackingSettings()) } }
-                    else -> null
-                }
-                SliderPanelHeaderBar(
-                    title = title,
-                    onReset = resetAction,
-                    onApply = {
-                        when {
-                            isCompositingSheet -> onApplyCompositing()
-                            isSpeedSheet -> onApplySpeed()
-                            else -> onDismiss()
-                        }
-                    },
-                    resetTestTag = "sheet_reset_button",
-                    applyTestTag = "sheet_done_check"
-                )
-
-                val clip = uiState.selectedClip
-                if (sheet == EditorSheet.ANIMATION) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(max = 420.dp)
-                            .padding(horizontal = 16.dp)
-                            .padding(bottom = 18.dp)
-                    ) {
-                        AnimationSheetBody(clip, onSetAnimation, uiState.animationInitialCategory)
+            val availableSheetHeightDp = (maxHeight.value * 0.94f).coerceAtLeast(260f)
+            UniversalToolPanel(
+                toolKey = sheetToolKey,
+                title = title,
+                state = sheetPanelState,
+                availableHeightDp = availableSheetHeightDp,
+                manageBodyScroll = sheet != EditorSheet.ANIMATION,
+                applyImePadding = true,
+                applyNavigationBarsPadding = true,
+                topCornerRadius = 26.dp,
+                bodyHorizontalPadding = 16.dp,
+                bodyBottomPadding = 18.dp,
+                onHeightFractionChange = { f -> onToolPanelHeightChange(sheetToolKey, f) },
+                onToggleCollapse = { onToggleToolPanelCollapse(sheetToolKey) },
+                onToggleMaximize = { onToggleToolPanelMaximize(sheetToolKey) },
+                onResetHeight = { onResetToolPanelHeight(sheetToolKey) },
+                onToggleNestedSection = { sec, def -> onToggleToolNestedSection(sheetToolKey, sec, def) },
+                onResetTool = resetAction,
+                onApply = applyAction,
+                resetTestTag = "sheet_reset_button",
+                applyTestTag = "sheet_done_check",
+                footer = if (isCompositingSheet || isSpeedSheet) {
+                    {
+                        com.lestudio.editor.ui.theme.StitchPanelFooterBar(
+                            onReset = {
+                                if (isCompositingSheet) onResetCompositing(sheet) else onResetSpeed()
+                            },
+                            onCancel = {
+                                if (isCompositingSheet) onCancelCompositing() else onCancelSpeed()
+                            },
+                            onApply = {
+                                if (isCompositingSheet) onApplyCompositing() else onApplySpeed()
+                            },
+                            resetTestTag = if (isSpeedSheet) "speed_reset_btn" else "compositing_reset_btn",
+                            cancelTestTag = if (isSpeedSheet) "speed_cancel_btn" else "compositing_cancel_btn",
+                            applyTestTag = if (isSpeedSheet) "speed_apply_btn" else "compositing_apply_btn"
+                        )
                     }
-                } else {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(max = 420.dp)
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 16.dp)
-                            .padding(bottom = 18.dp)
-                    ) {
-
-            when (sheet) {
+                } else null
+            ) {
+                val clip = uiState.selectedClip
+                when (sheet) {
+                EditorSheet.ANIMATION -> AnimationSheetBody(clip, onSetAnimation, uiState.animationInitialCategory)
                 EditorSheet.SPEED -> {
                     val speedClipStartMs = remember(uiState.clips, clip?.id) {
                         var acc = 0L
@@ -515,26 +518,9 @@ fun EditorToolSheetHost(
                     }
                     ExportSettingsSheetBody(uiState.resolution, uiState.exportSettings, uiState.totalDurationMs, onSelectResolution, onUpdateExportSettings) { showExportPreflight = true }
                 }
+                else -> Unit
             }
-                    }
-                }
-                if (isCompositingSheet || isSpeedSheet) {
-                    com.lestudio.editor.ui.theme.StitchPanelFooterBar(
-                        onReset = {
-                            if (isCompositingSheet) onResetCompositing(sheet) else onResetSpeed()
-                        },
-                        onCancel = {
-                            if (isCompositingSheet) onCancelCompositing() else onCancelSpeed()
-                        },
-                        onApply = {
-                            if (isCompositingSheet) onApplyCompositing() else onApplySpeed()
-                        },
-                        resetTestTag = if (isSpeedSheet) "speed_reset_btn" else "compositing_reset_btn",
-                        cancelTestTag = if (isSpeedSheet) "speed_cancel_btn" else "compositing_cancel_btn",
-                        applyTestTag = if (isSpeedSheet) "speed_apply_btn" else "compositing_apply_btn"
-                    )
-                }
-            }
+        }
         }
     }
 }
@@ -700,33 +686,41 @@ private fun SpeedSheetBody(
     }
 
     Spacer(modifier = Modifier.height(10.dp))
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-            Text(
-                "Smooth Slow-Mo (Optical Flow)",
-                color = if (flowSupported) StitchOnSurface else StitchOnSurfaceVariant,
-                fontSize = 13.sp
-            )
-            Text(
-                text = flowReason ?: if (smoothSlowMo) "Motion-compensated GPU frame interpolation active on <1× segments" else "Synthesizes intermediate frames for smooth slow motion",
-                color = StitchOnSurfaceVariant,
-                fontSize = 10.sp
+    UniversalNestedSection(
+        sectionKey = "advanced_settings",
+        title = "Advanced Speed Settings",
+        subtitle = if (smoothSlowMo && flowSupported) "Optical Flow active" else "Frame interpolation & clip actions",
+        badge = "ADV",
+        defaultExpanded = false,
+        maxBodyHeightDp = 220.dp
+    ) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                Text(
+                    "Smooth Slow-Mo (Optical Flow)",
+                    color = if (flowSupported) StitchOnSurface else StitchOnSurfaceVariant,
+                    fontSize = 13.sp
+                )
+                Text(
+                    text = flowReason ?: if (smoothSlowMo) "Motion-compensated GPU frame interpolation active on <1× segments" else "Synthesizes intermediate frames for smooth slow motion",
+                    color = StitchOnSurfaceVariant,
+                    fontSize = 10.sp
+                )
+            }
+            Switch(
+                checked = smoothSlowMo && flowSupported,
+                enabled = flowSupported,
+                onCheckedChange = onToggleSmooth,
+                colors = SwitchDefaults.colors(checkedThumbColor = StitchOnPrimary, checkedTrackColor = StitchPrimary)
             )
         }
-        Switch(
-            checked = smoothSlowMo && flowSupported,
-            enabled = flowSupported,
-            onCheckedChange = onToggleSmooth,
-            colors = SwitchDefaults.colors(checkedThumbColor = StitchOnPrimary, checkedTrackColor = StitchPrimary)
-        )
-    }
 
-    if (onDeleteClip != null) {
-        Spacer(modifier = Modifier.height(10.dp))
-        TextButton(onClick = onDeleteClip) {
-            Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = StatusRose, modifier = Modifier.size(18.dp))
-            Spacer(modifier = Modifier.width(6.dp))
-            Text("Delete Selected Clip", color = StatusRose)
+        if (onDeleteClip != null) {
+            TextButton(onClick = onDeleteClip) {
+                Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = StatusRose, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("Delete Selected Clip", color = StatusRose)
+            }
         }
     }
 }

@@ -7634,10 +7634,23 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
 
     fun toggleWorkspacePanelCollapse(panelId: WorkspacePanelId) {
         _uiState.update { s ->
-            val updated = s.workspaceLayout.panels.map { p ->
-                if (p.panelId == panelId) p.copy(collapsed = !p.collapsed) else p
+            val layout = s.workspaceLayout
+            val nextLayout = if (layout.maximizedPanel == panelId) {
+                val basePanels = layout.preMaximizeBackup ?: layout.panels
+                layout.copy(
+                    maximizedPanel = null,
+                    preMaximizeBackup = null,
+                    panels = basePanels.map { p ->
+                        if (p.panelId == panelId) p.copy(collapsed = true) else p
+                    }
+                )
+            } else {
+                val updated = layout.panels.map { p ->
+                    if (p.panelId == panelId) p.copy(collapsed = !p.collapsed) else p
+                }
+                layout.copy(panels = updated)
             }
-            s.copy(workspaceLayout = s.workspaceLayout.copy(panels = updated))
+            s.copy(workspaceLayout = nextLayout)
         }
         scheduleWorkspaceSave()
     }
@@ -7648,10 +7661,14 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     ) {
         _uiState.update { s ->
             val panels = s.workspaceLayout.panels
+            val canCollapseFromDivider: (WorkspacePanelId) -> Boolean = {
+                it != WorkspacePanelId.PREVIEW && it != WorkspacePanelId.TIMELINE
+            }
             val primary = panels.find { it.panelId == primaryId }
+            val secondary = secondaryId?.let { id -> panels.find { it.panelId == id } }
             val targetId = when {
-                primary != null -> primaryId
-                secondaryId != null -> secondaryId
+                primary != null && canCollapseFromDivider(primary.panelId) -> primary.panelId
+                secondary != null && canCollapseFromDivider(secondary.panelId) -> secondary.panelId
                 else -> return@update s
             }
             val updated = panels.map { p ->
@@ -7686,17 +7703,21 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 layout.copy(
                     maximizedPanel = null,
                     panels = layout.preMaximizeBackup ?: layout.panels,
-                    preMaximizeBackup = null
+                    preMaximizeBackup = null,
+                    fullscreenMode = FullscreenPanelMode.NONE,
+                    preFullscreenBackup = null
                 )
             } else {
-                val ensuredVisible = layout.panels.map { p ->
+                val basePanels = layout.preFullscreenBackup ?: layout.panels
+                val ensuredVisible = basePanels.map { p ->
                     if (p.panelId == panelId) p.copy(visible = true, collapsed = false) else p
                 }
                 layout.copy(
                     maximizedPanel = panelId,
-                    preMaximizeBackup = layout.preMaximizeBackup ?: layout.panels,
+                    preMaximizeBackup = layout.preMaximizeBackup ?: basePanels,
                     panels = ensuredVisible,
-                    fullscreenMode = FullscreenPanelMode.NONE
+                    fullscreenMode = FullscreenPanelMode.NONE,
+                    preFullscreenBackup = null
                 )
             }
             s.copy(workspaceLayout = nextLayout, isFullscreen = false)
@@ -7769,11 +7790,21 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         scheduleWorkspaceSave()
     }
 
-    fun setWorkspacePanelSizeFraction(panelId: WorkspacePanelId, fraction: Float) {
+    fun setWorkspacePanelSizeFraction(
+        panelId: WorkspacePanelId,
+        fraction: Float,
+        isLandscape: Boolean? = null
+    ) {
         val clamped = fraction.coerceIn(panelId.minFraction, panelId.maxFraction)
         _uiState.update { s ->
             val updated = s.workspaceLayout.panels.map { p ->
-                if (p.panelId == panelId) p.copy(portraitWeight = clamped, landscapeWeight = clamped) else p
+                if (p.panelId == panelId) {
+                    when (isLandscape) {
+                        true -> p.copy(landscapeWeight = clamped)
+                        false -> p.copy(portraitWeight = clamped)
+                        null -> p.copy(portraitWeight = clamped, landscapeWeight = clamped)
+                    }
+                } else p
             }
             s.copy(workspaceLayout = s.workspaceLayout.copy(panels = updated))
         }
@@ -7844,6 +7875,124 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             )
         }
         persistActiveWorkspaceNow()
+    }
+
+    // =========================================================================
+    // Global Toolbar Panel Management (All 12 Main Toolbars & Sub-Panels)
+    // =========================================================================
+
+    fun updateToolPanelHeight(toolKey: String, newFraction: Float) {
+        if (!newFraction.isFinite()) return
+        val clamped = newFraction.coerceIn(
+            com.lestudio.editor.model.ToolPanelDefaults.MIN_HEIGHT_FRACTION,
+            com.lestudio.editor.model.ToolPanelDefaults.MAX_HEIGHT_FRACTION
+        )
+        _uiState.update { s ->
+            val current = s.workspaceLayout.toolPanelStates[toolKey]
+                ?: com.lestudio.editor.model.ToolPanelDefaults.defaultStateFor(toolKey)
+            val next = com.lestudio.editor.model.ToolPanelDefaults.normalize(
+                current.copy(heightFraction = clamped, collapsed = false, maximized = false),
+                toolKey
+            )
+            s.copy(
+                workspaceLayout = s.workspaceLayout.copy(
+                    toolPanelStates = s.workspaceLayout.toolPanelStates + (toolKey to next)
+                )
+            )
+        }
+        scheduleWorkspaceSave()
+    }
+
+    fun toggleToolPanelCollapse(toolKey: String) {
+        _uiState.update { s ->
+            val current = s.workspaceLayout.toolPanelStates[toolKey]
+                ?: com.lestudio.editor.model.ToolPanelDefaults.defaultStateFor(toolKey)
+            val next = if (current.maximized) {
+                current.copy(maximized = false, collapsed = true)
+            } else {
+                current.copy(collapsed = !current.collapsed)
+            }
+            s.copy(
+                workspaceLayout = s.workspaceLayout.copy(
+                    toolPanelStates = s.workspaceLayout.toolPanelStates + (
+                        toolKey to com.lestudio.editor.model.ToolPanelDefaults.normalize(next, toolKey)
+                    )
+                )
+            )
+        }
+        scheduleWorkspaceSave()
+    }
+
+    fun toggleToolPanelMaximize(toolKey: String) {
+        _uiState.update { s ->
+            val current = s.workspaceLayout.toolPanelStates[toolKey]
+                ?: com.lestudio.editor.model.ToolPanelDefaults.defaultStateFor(toolKey)
+            val next = if (current.maximized) {
+                current.copy(maximized = false)
+            } else {
+                current.copy(maximized = true, collapsed = false)
+            }
+            s.copy(
+                workspaceLayout = s.workspaceLayout.copy(
+                    toolPanelStates = s.workspaceLayout.toolPanelStates + (
+                        toolKey to com.lestudio.editor.model.ToolPanelDefaults.normalize(next, toolKey)
+                    )
+                )
+            )
+        }
+        scheduleWorkspaceSave()
+    }
+
+    fun resetToolPanelHeight(toolKey: String) {
+        _uiState.update { s ->
+            val current = s.workspaceLayout.toolPanelStates[toolKey]
+                ?: com.lestudio.editor.model.ToolPanelDefaults.defaultStateFor(toolKey)
+            val next = current.copy(
+                heightFraction = com.lestudio.editor.model.ToolPanelDefaults.defaultFractionFor(toolKey),
+                collapsed = false,
+                maximized = false
+            )
+            s.copy(
+                workspaceLayout = s.workspaceLayout.copy(
+                    toolPanelStates = s.workspaceLayout.toolPanelStates + (toolKey to next)
+                )
+            )
+        }
+        scheduleWorkspaceSave()
+    }
+
+    fun toggleToolNestedSection(
+        toolKey: String,
+        sectionKey: String,
+        defaultExpanded: Boolean = false
+    ) {
+        _uiState.update { s ->
+            val current = s.workspaceLayout.toolPanelStates[toolKey]
+                ?: com.lestudio.editor.model.ToolPanelDefaults.defaultStateFor(toolKey)
+            val isCurrentlyExpanded = current.isSectionExpanded(sectionKey, defaultExpanded)
+            val nextExpanded = if (isCurrentlyExpanded) {
+                current.expandedSections - sectionKey
+            } else {
+                current.expandedSections + sectionKey
+            }
+            val nextCollapsed = if (isCurrentlyExpanded) {
+                current.collapsedSections + sectionKey
+            } else {
+                current.collapsedSections - sectionKey
+            }
+            val next = current.copy(
+                expandedSections = nextExpanded,
+                collapsedSections = nextCollapsed
+            )
+            s.copy(
+                workspaceLayout = s.workspaceLayout.copy(
+                    toolPanelStates = s.workspaceLayout.toolPanelStates + (
+                        toolKey to com.lestudio.editor.model.ToolPanelDefaults.normalize(next, toolKey)
+                    )
+                )
+            )
+        }
+        scheduleWorkspaceSave()
     }
 
     fun updateGraphKeyframe(keyId: String, newTimeMs: Long, normValue: Float) {

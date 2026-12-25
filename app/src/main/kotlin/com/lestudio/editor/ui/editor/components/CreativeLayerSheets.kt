@@ -270,20 +270,29 @@ fun DrawSheetBody(
         }
     }
     Spacer(modifier = Modifier.height(6.dp))
-    LabeledSlider("Brush", "${strokeWidth.toInt()}px", strokeWidth, 3f..28f) { onSetBrush(color, it, isNeon) }
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Text("Neon Glow", color = StitchOnSurface, fontSize = 13.sp)
-        Switch(
-            checked = isNeon,
-            onCheckedChange = { onSetBrush(color, strokeWidth, it) },
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = StitchOnPrimary,
-                checkedTrackColor = TrackEffect,
-                uncheckedThumbColor = StitchOnSurfaceVariant,
-                uncheckedTrackColor = StitchSurfaceHighest,
-                uncheckedBorderColor = StitchBorderSubtle
+    UniversalNestedSection(
+        sectionKey = "brush_settings",
+        title = "Brush & Glow Settings",
+        subtitle = "${strokeWidth.toInt()}px · Neon ${if (isNeon) "ON" else "OFF"}",
+        badge = "BRUSH",
+        defaultExpanded = true,
+        maxBodyHeightDp = 220.dp
+    ) {
+        LabeledSlider("Brush", "${strokeWidth.toInt()}px", strokeWidth, 3f..28f) { onSetBrush(color, it, isNeon) }
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Neon Glow", color = StitchOnSurface, fontSize = 13.sp)
+            Switch(
+                checked = isNeon,
+                onCheckedChange = { onSetBrush(color, strokeWidth, it) },
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = StitchOnPrimary,
+                    checkedTrackColor = TrackEffect,
+                    uncheckedThumbColor = StitchOnSurfaceVariant,
+                    uncheckedTrackColor = StitchSurfaceHighest,
+                    uncheckedBorderColor = StitchBorderSubtle
+                )
             )
-        )
+        }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilledTonalButton(
@@ -340,39 +349,54 @@ fun BackgroundSheetBody(
             }
         }
     }
-    if (m == CanvasBackgroundMode.COLOR || m == CanvasBackgroundMode.GRADIENT) {
+    if (m != CanvasBackgroundMode.NONE) {
         Spacer(modifier = Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            listOf(0xFF000000L, 0xFF1E1B4BL, 0xFF2E1065L, 0xFF0F172AL, 0xFF4C1D95L, 0xFF831843L, 0xFF064E3BL).forEach { c ->
-                val bgModifier = if (m == CanvasBackgroundMode.GRADIENT) {
-                    Modifier.background(Brush.linearGradient(listOf(Color(c), TrackOverlay)))
-                } else Modifier.background(Color(c))
-                Box(
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .clip(CircleShape)
-                        .clickable { hex = c; onUpdate(m, hex, blur) },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Box(modifier = Modifier.size(34.dp).clip(CircleShape).then(bgModifier)) {
-                        if (hex == c) Surface(shape = CircleShape, color = Color.Transparent, border = BorderStroke(2.dp, StitchPrimary), modifier = Modifier.matchParentSize()) {}
+        UniversalNestedSection(
+            sectionKey = "bg_config",
+            title = "Background Configuration",
+            subtitle = when (m) {
+                CanvasBackgroundMode.COLOR -> "Solid canvas color"
+                CanvasBackgroundMode.GRADIENT -> "Linear gradient fill"
+                CanvasBackgroundMode.BLUR -> "Blur strength level $blur"
+                CanvasBackgroundMode.NONE -> "None"
+            },
+            badge = "CFG",
+            defaultExpanded = true,
+            maxBodyHeightDp = 220.dp
+        ) {
+            if (m == CanvasBackgroundMode.COLOR || m == CanvasBackgroundMode.GRADIENT) {
+                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    listOf(0xFF000000L, 0xFF1E1B4BL, 0xFF2E1065L, 0xFF0F172AL, 0xFF4C1D95L, 0xFF831843L, 0xFF064E3BL).forEach { c ->
+                        val bgModifier = if (m == CanvasBackgroundMode.GRADIENT) {
+                            Modifier.background(Brush.linearGradient(listOf(Color(c), TrackOverlay)))
+                        } else Modifier.background(Color(c))
+                        Box(
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .clip(CircleShape)
+                                .clickable { hex = c; onUpdate(m, hex, blur) },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Box(modifier = Modifier.size(34.dp).clip(CircleShape).then(bgModifier)) {
+                                if (hex == c) Surface(shape = CircleShape, color = Color.Transparent, border = BorderStroke(2.dp, StitchPrimary), modifier = Modifier.matchParentSize()) {}
+                            }
+                        }
                     }
                 }
-            }
-        }
-    } else if (m == CanvasBackgroundMode.BLUR) {
-        Spacer(modifier = Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            (1..4).forEach { lvl ->
-                val sel = lvl == blur
-                Surface(
-                    modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { blur = lvl; onUpdate(m, hex, blur) },
-                    shape = RoundedCornerShape(10.dp),
-                    color = if (sel) StitchSecondaryContainer else StitchSurfaceHighOpaque,
-                    border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchBorderSubtle)
-                ) {
-                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 10.dp)) {
-                        Text("Blur $lvl", color = if (sel) StitchPrimary else StitchOnSurface, fontSize = 12.sp)
+            } else if (m == CanvasBackgroundMode.BLUR) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    (1..4).forEach { lvl ->
+                        val sel = lvl == blur
+                        Surface(
+                            modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { blur = lvl; onUpdate(m, hex, blur) },
+                            shape = RoundedCornerShape(10.dp),
+                            color = if (sel) StitchSecondaryContainer else StitchSurfaceHighOpaque,
+                            border = BorderStroke(1.dp, if (sel) StitchPrimary else StitchBorderSubtle)
+                        ) {
+                            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 10.dp)) {
+                                Text("Blur $lvl", color = if (sel) StitchPrimary else StitchOnSurface, fontSize = 12.sp)
+                            }
+                        }
                     }
                 }
             }

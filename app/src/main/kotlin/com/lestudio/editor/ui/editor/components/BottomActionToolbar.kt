@@ -195,6 +195,11 @@ fun BottomActionToolbar(
     onTargetToggleLock: () -> Unit = {},
     onTargetToggleVisibility: () -> Unit = {},
     onTargetUngroup: () -> Unit = {},
+    onToolPanelHeightChange: (String, Float) -> Unit = { _, _ -> },
+    onToggleToolPanelCollapse: (String) -> Unit = {},
+    onToggleToolPanelMaximize: (String) -> Unit = {},
+    onResetToolPanelHeight: (String) -> Unit = {},
+    onToggleToolNestedSection: (String, String, Boolean) -> Unit = { _, _, _ -> },
     modifier: Modifier = Modifier
 ) {
     var stack by remember { mutableStateOf(listOf(ToolbarMenu.MAIN)) }
@@ -497,7 +502,12 @@ fun BottomActionToolbar(
                     onUpdateOverlay = onUpdateOverlay,
                     onUpdateLayer = onUpdateLayer,
                     onAddKeyframeAtPlayhead = onKeyframe,
-                    onOpenFullSheet = onOpenSheet
+                    onOpenFullSheet = onOpenSheet,
+                    onToolPanelHeightChange = onToolPanelHeightChange,
+                    onToggleToolPanelCollapse = onToggleToolPanelCollapse,
+                    onToggleToolPanelMaximize = onToggleToolPanelMaximize,
+                    onResetToolPanelHeight = onResetToolPanelHeight,
+                    onToggleToolNestedSection = onToggleToolNestedSection
                 )
             }
 

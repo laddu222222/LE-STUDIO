@@ -54,6 +54,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -144,6 +146,9 @@ fun WorkspaceVerticalSplitDivider(
                     }
                 )
             }
+            .semantics {
+                contentDescription = "Resize ${panelId.title} panel divider. Drag vertically to resize or double-tap to toggle collapse."
+            }
             .testTag("workspace_v_divider_${panelId.name.lowercase()}"),
         contentAlignment = Alignment.Center
     ) {
@@ -215,6 +220,9 @@ fun WorkspaceHorizontalSplitDivider(
                     }
                 )
             }
+            .semantics {
+                contentDescription = "Resize main and inspector columns divider. Drag horizontally to resize or double-tap to toggle collapse."
+            }
             .testTag("workspace_h_divider"),
         contentAlignment = Alignment.Center
     ) {
@@ -257,12 +265,14 @@ fun WorkspacePanelFrame(
     var showOverflowMenu by remember(panelId) { mutableStateOf(false) }
 
     Surface(
-        color = StitchSurface,
-        shape = RoundedCornerShape(10.dp),
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (isMaximized) StitchPrimary.copy(alpha = 0.65f) else StitchHairline
-        ),
+        color = if (showHeaderBar) StitchSurface else StitchSurfaceLowest,
+        shape = if (showHeaderBar) RoundedCornerShape(10.dp) else RoundedCornerShape(0.dp),
+        border = if (showHeaderBar) {
+            BorderStroke(
+                width = 1.dp,
+                color = if (isMaximized) StitchPrimary.copy(alpha = 0.65f) else StitchHairline
+            )
+        } else null,
         modifier = modifier
             .fillMaxWidth()
             .testTag("workspace_panel_${panelId.name.lowercase()}")

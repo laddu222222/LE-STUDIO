@@ -1,6 +1,7 @@
 package com.lestudio.editor.ui.editor.components.audio
 
 import androidx.compose.foundation.BorderStroke
+import com.lestudio.editor.ui.editor.components.UniversalNestedSection
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -407,17 +408,26 @@ internal fun AudioMixerTab(
                     drawCircle(if (mixer.eqEnabled) StitchPrimary else StitchBorderSubtle, radius = 6.dp.toPx(), center = Offset(x, y))
                 }
             }
-            bands.forEachIndexed { idx, band ->
-                val fLabel = if (band.frequencyHz >= 1000f) "${(band.frequencyHz / 1000f).roundToInt()}kHz" else "${band.frequencyHz.roundToInt()}Hz"
-                AudioSliderRow(
-                    label = fLabel,
-                    value = band.gainDb,
-                    range = -12f..12f,
-                    defaultVal = 0f,
-                    valueLabel = "${String.format("%+.1f", band.gainDb)} dB"
-                ) { g ->
-                    val next = bands.toMutableList().apply { this[idx] = band.copy(gainDb = g) }
-                    onUpdateProfile(profile.copy(mixer = mixer.copy(eqEnabled = true, eqBands = next)), false)
+            UniversalNestedSection(
+                sectionKey = "eq_frequency_settings",
+                title = "EQ Frequency Settings",
+                subtitle = if (mixer.eqEnabled) "5-band parametric gain active" else "EQ bypassed",
+                badge = "EQ",
+                defaultExpanded = true,
+                maxBodyHeightDp = 260.dp
+            ) {
+                bands.forEachIndexed { idx, band ->
+                    val fLabel = if (band.frequencyHz >= 1000f) "${(band.frequencyHz / 1000f).roundToInt()}kHz" else "${band.frequencyHz.roundToInt()}Hz"
+                    AudioSliderRow(
+                        label = fLabel,
+                        value = band.gainDb,
+                        range = -12f..12f,
+                        defaultVal = 0f,
+                        valueLabel = "${String.format("%+.1f", band.gainDb)} dB"
+                    ) { g ->
+                        val next = bands.toMutableList().apply { this[idx] = band.copy(gainDb = g) }
+                        onUpdateProfile(profile.copy(mixer = mixer.copy(eqEnabled = true, eqBands = next)), false)
+                    }
                 }
             }
         }

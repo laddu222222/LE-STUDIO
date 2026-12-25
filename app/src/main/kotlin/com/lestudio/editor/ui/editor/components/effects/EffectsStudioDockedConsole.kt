@@ -87,6 +87,7 @@ import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
 import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
 import com.lestudio.editor.ui.theme.StitchSurfaceLowest
 import com.lestudio.editor.ui.theme.TrackEffect
+import com.lestudio.editor.ui.editor.components.UniversalNestedSection
 import com.lestudio.editor.ui.theme.liquidGlassBar
 import com.lestudio.editor.ui.theme.liquidGlassSheet
 import kotlin.math.abs
@@ -316,15 +317,24 @@ fun EffectsStudioDockedConsole(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 if (selectedEntry != null) {
-                    SelectedEffectControlsCard(
-                        entry = selectedEntry,
-                        playheadMs = uiState.playheadMs,
-                        onSetIntensity = { onSetEntryIntensity(selectedEntry.id, it) },
-                        onSetSpeed = { onSetEntrySpeed(selectedEntry.id, it) },
-                        onSetTarget = { onSetEntryTarget(selectedEntry.id, it) },
-                        onToggleKeyframe = { onToggleKeyframe(selectedEntry.id) },
-                        onJumpKeyframe = { forward -> onJumpKeyframe(selectedEntry.id, forward) }
-                    )
+                    UniversalNestedSection(
+                        sectionKey = "effect_parameters",
+                        title = "Effect Parameters · ${selectedEntry.preset.displayName}",
+                        subtitle = if (selectedEntry.enabled) "Live intensity, speed & target" else "Disabled in stack",
+                        badge = "FX",
+                        defaultExpanded = true,
+                        maxBodyHeightDp = 280.dp
+                    ) {
+                        SelectedEffectControlsCard(
+                            entry = selectedEntry,
+                            playheadMs = uiState.playheadMs,
+                            onSetIntensity = { onSetEntryIntensity(selectedEntry.id, it) },
+                            onSetSpeed = { onSetEntrySpeed(selectedEntry.id, it) },
+                            onSetTarget = { onSetEntryTarget(selectedEntry.id, it) },
+                            onToggleKeyframe = { onToggleKeyframe(selectedEntry.id) },
+                            onJumpKeyframe = { forward -> onJumpKeyframe(selectedEntry.id, forward) }
+                        )
+                    }
                 }
 
                 // Catalog Browser

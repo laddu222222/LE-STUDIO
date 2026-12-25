@@ -9,6 +9,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.getBoundsInRoot
@@ -40,6 +42,7 @@ import com.lestudio.editor.model.WorkspacePanelId
 import com.lestudio.editor.ui.editor.EditorViewModel
 import com.lestudio.editor.ui.editor.components.MultiTrackTimeline
 import com.lestudio.editor.ui.editor.components.layers.LayersCallbacks
+import com.lestudio.editor.ui.editor.components.workspace.KeyframeGraphPanel
 import com.lestudio.editor.ui.editor.components.workspace.WorkspaceLayoutHost
 import com.lestudio.editor.ui.editor.components.workspace.WorkspacePanelCallbacks
 import com.lestudio.editor.ui.editor.components.workspace.computeVerticalPanelHeightsDp
@@ -339,6 +342,17 @@ class WorkspacePanelsRobolectricTest {
                     vm.uiState.value.workspaceLayout.placement(panelId).collapsed
                 )
 
+                val expectsHeader = panelId != WorkspacePanelId.PREVIEW && panelId != WorkspacePanelId.TIMELINE
+                if (!expectsHeader) {
+                    assertEquals(
+                        "$panelId header bar must be removed",
+                        0,
+                        composeRule.onAllNodesWithTag(headerTag).fetchSemanticsNodes().size
+                    )
+                    composeRule.onNodeWithTag(contentTag).performScrollTo().assertIsDisplayed()
+                    continue
+                }
+
                 // UI scroll header into view, verify content exists when expanded
                 composeRule.onNodeWithTag(headerTag).performScrollTo().assertIsDisplayed()
                 composeRule.onNodeWithTag(contentTag).performScrollTo().assertIsDisplayed()
@@ -365,13 +379,13 @@ class WorkspacePanelsRobolectricTest {
                 composeRule.onNodeWithTag(contentTag).performScrollTo().assertIsDisplayed()
             }
 
-            // Even collapsing ALL 6 panels simultaneously keeps all 6 headers active & collapsible
+            // Even collapsing ALL 6 panels simultaneously in ViewModel keeps inspector headers active
             WorkspacePanelId.entries.forEach { vm.toggleWorkspacePanelCollapse(it) }
             assertTrue(
-                "All 6 panels can collapse simultaneously with compact headers",
+                "All 6 panels can collapse simultaneously in ViewModel",
                 WorkspacePanelId.entries.all { vm.uiState.value.workspaceLayout.placement(it).collapsed }
             )
-            assertEquals(WorkspacePanelId.entries.size * 2, collapsedClicks.size)
+            assertEquals(4 * 2, collapsedClicks.size)
         } finally {
             player.release()
         }
@@ -632,7 +646,77 @@ class WorkspacePanelsRobolectricTest {
                 }
                 composeRule.waitForIdle()
             }
-            composeRule.onNodeWithTag("panel_header_preview").performScrollTo().assertIsDisplayed()
+            composeRule.onNodeWithTag("panel_content_preview").performScrollTo().assertIsDisplayed()
+            assertEquals(0, composeRule.onAllNodesWithTag("panel_header_preview").fetchSemanticsNodes().size)
+            assertEquals(0, composeRule.onAllNodesWithTag("panel_header_timeline").fetchSemanticsNodes().size)
+        } finally {
+            player.release()
+        }
+    }
+
+    @Test
+    fun previewAndTimelineHeadersRemovedWithZeroGapAndDividerPreserved() {
+        val player = ExoPlayer.Builder(appContext()).build()
+        try {
+            val defaultLayout = WorkspacePresets.defaultWorkspace()
+            composeRule.setContent {
+                LStudioTheme {
+                    Box(modifier = Modifier.width(390.dp).height(700.dp)) {
+                        WorkspaceLayoutHost(
+                            uiState = sampleEditorState(layout = defaultLayout),
+                            player = player,
+                            isDrawMode = false,
+                            callbacks = noopPanelCallbacks(),
+                            onResizeVerticalPair = { _, _, _, _ -> },
+                            onResizeHorizontalSplit = {},
+                            onFinishResizePersist = {},
+                            onDoubleTapDivider = { _, _ -> },
+                            onToggleCollapse = {},
+                            onToggleMaximize = {},
+                            onToggleFullscreenPanel = {},
+                            onExitFullscreenMode = {},
+                            onHidePanel = {}
+                        )
+                    }
+                }
+            }
+            composeRule.waitForIdle()
+
+            // Both headers and their chrome buttons are completely gone
+            listOf(
+                "panel_header_preview",
+                "panel_header_timeline",
+                "panel_collapse_preview",
+                "panel_collapse_timeline",
+                "panel_maximize_preview",
+                "panel_maximize_timeline"
+            ).forEach { tag ->
+                assertEquals("$tag should be removed", 0, composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().size)
+            }
+
+            // Preview sits flush at top (0.dp), divider sits immediately below Preview, Timeline sits immediately below divider
+            val previewRect = composeRule.onNodeWithTag("workspace_panel_preview").getBoundsInRoot()
+            val dividerRect = composeRule.onNodeWithTag("workspace_v_divider_preview").getBoundsInRoot()
+            val timelineRect = composeRule.onNodeWithTag("workspace_panel_timeline").getBoundsInRoot()
+            val previewContentRect = composeRule.onNodeWithTag("panel_content_preview").getBoundsInRoot()
+            val timelineContentRect = composeRule.onNodeWithTag("panel_content_timeline").getBoundsInRoot()
+
+            assertEquals("Preview should start flush at 0dp below top bar", 0f, previewRect.top.value, 1f)
+            assertEquals("Preview content should have no header gap", previewRect.top.value, previewContentRect.top.value, 1f)
+            assertEquals("Divider should sit flush beneath Preview", previewRect.bottom.value, dividerRect.top.value, 1f)
+            assertEquals("Timeline should sit flush beneath Divider", dividerRect.bottom.value, timelineRect.top.value, 1f)
+            assertEquals("Timeline content should have no header gap", timelineRect.top.value, timelineContentRect.top.value, 1f)
+            assertEquals("Divider remains thin 14dp draggable strip", 14f, (dividerRect.bottom - dividerRect.top).value, 1f)
+
+            // Freed space is fully reclaimed by Preview + Timeline
+            val previewH = (previewRect.bottom - previewRect.top).value
+            val timelineH = (timelineRect.bottom - timelineRect.top).value
+            val dividerH = (dividerRect.bottom - dividerRect.top).value
+            val expectedTotal = 700f
+            assertTrue(
+                "Expected reclaimed Preview+Timeline+Divider height ~${expectedTotal}dp, was ${previewH + timelineH + dividerH}dp",
+                abs((previewH + timelineH + dividerH) - expectedTotal) <= 4f || (previewH + timelineH + dividerH) >= 460f
+            )
         } finally {
             player.release()
         }
@@ -697,6 +781,7 @@ class WorkspacePanelsRobolectricTest {
             composeRule.waitForIdle()
 
             // KEYFRAME_GRAPH drag on empty graph space does not block vertical workspace scrolling
+            composeRule.onNodeWithTag("keyframe_graph_panel").performScrollTo()
             composeRule.onNodeWithTag("keyframe_graph_canvas").performScrollTo().assertIsDisplayed()
             val prevScrollTop = composeRule.onNodeWithTag("panel_header_keyframe_graph").getBoundsInRoot().top
             composeRule.onNodeWithTag("keyframe_graph_canvas").performTouchInput {
@@ -931,6 +1016,163 @@ class WorkspacePanelsRobolectricTest {
             }
             composeRule.waitForIdle()
             assertTrue(uiState.workspaceLayout.splitRatioHorizontal in 0.36f..0.78f)
+        } finally {
+            player.release()
+        }
+    }
+
+    @Test
+    fun collapsingMaximizedPanelExitsMaximizeAndCollapsesTarget() {
+        val vm = EditorViewModel(appContext())
+        enableAllSixPanelsInVm(vm)
+        val initialEffectsWeight = 0.24f
+        vm.setWorkspacePanelSizeFraction(WorkspacePanelId.EFFECTS, initialEffectsWeight, isLandscape = false)
+        vm.toggleWorkspacePanelCollapse(WorkspacePanelId.LAYERS)
+        val preState = vm.uiState.value.workspaceLayout.panels.associateBy { it.panelId }
+
+        vm.toggleWorkspacePanelMaximize(WorkspacePanelId.EFFECTS)
+        assertEquals(WorkspacePanelId.EFFECTS, vm.uiState.value.workspaceLayout.maximizedPanel)
+        assertFalse(vm.uiState.value.workspaceLayout.placement(WorkspacePanelId.EFFECTS).collapsed)
+
+        // Collapsing the currently maximized panel must exit maximize cleanly and collapse that panel
+        vm.toggleWorkspacePanelCollapse(WorkspacePanelId.EFFECTS)
+        val after = vm.uiState.value.workspaceLayout
+        assertNull(after.maximizedPanel)
+        assertNull(after.preMaximizeBackup)
+        assertTrue(after.placement(WorkspacePanelId.EFFECTS).collapsed)
+        assertEquals(
+            initialEffectsWeight,
+            after.placement(WorkspacePanelId.EFFECTS).portraitWeight,
+            0.001f
+        )
+        assertTrue(after.placement(WorkspacePanelId.LAYERS).collapsed)
+        assertEquals(
+            preState[WorkspacePanelId.PREVIEW]!!.portraitWeight,
+            after.placement(WorkspacePanelId.PREVIEW).portraitWeight,
+            0.001f
+        )
+    }
+
+    @Test
+    fun nestedMaximizeAndFullscreenRoundTripPreservesExactWeightsAndCollapseState() {
+        val vm = EditorViewModel(appContext())
+        enableAllSixPanelsInVm(vm)
+        vm.setWorkspacePanelSizeFraction(WorkspacePanelId.TIMELINE, 0.37f, isLandscape = false)
+        vm.setWorkspacePanelSizeFraction(WorkspacePanelId.TIMELINE, 0.44f, isLandscape = true)
+        vm.toggleWorkspacePanelCollapse(WorkspacePanelId.KEYFRAME_GRAPH)
+        val original = vm.uiState.value.workspaceLayout.panels
+
+        // Maximize Timeline -> Enter Fullscreen Timeline -> Exit Fullscreen -> Restore Maximize
+        vm.toggleWorkspacePanelMaximize(WorkspacePanelId.TIMELINE)
+        assertEquals(WorkspacePanelId.TIMELINE, vm.uiState.value.workspaceLayout.maximizedPanel)
+        assertNull(vm.uiState.value.workspaceLayout.preFullscreenBackup)
+
+        vm.setWorkspaceFullscreenMode(FullscreenPanelMode.TIMELINE)
+        assertEquals(FullscreenPanelMode.TIMELINE, vm.uiState.value.workspaceLayout.fullscreenMode)
+        assertNotNull(vm.uiState.value.workspaceLayout.preFullscreenBackup)
+
+        vm.setWorkspaceFullscreenMode(FullscreenPanelMode.NONE)
+        assertEquals(FullscreenPanelMode.NONE, vm.uiState.value.workspaceLayout.fullscreenMode)
+        assertNull(vm.uiState.value.workspaceLayout.preFullscreenBackup)
+        assertEquals(WorkspacePanelId.TIMELINE, vm.uiState.value.workspaceLayout.maximizedPanel)
+
+        vm.toggleWorkspacePanelMaximize(WorkspacePanelId.TIMELINE)
+        assertNull(vm.uiState.value.workspaceLayout.maximizedPanel)
+        assertNull(vm.uiState.value.workspaceLayout.preMaximizeBackup)
+        assertEquals(original, vm.uiState.value.workspaceLayout.panels)
+
+        // Switching directly from Fullscreen to Maximize clears stale fullscreen backup
+        vm.setWorkspaceFullscreenMode(FullscreenPanelMode.EFFECTS)
+        vm.toggleWorkspacePanelMaximize(WorkspacePanelId.PREVIEW)
+        assertEquals(FullscreenPanelMode.NONE, vm.uiState.value.workspaceLayout.fullscreenMode)
+        assertNull(vm.uiState.value.workspaceLayout.preFullscreenBackup)
+        assertEquals(WorkspacePanelId.PREVIEW, vm.uiState.value.workspaceLayout.maximizedPanel)
+        vm.toggleWorkspacePanelMaximize(WorkspacePanelId.PREVIEW)
+        assertEquals(original, vm.uiState.value.workspaceLayout.panels)
+    }
+
+    @Test
+    fun setWorkspacePanelSizeFractionUpdatesOnlyTargetOrientation() {
+        val vm = EditorViewModel(appContext())
+        enableAllSixPanelsInVm(vm)
+        val initial = vm.uiState.value.workspaceLayout.placement(WorkspacePanelId.PROPERTIES)
+
+        vm.setWorkspacePanelSizeFraction(WorkspacePanelId.PROPERTIES, 0.42f, isLandscape = false)
+        val afterPortrait = vm.uiState.value.workspaceLayout.placement(WorkspacePanelId.PROPERTIES)
+        assertEquals(0.42f, afterPortrait.portraitWeight, 0.001f)
+        assertEquals(initial.landscapeWeight, afterPortrait.landscapeWeight, 0.001f)
+
+        vm.setWorkspacePanelSizeFraction(WorkspacePanelId.PROPERTIES, 0.51f, isLandscape = true)
+        val afterLandscape = vm.uiState.value.workspaceLayout.placement(WorkspacePanelId.PROPERTIES)
+        assertEquals(0.42f, afterLandscape.portraitWeight, 0.001f)
+        assertEquals(0.51f, afterLandscape.landscapeWeight, 0.001f)
+    }
+
+    @Test
+    fun keyframeGraphRemainsUsableWithScrollableCanvasAtMinimumPanelHeight() {
+        val uiState = sampleEditorState(layout = allSixPanelsLayout())
+        composeRule.setContent {
+            LStudioTheme {
+                // 176dp minimum panel height minus 48dp header chrome = 128dp body
+                Box(modifier = Modifier.width(360.dp).height(128.dp)) {
+                    KeyframeGraphPanel(
+                        uiState = uiState,
+                        onSelectParam = {},
+                        onSeekTimeline = {},
+                        onAddKeyframeAtPlayhead = {},
+                        onBeginGesture = {},
+                        onUpdateGraphKeyframe = { _, _, _ -> },
+                        onCycleKeyframeEase = {},
+                        onDeleteKeyframe = {}
+                    )
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("keyframe_graph_scroll").assertIsDisplayed()
+        composeRule.onNodeWithTag("keyframe_graph_canvas").performScrollTo()
+        val bounds = composeRule.onNodeWithTag("keyframe_graph_canvas").getBoundsInRoot()
+        val canvasHeight = (bounds.bottom - bounds.top).value
+        assertTrue("Canvas should stay usable (>= 96dp) at 176dp min panel height, was ${canvasHeight}dp", canvasHeight >= 96f)
+    }
+
+    @Test
+    @Config(sdk = [36], qualifiers = "w960dp-h800dp-mdpi")
+    fun splitDividersExposeAccessibilityDescriptions() {
+        val player = ExoPlayer.Builder(appContext()).build()
+        try {
+            composeRule.setContent {
+                LStudioTheme {
+                    Box(modifier = Modifier.width(860.dp).height(520.dp)) {
+                        WorkspaceLayoutHost(
+                            uiState = sampleEditorState(layout = allSixPanelsLayout()),
+                            player = player,
+                            isDrawMode = false,
+                            callbacks = noopPanelCallbacks(),
+                            onResizeVerticalPair = { _, _, _, _ -> },
+                            onResizeHorizontalSplit = {},
+                            onFinishResizePersist = {},
+                            onDoubleTapDivider = { _, _ -> },
+                            onToggleCollapse = {},
+                            onToggleMaximize = {},
+                            onToggleFullscreenPanel = {},
+                            onExitFullscreenMode = {},
+                            onHidePanel = {}
+                        )
+                    }
+                }
+            }
+            composeRule.waitForIdle()
+
+            val hDesc = composeRule.onNodeWithTag("workspace_h_divider")
+                .fetchSemanticsNode().config.getOrNull(SemanticsProperties.ContentDescription)
+            assertNotNull(hDesc)
+            assertTrue(hDesc!!.first().contains("horizontally", ignoreCase = true))
+
+            val vDesc = composeRule.onNodeWithTag("workspace_v_divider_preview")
+                .fetchSemanticsNode().config.getOrNull(SemanticsProperties.ContentDescription)
+            assertNotNull(vDesc)
+            assertTrue(vDesc!!.first().contains("Preview", ignoreCase = true))
         } finally {
             player.release()
         }

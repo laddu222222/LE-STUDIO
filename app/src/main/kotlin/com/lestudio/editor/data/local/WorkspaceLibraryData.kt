@@ -9,6 +9,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import com.lestudio.editor.model.FullscreenPanelMode
 import com.lestudio.editor.model.PanelPlacement
+import com.lestudio.editor.model.ToolPanelDefaults
 import com.lestudio.editor.model.WorkspaceDockZone
 import com.lestudio.editor.model.WorkspaceLayoutConfig
 import com.lestudio.editor.model.WorkspacePanelId
@@ -180,9 +181,14 @@ object WorkspacePresets {
             }
         } else merged
 
+        val normalizedToolPanels = config.toolPanelStates.mapValues { (key, state) ->
+            ToolPanelDefaults.normalize(state, key)
+        }
+
         return config.copy(
             splitRatioHorizontal = config.splitRatioHorizontal.coerceIn(0.36f, 0.78f),
-            panels = safeMerged
+            panels = safeMerged,
+            toolPanelStates = normalizedToolPanels
         )
     }
 }
