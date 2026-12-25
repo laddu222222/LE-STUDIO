@@ -17,6 +17,7 @@ class ProjectDraftRepository(
     private val context: Context,
     private val dao: ProjectDraftDao
 ) {
+    private val draftJson = kotlinx.serialization.json.Json { encodeDefaults = true }
     private val thumbDir: File
         get() = File(context.filesDir, "draft_thumbs").apply { mkdirs() }
 
@@ -84,7 +85,7 @@ class ProjectDraftRepository(
         if (existing != null) {
             val updatedPayload = ProjectSerializer.decode(existing.projectJson)?.copy(projectName = clean)
             if (updatedPayload != null) {
-                val reencoded = kotlinx.serialization.json.Json { encodeDefaults = true }.encodeToString(updatedPayload)
+                val reencoded = draftJson.encodeToString(updatedPayload)
                 dao.upsertDraft(
                     existing.copy(
                         name = clean,
@@ -104,7 +105,7 @@ class ProjectDraftRepository(
         val copyName = "${existing.name} Copy"
         val updatedPayload = ProjectSerializer.decode(existing.projectJson)?.copy(projectName = copyName)
         val newJson = if (updatedPayload != null) {
-            kotlinx.serialization.json.Json { encodeDefaults = true }.encodeToString(updatedPayload)
+            draftJson.encodeToString(updatedPayload)
         } else existing.projectJson
 
         val copyThumb = existing.coverThumbPath?.let { path ->

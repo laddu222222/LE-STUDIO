@@ -580,7 +580,7 @@ fun TextAnimControlsTab(
                 Row(Modifier.fillMaxWidth().minimumInteractiveComponentSize().clickable {
                     // Decode handled in VM via preset ID or pass config directly
                     runCatching {
-                        kotlinx.serialization.json.Json { ignoreUnknownKeys = true }.decodeFromString<TextAnimationConfig>(ap.payloadJson)
+                        animPresetJson.decodeFromString<TextAnimationConfig>(ap.payloadJson)
                     }.getOrNull()?.let { onApplyAnimPreset(it) }
                 }.padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text(ap.name, color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.Medium)
@@ -592,3 +592,5 @@ fun TextAnimControlsTab(
         }
     }
 }
+
+private val animPresetJson = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }

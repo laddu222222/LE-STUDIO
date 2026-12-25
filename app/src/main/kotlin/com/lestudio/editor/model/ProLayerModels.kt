@@ -187,6 +187,7 @@ data class LayerMaskConfig(
     val scale: Float = 0.85f,
     val offsetX: Float = 0f,
     val offsetY: Float = 0f,
+    val rotationDeg: Float = 0f,
     val feather: Float = 0.08f,
     val invert: Boolean = false
 )
@@ -365,6 +366,9 @@ data class LayerNode(
     val textSizeSp: Float = 36f,
     val transform: LayerTransform3D = LayerTransform3D(),
     val blendMode: LayerBlendMode = LayerBlendMode.NORMAL,
+    val blendIntensity: Float = 1.0f,
+    val fadeInMs: Long = 0L,
+    val fadeOutMs: Long = 0L,
     val mask: LayerMaskConfig = LayerMaskConfig(),
     val trackMatteMode: TrackMatteMode = TrackMatteMode.NONE,
     val trackMatteSourceId: String? = null,

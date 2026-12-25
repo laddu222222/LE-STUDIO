@@ -47,6 +47,7 @@ import com.lestudio.editor.model.RelightPreset
 import com.lestudio.editor.model.RelightSettings
 import com.lestudio.editor.model.RetouchSettings
 import com.lestudio.editor.model.SpeedCurvePreset
+import com.lestudio.editor.model.SpeedPoint
 import com.lestudio.editor.model.StabilizeLevel
 import com.lestudio.editor.model.StickerItem
 import com.lestudio.editor.model.TextAlignOption
@@ -117,6 +118,7 @@ data class SavedVideoClip(
     val trimEndMs: Long = sourceDurationMs,
     val speed: Float = 1.0f,
     val speedCurve: String = SpeedCurvePreset.NONE.name,
+    val speedCurvePoints: List<SpeedPoint> = emptyList(),
     val smoothSlowMo: Boolean = false,
     val volume: Float = 1.0f,
     val isMuted: Boolean = false,
@@ -181,6 +183,10 @@ data class SavedVideoClip(
     val maskShape: String = MaskShape.NONE.name,
     val maskInvert: Boolean = false,
     val maskFeather: Float = 0.1f,
+    val maskCenterX: Float = 0f,
+    val maskCenterY: Float = 0f,
+    val maskScale: Float = 1.0f,
+    val maskRotationDeg: Float = 0f,
     val cutoutMode: String = CutoutMode.NONE.name,
     val cutoutStrokeEnabled: Boolean = false,
     val cutoutStrokeStyle: String = "Solid",
@@ -192,7 +198,10 @@ data class SavedVideoClip(
     val chromaShadow: Float = 0.15f,
     val stabilizeLevel: String = StabilizeLevel.NONE.name,
     val opacity: Float = 1.0f,
+    val fadeInMs: Long = 0L,
+    val fadeOutMs: Long = 0L,
     val blendMode: String = BlendModeOption.NORMAL.name,
+    val blendIntensity: Float = 1.0f,
     val retouchValues: List<Float> = emptyList(),
     val motionBlurBlur: Float = 0f,
     val motionBlurBlend: Float = 0f,
@@ -211,7 +220,12 @@ data class SavedKeyframe(
     val timeMs: Long,
     val scale: Float = 1.0f,
     val opacity: Float = 1.0f,
-    val ease: String = "Linear"
+    val ease: String = "Linear",
+    val maskCenterX: Float? = null,
+    val maskCenterY: Float? = null,
+    val maskScale: Float? = null,
+    val maskRotationDeg: Float? = null,
+    val maskFeather: Float? = null
 )
 
 @Serializable
@@ -351,7 +365,17 @@ data class SavedOverlayMedia(
     val groupId: String? = null,
     val chromaEnabled: Boolean = false,
     val chromaColorHex: Long = 0xFF00FF00,
-    val chromaIntensity: Float = 0.42f
+    val chromaIntensity: Float = 0.42f,
+    val maskCenterX: Float = 0f,
+    val maskCenterY: Float = 0f,
+    val maskScale: Float = 1.0f,
+    val maskRotationDeg: Float = 0f,
+    val maskFeather: Float = 0.08f,
+    val maskInvert: Boolean = false,
+    val blendIntensity: Float = 1.0f,
+    val fadeInMs: Long = 0L,
+    val fadeOutMs: Long = 0L,
+    val keyframes: List<SavedKeyframe> = emptyList()
 )
 
 @Serializable
@@ -390,6 +414,7 @@ object ProjectSerializer {
                 trimEndMs = c.trimEndMs,
                 speed = c.speed,
                 speedCurve = c.speedCurve.name,
+                speedCurvePoints = c.speedCurvePoints,
                 smoothSlowMo = c.smoothSlowMo,
                 volume = c.volume,
                 isMuted = c.isMuted,
@@ -454,6 +479,10 @@ object ProjectSerializer {
                 maskShape = c.maskShape.name,
                 maskInvert = c.maskInvert,
                 maskFeather = c.maskFeather,
+                maskCenterX = c.maskCenterX,
+                maskCenterY = c.maskCenterY,
+                maskScale = c.maskScale,
+                maskRotationDeg = c.maskRotationDeg,
                 cutoutMode = c.cutoutMode.name,
                 cutoutStrokeEnabled = c.cutoutStroke.enabled,
                 cutoutStrokeStyle = c.cutoutStroke.style,
@@ -465,7 +494,10 @@ object ProjectSerializer {
                 chromaShadow = c.chromaShadow,
                 stabilizeLevel = c.stabilizeLevel.name,
                 opacity = c.opacity,
+                fadeInMs = c.fadeInMs,
+                fadeOutMs = c.fadeOutMs,
                 blendMode = c.blendMode.name,
+                blendIntensity = c.blendIntensity,
                 retouchValues = listOf(
                     c.retouch.smooth, c.retouch.brighten, c.retouch.evenTone, c.retouch.teeth,
                     c.retouch.wrinkles, c.retouch.darkCircles, c.retouch.jawline, c.retouch.eyes,
@@ -474,7 +506,20 @@ object ProjectSerializer {
                 ),
                 motionBlurBlur = c.motionBlur.blur,
                 motionBlurBlend = c.motionBlur.blend,
-                keyframes = c.keyframes.map { SavedKeyframe(it.id, it.timeMs, it.scale, it.opacity, it.ease) },
+                keyframes = c.keyframes.map {
+                    SavedKeyframe(
+                        id = it.id,
+                        timeMs = it.timeMs,
+                        scale = it.scale,
+                        opacity = it.opacity,
+                        ease = it.ease,
+                        maskCenterX = it.maskCenterX,
+                        maskCenterY = it.maskCenterY,
+                        maskScale = it.maskScale,
+                        maskRotationDeg = it.maskRotationDeg,
+                        maskFeather = it.maskFeather
+                    )
+                },
                 colorGrade = c.colorGrade,
                 isPhoto = c.isPhoto,
                 laneIndex = c.laneIndex,
@@ -612,7 +657,30 @@ object ProjectSerializer {
                 groupId = o.groupId,
                 chromaEnabled = o.chromaEnabled,
                 chromaColorHex = o.chromaColorHex,
-                chromaIntensity = o.chromaIntensity
+                chromaIntensity = o.chromaIntensity,
+                maskCenterX = o.maskCenterX,
+                maskCenterY = o.maskCenterY,
+                maskScale = o.maskScale,
+                maskRotationDeg = o.maskRotationDeg,
+                maskFeather = o.maskFeather,
+                maskInvert = o.maskInvert,
+                blendIntensity = o.blendIntensity,
+                fadeInMs = o.fadeInMs,
+                fadeOutMs = o.fadeOutMs,
+                keyframes = o.keyframes.map {
+                    SavedKeyframe(
+                        id = it.id,
+                        timeMs = it.timeMs,
+                        scale = it.scale,
+                        opacity = it.opacity,
+                        ease = it.ease,
+                        maskCenterX = it.maskCenterX,
+                        maskCenterY = it.maskCenterY,
+                        maskScale = it.maskScale,
+                        maskRotationDeg = it.maskRotationDeg,
+                        maskFeather = it.maskFeather
+                    )
+                }
             )
         },
         drawStrokes = state.drawStrokes.map { d ->
@@ -673,6 +741,7 @@ object ProjectSerializer {
                 trimEndMs = c.trimEndMs,
                 speed = c.speed,
                 speedCurve = enumOrDefault(c.speedCurve, SpeedCurvePreset.NONE),
+                speedCurvePoints = c.speedCurvePoints,
                 smoothSlowMo = c.smoothSlowMo,
                 volume = c.volume,
                 isMuted = c.isMuted,
@@ -739,6 +808,10 @@ object ProjectSerializer {
                 maskShape = enumOrDefault(c.maskShape, MaskShape.NONE),
                 maskInvert = c.maskInvert,
                 maskFeather = c.maskFeather,
+                maskCenterX = c.maskCenterX,
+                maskCenterY = c.maskCenterY,
+                maskScale = c.maskScale.coerceIn(0.1f, 2.5f),
+                maskRotationDeg = c.maskRotationDeg,
                 cutoutMode = enumOrDefault(c.cutoutMode, CutoutMode.NONE),
                 cutoutStroke = CutoutStrokeSettings(c.cutoutStrokeEnabled, c.cutoutStrokeStyle, c.cutoutStrokeColorHex, c.cutoutStrokeThickness),
                 chromaEnabled = c.chromaEnabled,
@@ -746,8 +819,11 @@ object ProjectSerializer {
                 chromaIntensity = c.chromaIntensity,
                 chromaShadow = c.chromaShadow,
                 stabilizeLevel = enumOrDefault(c.stabilizeLevel, StabilizeLevel.NONE),
-                opacity = c.opacity,
+                opacity = c.opacity.coerceIn(0f, 1f),
+                fadeInMs = c.fadeInMs.coerceAtLeast(0L),
+                fadeOutMs = c.fadeOutMs.coerceAtLeast(0L),
                 blendMode = enumOrDefault(c.blendMode, BlendModeOption.NORMAL),
+                blendIntensity = c.blendIntensity.coerceIn(0f, 1f),
                 retouch = RetouchSettings(
                     smooth = rtVal(0), brighten = rtVal(1), evenTone = rtVal(2), teeth = rtVal(3),
                     wrinkles = rtVal(4), darkCircles = rtVal(5), jawline = rtVal(6), eyes = rtVal(7),
@@ -755,7 +831,20 @@ object ProjectSerializer {
                     makeup = MakeupSettings(rtVal(12), rtVal(13), rtVal(14), rtVal(15))
                 ),
                 motionBlur = MotionBlurSettings(c.motionBlurBlur, c.motionBlurBlend),
-                keyframes = c.keyframes.map { KeyframePoint(it.id, it.timeMs, it.scale, it.opacity, it.ease) },
+                keyframes = c.keyframes.map {
+                    KeyframePoint(
+                        id = it.id,
+                        timeMs = it.timeMs,
+                        scale = it.scale,
+                        opacity = it.opacity.coerceIn(0f, 1f),
+                        ease = it.ease,
+                        maskCenterX = it.maskCenterX,
+                        maskCenterY = it.maskCenterY,
+                        maskScale = it.maskScale,
+                        maskRotationDeg = it.maskRotationDeg,
+                        maskFeather = it.maskFeather
+                    )
+                },
                 colorGrade = c.colorGrade,
                 isPhoto = c.isPhoto,
                 laneIndex = c.laneIndex,
@@ -899,7 +988,30 @@ object ProjectSerializer {
                 groupId = o.groupId,
                 chromaEnabled = o.chromaEnabled,
                 chromaColorHex = o.chromaColorHex,
-                chromaIntensity = o.chromaIntensity
+                chromaIntensity = o.chromaIntensity,
+                maskCenterX = o.maskCenterX,
+                maskCenterY = o.maskCenterY,
+                maskScale = o.maskScale.coerceIn(0.1f, 2.5f),
+                maskRotationDeg = o.maskRotationDeg,
+                maskFeather = o.maskFeather.coerceIn(0f, 1f),
+                maskInvert = o.maskInvert,
+                blendIntensity = o.blendIntensity.coerceIn(0f, 1f),
+                fadeInMs = o.fadeInMs.coerceAtLeast(0L),
+                fadeOutMs = o.fadeOutMs.coerceAtLeast(0L),
+                keyframes = o.keyframes.map {
+                    KeyframePoint(
+                        id = it.id,
+                        timeMs = it.timeMs,
+                        scale = it.scale,
+                        opacity = it.opacity.coerceIn(0f, 1f),
+                        ease = it.ease,
+                        maskCenterX = it.maskCenterX,
+                        maskCenterY = it.maskCenterY,
+                        maskScale = it.maskScale,
+                        maskRotationDeg = it.maskRotationDeg,
+                        maskFeather = it.maskFeather
+                    )
+                }
             )
         }
 

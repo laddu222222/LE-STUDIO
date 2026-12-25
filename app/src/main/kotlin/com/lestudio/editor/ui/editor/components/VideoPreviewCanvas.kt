@@ -21,6 +21,8 @@ import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateRotation
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -214,6 +216,7 @@ fun VideoPreviewCanvas(
     onBeforeAfterSplitChange: (Float) -> Unit = {},
     onEyedropperPick: (xBias: Float, yBias: Float) -> Unit = { _, _ -> },
     onTrackTargetPick: (xBias: Float, yBias: Float) -> Unit = { _, _ -> },
+    onUpdateMaskTransform: (centerX: Float, centerY: Float, scale: Float, rotationDeg: Float) -> Unit = { _, _, _, _ -> },
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -297,7 +300,47 @@ fun VideoPreviewCanvas(
     val activeEffectSpeed = evaluatedEffects.lastOrNull()?.speed ?: 1.0f
     val activeAdjust = activeClip?.adjust ?: AdjustSettings()
     val activeStyle = activeClip?.stylePreset ?: ClipStylePreset.NONE
-    val activeMask = activeClip?.maskShape ?: MaskShape.NONE
+    val activeClipStartMs = remember(uiState.clips, activeClip?.id) {
+        var acc = 0L
+        for (c in uiState.clips) {
+            if (c.id == activeClip?.id) break
+            acc += c.effectiveDurationMs
+        }
+        acc
+    }
+    val activeClipLocalMs = (uiState.playheadMs - activeClipStartMs).coerceAtLeast(0L)
+    val resolvedClipMask = remember(activeClip, uiState.playheadMs) {
+        activeClip?.let { com.lestudio.editor.media.CompositingEvaluator.resolveClipMask(it, uiState.playheadMs) }
+            ?: com.lestudio.editor.media.ResolvedMaskState()
+    }
+    val activeGizmoMask = remember(uiState.activeTimelineTarget, uiState.overlays, uiState.layers, resolvedClipMask, uiState.playheadMs) {
+        when (val tgt = uiState.activeTimelineTarget) {
+            is SelectedTimelineTarget.Overlay -> uiState.overlays.find { it.id == tgt.id }?.let {
+                com.lestudio.editor.media.CompositingEvaluator.resolveOverlayMask(it, uiState.playheadMs)
+            } ?: resolvedClipMask
+            is SelectedTimelineTarget.ProLayer -> uiState.layers.find { it.id == tgt.id }?.let { lyr ->
+                val shape = when (lyr.mask.shape) {
+                    com.lestudio.editor.model.LayerMaskShape.NONE -> MaskShape.NONE
+                    com.lestudio.editor.model.LayerMaskShape.CIRCLE, com.lestudio.editor.model.LayerMaskShape.OVAL -> MaskShape.CIRCLE
+                    com.lestudio.editor.model.LayerMaskShape.RECT, com.lestudio.editor.model.LayerMaskShape.DIAMOND -> MaskShape.RECTANGLE
+                    com.lestudio.editor.model.LayerMaskShape.LINEAR_WIPE -> MaskShape.SPLIT
+                    com.lestudio.editor.model.LayerMaskShape.HEART -> MaskShape.HEART
+                    com.lestudio.editor.model.LayerMaskShape.STAR -> MaskShape.STAR
+                }
+                com.lestudio.editor.media.ResolvedMaskState(
+                    shape = shape,
+                    centerX = lyr.mask.offsetX / 2f,
+                    centerY = lyr.mask.offsetY / 2f,
+                    scale = lyr.mask.scale,
+                    rotationDeg = lyr.mask.rotationDeg,
+                    feather = lyr.mask.feather,
+                    invert = lyr.mask.invert
+                )
+            } ?: resolvedClipMask
+            else -> resolvedClipMask
+        }
+    }
+    val activeMask = resolvedClipMask.shape
     val isActiveClipImage = remember(activeClip?.uri, activeClip?.isPhoto, activeClip?.isFreezeFrame) {
         activeClip != null && (
             activeClip.isPhoto ||
@@ -475,7 +518,10 @@ fun VideoPreviewCanvas(
             val flipY = if (activeClip?.mirrorVertical == true) -1f else 1f
             val rotation = activeClip?.rotationDegrees ?: 0f
             val isClipVisible = activeClip?.isVisible != false
-            val clipAlpha = if (isClipVisible) (kfOpacity * animAlpha).coerceIn(0.05f, 1f) else 0f
+            val resolvedClipOpacity = if (activeClip != null) {
+                com.lestudio.editor.media.CompositingEvaluator.resolveClipOpacity(activeClip, activeClipLocalMs, uiState.playheadMs)
+            } else 1f
+            val clipAlpha = if (isClipVisible) (resolvedClipOpacity * animAlpha).coerceIn(0f, 1f) else 0f
 
             val canvasBgModifier = when (uiState.bgMode) {
                 CanvasBackgroundMode.COLOR -> Modifier.background(Color(uiState.bgColorHex))
@@ -916,12 +962,19 @@ fun VideoPreviewCanvas(
                     )
                 }
 
-                // Mask shape cutout preview overlay (full shade for stills / safe mode, subtle guide during Mask editing)
-                if (!holdOriginal && activeMask != MaskShape.NONE && (renderComposeColorOverlays || uiState.activeSheet == EditorSheet.MASK)) {
-                    MaskPreviewOverlay(
-                        maskShape = activeMask,
-                        invert = activeClip?.maskInvert == true,
+                // Mask shape cutout preview + interactive drag/resize/rotate gizmo during Mask editing
+                val isEditingMask = uiState.activeSheet == EditorSheet.MASK
+                val showMaskOverlay = !holdOriginal && (
+                    (isEditingMask && activeGizmoMask.isActive) ||
+                        (!isEditingMask && activeMask != MaskShape.NONE && renderComposeColorOverlays)
+                    )
+                if (showMaskOverlay) {
+                    val displayMask = if (isEditingMask) activeGizmoMask else resolvedClipMask
+                    InteractiveMaskGizmo(
+                        maskState = displayMask,
                         outlineOnly = !renderComposeColorOverlays,
+                        interactive = isEditingMask,
+                        onTransformChange = onUpdateMaskTransform,
                         modifier = Modifier.fillMaxSize().then(splitClipMod)
                     )
                 }
@@ -1507,65 +1560,72 @@ private fun EmptyCanvasState(onImportVideo: () -> Unit, onRecordCamera: () -> Un
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp)
+            .clip(RoundedCornerShape(18.dp))
             .background(
                 Brush.radialGradient(
                     colors = listOf(StitchSurfaceHighOpaque.copy(alpha = 0.72f), StitchSurface)
                 )
             )
-            .border(1.dp, StitchBorderSubtle, RoundedCornerShape(20.dp))
-            .padding(vertical = 26.dp, horizontal = 20.dp),
+            .border(1.dp, StitchBorderSubtle, RoundedCornerShape(18.dp))
+            .padding(vertical = 16.dp, horizontal = 16.dp)
+            .testTag("empty_canvas_state"),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Box(
             modifier = Modifier
-                .size(64.dp)
-                .clip(RoundedCornerShape(18.dp))
+                .size(52.dp)
+                .clip(RoundedCornerShape(15.dp))
                 .background(StitchSecondaryContainer.copy(alpha = 0.45f))
-                .border(1.dp, StitchBorderSubtle, RoundedCornerShape(18.dp)),
+                .border(1.dp, StitchBorderSubtle, RoundedCornerShape(15.dp)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.Rounded.MovieFilter,
                 contentDescription = null,
                 tint = StitchPrimary,
-                modifier = Modifier.size(32.dp)
+                modifier = Modifier.size(26.dp)
             )
         }
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(10.dp))
         Text(
             text = "Start your cut",
             fontFamily = AlataFamily,
-            fontSize = 20.sp,
+            fontSize = 18.sp,
             color = StitchOnSurface
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = "Import real videos from your gallery or shoot with the teleprompter camera offline.",
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall,
             color = StitchMuted,
             textAlign = TextAlign.Center
         )
-        Spacer(modifier = Modifier.height(20.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Spacer(modifier = Modifier.height(14.dp))
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Button(
                 onClick = onImportVideo,
                 colors = stitchPrimaryButtonColors(),
                 shape = CircleShape,
-                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                 modifier = Modifier.testTag("empty_import_video_button")
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Add,
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(17.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = "Import Video",
-                    style = MaterialTheme.typography.labelLarge
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
             OutlinedButton(
@@ -1576,20 +1636,22 @@ private fun EmptyCanvasState(onImportVideo: () -> Unit, onRecordCamera: () -> Un
                     contentColor = StitchOnSurface
                 ),
                 shape = CircleShape,
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                 modifier = Modifier.testTag("empty_record_camera_button")
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Videocam,
                     contentDescription = null,
                     tint = StitchPrimary,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(17.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = "Camera",
                     style = MaterialTheme.typography.labelLarge,
-                    color = StitchOnSurface
+                    color = StitchOnSurface,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
@@ -1686,18 +1748,8 @@ private fun MaskShape.toComposeShape(): Shape = when (this) {
     }
 }
 
-private fun BlendModeOption.toComposeBlendMode(): BlendMode = when (this) {
-    BlendModeOption.NORMAL -> BlendMode.SrcOver
-    BlendModeOption.FILTER -> BlendMode.Screen
-    BlendModeOption.DARKEN -> BlendMode.Darken
-    BlendModeOption.LIGHTEN -> BlendMode.Lighten
-    BlendModeOption.OVERLAY -> BlendMode.Overlay
-    BlendModeOption.HARD -> BlendMode.Hardlight
-    BlendModeOption.SOFT -> BlendMode.Softlight
-    BlendModeOption.DODGE -> BlendMode.ColorDodge
-    BlendModeOption.BURN -> BlendMode.ColorBurn
-    BlendModeOption.SLIDE -> BlendMode.Plus
-}
+private fun BlendModeOption.toComposeBlendMode(): BlendMode =
+    com.lestudio.editor.media.CompositingEvaluator.toComposeBlendMode(this)
 
 @Composable
 private fun MaskPreviewOverlay(
@@ -1743,12 +1795,25 @@ private fun OverlayPiPBadge(
             FrameCacheManager.getOrLoadVideoFrame(context, item.uri, quantizedRelMs, 420)
         }
     }
-    val badgeShape = remember(item.mask) { item.mask.toComposeShape() }
-    val composeBlend = remember(item.blendMode) { item.blendMode.toComposeBlendMode() }
+    val resolvedOverlayMask = remember(item, playheadMs) {
+        com.lestudio.editor.media.CompositingEvaluator.resolveOverlayMask(item, playheadMs)
+    }
+    val resolvedOverlayOpacity = remember(item, playheadMs) {
+        com.lestudio.editor.media.CompositingEvaluator.resolveOverlayOpacity(item, playheadMs)
+    }
+    val badgeShape = remember(resolvedOverlayMask) {
+        if (!resolvedOverlayMask.isActive) RoundedCornerShape(10.dp)
+        else GenericShape { size, _ ->
+            addPath(com.lestudio.editor.media.CompositingEvaluator.buildComposeMaskPath(resolvedOverlayMask, size.width, size.height))
+        }
+    }
+    val composeBlend = remember(item.blendMode, item.blendIntensity) {
+        if (item.blendIntensity <= 0.01f) BlendMode.SrcOver else item.blendMode.toComposeBlendMode()
+    }
     Surface(
         modifier = modifier
             .graphicsLayer {
-                alpha = item.opacity.coerceIn(0.05f, 1f)
+                alpha = resolvedOverlayOpacity.coerceIn(0f, 1f)
                 blendMode = composeBlend
             }
             .then(

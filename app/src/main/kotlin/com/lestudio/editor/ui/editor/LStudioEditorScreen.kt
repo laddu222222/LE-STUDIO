@@ -19,10 +19,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -286,6 +288,7 @@ fun LStudioEditorScreen(
                     onBeforeAfterSplitChange = { viewModel.setBeforeAfterSplit(it) },
                     onEyedropperPick = { xb, yb -> viewModel.pickTextEyedropperColorAt(xb, yb) },
                     onTrackTargetPick = { xb, yb -> viewModel.pickTextTrackTargetAt(xb, yb) },
+                    onUpdateMaskTransform = { cx, cy, sc, rot -> viewModel.updateSelectedMaskTransform(cx, cy, sc, rot) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(if (isAnyStudioMode) 0.30f else 1f)
@@ -576,6 +579,7 @@ private fun WorkspaceMainStageSection(
             onBeforeAfterSplitChange = { viewModel.setBeforeAfterSplit(it) },
             onEyedropperPick = { xb, yb -> viewModel.pickTextEyedropperColorAt(xb, yb) },
             onTrackTargetPick = { xb, yb -> viewModel.pickTextTrackTargetAt(xb, yb) },
+            onUpdateMaskTransform = { cx, cy, sc, rot -> viewModel.updateSelectedMaskTransform(cx, cy, sc, rot) },
             onSelectClip = {
                 viewModel.selectClip(it)
                 toolbarCtx = TimelineSelectionContext.CLIP
@@ -680,7 +684,7 @@ private fun WorkspaceMainStageSection(
             },
             onResizeHorizontalSplit = { df -> viewModel.resizeWorkspaceHorizontalSplit(df) },
             onFinishResizePersist = { viewModel.persistActiveWorkspaceNow() },
-            onDoubleTapDivider = { id -> viewModel.toggleWorkspacePanelMaximize(id) },
+            onDoubleTapDivider = { topId, bottomId -> viewModel.toggleWorkspacePanelCollapseFromDivider(topId, bottomId) },
             onToggleCollapse = { id -> viewModel.toggleWorkspacePanelCollapse(id) },
             onToggleMaximize = { id -> viewModel.toggleWorkspacePanelMaximize(id) },
             onToggleFullscreenPanel = { id -> viewModel.toggleWorkspacePanelFullscreen(id) },
@@ -1067,7 +1071,11 @@ private fun EditorToolSheetHostSection(
         onAddOverlayPhoto = onAddOverlayPhoto,
         onSetSpeed = { viewModel.setClipSpeed(it) },
         onSetSpeedCurve = { viewModel.setClipSpeedCurve(it) },
+        onSetSpeedCurvePoints = { viewModel.setClipSpeedCurvePoints(it) },
         onSetSmoothSlowMo = { viewModel.setSmoothSlowMo(it) },
+        onApplySpeed = { viewModel.applySpeedSheet() },
+        onCancelSpeed = { viewModel.cancelSpeedSheet() },
+        onResetSpeed = { viewModel.resetSpeedSheet() },
         onSetAnimation = { c, p, d -> viewModel.setClipAnimation(c, p, d) },
         onRotateClip = { viewModel.rotateSelectedClip() },
         onMirrorH = { viewModel.mirrorSelectedClipH() },
@@ -1102,6 +1110,12 @@ private fun EditorToolSheetHostSection(
         onApplyRetouchAll = { viewModel.applyRetouchToAll(it) },
         onSetStabilize = { viewModel.setClipStabilize(it) },
         onSetOpacityBlend = { op, bl -> viewModel.setClipOpacityAndBlend(op, bl) },
+        onUpdateMaskFull = { s, inv, f, cx, cy, sc, rot -> viewModel.updateSelectedMask(s, inv, f, cx, cy, sc, rot) },
+        onUpdateOpacityBlendFull = { op, fIn, fOut, bl, bInt -> viewModel.updateSelectedOpacityBlend(op, fIn, fOut, bl, bInt) },
+        onAddCompositingKeyframe = { incMask -> viewModel.addOrUpdateCompositingKeyframe(incMask) },
+        onApplyCompositing = { viewModel.applyCompositingSheet() },
+        onCancelCompositing = { viewModel.cancelCompositingSheet() },
+        onResetCompositing = { sheet -> viewModel.resetCompositingSheet(sheet) },
         onSetMotionBlur = { viewModel.setClipMotionBlur(it) },
         onSetDenoise = { viewModel.setClipDenoise(it) },
         onSetVoiceIsolation = { viewModel.setClipVoiceIsolation(it) },
@@ -1301,8 +1315,8 @@ private fun EditorTopBar(
             .fillMaxWidth()
             .liquidGlassBar(edgeBottom = true)
             .statusBarsPadding()
-            .padding(start = 4.dp, end = 10.dp, top = 6.dp, bottom = 4.dp)
-            .height(52.dp),
+            .padding(start = 4.dp, end = 10.dp, top = 4.dp, bottom = 4.dp)
+            .heightIn(min = 56.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
@@ -1335,7 +1349,7 @@ private fun EditorTopBar(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "${resolution.label} · ${fps}fps",
+                    text = "${fps} fps",
                     fontFamily = SplineSansMonoFamily,
                     fontSize = 10.sp,
                     color = StitchMuted,
@@ -1346,7 +1360,7 @@ private fun EditorTopBar(
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Box(
                 modifier = Modifier
@@ -1356,19 +1370,21 @@ private fun EditorTopBar(
                     .testTag("top_workspace_chip")
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 7.dp),
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(Icons.Rounded.DashboardCustomize, contentDescription = "Workspace layout settings", tint = StitchOnSurfaceVariant, modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = workspaceName.substringBefore(" ").take(9),
+                        text = workspaceName.substringBefore(" "),
                         style = MaterialTheme.typography.labelSmall,
                         fontFamily = SplineSansMonoFamily,
                         color = StitchOnSurface,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
-                        softWrap = false
+                        overflow = TextOverflow.Ellipsis,
+                        softWrap = false,
+                        modifier = Modifier.widthIn(max = 84.dp)
                     )
                 }
             }

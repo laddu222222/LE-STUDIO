@@ -46,10 +46,14 @@ object TransitionEvaluator {
                     val span = (endWindow - startWindow).coerceAtLeast(1L)
                     val progress = ((playheadMs - startWindow).toFloat() / span.toFloat()).coerceIn(0f, 1f)
                     val timeBeforeCut = (cutMs - playheadMs).coerceAtLeast(0L)
-                    val prevSourceMs = (prev.trimEndMs - (timeBeforeCut * prev.speed).toLong())
+                    val prevSourceOffset = SpeedCurveEngine.timelineToSourceOffsetMs(
+                        prev,
+                        (prevDur - timeBeforeCut).coerceIn(0L, prevDur)
+                    )
+                    val prevSourceMs = (prev.trimStartMs + prevSourceOffset)
                         .coerceIn(prev.trimStartMs, prev.trimEndMs)
                     val timeAfterCut = (playheadMs - cutMs).coerceAtLeast(0L)
-                    val nextSourceMs = (next.trimStartMs + (timeAfterCut * next.speed).toLong())
+                    val nextSourceMs = (next.trimStartMs + SpeedCurveEngine.timelineToSourceOffsetMs(next, timeAfterCut))
                         .coerceIn(next.trimStartMs, next.trimEndMs)
                     return ActiveCutTransition(
                         prevClip = prev,

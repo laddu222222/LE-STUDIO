@@ -228,7 +228,7 @@ fun TtsLanguageVoicePicker(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "${selectedOption?.label ?: "Language"} pack not installed offline",
+                        text = "${selectedOption.label} pack not installed offline",
                         color = KeyframeGold,
                         fontSize = 11.sp,
                         maxLines = 1,

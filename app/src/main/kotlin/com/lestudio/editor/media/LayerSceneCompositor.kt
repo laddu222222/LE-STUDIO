@@ -3,6 +3,7 @@ package com.lestudio.editor.media
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.Color as AColor
 import android.graphics.ColorMatrix
@@ -257,46 +258,52 @@ object LayerSceneCompositor {
         showGizmos: Boolean,
         recursionDepth: Int
     ) {
-        val save = canvas.saveLayer(
-            0f, 0f, width.toFloat(), height.toFloat(),
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                alpha = (transform.opacity * 255f).toInt().coerceIn(0, 255)
-                blendModeOf(layer.blendMode)?.let { xfermode = PorterDuffXfermode(it) }
-                if (layer.effects.hasActiveEffect) {
-                    colorFilter = buildEffectColorFilter(layer)
+        val localTimeMs = (timeMs - layer.startMs).coerceAtLeast(0L)
+        val effectiveOpacity = CompositingEvaluator.resolveLayerOpacity(layer, localTimeMs, transform.opacity)
+        if (effectiveOpacity <= 0.001f) return
+        val blendAmt = layer.blendIntensity.coerceIn(0f, 1f)
+        val blendMode = blendModeOf(layer.blendMode)
+        val useBlend = blendMode != null && blendAmt > 0.001f
+        val colorFilter = if (layer.effects.hasActiveEffect) buildEffectColorFilter(layer) else null
+
+        val renderContent: () -> Unit = {
+            val layerSave = canvas.save()
+            val needsSoftMask = layer.mask.shape != LayerMaskShape.NONE && layer.mask.feather > 0.005f
+            val maskLayerSave = if (needsSoftMask) {
+                canvas.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), null)
+            } else {
+                -1
+            }
+
+            // Hard clip when feather is near zero; soft mask is punched out after drawing.
+            if (layer.mask.shape != LayerMaskShape.NONE && !needsSoftMask) {
+                val maskPath = buildMaskPath(width.toFloat(), height.toFloat(), layer.mask)
+                if (layer.mask.invert) {
+                    val full = Path().apply { addRect(0f, 0f, width.toFloat(), height.toFloat(), Path.Direction.CW) }
+                    full.op(maskPath, Path.Op.DIFFERENCE)
+                    canvas.clipPath(full)
+                } else {
+                    canvas.clipPath(maskPath)
                 }
             }
-        )
 
-        // Mask clip
-        if (layer.mask.shape != LayerMaskShape.NONE) {
-            val maskPath = buildMaskPath(width.toFloat(), height.toFloat(), layer.mask)
-            if (layer.mask.invert) {
-                val full = Path().apply { addRect(0f, 0f, width.toFloat(), height.toFloat(), Path.Direction.CW) }
-                full.op(maskPath, Path.Op.DIFFERENCE)
-                canvas.clipPath(full)
-            } else {
-                canvas.clipPath(maskPath)
+            // Apply 2.5D transform matrix for non-3D-model layers (3D models apply full projection)
+            val isProjected3D = layer.type == LayerType.MODEL_3D
+            val cx = width * 0.5f + transform.posX * width * 0.5f - cam.posX * width * 0.25f
+            val cy = height * 0.5f + transform.posY * height * 0.5f - cam.posY * height * 0.25f
+            val depthScale = (1f / (1f - (transform.posZ - cam.posZ) * 0.28f).coerceAtLeast(0.25f)).coerceIn(0.25f, 3.5f)
+
+            if (!isProjected3D) {
+                canvas.save()
+                canvas.translate(cx, cy)
+                canvas.rotate(transform.rotZDeg)
+                val perspectiveSquashX = cos(Math.toRadians((transform.rotYDeg + cam.config.orbitYDeg * 0.25f).toDouble())).toFloat()
+                val perspectiveSquashY = cos(Math.toRadians((transform.rotXDeg + cam.config.orbitXDeg * 0.25f).toDouble())).toFloat()
+                val sx = transform.scaleX * depthScale * if (layer.is3DEnabled || layer.type == LayerType.THREE_D) perspectiveSquashX.coerceIn(-1f, 1f) else 1f
+                val sy = transform.scaleY * depthScale * if (layer.is3DEnabled || layer.type == LayerType.THREE_D) perspectiveSquashY.coerceIn(-1f, 1f) else 1f
+                canvas.scale(sx, sy)
+                canvas.translate(-cx, -cy)
             }
-        }
-
-        // Apply 2.5D transform matrix for non-3D-model layers (3D models apply full projection)
-        val isProjected3D = layer.type == LayerType.MODEL_3D
-        val cx = width * 0.5f + transform.posX * width * 0.5f - cam.posX * width * 0.25f
-        val cy = height * 0.5f + transform.posY * height * 0.5f - cam.posY * height * 0.25f
-        val depthScale = (1f / (1f - (transform.posZ - cam.posZ) * 0.28f).coerceAtLeast(0.25f)).coerceIn(0.25f, 3.5f)
-
-        if (!isProjected3D) {
-            canvas.save()
-            canvas.translate(cx, cy)
-            canvas.rotate(transform.rotZDeg)
-            val perspectiveSquashX = cos(Math.toRadians((transform.rotYDeg + cam.config.orbitYDeg * 0.25f).toDouble())).toFloat()
-            val perspectiveSquashY = cos(Math.toRadians((transform.rotXDeg + cam.config.orbitXDeg * 0.25f).toDouble())).toFloat()
-            val sx = transform.scaleX * depthScale * if (layer.is3DEnabled || layer.type == LayerType.THREE_D) perspectiveSquashX.coerceIn(-1f, 1f) else 1f
-            val sy = transform.scaleY * depthScale * if (layer.is3DEnabled || layer.type == LayerType.THREE_D) perspectiveSquashY.coerceIn(-1f, 1f) else 1f
-            canvas.scale(sx, sy)
-            canvas.translate(-cx, -cy)
-        }
 
         when (layer.type) {
             LayerType.SOLID_COLOR -> drawSolid(canvas, width, height, cx, cy, layer)
@@ -352,8 +359,58 @@ object LayerSceneCompositor {
             drawGlitchSlices(canvas, width, height, layer.effects.glitch, timeMs)
         }
 
-        if (!isProjected3D) canvas.restore()
-        canvas.restoreToCount(save)
+            if (!isProjected3D) canvas.restore()
+
+            if (needsSoftMask) {
+                val maskPath = buildMaskPath(width.toFloat(), height.toFloat(), layer.mask)
+                val blurRadius = (layer.mask.feather.coerceIn(0.005f, 0.5f) * min(width, height) * 0.22f).coerceAtLeast(1f)
+                val maskPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    style = Paint.Style.FILL
+                    color = AColor.WHITE
+                    maskFilter = BlurMaskFilter(blurRadius, BlurMaskFilter.Blur.NORMAL)
+                    xfermode = PorterDuffXfermode(if (layer.mask.invert) PorterDuff.Mode.DST_OUT else PorterDuff.Mode.DST_IN)
+                }
+                canvas.drawPath(maskPath, maskPaint)
+                canvas.restoreToCount(maskLayerSave)
+            }
+            canvas.restoreToCount(layerSave)
+        }
+
+        if (useBlend && blendAmt < 0.999f) {
+            val normalSave = canvas.saveLayer(
+                0f, 0f, width.toFloat(), height.toFloat(),
+                Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    alpha = (effectiveOpacity * (1f - blendAmt) * 255f).toInt().coerceIn(0, 255)
+                    this.colorFilter = colorFilter
+                }
+            )
+            renderContent()
+            canvas.restoreToCount(normalSave)
+
+            val blendSave = canvas.saveLayer(
+                0f, 0f, width.toFloat(), height.toFloat(),
+                Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    alpha = (effectiveOpacity * blendAmt * 255f).toInt().coerceIn(0, 255)
+                    xfermode = PorterDuffXfermode(blendMode)
+                    this.colorFilter = colorFilter
+                }
+            )
+            renderContent()
+            canvas.restoreToCount(blendSave)
+        } else {
+            val save = canvas.saveLayer(
+                0f, 0f, width.toFloat(), height.toFloat(),
+                Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    alpha = (effectiveOpacity * 255f).toInt().coerceIn(0, 255)
+                    if (useBlend) {
+                        xfermode = PorterDuffXfermode(blendMode)
+                    }
+                    this.colorFilter = colorFilter
+                }
+            )
+            renderContent()
+            canvas.restoreToCount(save)
+        }
     }
 
     private fun drawSolid(canvas: Canvas, width: Int, height: Int, cx: Float, cy: Float, layer: LayerNode) {
@@ -873,6 +930,10 @@ object LayerSceneCompositor {
             }
             LayerMaskShape.LINEAR_WIPE -> path.addRect(0f, 0f, w * mask.scale.coerceIn(0.05f, 1f), h, Path.Direction.CW)
             LayerMaskShape.NONE -> path.addRect(0f, 0f, w, h, Path.Direction.CW)
+        }
+        if (kotlin.math.abs(mask.rotationDeg) > 0.01f) {
+            val rotMatrix = Matrix().apply { postRotate(mask.rotationDeg, cx, cy) }
+            path.transform(rotMatrix)
         }
         return path
     }

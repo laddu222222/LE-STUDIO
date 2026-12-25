@@ -1,24 +1,27 @@
 package com.lestudio.editor.ui.editor.components.workspace
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material3.Icon
@@ -26,6 +29,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -35,7 +41,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.media3.exoplayer.ExoPlayer
 import com.lestudio.editor.model.EditorUiState
-import com.lestudio.editor.model.FullscreenPanelMode
 import com.lestudio.editor.model.PanelPlacement
 import com.lestudio.editor.model.WorkspaceDockZone
 import com.lestudio.editor.model.WorkspaceLayoutConfig
@@ -46,11 +51,109 @@ import com.lestudio.editor.ui.theme.StitchPrimary
 import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
 import com.lestudio.editor.ui.theme.StitchSurfaceLowest
 
+internal const val WORKSPACE_COLLAPSED_PANEL_DP = 50f
+internal const val WORKSPACE_DIVIDER_DP = 14f
+
+/**
+ * Computes concrete panel heights (in Dp) so panels:
+ * - Never overlap or collapse to 0 height.
+ * - Strictly obey sensible [minHeightDp..maxHeightDp] bounds.
+ * - Fit cleanly into the viewport when 1-2 expanded panels have room, and stack naturally
+ *   into a vertically scrollable column when combined min heights exceed viewport height.
+ */
+internal fun computeVerticalPanelHeightsDp(
+    panels: List<PanelPlacement>,
+    viewportHeightDp: Float,
+    isLandscape: Boolean
+): Map<WorkspacePanelId, Float> {
+    if (panels.isEmpty()) return emptyMap()
+
+    val result = LinkedHashMap<WorkspacePanelId, Float>(panels.size)
+    val collapsedCount = panels.count { it.collapsed }
+    val dividerCount = (panels.size - 1).coerceAtLeast(0)
+    val expanded = panels.filter { !it.collapsed }
+
+    for (p in panels) {
+        if (p.collapsed) {
+            result[p.panelId] = WORKSPACE_COLLAPSED_PANEL_DP
+        }
+    }
+    if (expanded.isEmpty()) return result
+
+    val reservedDp = collapsedCount * WORKSPACE_COLLAPSED_PANEL_DP + dividerCount * WORKSPACE_DIVIDER_DP
+    val remainingDp = (viewportHeightDp - reservedDp).coerceAtLeast(0f)
+    val sumMinDp = expanded.sumOf { it.panelId.minHeightDp.toDouble() }.toFloat()
+
+    if (remainingDp >= sumMinDp) {
+        if (expanded.size == 1) {
+            val sole = expanded.first()
+            result[sole.panelId] = remainingDp.coerceAtLeast(sole.panelId.minHeightDp)
+            return result
+        }
+
+        val locked = mutableMapOf<WorkspacePanelId, Float>()
+        var pool = remainingDp
+        var free = expanded
+        while (free.isNotEmpty()) {
+            val wSum = free.sumOf { p ->
+                (if (isLandscape) p.landscapeWeight else p.portraitWeight)
+                    .coerceIn(p.panelId.minFraction, p.panelId.maxFraction)
+                    .toDouble()
+            }.toFloat().coerceAtLeast(0.01f)
+
+            var clampedAny = false
+            val nextFree = mutableListOf<PanelPlacement>()
+            for (p in free) {
+                val w = (if (isLandscape) p.landscapeWeight else p.portraitWeight)
+                    .coerceIn(p.panelId.minFraction, p.panelId.maxFraction)
+                val share = pool * (w / wSum)
+                when {
+                    share < p.panelId.minHeightDp -> {
+                        locked[p.panelId] = p.panelId.minHeightDp
+                        pool = (pool - p.panelId.minHeightDp).coerceAtLeast(0f)
+                        clampedAny = true
+                    }
+                    share > p.panelId.maxHeightDp -> {
+                        locked[p.panelId] = p.panelId.maxHeightDp
+                        pool = (pool - p.panelId.maxHeightDp).coerceAtLeast(0f)
+                        clampedAny = true
+                    }
+                    else -> nextFree.add(p)
+                }
+            }
+            if (!clampedAny) {
+                for (p in nextFree) {
+                    val w = (if (isLandscape) p.landscapeWeight else p.portraitWeight)
+                        .coerceIn(p.panelId.minFraction, p.panelId.maxFraction)
+                    locked[p.panelId] = (pool * (w / wSum))
+                        .coerceIn(p.panelId.minHeightDp, p.panelId.maxHeightDp)
+                }
+                break
+            }
+            free = nextFree
+        }
+        for (p in expanded) {
+            result[p.panelId] = locked[p.panelId] ?: p.panelId.minHeightDp
+        }
+        return result
+    }
+
+    // Overflow mode: workspace scrolls vertically so each expanded panel maintains usable height
+    for (p in expanded) {
+        val w = (if (isLandscape) p.landscapeWeight else p.portraitWeight)
+            .coerceIn(p.panelId.minFraction, p.panelId.maxFraction)
+        val span = (p.panelId.maxFraction - p.panelId.minFraction).coerceAtLeast(0.01f)
+        val t = ((w - p.panelId.minFraction) / span).coerceIn(0f, 1f)
+        result[p.panelId] = p.panelId.minHeightDp + t * (p.panelId.maxHeightDp - p.panelId.minHeightDp)
+    }
+    return result
+}
+
 /**
  * Adaptive multi-panel workspace engine.
- * - Portrait mobile: Resizable vertical stack with compact split dividers.
- * - Landscape / Tablet (>= 600.dp or wide): Two-column split grid (Main Stage + Inspector Side).
- * - Maximized / Fullscreen modes: Expands target panel cleanly while preserving playhead, zoom, and selection.
+ * - Portrait mobile: Vertically scrollable, resizable stack with compact visible headers & split dividers.
+ * - Landscape / Tablet (>= 600.dp or wide): Two-column split grid (Main Stage + Inspector Side) with independent scrollable columns.
+ * - Maximized / Fullscreen modes: Expands target panel cleanly while preserving previous sizes, collapse states, playhead, zoom, and selection.
  */
 @Composable
 fun WorkspaceLayoutHost(
@@ -61,7 +164,7 @@ fun WorkspaceLayoutHost(
     onResizeVerticalPair: (WorkspacePanelId, WorkspacePanelId, Float, Boolean) -> Unit,
     onResizeHorizontalSplit: (Float) -> Unit,
     onFinishResizePersist: () -> Unit,
-    onDoubleTapDivider: (WorkspacePanelId) -> Unit,
+    onDoubleTapDivider: (WorkspacePanelId, WorkspacePanelId?) -> Unit,
     onToggleCollapse: (WorkspacePanelId) -> Unit,
     onToggleMaximize: (WorkspacePanelId) -> Unit,
     onToggleFullscreenPanel: (WorkspacePanelId) -> Unit,
@@ -79,6 +182,13 @@ fun WorkspaceLayoutHost(
             modifier = modifier
                 .fillMaxSize()
                 .background(StitchSurfaceLowest)
+                .then(
+                    if (targetPanel != WorkspacePanelId.PREVIEW) {
+                        Modifier.windowInsetsPadding(WindowInsets.safeDrawing)
+                    } else {
+                        Modifier
+                    }
+                )
                 .testTag("workspace_fullscreen_host")
         ) {
             WorkspacePanelContentHost(
@@ -96,7 +206,6 @@ fun WorkspaceLayoutHost(
                     border = BorderStroke(1.dp, StitchBorderSubtle),
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .statusBarsPadding()
                         .padding(10.dp)
                         .minimumInteractiveComponentSize()
                         .clickable(onClick = onExitFullscreenMode)
@@ -116,10 +225,9 @@ fun WorkspaceLayoutHost(
         return
     }
 
-    // 2. Maximized Single Panel (preserves top bar & bottom toolbar)
+    // 2. Maximized Single Panel (preserves top bar & bottom toolbar and previous panel sizes)
     val maxPanel = layout.maximizedPanel
     if (maxPanel != null) {
-        val placement = layout.placement(maxPanel)
         Box(
             modifier = modifier
                 .fillMaxSize()
@@ -156,15 +264,19 @@ fun WorkspaceLayoutHost(
         modifier = modifier
             .fillMaxSize()
             .background(StitchSurfaceLowest)
-            .padding(horizontal = 4.dp)
+            .padding(horizontal = 6.dp)
+            .testTag("workspace_layout_container")
     ) {
         val density = LocalDensity.current
         val isWideLayout = maxWidth >= 600.dp || maxWidth > maxHeight
         val visiblePanels = layout.visiblePanelsSorted()
+        val viewportHeightDp = maxHeight.value.coerceAtLeast(1f)
+        val totalHeightPx = with(density) { maxHeight.toPx() }.coerceAtLeast(1f)
+        val totalWidthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
 
         if (!isWideLayout) {
-            val totalHeightPx = with(density) { maxHeight.toPx() }.coerceAtLeast(1f)
             VerticalPanelColumn(
+                columnKey = "portrait",
                 panels = visiblePanels,
                 isLandscape = false,
                 layout = layout,
@@ -172,6 +284,7 @@ fun WorkspaceLayoutHost(
                 player = player,
                 isDrawMode = isDrawMode,
                 callbacks = callbacks,
+                viewportHeightDp = viewportHeightDp,
                 totalHeightPx = totalHeightPx,
                 onResizeVerticalPair = onResizeVerticalPair,
                 onFinishResizePersist = onFinishResizePersist,
@@ -185,12 +298,11 @@ fun WorkspaceLayoutHost(
         } else {
             val mainPanels = visiblePanels.filter { it.dockZone == WorkspaceDockZone.MAIN_STAGE }
             val sidePanels = visiblePanels.filter { it.dockZone == WorkspaceDockZone.INSPECTOR_SIDE }
-            val totalWidthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
-            val totalHeightPx = with(density) { maxHeight.toPx() }.coerceAtLeast(1f)
 
             when {
                 mainPanels.isEmpty() -> {
                     VerticalPanelColumn(
+                        columnKey = "inspector_only",
                         panels = sidePanels,
                         isLandscape = true,
                         layout = layout,
@@ -198,6 +310,7 @@ fun WorkspaceLayoutHost(
                         player = player,
                         isDrawMode = isDrawMode,
                         callbacks = callbacks,
+                        viewportHeightDp = viewportHeightDp,
                         totalHeightPx = totalHeightPx,
                         onResizeVerticalPair = onResizeVerticalPair,
                         onFinishResizePersist = onFinishResizePersist,
@@ -211,6 +324,7 @@ fun WorkspaceLayoutHost(
                 }
                 sidePanels.isEmpty() -> {
                     VerticalPanelColumn(
+                        columnKey = "main_only",
                         panels = mainPanels,
                         isLandscape = true,
                         layout = layout,
@@ -218,6 +332,7 @@ fun WorkspaceLayoutHost(
                         player = player,
                         isDrawMode = isDrawMode,
                         callbacks = callbacks,
+                        viewportHeightDp = viewportHeightDp,
                         totalHeightPx = totalHeightPx,
                         onResizeVerticalPair = onResizeVerticalPair,
                         onFinishResizePersist = onFinishResizePersist,
@@ -232,9 +347,12 @@ fun WorkspaceLayoutHost(
                 else -> {
                     val mainWeight = layout.splitRatioHorizontal.coerceIn(0.36f, 0.78f)
                     val sideWeight = (1f - mainWeight).coerceAtLeast(0.22f)
+                    val sidePrimaryId = sidePanels.first().panelId
+                    val mainPrimaryId = mainPanels.first().panelId
                     Row(modifier = Modifier.fillMaxSize()) {
                         if (layout.inspectorPositionRight) {
                             VerticalPanelColumn(
+                                columnKey = "main_stage",
                                 panels = mainPanels,
                                 isLandscape = true,
                                 layout = layout,
@@ -242,6 +360,7 @@ fun WorkspaceLayoutHost(
                                 player = player,
                                 isDrawMode = isDrawMode,
                                 callbacks = callbacks,
+                                viewportHeightDp = viewportHeightDp,
                                 totalHeightPx = totalHeightPx,
                                 onResizeVerticalPair = onResizeVerticalPair,
                                 onFinishResizePersist = onFinishResizePersist,
@@ -257,10 +376,11 @@ fun WorkspaceLayoutHost(
                                 onDragDeltaPx = { dx -> onResizeHorizontalSplit(dx / totalWidthPx) },
                                 onDragEnd = onFinishResizePersist,
                                 onDoubleTap = {
-                                    onDoubleTapDivider(mainPanels.first().panelId)
+                                    onDoubleTapDivider(sidePrimaryId, mainPrimaryId)
                                 }
                             )
                             VerticalPanelColumn(
+                                columnKey = "inspector_side",
                                 panels = sidePanels,
                                 isLandscape = true,
                                 layout = layout,
@@ -268,6 +388,7 @@ fun WorkspaceLayoutHost(
                                 player = player,
                                 isDrawMode = isDrawMode,
                                 callbacks = callbacks,
+                                viewportHeightDp = viewportHeightDp,
                                 totalHeightPx = totalHeightPx,
                                 onResizeVerticalPair = onResizeVerticalPair,
                                 onFinishResizePersist = onFinishResizePersist,
@@ -280,6 +401,7 @@ fun WorkspaceLayoutHost(
                             )
                         } else {
                             VerticalPanelColumn(
+                                columnKey = "inspector_side",
                                 panels = sidePanels,
                                 isLandscape = true,
                                 layout = layout,
@@ -287,6 +409,7 @@ fun WorkspaceLayoutHost(
                                 player = player,
                                 isDrawMode = isDrawMode,
                                 callbacks = callbacks,
+                                viewportHeightDp = viewportHeightDp,
                                 totalHeightPx = totalHeightPx,
                                 onResizeVerticalPair = onResizeVerticalPair,
                                 onFinishResizePersist = onFinishResizePersist,
@@ -302,10 +425,11 @@ fun WorkspaceLayoutHost(
                                 onDragDeltaPx = { dx -> onResizeHorizontalSplit(-dx / totalWidthPx) },
                                 onDragEnd = onFinishResizePersist,
                                 onDoubleTap = {
-                                    onDoubleTapDivider(sidePanels.first().panelId)
+                                    onDoubleTapDivider(sidePrimaryId, mainPrimaryId)
                                 }
                             )
                             VerticalPanelColumn(
+                                columnKey = "main_stage",
                                 panels = mainPanels,
                                 isLandscape = true,
                                 layout = layout,
@@ -313,6 +437,7 @@ fun WorkspaceLayoutHost(
                                 player = player,
                                 isDrawMode = isDrawMode,
                                 callbacks = callbacks,
+                                viewportHeightDp = viewportHeightDp,
                                 totalHeightPx = totalHeightPx,
                                 onResizeVerticalPair = onResizeVerticalPair,
                                 onFinishResizePersist = onFinishResizePersist,
@@ -333,6 +458,7 @@ fun WorkspaceLayoutHost(
 
 @Composable
 private fun VerticalPanelColumn(
+    columnKey: String,
     panels: List<PanelPlacement>,
     isLandscape: Boolean,
     layout: WorkspaceLayoutConfig,
@@ -340,68 +466,74 @@ private fun VerticalPanelColumn(
     player: ExoPlayer,
     isDrawMode: Boolean,
     callbacks: WorkspacePanelCallbacks,
+    viewportHeightDp: Float,
     totalHeightPx: Float,
     onResizeVerticalPair: (WorkspacePanelId, WorkspacePanelId, Float, Boolean) -> Unit,
     onFinishResizePersist: () -> Unit,
-    onDoubleTapDivider: (WorkspacePanelId) -> Unit,
+    onDoubleTapDivider: (WorkspacePanelId, WorkspacePanelId?) -> Unit,
     onToggleCollapse: (WorkspacePanelId) -> Unit,
     onToggleMaximize: (WorkspacePanelId) -> Unit,
     onToggleFullscreenPanel: (WorkspacePanelId) -> Unit,
     onHidePanel: (WorkspacePanelId) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Keep Preview chrome ultra-clean in simple 2-panel Default layout? No, show compact header when >=3 panels OR non-default panel, and always show divider!
-    val showHeaders = panels.size > 2 ||
-        panels.any { it.collapsed || (it.panelId != WorkspacePanelId.PREVIEW && it.panelId != WorkspacePanelId.TIMELINE) } ||
-        !layout.isBuiltIn ||
-        layout.presetId != "ws_default"
+    val scrollState = rememberSaveable(columnKey, saver = ScrollState.Saver) { ScrollState(0) }
+    val heightsDp = remember(panels, viewportHeightDp, isLandscape) {
+        computeVerticalPanelHeightsDp(
+            panels = panels,
+            viewportHeightDp = viewportHeightDp,
+            isLandscape = isLandscape
+        )
+    }
 
     Column(
-        modifier = modifier,
+        modifier = modifier
+            .verticalScroll(scrollState)
+            .padding(vertical = 4.dp)
+            .testTag("workspace_scroll_$columnKey"),
         verticalArrangement = Arrangement.Top
     ) {
         panels.forEachIndexed { idx, p ->
-            val rawWeight = if (isLandscape) p.landscapeWeight else p.portraitWeight
-            val frameModifier = if (p.collapsed) {
-                Modifier.fillMaxWidth().height(36.dp)
-            } else {
-                Modifier.fillMaxWidth().weight(rawWeight.coerceIn(p.panelId.minFraction, p.panelId.maxFraction))
-            }
+            key(p.panelId) {
+                val targetHeightDp = heightsDp[p.panelId] ?: if (p.collapsed) WORKSPACE_COLLAPSED_PANEL_DP else p.panelId.minHeightDp
 
-            WorkspacePanelFrame(
-                panelId = p.panelId,
-                subtitle = panelSubtitle(p.panelId, uiState),
-                isCollapsed = p.collapsed,
-                isMaximized = layout.maximizedPanel == p.panelId,
-                isFullscreen = layout.fullscreenMode.panelId == p.panelId,
-                showHeaderBar = showHeaders || p.collapsed || (p.panelId != WorkspacePanelId.PREVIEW && p.panelId != WorkspacePanelId.TIMELINE),
-                onToggleCollapse = { onToggleCollapse(p.panelId) },
-                onToggleMaximize = { onToggleMaximize(p.panelId) },
-                onToggleFullscreen = { onToggleFullscreenPanel(p.panelId) },
-                onHidePanel = { onHidePanel(p.panelId) },
-                modifier = frameModifier
-            ) {
-                WorkspacePanelContentHost(
+                WorkspacePanelFrame(
                     panelId = p.panelId,
-                    uiState = uiState,
-                    player = player,
-                    isDrawMode = isDrawMode,
-                    callbacks = callbacks
-                )
-            }
-
-            if (idx < panels.lastIndex) {
-                val nextPanel = panels[idx + 1]
-                WorkspaceVerticalSplitDivider(
-                    panelId = p.panelId,
+                    subtitle = panelSubtitle(p.panelId, uiState),
+                    isCollapsed = p.collapsed,
                     isMaximized = layout.maximizedPanel == p.panelId,
-                    onDragDeltaPx = { dy ->
-                        val fracDelta = dy / totalHeightPx
-                        onResizeVerticalPair(p.panelId, nextPanel.panelId, fracDelta, isLandscape)
-                    },
-                    onDragEnd = onFinishResizePersist,
-                    onDoubleTap = { onDoubleTapDivider(p.panelId) }
-                )
+                    isFullscreen = layout.fullscreenMode.panelId == p.panelId,
+                    showHeaderBar = true,
+                    onToggleCollapse = { onToggleCollapse(p.panelId) },
+                    onToggleMaximize = { onToggleMaximize(p.panelId) },
+                    onToggleFullscreen = { onToggleFullscreenPanel(p.panelId) },
+                    onHidePanel = { onHidePanel(p.panelId) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(targetHeightDp.dp)
+                ) {
+                    WorkspacePanelContentHost(
+                        panelId = p.panelId,
+                        uiState = uiState,
+                        player = player,
+                        isDrawMode = isDrawMode,
+                        callbacks = callbacks
+                    )
+                }
+
+                if (idx < panels.lastIndex) {
+                    val nextPanel = panels[idx + 1]
+                    WorkspaceVerticalSplitDivider(
+                        panelId = p.panelId,
+                        isMaximized = layout.maximizedPanel == p.panelId,
+                        onDragDeltaPx = { dy ->
+                            val fracDelta = dy / totalHeightPx.coerceAtLeast(1f)
+                            onResizeVerticalPair(p.panelId, nextPanel.panelId, fracDelta, isLandscape)
+                        },
+                        onDragEnd = onFinishResizePersist,
+                        onDoubleTap = { onDoubleTapDivider(p.panelId, nextPanel.panelId) }
+                    )
+                }
             }
         }
     }

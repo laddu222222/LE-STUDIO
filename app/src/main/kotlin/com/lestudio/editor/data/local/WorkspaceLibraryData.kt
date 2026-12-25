@@ -270,7 +270,10 @@ class WorkspaceLibraryRepository(
                     presetId = id,
                     presetName = cleanName,
                     isBuiltIn = false,
-                    fullscreenMode = FullscreenPanelMode.NONE
+                    maximizedPanel = null,
+                    preMaximizeBackup = null,
+                    fullscreenMode = FullscreenPanelMode.NONE,
+                    preFullscreenBackup = null
                 )
             )
             val encoded = encodeLayout(storedLayout)

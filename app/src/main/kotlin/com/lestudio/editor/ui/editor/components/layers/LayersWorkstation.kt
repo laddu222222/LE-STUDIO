@@ -84,6 +84,7 @@ import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
 import com.lestudio.editor.ui.theme.StitchPrimary
 import com.lestudio.editor.ui.theme.StitchSecondaryContainer
 import com.lestudio.editor.ui.theme.StitchSuccess
+import com.lestudio.editor.ui.theme.StitchSurface
 import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
 import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
 import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
@@ -147,6 +148,7 @@ data class LayersCallbacks(
 fun LayersWorkstation(
     uiState: EditorUiState,
     callbacks: LayersCallbacks,
+    isDockedInWorkspace: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     var showAddDialog by remember { mutableStateOf(false) }
@@ -154,24 +156,24 @@ fun LayersWorkstation(
     var showSearch by remember { mutableStateOf(false) }
 
     Surface(
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        color = Color.Transparent,
+        shape = if (isDockedInWorkspace) RoundedCornerShape(0.dp) else RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        color = if (isDockedInWorkspace) StitchSurface else Color.Transparent,
         modifier = modifier
             .fillMaxWidth()
-            .liquidGlassSheet(topCornerRadius = 24.dp)
+            .then(if (isDockedInWorkspace) Modifier else Modifier.liquidGlassSheet(topCornerRadius = 24.dp))
             .testTag("layers_workstation")
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .navigationBarsPadding()
+                .then(if (isDockedInWorkspace) Modifier else Modifier.navigationBarsPadding())
         ) {
             // Single-line header with scrollable left controls and pinned Done button
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp)
+                    .height(if (isDockedInWorkspace) 46.dp else 50.dp)
                     .padding(start = 6.dp, end = 8.dp)
             ) {
                 Row(

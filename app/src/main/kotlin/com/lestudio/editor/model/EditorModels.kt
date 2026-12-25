@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.compose.ui.graphics.Color
 import com.lestudio.editor.data.local.ProjectDraftSummary
 import com.lestudio.editor.data.local.WorkspacePresets
+import com.lestudio.editor.media.SpeedCurveEngine
 
 enum class ExportResolution(
     val label: String,
@@ -395,6 +396,7 @@ data class VideoClipItem(
     val trimEndMs: Long = sourceDurationMs,
     val speed: Float = 1.0f,
     val speedCurve: SpeedCurvePreset = SpeedCurvePreset.NONE,
+    val speedCurvePoints: List<SpeedPoint> = emptyList(),
     val smoothSlowMo: Boolean = false,
     val volume: Float = 1.0f,
     val isMuted: Boolean = false,
@@ -433,6 +435,10 @@ data class VideoClipItem(
     val maskShape: MaskShape = MaskShape.NONE,
     val maskInvert: Boolean = false,
     val maskFeather: Float = 0.1f,
+    val maskCenterX: Float = 0f,
+    val maskCenterY: Float = 0f,
+    val maskScale: Float = 1.0f,
+    val maskRotationDeg: Float = 0f,
     val cutoutMode: CutoutMode = CutoutMode.NONE,
     val cutoutStroke: CutoutStrokeSettings = CutoutStrokeSettings(),
     val chromaEnabled: Boolean = false,
@@ -441,7 +447,10 @@ data class VideoClipItem(
     val chromaShadow: Float = 0.15f,
     val stabilizeLevel: StabilizeLevel = StabilizeLevel.NONE,
     val opacity: Float = 1.0f,
+    val fadeInMs: Long = 0L,
+    val fadeOutMs: Long = 0L,
     val blendMode: BlendModeOption = BlendModeOption.NORMAL,
+    val blendIntensity: Float = 1.0f,
     val retouch: RetouchSettings = RetouchSettings(),
     val motionBlur: MotionBlurSettings = MotionBlurSettings(),
     val keyframes: List<KeyframePoint> = emptyList(),
@@ -452,7 +461,7 @@ data class VideoClipItem(
     val groupId: String? = null
 ) {
     val effectiveDurationMs: Long
-        get() = ((trimEndMs - trimStartMs).coerceAtLeast(100L) / speed.coerceAtLeast(0.1f)).toLong()
+        get() = SpeedCurveEngine.effectiveDurationMs(this)
 }
 
 data class AudioTrackItem(

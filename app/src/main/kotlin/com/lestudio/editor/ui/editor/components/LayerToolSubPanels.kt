@@ -18,10 +18,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronLeft
@@ -49,6 +52,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lestudio.editor.media.OpticalFlowSupportChecker
+import com.lestudio.editor.media.SpeedCurveEngine
 import com.lestudio.editor.model.AudioTrackItem
 import com.lestudio.editor.model.BlendModeOption
 import com.lestudio.editor.model.ClipAnimationPreset
@@ -63,6 +68,7 @@ import com.lestudio.editor.model.LayerParticlePreset
 import com.lestudio.editor.model.LayerShapeType
 import com.lestudio.editor.model.LayerToolPanelKind
 import com.lestudio.editor.model.MaskShape
+import com.lestudio.editor.model.SpeedCurvePreset
 import com.lestudio.editor.model.OverlayMediaItem
 import com.lestudio.editor.model.SelectedTimelineTarget
 import com.lestudio.editor.model.StickerItem
@@ -81,6 +87,7 @@ import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
 import com.lestudio.editor.ui.theme.StitchPanelFooterBar
 import com.lestudio.editor.ui.theme.StitchPrimary
 import com.lestudio.editor.ui.theme.StitchSecondaryContainer
+import com.lestudio.editor.ui.theme.StitchSurface
 import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
 import com.lestudio.editor.ui.theme.StitchSurfaceHighest
 import com.lestudio.editor.ui.theme.TextSecondary
@@ -108,7 +115,8 @@ fun LayerToolSubPanelCard(
     onUpdateLayer: (LayerNode) -> Unit,
     onAddKeyframeAtPlayhead: () -> Unit,
     onOpenFullSheet: (EditorSheet) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    fillAvailableHeight: Boolean = false
 ) {
     val target = uiState.activeTimelineTarget
     val selectedClip = (target as? SelectedTimelineTarget.Clip)?.let { t -> uiState.clips.find { it.id == t.id } }
@@ -117,13 +125,17 @@ fun LayerToolSubPanelCard(
     val selectedSticker = (target as? SelectedTimelineTarget.Sticker)?.let { t -> uiState.stickers.find { it.id == t.id } }
     val selectedOverlay = (target as? SelectedTimelineTarget.Overlay)?.let { t -> uiState.overlays.find { it.id == t.id } }
     val selectedLayer = (target as? SelectedTimelineTarget.ProLayer)?.let { t -> uiState.layers.find { it.id == t.id } }
+    val bodyScroll = rememberSaveable(panelKind.name, saver = ScrollState.Saver) { ScrollState(0) }
 
     Surface(
-        color = Color.Transparent,
-        shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
+        color = if (fillAvailableHeight) StitchSurface else Color.Transparent,
+        shape = RoundedCornerShape(topStart = if (fillAvailableHeight) 0.dp else 22.dp, topEnd = if (fillAvailableHeight) 0.dp else 22.dp),
         modifier = modifier
             .fillMaxWidth()
-            .liquidGlassSheet(topCornerRadius = 22.dp)
+            .then(
+                if (fillAvailableHeight) Modifier
+                else Modifier.liquidGlassSheet(topCornerRadius = 22.dp)
+            )
             .testTag("layer_tool_sub_panel")
     ) {
         val layerTint = when (target) {
@@ -132,7 +144,9 @@ fun LayerToolSubPanelCard(
             is SelectedTimelineTarget.Text -> TrackText
             else -> TrackOverlay
         }
-        Column(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = if (fillAvailableHeight) Modifier.fillMaxSize() else Modifier.fillMaxWidth()
+        ) {
             // Stitch Header: Back glass tile, Title + Layer badge, Keyframe diamond
             Row(
                 modifier = Modifier
@@ -182,9 +196,13 @@ fun LayerToolSubPanelCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 210.dp)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                    .then(
+                        if (fillAvailableHeight) Modifier.weight(1f)
+                        else Modifier.heightIn(max = 210.dp)
+                    )
+                    .verticalScroll(bodyScroll)
+                    .padding(horizontal = 14.dp, vertical = 10.dp)
+                    .testTag("subpanel_scroll_body"),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 when (panelKind) {
@@ -261,14 +279,38 @@ fun LayerToolSubPanelCard(
 
                     LayerToolPanelKind.SPEED_VOLUME -> when {
                         selectedClip != null -> {
-                            SubPanelSlider("Speed", selectedClip.speed, 0.25f..4.0f, String.format("%.2fx", selectedClip.speed)) {
-                                onUpdateClip(selectedClip.copy(speed = it))
+                            val panelCtx = androidx.compose.ui.platform.LocalContext.current
+                            val flowSupported = OpticalFlowSupportChecker.isSupported(panelCtx, selectedClip)
+                            val normSpeed = (kotlin.math.ln(SpeedCurveEngine.normalSpeed(selectedClip.speed) / 0.1f) / kotlin.math.ln(1000f)).coerceIn(0f, 1f)
+                            SubPanelSlider(
+                                "Speed",
+                                normSpeed,
+                                0f..1f,
+                                if (selectedClip.speed >= 10f) String.format("%.0fx", selectedClip.speed) else String.format("%.2fx", selectedClip.speed)
+                            ) { t ->
+                                val raw = 0.1f * Math.pow(1000.0, t.coerceIn(0f, 1f).toDouble()).toFloat()
+                                val snapped = if (raw >= 10f) raw.roundToInt().toFloat() else (raw * 20f).roundToInt() / 20f
+                                onUpdateClip(
+                                    selectedClip.copy(
+                                        speed = SpeedCurveEngine.normalSpeed(snapped),
+                                        speedCurve = SpeedCurvePreset.NONE,
+                                        speedCurvePoints = emptyList()
+                                    )
+                                )
                             }
                             SubPanelSlider("Volume", if (selectedClip.isMuted) 0f else selectedClip.volume, 0f..1.5f, "${((if (selectedClip.isMuted) 0f else selectedClip.volume) * 100).roundToInt()}%") {
                                 onUpdateClip(selectedClip.copy(volume = it, isMuted = it <= 0.01f))
                             }
-                            SubPanelToggle("Smooth Slow-Mo", selectedClip.smoothSlowMo) {
-                                onUpdateClip(selectedClip.copy(smoothSlowMo = it))
+                            if (flowSupported) {
+                                SubPanelToggle("Smooth Slow-Mo", selectedClip.smoothSlowMo) {
+                                    onUpdateClip(selectedClip.copy(smoothSlowMo = it))
+                                }
+                            } else {
+                                Text(
+                                    text = OpticalFlowSupportChecker.supportReason(panelCtx, selectedClip) ?: "Optical Flow unavailable",
+                                    color = TextSecondary,
+                                    fontSize = 11.sp
+                                )
                             }
                         }
                         selectedAudio != null -> {
@@ -389,33 +431,92 @@ fun LayerToolSubPanelCard(
                             SubPanelSlider("Opacity", selectedClip.opacity, 0f..1f, "${(selectedClip.opacity * 100).roundToInt()}%") {
                                 onUpdateClip(selectedClip.copy(opacity = it))
                             }
+                            SubPanelSlider("Fade In", selectedClip.fadeInMs.toFloat(), 0f..selectedClip.effectiveDurationMs.coerceAtLeast(1000L).toFloat(), "${String.format("%.1f", selectedClip.fadeInMs / 1000f)}s") {
+                                onUpdateClip(selectedClip.copy(fadeInMs = it.toLong()))
+                            }
+                            SubPanelSlider("Fade Out", selectedClip.fadeOutMs.toFloat(), 0f..selectedClip.effectiveDurationMs.coerceAtLeast(1000L).toFloat(), "${String.format("%.1f", selectedClip.fadeOutMs / 1000f)}s") {
+                                onUpdateClip(selectedClip.copy(fadeOutMs = it.toLong()))
+                            }
                             SubPanelChipRow("Mask", MaskShape.entries, selectedClip.maskShape, { it.label }) {
                                 onUpdateClip(selectedClip.copy(maskShape = it))
+                            }
+                            if (selectedClip.maskShape != MaskShape.NONE) {
+                                SubPanelSlider("Feather", selectedClip.maskFeather, 0f..1f, "${(selectedClip.maskFeather * 100).roundToInt()}%") {
+                                    onUpdateClip(selectedClip.copy(maskFeather = it))
+                                }
+                                SubPanelToggle("Invert Mask", selectedClip.maskInvert) {
+                                    onUpdateClip(selectedClip.copy(maskInvert = it))
+                                }
                             }
                             SubPanelChipRow("Blend", BlendModeOption.entries, selectedClip.blendMode, { it.label }) {
                                 onUpdateClip(selectedClip.copy(blendMode = it))
                             }
+                            if (selectedClip.blendMode != BlendModeOption.NORMAL) {
+                                SubPanelSlider("Blend Intensity", selectedClip.blendIntensity, 0f..1f, "${(selectedClip.blendIntensity * 100).roundToInt()}%") {
+                                    onUpdateClip(selectedClip.copy(blendIntensity = it))
+                                }
+                            }
                         }
                         selectedOverlay != null -> {
+                            val ovDur = (selectedOverlay.endMs - selectedOverlay.startMs).coerceAtLeast(1000L).toFloat()
                             SubPanelSlider("Opacity", selectedOverlay.opacity, 0f..1f, "${(selectedOverlay.opacity * 100).roundToInt()}%") {
                                 onUpdateOverlay(selectedOverlay.copy(opacity = it))
+                            }
+                            SubPanelSlider("Fade In", selectedOverlay.fadeInMs.toFloat(), 0f..ovDur, "${String.format("%.1f", selectedOverlay.fadeInMs / 1000f)}s") {
+                                onUpdateOverlay(selectedOverlay.copy(fadeInMs = it.toLong()))
+                            }
+                            SubPanelSlider("Fade Out", selectedOverlay.fadeOutMs.toFloat(), 0f..ovDur, "${String.format("%.1f", selectedOverlay.fadeOutMs / 1000f)}s") {
+                                onUpdateOverlay(selectedOverlay.copy(fadeOutMs = it.toLong()))
                             }
                             SubPanelChipRow("Mask", MaskShape.entries, selectedOverlay.mask, { it.label }) {
                                 onUpdateOverlay(selectedOverlay.copy(mask = it))
                             }
+                            if (selectedOverlay.mask != MaskShape.NONE) {
+                                SubPanelSlider("Feather", selectedOverlay.maskFeather, 0f..1f, "${(selectedOverlay.maskFeather * 100).roundToInt()}%") {
+                                    onUpdateOverlay(selectedOverlay.copy(maskFeather = it))
+                                }
+                                SubPanelToggle("Invert Mask", selectedOverlay.maskInvert) {
+                                    onUpdateOverlay(selectedOverlay.copy(maskInvert = it))
+                                }
+                            }
                             SubPanelChipRow("Blend", BlendModeOption.entries, selectedOverlay.blendMode, { it.label }) {
                                 onUpdateOverlay(selectedOverlay.copy(blendMode = it))
                             }
+                            if (selectedOverlay.blendMode != BlendModeOption.NORMAL) {
+                                SubPanelSlider("Blend Intensity", selectedOverlay.blendIntensity, 0f..1f, "${(selectedOverlay.blendIntensity * 100).roundToInt()}%") {
+                                    onUpdateOverlay(selectedOverlay.copy(blendIntensity = it))
+                                }
+                            }
                         }
                         selectedLayer != null -> {
+                            val lyrDur = selectedLayer.durationMs.coerceAtLeast(1000L).toFloat()
                             SubPanelSlider("Opacity", selectedLayer.transform.opacity, 0f..1f, "${(selectedLayer.transform.opacity * 100).roundToInt()}%") {
                                 onUpdateLayer(selectedLayer.copy(transform = selectedLayer.transform.copy(opacity = it)))
+                            }
+                            SubPanelSlider("Fade In", selectedLayer.fadeInMs.toFloat(), 0f..lyrDur, "${String.format("%.1f", selectedLayer.fadeInMs / 1000f)}s") {
+                                onUpdateLayer(selectedLayer.copy(fadeInMs = it.toLong()))
+                            }
+                            SubPanelSlider("Fade Out", selectedLayer.fadeOutMs.toFloat(), 0f..lyrDur, "${String.format("%.1f", selectedLayer.fadeOutMs / 1000f)}s") {
+                                onUpdateLayer(selectedLayer.copy(fadeOutMs = it.toLong()))
                             }
                             SubPanelChipRow("Mask Shape", LayerMaskShape.entries, selectedLayer.mask.shape, { it.label }) {
                                 onUpdateLayer(selectedLayer.copy(mask = selectedLayer.mask.copy(shape = it)))
                             }
-                            SubPanelSlider("Mask Feather", selectedLayer.mask.feather, 0f..0.5f, "${(selectedLayer.mask.feather * 200).roundToInt()}%") {
-                                onUpdateLayer(selectedLayer.copy(mask = selectedLayer.mask.copy(feather = it)))
+                            if (selectedLayer.mask.shape != LayerMaskShape.NONE) {
+                                SubPanelSlider("Mask Feather", selectedLayer.mask.feather, 0f..1f, "${(selectedLayer.mask.feather * 100).roundToInt()}%") {
+                                    onUpdateLayer(selectedLayer.copy(mask = selectedLayer.mask.copy(feather = it)))
+                                }
+                                SubPanelToggle("Invert Mask", selectedLayer.mask.invert) {
+                                    onUpdateLayer(selectedLayer.copy(mask = selectedLayer.mask.copy(invert = it)))
+                                }
+                            }
+                            SubPanelChipRow("Blend", LayerBlendMode.entries, selectedLayer.blendMode, { it.label }) {
+                                onUpdateLayer(selectedLayer.copy(blendMode = it))
+                            }
+                            if (selectedLayer.blendMode != LayerBlendMode.NORMAL) {
+                                SubPanelSlider("Blend Intensity", selectedLayer.blendIntensity, 0f..1f, "${(selectedLayer.blendIntensity * 100).roundToInt()}%") {
+                                    onUpdateLayer(selectedLayer.copy(blendIntensity = it))
+                                }
                             }
                         }
                     }

@@ -3,6 +3,7 @@ package com.lestudio.editor.ui.editor.components.workspace
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.ColorLens
@@ -61,6 +63,8 @@ import com.lestudio.editor.model.TimelineTrackCategory
 import com.lestudio.editor.model.VideoClipItem
 import com.lestudio.editor.model.VideoEffectPreset
 import com.lestudio.editor.model.VideoFilterPreset
+import com.lestudio.editor.media.SpeedCurveEngine
+import com.lestudio.editor.model.SpeedCurvePreset
 import com.lestudio.editor.model.WorkspacePanelId
 import com.lestudio.editor.ui.editor.components.LayerToolSubPanelCard
 import com.lestudio.editor.ui.editor.components.MultiTrackTimeline
@@ -110,6 +114,7 @@ data class WorkspacePanelCallbacks(
     val onBeforeAfterSplitChange: (Float) -> Unit,
     val onEyedropperPick: (Float, Float) -> Unit,
     val onTrackTargetPick: (Float, Float) -> Unit,
+    val onUpdateMaskTransform: (Float, Float, Float, Float) -> Unit = { _, _, _, _ -> },
     // Timeline callbacks
     val onSelectClip: (String) -> Unit,
     val onSelectAudio: (String) -> Unit,
@@ -211,6 +216,7 @@ fun WorkspacePanelContentHost(
                 onBeforeAfterSplitChange = callbacks.onBeforeAfterSplitChange,
                 onEyedropperPick = callbacks.onEyedropperPick,
                 onTrackTargetPick = callbacks.onTrackTargetPick,
+                onUpdateMaskTransform = callbacks.onUpdateMaskTransform,
                 modifier = modifier.fillMaxSize()
             )
         }
@@ -305,6 +311,7 @@ fun WorkspacePanelContentHost(
             LayersWorkstation(
                 uiState = uiState,
                 callbacks = callbacks.layersCallbacks,
+                isDockedInWorkspace = true,
                 modifier = modifier.fillMaxSize()
             )
         }
@@ -348,6 +355,7 @@ private fun DockedPropertiesPanel(
             onUpdateLayer = callbacks.onUpdateLayer,
             onAddKeyframeAtPlayhead = callbacks.onAddKeyframeAtPlayhead,
             onOpenFullSheet = callbacks.onOpenSheet,
+            fillAvailableHeight = true,
             modifier = modifier.fillMaxSize()
         )
         return
@@ -355,12 +363,12 @@ private fun DockedPropertiesPanel(
 
     val target = uiState.activeTimelineTarget
     val kind = uiState.selectedLayerKind
+    val bodyScrollState = rememberSaveable("docked_props_scroll", saver = ScrollState.Saver) { ScrollState(0) }
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(StitchSurface)
-            .verticalScroll(rememberScrollState())
             .padding(horizontal = 12.dp, vertical = 8.dp)
             .testTag("docked_properties_panel"),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -408,55 +416,64 @@ private fun DockedPropertiesPanel(
             }
         }
 
-        // Quick tool panel launchers for active selection
-        val quickPanels = when (kind) {
-            SelectedLayerKind.VIDEO -> listOf(LayerToolPanelKind.TRANSFORM, LayerToolPanelKind.SPEED_VOLUME, LayerToolPanelKind.COLOR_ADJUST, LayerToolPanelKind.FILTER_EFFECT, LayerToolPanelKind.MASK_OPACITY)
-            SelectedLayerKind.IMAGE -> listOf(LayerToolPanelKind.TRANSFORM, LayerToolPanelKind.COLOR_ADJUST, LayerToolPanelKind.FILTER_EFFECT, LayerToolPanelKind.MASK_OPACITY)
-            SelectedLayerKind.TEXT -> listOf(LayerToolPanelKind.TEXT_STYLE, LayerToolPanelKind.TRANSFORM, LayerToolPanelKind.FILTER_EFFECT)
-            SelectedLayerKind.AUDIO -> listOf(LayerToolPanelKind.AUDIO_MIX, LayerToolPanelKind.SPEED_VOLUME)
-            SelectedLayerKind.STICKER -> listOf(LayerToolPanelKind.STICKER_FX, LayerToolPanelKind.TRANSFORM)
-            SelectedLayerKind.EFFECT -> listOf(LayerToolPanelKind.FILTER_EFFECT, LayerToolPanelKind.COLOR_ADJUST, LayerToolPanelKind.MASK_OPACITY)
-            SelectedLayerKind.SHAPE -> listOf(LayerToolPanelKind.SHAPE_STYLE, LayerToolPanelKind.TRANSFORM, LayerToolPanelKind.MASK_OPACITY)
-            SelectedLayerKind.MASK -> listOf(LayerToolPanelKind.MASK_OPACITY, LayerToolPanelKind.TRANSFORM)
-            SelectedLayerKind.ADJUSTMENT -> listOf(LayerToolPanelKind.COLOR_ADJUST, LayerToolPanelKind.FILTER_EFFECT)
-            SelectedLayerKind.MODEL_3D -> listOf(LayerToolPanelKind.MODEL_3D, LayerToolPanelKind.TRANSFORM, LayerToolPanelKind.FILTER_EFFECT)
-            SelectedLayerKind.CAMERA_LIGHT -> listOf(LayerToolPanelKind.CAMERA_LIGHT, LayerToolPanelKind.TRANSFORM)
-            SelectedLayerKind.GROUP -> listOf(LayerToolPanelKind.TRANSFORM, LayerToolPanelKind.MASK_OPACITY)
-            SelectedLayerKind.NULL_OBJECT -> listOf(LayerToolPanelKind.TRANSFORM, LayerToolPanelKind.MASK_OPACITY)
-            SelectedLayerKind.PARTICLE -> listOf(LayerToolPanelKind.PARTICLE_FX, LayerToolPanelKind.FILTER_EFFECT, LayerToolPanelKind.TRANSFORM)
-            SelectedLayerKind.NONE -> listOf(LayerToolPanelKind.TRANSFORM, LayerToolPanelKind.COLOR_ADJUST, LayerToolPanelKind.FILTER_EFFECT)
-        }
-
-        Row(
+        // Scrollable controls body while keeping header pinned above
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                .weight(1f)
+                .verticalScroll(bodyScrollState)
+                .testTag("docked_properties_scroll"),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            quickPanels.forEach { panel ->
-                Surface(
-                    color = StitchSurfaceContainerOpaque,
-                    border = BorderStroke(1.dp, StitchBorderSubtle),
-                    shape = RoundedCornerShape(8.dp),
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .clickable { callbacks.onOpenToolPanel(panel) }
-                        .testTag("props_quick_${panel.name.lowercase()}")
-                ) {
-                    Text(
-                        text = panel.title,
-                        color = TextPrimary,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1,
-                        softWrap = false,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                    )
+            // Quick tool panel launchers for active selection
+            val quickPanels = when (kind) {
+                SelectedLayerKind.VIDEO -> listOf(LayerToolPanelKind.TRANSFORM, LayerToolPanelKind.SPEED_VOLUME, LayerToolPanelKind.COLOR_ADJUST, LayerToolPanelKind.FILTER_EFFECT, LayerToolPanelKind.MASK_OPACITY)
+                SelectedLayerKind.IMAGE -> listOf(LayerToolPanelKind.TRANSFORM, LayerToolPanelKind.COLOR_ADJUST, LayerToolPanelKind.FILTER_EFFECT, LayerToolPanelKind.MASK_OPACITY)
+                SelectedLayerKind.TEXT -> listOf(LayerToolPanelKind.TEXT_STYLE, LayerToolPanelKind.TRANSFORM, LayerToolPanelKind.FILTER_EFFECT)
+                SelectedLayerKind.AUDIO -> listOf(LayerToolPanelKind.AUDIO_MIX, LayerToolPanelKind.SPEED_VOLUME)
+                SelectedLayerKind.STICKER -> listOf(LayerToolPanelKind.STICKER_FX, LayerToolPanelKind.TRANSFORM)
+                SelectedLayerKind.EFFECT -> listOf(LayerToolPanelKind.FILTER_EFFECT, LayerToolPanelKind.COLOR_ADJUST, LayerToolPanelKind.MASK_OPACITY)
+                SelectedLayerKind.SHAPE -> listOf(LayerToolPanelKind.SHAPE_STYLE, LayerToolPanelKind.TRANSFORM, LayerToolPanelKind.MASK_OPACITY)
+                SelectedLayerKind.MASK -> listOf(LayerToolPanelKind.MASK_OPACITY, LayerToolPanelKind.TRANSFORM)
+                SelectedLayerKind.ADJUSTMENT -> listOf(LayerToolPanelKind.COLOR_ADJUST, LayerToolPanelKind.FILTER_EFFECT)
+                SelectedLayerKind.MODEL_3D -> listOf(LayerToolPanelKind.MODEL_3D, LayerToolPanelKind.TRANSFORM, LayerToolPanelKind.FILTER_EFFECT)
+                SelectedLayerKind.CAMERA_LIGHT -> listOf(LayerToolPanelKind.CAMERA_LIGHT, LayerToolPanelKind.TRANSFORM)
+                SelectedLayerKind.GROUP -> listOf(LayerToolPanelKind.TRANSFORM, LayerToolPanelKind.MASK_OPACITY)
+                SelectedLayerKind.NULL_OBJECT -> listOf(LayerToolPanelKind.TRANSFORM, LayerToolPanelKind.MASK_OPACITY)
+                SelectedLayerKind.PARTICLE -> listOf(LayerToolPanelKind.PARTICLE_FX, LayerToolPanelKind.FILTER_EFFECT, LayerToolPanelKind.TRANSFORM)
+                SelectedLayerKind.NONE -> listOf(LayerToolPanelKind.TRANSFORM, LayerToolPanelKind.COLOR_ADJUST, LayerToolPanelKind.FILTER_EFFECT)
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                quickPanels.forEach { panel ->
+                    Surface(
+                        color = StitchSurfaceContainerOpaque,
+                        border = BorderStroke(1.dp, StitchBorderSubtle),
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .clickable { callbacks.onOpenToolPanel(panel) }
+                            .testTag("props_quick_${panel.name.lowercase()}")
+                    ) {
+                        Text(
+                            text = panel.title,
+                            color = TextPrimary,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                        )
+                    }
                 }
             }
-        }
 
-        // Direct inline controls for whatever target (or default clip) is active
+            // Direct inline controls for whatever target (or default clip) is active
         when (target) {
             is SelectedTimelineTarget.Audio -> {
                 val track = uiState.audioTracks.find { it.id == target.id }
@@ -522,8 +539,22 @@ private fun DockedPropertiesPanel(
             else -> {
                 val clip = uiState.selectedClip
                 if (clip != null) {
-                    CompactPropertySlider("Speed", clip.speed, 0.25f..3.0f, "${String.format("%.2f", clip.speed)}x") {
-                        callbacks.onUpdateClip(clip.copy(speed = it))
+                    val normSpd = (kotlin.math.ln(SpeedCurveEngine.normalSpeed(clip.speed) / 0.1f) / kotlin.math.ln(1000f)).coerceIn(0f, 1f)
+                    CompactPropertySlider(
+                        "Speed",
+                        normSpd,
+                        0f..1f,
+                        if (clip.speed >= 10f) "${clip.speed.roundToInt()}x" else "${String.format("%.2f", clip.speed)}x"
+                    ) { t ->
+                        val raw = 0.1f * Math.pow(1000.0, t.coerceIn(0f, 1f).toDouble()).toFloat()
+                        val snapped = if (raw >= 10f) raw.roundToInt().toFloat() else (raw * 20f).roundToInt() / 20f
+                        callbacks.onUpdateClip(
+                            clip.copy(
+                                speed = SpeedCurveEngine.normalSpeed(snapped),
+                                speedCurve = SpeedCurvePreset.NONE,
+                                speedCurvePoints = emptyList()
+                            )
+                        )
                     }
                     CompactPropertySlider("Zoom", clip.cropZoom, 1.0f..3.0f, "${String.format("%.2f", clip.cropZoom)}x") {
                         callbacks.onUpdateClip(clip.copy(cropZoom = it))
@@ -539,6 +570,7 @@ private fun DockedPropertiesPanel(
                     )
                 }
             }
+        }
         }
     }
 }
@@ -558,12 +590,12 @@ private fun DockedEffectsPanel(
     val activeFilterIntensity = overlayTarget?.filterIntensity ?: clip?.filterIntensity ?: 1f
     val activeAdjust = overlayTarget?.adjust ?: clip?.adjust
     val section = uiState.effectsPanelSection
+    val bodyScrollState = rememberSaveable(section.name, saver = ScrollState.Saver) { ScrollState(0) }
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(StitchSurface)
-            .verticalScroll(rememberScrollState())
             .padding(horizontal = 12.dp, vertical = 8.dp)
             .testTag("docked_effects_panel"),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -618,14 +650,21 @@ private fun DockedEffectsPanel(
             }
         }
 
-        if (!hasVisualTarget && section != EffectsPanelSection.AUDIO_FX) {
-            Text(
-                text = "Import or select a video, photo, or overlay clip to apply live filters, effects, and color grading.",
-                color = TextMuted,
-                fontSize = 11.sp
-            )
-            return
-        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .verticalScroll(bodyScrollState)
+                .testTag("docked_effects_scroll"),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (!hasVisualTarget && section != EffectsPanelSection.AUDIO_FX) {
+                Text(
+                    text = "Import or select a video, photo, or overlay clip to apply live filters, effects, and color grading.",
+                    color = TextMuted,
+                    fontSize = 11.sp
+                )
+            } else {
 
         when (section) {
             EffectsPanelSection.FILTERS -> if (activeFilter != null) {
@@ -798,6 +837,8 @@ private fun DockedEffectsPanel(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
                     )
                 }
+            }
+        }
             }
         }
     }

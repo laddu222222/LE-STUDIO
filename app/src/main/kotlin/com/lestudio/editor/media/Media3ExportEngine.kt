@@ -138,7 +138,10 @@ class Media3ExportEngine(private val context: Context) {
                 bgColorHex = bgColorHex,
                 transitionIn = transitionIn,
                 includePresentation = true,
-                lutLibrary = lutLibrary
+                lutLibrary = lutLibrary,
+                clipStartMs = timelineAccMs,
+                targetFps = exportSettings.frameRate.fps,
+                context = context
             ).toMutableList<Effect>()
 
             // Burn timed text, captions, stickers, Photo PiP, and draw strokes using global clip offset
@@ -241,6 +244,18 @@ class Media3ExportEngine(private val context: Context) {
                 adjust = ov.adjust,
                 colorGrade = ov.colorGrade,
                 maskShape = ov.mask,
+                maskInvert = ov.maskInvert,
+                maskFeather = ov.maskFeather,
+                maskCenterX = ov.maskCenterX,
+                maskCenterY = ov.maskCenterY,
+                maskScale = ov.maskScale,
+                maskRotationDeg = ov.maskRotationDeg,
+                opacity = ov.opacity,
+                fadeInMs = ov.fadeInMs,
+                fadeOutMs = ov.fadeOutMs,
+                blendMode = ov.blendMode,
+                blendIntensity = ov.blendIntensity,
+                keyframes = ov.keyframes,
                 cutoutMode = com.lestudio.editor.model.CutoutMode.NONE,
                 chromaEnabled = ov.chromaEnabled,
                 chromaColorHex = ov.chromaColorHex,
@@ -252,7 +267,8 @@ class Media3ExportEngine(private val context: Context) {
                 targetH = pipH,
                 bgColorHex = 0x00000000L,
                 includePresentation = true,
-                lutLibrary = lutLibrary
+                lutLibrary = lutLibrary,
+                clipStartMs = ov.startMs
             )
             val pipItem = EditedMediaItem.Builder(pipMediaItem)
                 .setRemoveAudio(true)
@@ -445,31 +461,28 @@ class Media3ExportEngine(private val context: Context) {
     }
 
     private fun buildClipSpeedProvider(clip: VideoClipItem): SpeedProvider? {
-        val curve = clip.speedCurve
-        if (curve == SpeedCurvePreset.NONE) {
-            val s = clip.speed.coerceIn(0.25f, 4.0f)
-            if (abs(s - 1.0f) <= 0.02f) return null
+        if (!SpeedCurveEngine.isCurveActive(clip.speedCurve, clip.speedCurvePoints)) {
+            val s = SpeedCurveEngine.normalSpeed(clip.speed)
+            if (abs(s - 1.0f) <= 0.01f) return null
             return object : SpeedProvider {
                 override fun getSpeed(timeUs: Long): Float = s
                 override fun getNextSpeedChangeTimeUs(timeUs: Long): Long = C.TIME_UNSET
             }
         }
-        val pts = curve.points
-        if (pts.isEmpty()) return null
-        val clipSrcUs = ((clip.trimEndMs - clip.trimStartMs).coerceAtLeast(400L)) * 1_000L
-        val segCount = pts.size.coerceAtLeast(1)
-        val segDurUs = (clipSrcUs / segCount).coerceAtLeast(80_000L)
+        val pts = SpeedCurveEngine.resolveClipPoints(clip)
+        val clipSrcUs = ((clip.trimEndMs - clip.trimStartMs).coerceAtLeast(100L)) * 1_000L
+        val stepUs = maxOf(33_000L, clipSrcUs / 64L)
         return object : SpeedProvider {
             override fun getSpeed(timeUs: Long): Float {
-                val idx = (timeUs.coerceAtLeast(0L) / segDurUs).toInt().coerceIn(0, pts.lastIndex)
-                return pts[idx].coerceIn(0.25f, 4.0f)
+                val clamped = timeUs.coerceIn(0L, clipSrcUs)
+                val pos = (clamped.toDouble() / clipSrcUs.toDouble()).toFloat().coerceIn(0f, 1f)
+                return SpeedCurveEngine.speedAt(pos, pts)
             }
 
             override fun getNextSpeedChangeTimeUs(timeUs: Long): Long {
                 val safe = timeUs.coerceAtLeast(0L)
-                val idx = (safe / segDurUs).toInt()
-                if (idx >= pts.lastIndex) return C.TIME_UNSET
-                return (idx + 1).toLong() * segDurUs
+                val nextStep = ((safe / stepUs) + 1L) * stepUs
+                return if (nextStep >= clipSrcUs) C.TIME_UNSET else nextStep
             }
         }
     }

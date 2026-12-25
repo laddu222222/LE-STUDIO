@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -591,9 +592,10 @@ fun BottomActionToolbar(
                                 if (hasSubMenu) {
                                     Box(
                                         modifier = Modifier
+                                            .offset(x = 2.dp, y = (-1).dp)
                                             .size(5.dp)
                                             .clip(CircleShape)
-                                            .background(StitchPrimary.copy(alpha = 0.85f))
+                                            .background(StitchPrimary.copy(alpha = 0.75f))
                                     )
                                 }
                             }

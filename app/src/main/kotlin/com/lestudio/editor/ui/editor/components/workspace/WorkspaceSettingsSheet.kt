@@ -428,7 +428,7 @@ fun WorkspaceSettingsSheet(
                                         .testTag("ws_panel_row_${p.panelId.name.lowercase()}")
                                 ) {
                                     Column(
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                         verticalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
                                         Row(
@@ -438,7 +438,9 @@ fun WorkspaceSettingsSheet(
                                         ) {
                                             Row(
                                                 verticalAlignment = Alignment.CenterVertically,
-                                                modifier = Modifier.weight(1f)
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .padding(end = 6.dp)
                                             ) {
                                                 Surface(color = StitchSurfaceHighOpaque, shape = RoundedCornerShape(4.dp)) {
                                                     Text(
@@ -447,14 +449,16 @@ fun WorkspaceSettingsSheet(
                                                         fontFamily = SplineSansMonoFamily,
                                                         fontSize = 9.sp,
                                                         fontWeight = FontWeight.Bold,
+                                                        maxLines = 1,
+                                                        softWrap = false,
                                                         modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
                                                     )
                                                 }
-                                                Spacer(modifier = Modifier.width(6.dp))
+                                                Spacer(modifier = Modifier.width(8.dp))
                                                 Text(
                                                     text = p.panelId.title,
                                                     color = if (p.visible) StitchOnSurface else StitchMuted,
-                                                    fontSize = 12.sp,
+                                                    fontSize = 13.sp,
                                                     fontWeight = FontWeight.SemiBold,
                                                     maxLines = 1,
                                                     overflow = TextOverflow.Ellipsis
@@ -462,7 +466,6 @@ fun WorkspaceSettingsSheet(
                                             }
 
                                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                                // Dock Zone toggle (Main vs Side)
                                                 Surface(
                                                     color = StitchSurfaceHighOpaque,
                                                     border = BorderStroke(1.dp, StitchBorderSubtle),
@@ -475,39 +478,11 @@ fun WorkspaceSettingsSheet(
                                                     Text(
                                                         text = if (p.dockZone == WorkspaceDockZone.MAIN_STAGE) "Main" else "Side",
                                                         color = StitchOnSurfaceVariant,
-                                                        fontSize = 9.sp,
+                                                        fontSize = 10.sp,
                                                         fontWeight = FontWeight.Bold,
                                                         maxLines = 1,
                                                         softWrap = false,
-                                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp)
-                                                    )
-                                                }
-                                                IconButton(
-                                                    onClick = { onMovePanelOrder(p.panelId, -1) },
-                                                    enabled = idx > 0
-                                                ) {
-                                                    Icon(Icons.Rounded.ArrowUpward, contentDescription = "Move panel up", tint = if (idx > 0) StitchOnSurfaceVariant else StitchMuted, modifier = Modifier.size(16.dp))
-                                                }
-                                                IconButton(
-                                                    onClick = { onMovePanelOrder(p.panelId, 1) },
-                                                    enabled = idx < sortedPanels.lastIndex
-                                                ) {
-                                                    Icon(Icons.Rounded.ArrowDownward, contentDescription = "Move panel down", tint = if (idx < sortedPanels.lastIndex) StitchOnSurfaceVariant else StitchMuted, modifier = Modifier.size(16.dp))
-                                                }
-                                                IconButton(onClick = { onTogglePanelCollapse(p.panelId) }) {
-                                                    Icon(
-                                                        imageVector = if (p.collapsed) Icons.Rounded.ExpandMore else Icons.Rounded.ExpandLess,
-                                                        contentDescription = if (p.collapsed) "Expand panel" else "Collapse panel",
-                                                        tint = StitchOnSurfaceVariant,
-                                                        modifier = Modifier.size(17.dp)
-                                                    )
-                                                }
-                                                IconButton(onClick = { onTogglePanelMaximize(p.panelId) }) {
-                                                    Icon(
-                                                        imageVector = if (isMax) Icons.Rounded.CloseFullscreen else Icons.Rounded.OpenInFull,
-                                                        contentDescription = if (isMax) "Restore panel" else "Maximize panel",
-                                                        tint = if (isMax) StitchPrimary else StitchOnSurfaceVariant,
-                                                        modifier = Modifier.size(15.dp)
+                                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
                                                     )
                                                 }
                                                 IconButton(
@@ -518,13 +493,58 @@ fun WorkspaceSettingsSheet(
                                                         imageVector = if (p.visible) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
                                                         contentDescription = if (p.visible) "Hide panel" else "Show panel",
                                                         tint = if (p.visible) StitchPrimary else StitchMuted,
-                                                        modifier = Modifier.size(17.dp)
+                                                        modifier = Modifier.size(18.dp)
                                                     )
                                                 }
                                             }
                                         }
 
                                         if (p.visible) {
+                                            HorizontalDivider(color = StitchHairline, thickness = 0.75.dp)
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.SpaceEvenly
+                                            ) {
+                                                IconButton(
+                                                    onClick = { onMovePanelOrder(p.panelId, -1) },
+                                                    enabled = idx > 0
+                                                ) {
+                                                    Icon(
+                                                        Icons.Rounded.ArrowUpward,
+                                                        contentDescription = "Move panel up",
+                                                        tint = if (idx > 0) StitchOnSurfaceVariant else StitchMuted,
+                                                        modifier = Modifier.size(17.dp)
+                                                    )
+                                                }
+                                                IconButton(
+                                                    onClick = { onMovePanelOrder(p.panelId, 1) },
+                                                    enabled = idx < sortedPanels.lastIndex
+                                                ) {
+                                                    Icon(
+                                                        Icons.Rounded.ArrowDownward,
+                                                        contentDescription = "Move panel down",
+                                                        tint = if (idx < sortedPanels.lastIndex) StitchOnSurfaceVariant else StitchMuted,
+                                                        modifier = Modifier.size(17.dp)
+                                                    )
+                                                }
+                                                IconButton(onClick = { onTogglePanelCollapse(p.panelId) }) {
+                                                    Icon(
+                                                        imageVector = if (p.collapsed) Icons.Rounded.ExpandMore else Icons.Rounded.ExpandLess,
+                                                        contentDescription = if (p.collapsed) "Expand panel" else "Collapse panel",
+                                                        tint = StitchOnSurfaceVariant,
+                                                        modifier = Modifier.size(19.dp)
+                                                    )
+                                                }
+                                                IconButton(onClick = { onTogglePanelMaximize(p.panelId) }) {
+                                                    Icon(
+                                                        imageVector = if (isMax) Icons.Rounded.CloseFullscreen else Icons.Rounded.OpenInFull,
+                                                        contentDescription = if (isMax) "Restore panel" else "Maximize panel",
+                                                        tint = if (isMax) StitchPrimary else StitchOnSurfaceVariant,
+                                                        modifier = Modifier.size(16.dp)
+                                                    )
+                                                }
+                                            }
                                             Row(
                                                 modifier = Modifier.fillMaxWidth(),
                                                 verticalAlignment = Alignment.CenterVertically

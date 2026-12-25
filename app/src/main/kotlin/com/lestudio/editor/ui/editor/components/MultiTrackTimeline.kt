@@ -5,6 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -30,7 +31,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.SwapHoriz
@@ -168,7 +171,7 @@ fun MultiTrackTimeline(
     val pxPerMs = with(density) { (dpPerSecond / 1000f).toPx() }
     val latestPxPerMs by rememberUpdatedState(pxPerMs)
     val scrollState = rememberScrollState()
-    val verticalScroll = rememberScrollState()
+    val verticalScroll = rememberSaveable("timeline_tracks_v_scroll", saver = ScrollState.Saver) { ScrollState(0) }
     val timelineTotalMs = maxOf(uiState.totalDurationMs, 6_000L)
     val latestTimelineTotalMs by rememberUpdatedState(timelineTotalMs)
     val totalRulerSeconds = (timelineTotalMs / 1000L).toInt() + 2
@@ -336,21 +339,34 @@ fun MultiTrackTimeline(
             }
         }
 
-        // Fixed centered white playhead line
+        // Fixed centered white playhead line with subtle dark contrast halo
         Box(
             modifier = Modifier
                 .align(Alignment.Center)
                 .fillMaxHeight()
-                .width(1.8.dp)
-                .background(StitchPrimary)
+                .width(10.dp)
                 .zIndex(12f)
+                .testTag("timeline_playhead_line"),
+            contentAlignment = Alignment.TopCenter
         ) {
             Box(
                 modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .size(width = 8.dp, height = 8.dp)
+                    .fillMaxHeight()
+                    .width(3.4.dp)
+                    .background(PureBlack.copy(alpha = 0.55f))
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .width(1.8.dp)
+                    .background(StitchPrimary)
+            )
+            Box(
+                modifier = Modifier
+                    .size(width = 9.dp, height = 9.dp)
                     .offset(y = 2.dp)
-                    .background(StitchPrimary, RoundedCornerShape(2.dp))
+                    .background(StitchPrimary, RoundedCornerShape(2.5.dp))
+                    .border(0.75.dp, PureBlack.copy(alpha = 0.6f), RoundedCornerShape(2.5.dp))
             )
         }
 
@@ -359,6 +375,7 @@ fun MultiTrackTimeline(
                 .fillMaxSize()
                 .horizontalScroll(scrollState)
                 .padding(start = halfViewportWidth, end = halfViewportWidth)
+                .testTag("timeline_horizontal_scroll")
         ) {
             val activeGuide = localSnapGuideMs ?: uiState.timelineSnapGuideMs
             if (activeGuide != null) {
@@ -385,7 +402,8 @@ fun MultiTrackTimeline(
                 modifier = Modifier
                     .fillMaxHeight()
                     .verticalScroll(verticalScroll)
-                    .padding(vertical = 4.dp),
+                    .padding(vertical = 4.dp)
+                    .testTag("timeline_tracks_vertical_scroll"),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 TimecodeRuler(timelineTotalMs, dpPerSecond, totalTimelineWidth, uiState.beatMarkersMs)
@@ -882,8 +900,10 @@ private fun VideoThumbnailTrack(
                                         overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.weight(1f)
                                     )
-                                    if (clip.speed != 1.0f) {
-                                        Text("${clip.speed}×", color = TrackVideo, fontFamily = SplineSansMonoFamily, fontSize = 8.5.sp, fontWeight = FontWeight.Bold)
+                                    val isCurve = com.lestudio.editor.media.SpeedCurveEngine.isCurveActive(clip.speedCurve, clip.speedCurvePoints)
+                                    if (isCurve || kotlin.math.abs(clip.speed - 1.0f) > 0.02f) {
+                                        val badge = if (isCurve) clip.speedCurve.label else "${String.format(java.util.Locale.US, "%.1f", clip.speed)}×"
+                                        Text(badge, color = TrackVideo, fontFamily = SplineSansMonoFamily, fontSize = 8.5.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }

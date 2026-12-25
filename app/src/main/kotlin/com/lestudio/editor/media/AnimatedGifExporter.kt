@@ -97,7 +97,34 @@ object AnimatedGifExporter {
                     canvas.drawColor(bgColorHex.toInt() or 0xFF000000.toInt())
 
                     if (clip != null) {
-                        val srcBmp = loadFrameBitmap(context, clip, localMs, retrievers)
+                        val useFlow = clip.smoothSlowMo &&
+                            !clip.isPhoto &&
+                            !clip.isFreezeFrame &&
+                            OpticalFlowSupportChecker.isSupported(context, clip) &&
+                            SpeedCurveEngine.speedAtSourceOffsetMs(clip, (localMs - clip.trimStartMs).coerceAtLeast(0L)) < 0.96f
+                        val srcBmp = if (useFlow) {
+                            val stepMs = 80L
+                            val prevT = (localMs - stepMs / 2L).coerceIn(clip.trimStartMs, clip.trimEndMs)
+                            val nextT = (localMs + stepMs / 2L).coerceIn(clip.trimStartMs, clip.trimEndMs)
+                            val prevB = loadFrameBitmap(context, clip, prevT, retrievers)
+                            val nextB = loadFrameBitmap(context, clip, nextT, retrievers)
+                            when {
+                                prevB != null && nextB != null && nextT > prevT -> {
+                                    val alpha = ((localMs - prevT).toFloat() / (nextT - prevT).toFloat()).coerceIn(0f, 1f)
+                                    val flowBmp = OpticalFlowSupportChecker.interpolateBitmapOpticalFlow(prevB, nextB, alpha)
+                                    prevB.recycle()
+                                    nextB.recycle()
+                                    flowBmp
+                                }
+                                prevB != null -> {
+                                    nextB?.recycle()
+                                    prevB
+                                }
+                                else -> nextB
+                            }
+                        } else {
+                            loadFrameBitmap(context, clip, localMs, retrievers)
+                        }
                         if (srcBmp != null) {
                             paint.colorFilter = buildColorFilter(clip)
                             drawCenterCrop(canvas, srcBmp, outW, outH, paint)
@@ -195,7 +222,7 @@ object AnimatedGifExporter {
                     return clip to clip.trimStartMs.coerceAtLeast(0L)
                 }
                 val localTimeline = (timelineMs - acc).coerceAtLeast(0L)
-                val srcMs = (clip.trimStartMs + (localTimeline * clip.speed).toLong())
+                val srcMs = (clip.trimStartMs + SpeedCurveEngine.timelineToSourceOffsetMs(clip, localTimeline))
                     .coerceIn(clip.trimStartMs, clip.trimEndMs.coerceAtLeast(clip.trimStartMs))
                 return clip to srcMs
             }

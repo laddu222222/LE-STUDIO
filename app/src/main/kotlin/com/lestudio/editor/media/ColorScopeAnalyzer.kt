@@ -60,7 +60,7 @@ object ColorScopeAnalyzer {
         lutLibrary: List<LutLibraryItem>
     ): ScopeFrameData? = withContext(Dispatchers.Default) {
         val relClipMs = (playheadMs - clipStartOnTimelineMs).coerceAtLeast(0L)
-        val sourceTimeMs = (clip.trimStartMs + (relClipMs * clip.speed).toLong())
+        val sourceTimeMs = (clip.trimStartMs + SpeedCurveEngine.timelineToSourceOffsetMs(clip, relClipMs))
             .coerceIn(clip.trimStartMs, clip.trimEndMs.coerceAtLeast(clip.trimStartMs))
 
         val baseFrame = extractSampleFrame(context, clip.uri, sourceTimeMs, 144, 84) ?: return@withContext null

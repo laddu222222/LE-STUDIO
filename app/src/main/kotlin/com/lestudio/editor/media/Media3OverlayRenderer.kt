@@ -122,7 +122,10 @@ object Media3OverlayRenderer {
                             l.effects.glitch > 0.05f
                         )
                 }
-                val frameBucket = if (needsFrameTick || hasAnimatedLayers) timeMs / 40L else 0L
+                val hasAnimatedOverlays = activePhotoOverlays.any {
+                    it.fadeInMs > 0L || it.fadeOutMs > 0L || it.keyframes.isNotEmpty()
+                }
+                val frameBucket = if (needsFrameTick || hasAnimatedLayers || hasAnimatedOverlays) timeMs / 40L else 0L
                 val cutoutBucket = if (behindTexts.isNotEmpty() && clipUri != null) timeMs / 250L else -1L
                 val key = buildString {
                     activeTexts.forEach { append("T:${it.id},") }
@@ -141,7 +144,7 @@ object Media3OverlayRenderer {
                 // 1. Photo PiP Overlays
                 activePhotoOverlays.sortedBy { it.zIndex }.forEach { ov ->
                     val bmp = photoBitmaps[ov.id] ?: return@forEach
-                    drawPhotoOverlay(canvas, targetW, targetH, ov, bmp)
+                    drawPhotoOverlay(canvas, targetW, targetH, ov, bmp, timeMs)
                 }
 
                 // 2. Stickers
@@ -234,31 +237,67 @@ object Media3OverlayRenderer {
         w: Int,
         h: Int,
         ov: OverlayMediaItem,
-        bmp: Bitmap
+        bmp: Bitmap,
+        timeMs: Long
     ) {
+        val resolvedOpacity = CompositingEvaluator.resolveOverlayOpacity(ov, timeMs)
+        if (resolvedOpacity <= 0.001f) return
+
         val boxW = w * 0.34f * ov.scale.coerceIn(0.3f, 1.8f)
         val ratio = bmp.height.toFloat() / bmp.width.coerceAtLeast(1).toFloat()
         val boxH = (boxW * ratio).coerceIn(w * 0.12f, h * 0.65f)
         val cx = ov.xBias * w
         val cy = ov.yBias * h
+        val resolvedMask = CompositingEvaluator.resolveOverlayMask(ov, timeMs)
+        val blendIntensity = ov.blendIntensity.coerceIn(0f, 1f)
+        val hasBlend = ov.blendMode != com.lestudio.editor.model.BlendModeOption.NORMAL && blendIntensity > 0.001f
 
-        canvas.save()
-        canvas.translate(cx, cy)
-        canvas.rotate(ov.rotationDeg)
-        val rect = RectF(-boxW / 2f, -boxH / 2f, boxW / 2f, boxH / 2f)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
-            alpha = (ov.opacity.coerceIn(0.1f, 1f) * 255).toInt()
-            val cm = buildOverlayColorMatrix(ov)
-            if (cm != null) {
-                colorFilter = android.graphics.ColorMatrixColorFilter(cm)
+        fun drawMaskedBitmap(layerAlpha: Float, blendMode: com.lestudio.editor.model.BlendModeOption?) {
+            val saveCount = canvas.saveLayer(0f, 0f, w.toFloat(), h.toFloat(), Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                alpha = (layerAlpha.coerceIn(0f, 1f) * 255f).toInt()
+                if (blendMode != null) {
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                        CompositingEvaluator.toAndroidBlendMode(blendMode)?.let { this.blendMode = it }
+                    } else {
+                        CompositingEvaluator.toPorterDuffMode(blendMode)?.let { xfermode = android.graphics.PorterDuffXfermode(it) }
+                    }
+                }
+            })
+            canvas.translate(cx, cy)
+            canvas.rotate(ov.rotationDeg)
+            val rect = RectF(-boxW / 2f, -boxH / 2f, boxW / 2f, boxH / 2f)
+            val bmpPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+                val cm = buildOverlayColorMatrix(ov)
+                if (cm != null) colorFilter = android.graphics.ColorMatrixColorFilter(cm)
             }
+            canvas.drawBitmap(bmp, null, rect, bmpPaint)
+            if (resolvedMask.isActive) {
+                val maskPath = CompositingEvaluator.buildAndroidMaskPath(resolvedMask, boxW, boxH)
+                maskPath.offset(-boxW / 2f, -boxH / 2f)
+                val maskPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    xfermode = android.graphics.PorterDuffXfermode(
+                        if (resolvedMask.invert) android.graphics.PorterDuff.Mode.DST_OUT else android.graphics.PorterDuff.Mode.DST_IN
+                    )
+                    if (resolvedMask.feather > 0.01f) {
+                        maskFilter = BlurMaskFilter(
+                            (resolvedMask.feather * min(boxW, boxH) * 0.25f).coerceAtLeast(1f),
+                            BlurMaskFilter.Blur.NORMAL
+                        )
+                    }
+                }
+                canvas.drawPath(maskPath, maskPaint)
+            }
+            canvas.restoreToCount(saveCount)
         }
-        val clipPath = Path().apply {
-            addRoundRect(rect, 18f, 18f, Path.Direction.CW)
+
+        if (hasBlend) {
+            if (blendIntensity < 0.999f) {
+                drawMaskedBitmap(resolvedOpacity * (1f - blendIntensity), null)
+            }
+            drawMaskedBitmap(resolvedOpacity * blendIntensity, ov.blendMode)
+        } else {
+            drawMaskedBitmap(resolvedOpacity, null)
         }
-        canvas.clipPath(clipPath)
-        canvas.drawBitmap(bmp, null, rect, paint)
-        canvas.restore()
     }
 
     private fun buildOverlayColorMatrix(ov: OverlayMediaItem): android.graphics.ColorMatrix? {
@@ -391,7 +430,7 @@ object Media3OverlayRenderer {
         canvas.scale(item.scale, item.scale)
 
         val bgColor = item.style.backgroundColor
-        if (hasPillBg && bgColor != null) {
+        if (bgColor != null) {
             val padX = minDim * 0.032f
             val padY = minDim * 0.018f
             val rect = RectF(

@@ -78,6 +78,28 @@ object ProColorShaderSource {
         uniform vec4 uP45;  // bgColor.rgb, chromaThresh
         uniform vec4 uP46;  // chromaSoft, maskFeather, transInType, transInDur
         uniform vec4 uP47;  // transOutType, transOutDur, 0, 0
+        uniform vec4 uP48;  // maskCenterX, maskCenterY, maskScale, maskRotRad
+        uniform vec4 uP49;  // blendModeCode, blendIntensity, 0, 0
+
+        float blendChOverlay(float b, float s) {
+            return b < 0.5 ? (2.0 * b * s) : (1.0 - 2.0 * (1.0 - b) * (1.0 - s));
+        }
+
+        vec3 applyBlendMode(vec3 base, vec3 src, float modeCode) {
+            vec3 b = clamp(base, 0.0, 1.0);
+            vec3 s = clamp(src, 0.0, 1.0);
+            if (modeCode < 0.5) return s;
+            if (modeCode < 1.5) return b * s; // Multiply
+            if (modeCode < 2.5) return 1.0 - (1.0 - b) * (1.0 - s); // Screen / Filter
+            if (modeCode < 3.5) return min(b, s); // Darken
+            if (modeCode < 4.5) return max(b, s); // Lighten
+            if (modeCode < 5.5) return vec3(blendChOverlay(b.r, s.r), blendChOverlay(b.g, s.g), blendChOverlay(b.b, s.b)); // Overlay
+            if (modeCode < 6.5) return vec3(blendChOverlay(s.r, b.r), blendChOverlay(s.g, b.g), blendChOverlay(s.b, b.b)); // Hard Light
+            if (modeCode < 7.5) return (1.0 - 2.0 * s) * b * b + 2.0 * s * b; // Soft Light
+            if (modeCode < 8.5) return clamp(b / max(vec3(0.001), 1.0 - s), 0.0, 1.0); // Color Dodge
+            if (modeCode < 9.5) return clamp(1.0 - (1.0 - b) / max(vec3(0.001), s), 0.0, 1.0); // Color Burn
+            return clamp(b + s, 0.0, 1.0); // Slide / Plus
+        }
 
         float rand2d(vec2 co) {
             return fract(sin(dot(co.xy, vec2(12.9898, 78.233))) * 43758.5453);
@@ -562,7 +584,15 @@ object ProColorShaderSource {
 
             float maskType = uP41.w;
             if (maskType > 0.5) {
-                vec2 c = uv - vec2(0.5, 0.5);
+                vec2 shifted = uv - (vec2(0.5, 0.5) + uP48.xy);
+                float cosR = cos(-uP48.w);
+                float sinR = sin(-uP48.w);
+                vec2 rotated = vec2(
+                    shifted.x * cosR - shifted.y * sinR,
+                    shifted.x * sinR + shifted.y * cosR
+                );
+                float mScale = max(0.1, uP48.z);
+                vec2 c = rotated / mScale;
                 float sdf = 0.0;
                 if (maskType < 1.5) {
                     sdf = length(c) - 0.38;
@@ -570,7 +600,7 @@ object ProColorShaderSource {
                     vec2 q = abs(c) - vec2(0.35, 0.30);
                     sdf = max(q.x, q.y);
                 } else if (maskType < 3.5) {
-                    sdf = uv.y - 0.5;
+                    sdf = c.y;
                 } else if (maskType < 4.5) {
                     sdf = abs(c.y) - 0.28;
                 } else if (maskType < 5.5) {
@@ -585,7 +615,7 @@ object ProColorShaderSource {
                     float starR = 0.28 + 0.10 * cos(angle * 5.0);
                     sdf = length(c) - starR;
                 }
-                float feather = uP46.y;
+                float feather = max(0.004, uP46.y);
                 float inside = 1.0 - smoothstep(-feather * 0.5, feather * 0.5, sdf);
                 if (uP43.w > 0.5) inside = 1.0 - inside;
                 rgb = mix(bgColor, rgb, inside);
@@ -622,8 +652,14 @@ object ProColorShaderSource {
                 }
             }
 
-            rgb = mix(bgColor, rgb, uOpacity);
-            gl_FragColor = vec4(rgb, 1.0);
+            float blendCode = uP49.x;
+            float blendAmt = clamp(uP49.y, 0.0, 1.0);
+            if (blendCode > 0.5 && blendAmt > 0.001) {
+                vec3 blended = applyBlendMode(bgColor, rgb, blendCode);
+                rgb = mix(rgb, blended, blendAmt);
+            }
+            rgb = mix(bgColor, rgb, clamp(uOpacity, 0.0, 1.0));
+            gl_FragColor = vec4(rgb, clamp(uOpacity, 0.0, 1.0));
         }
     """
 }

@@ -7,14 +7,16 @@ enum class WorkspacePanelId(
     val title: String,
     val badge: String,
     val minFraction: Float,
-    val maxFraction: Float
+    val maxFraction: Float,
+    val minHeightDp: Float,
+    val maxHeightDp: Float
 ) {
-    PREVIEW("Preview", "PRV", 0.16f, 0.80f),
-    TIMELINE("Timeline", "TLN", 0.18f, 0.78f),
-    PROPERTIES("Properties", "PRP", 0.16f, 0.70f),
-    EFFECTS("Effects", "FX", 0.16f, 0.70f),
-    LAYERS("Layers", "LYR", 0.16f, 0.70f),
-    KEYFRAME_GRAPH("Keyframe Graph", "KFG", 0.16f, 0.68f)
+    PREVIEW("Preview", "PRV", 0.16f, 0.80f, 160f, 540f),
+    TIMELINE("Timeline", "TLN", 0.18f, 0.78f, 180f, 520f),
+    PROPERTIES("Properties", "PRP", 0.16f, 0.70f, 176f, 500f),
+    EFFECTS("Effects", "FX", 0.16f, 0.70f, 176f, 500f),
+    LAYERS("Layers", "LYR", 0.16f, 0.70f, 230f, 540f),
+    KEYFRAME_GRAPH("Keyframe Graph", "KFG", 0.16f, 0.68f, 176f, 480f)
 }
 
 @Serializable
@@ -55,7 +57,8 @@ data class WorkspaceLayoutConfig(
     val panels: List<PanelPlacement> = emptyList(),
     val maximizedPanel: WorkspacePanelId? = null,
     val preMaximizeBackup: List<PanelPlacement>? = null,
-    val fullscreenMode: FullscreenPanelMode = FullscreenPanelMode.NONE
+    val fullscreenMode: FullscreenPanelMode = FullscreenPanelMode.NONE,
+    val preFullscreenBackup: List<PanelPlacement>? = null
 ) {
     fun placement(id: WorkspacePanelId): PanelPlacement {
         return panels.find { it.panelId == id }

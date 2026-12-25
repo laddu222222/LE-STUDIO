@@ -2,6 +2,13 @@ package com.lestudio.editor.model
 
 import android.net.Uri
 import androidx.compose.ui.graphics.Color
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class SpeedPoint(
+    val position: Float,
+    val speed: Float
+)
 
 enum class ExportFrameRate(val fps: Int, val label: String) {
     FPS_24(24, "24 fps"),
@@ -24,7 +31,8 @@ enum class SpeedCurvePreset(val label: String, val avgSpeed: Float, val points: 
     BULLET("Bullet", 0.9f, listOf(2.0f, 0.4f, 0.35f, 0.5f, 2.2f)),
     JUMP_CUT("Jump Cut", 1.6f, listOf(3.0f, 0.6f, 3.0f, 0.6f, 2.5f)),
     FLASH_IN("Flash In", 1.2f, listOf(3.2f, 2.0f, 1.0f, 1.0f, 1.0f)),
-    FLASH_OUT("Flash Out", 1.2f, listOf(1.0f, 1.0f, 1.0f, 2.0f, 3.2f))
+    FLASH_OUT("Flash Out", 1.2f, listOf(1.0f, 1.0f, 1.0f, 2.0f, 3.2f)),
+    CUSTOM("Custom", 1.0f, listOf(1f, 1f, 1f, 1f, 1f))
 }
 
 enum class AnimationCategory(val label: String) {
@@ -121,6 +129,8 @@ enum class StabilizeLevel(val label: String, val cropFactor: Float) {
 
 enum class BlendModeOption(val label: String) {
     NORMAL("Normal"),
+    MULTIPLY("Multiply"),
+    SCREEN("Screen"),
     FILTER("Filter"),
     DARKEN("Darken"),
     LIGHTEN("Lighten"),
@@ -200,7 +210,12 @@ data class KeyframePoint(
     val timeMs: Long,
     val scale: Float = 1.0f,
     val opacity: Float = 1.0f,
-    val ease: String = "Linear"
+    val ease: String = "Linear",
+    val maskCenterX: Float? = null,
+    val maskCenterY: Float? = null,
+    val maskScale: Float? = null,
+    val maskRotationDeg: Float? = null,
+    val maskFeather: Float? = null
 )
 
 data class StickerItem(
@@ -251,7 +266,16 @@ data class OverlayMediaItem(
     val keyframes: List<KeyframePoint> = emptyList(),
     val chromaEnabled: Boolean = false,
     val chromaColorHex: Long = 0xFF00FF00,
-    val chromaIntensity: Float = 0.42f
+    val chromaIntensity: Float = 0.42f,
+    val maskCenterX: Float = 0f,
+    val maskCenterY: Float = 0f,
+    val maskScale: Float = 1.0f,
+    val maskRotationDeg: Float = 0f,
+    val maskFeather: Float = 0.08f,
+    val maskInvert: Boolean = false,
+    val blendIntensity: Float = 1.0f,
+    val fadeInMs: Long = 0L,
+    val fadeOutMs: Long = 0L
 )
 
 sealed interface CanvasSelection {

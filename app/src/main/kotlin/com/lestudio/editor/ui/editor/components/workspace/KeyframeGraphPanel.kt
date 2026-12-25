@@ -4,7 +4,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -15,12 +16,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ChevronLeft
@@ -327,6 +330,7 @@ fun KeyframeGraphPanel(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .heightIn(min = 84.dp)
                 .clip(RoundedCornerShape(10.dp))
                 .background(StitchSurfaceLowest)
         ) {
@@ -359,41 +363,46 @@ fun KeyframeGraphPanel(
                         }
                     }
                     .pointerInput(activeTarget, param) {
-                        detectDragGestures(
-                            onDragStart = { start ->
-                                val w = size.width.toFloat().coerceAtLeast(1f)
-                                val h = size.height.toFloat().coerceAtLeast(1f)
-                                val pad = 16f
-                                val hit = latestPoints.minByOrNull { pt ->
-                                    val px = pad + ((pt.timeMs.toFloat() / latestTotalMs) * (w - pad * 2f))
-                                    val py = h - pad - (pt.normalizedValue.coerceIn(0f, 1f) * (h - pad * 2f))
-                                    abs(start.x - px) + abs(start.y - py)
-                                }
-                                if (hit != null) {
-                                    val hx = pad + ((hit.timeMs.toFloat() / latestTotalMs) * (w - pad * 2f))
-                                    val hy = h - pad - (hit.normalizedValue.coerceIn(0f, 1f) * (h - pad * 2f))
-                                    if (abs(start.x - hx) < 44f && abs(start.y - hy) < 44f) {
-                                        draggedKeyId = hit.id
-                                        selectedKeyId = hit.id
-                                        onBeginGesture()
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            val w = size.width.toFloat().coerceAtLeast(1f)
+                            val h = size.height.toFloat().coerceAtLeast(1f)
+                            val pad = 16f
+                            val hit = latestPoints.minByOrNull { pt ->
+                                val px = pad + ((pt.timeMs.toFloat() / latestTotalMs) * (w - pad * 2f))
+                                val py = h - pad - (pt.normalizedValue.coerceIn(0f, 1f) * (h - pad * 2f))
+                                abs(down.position.x - px) + abs(down.position.y - py)
+                            }
+                            if (hit == null) {
+                                return@awaitEachGesture
+                            }
+                            val hx = pad + ((hit.timeMs.toFloat() / latestTotalMs) * (w - pad * 2f))
+                            val hy = h - pad - (hit.normalizedValue.coerceIn(0f, 1f) * (h - pad * 2f))
+                            val hitMatches = abs(down.position.x - hx) < 44f && abs(down.position.y - hy) < 44f
+                            if (!hitMatches) {
+                                return@awaitEachGesture
+                            }
+                            draggedKeyId = hit.id
+                            selectedKeyId = hit.id
+                            onBeginGesture()
+                            try {
+                                while (true) {
+                                    val event = awaitPointerEvent()
+                                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                    if (!change.pressed) break
+                                    if (change.positionChanged()) {
+                                        change.consume()
+                                        val xFrac = ((change.position.x - pad) / (w - pad * 2f)).coerceIn(0f, 1f)
+                                        val yFrac = (1f - ((change.position.y - pad) / (h - pad * 2f))).coerceIn(0f, 1f)
+                                        val newTime = (xFrac * latestTotalMs).toLong()
+                                        onUpdateGraphKeyframe(hit.id, newTime, yFrac)
+                                        onSeekTimeline(newTime)
                                     }
                                 }
-                            },
-                            onDragEnd = { draggedKeyId = null },
-                            onDragCancel = { draggedKeyId = null },
-                            onDrag = { change, _ ->
-                                val id = draggedKeyId ?: return@detectDragGestures
-                                change.consume()
-                                val w = size.width.toFloat().coerceAtLeast(1f)
-                                val h = size.height.toFloat().coerceAtLeast(1f)
-                                val pad = 16f
-                                val xFrac = ((change.position.x - pad) / (w - pad * 2f)).coerceIn(0f, 1f)
-                                val yFrac = (1f - ((change.position.y - pad) / (h - pad * 2f))).coerceIn(0f, 1f)
-                                val newTime = (xFrac * latestTotalMs).toLong()
-                                onUpdateGraphKeyframe(id, newTime, yFrac)
-                                onSeekTimeline(newTime)
+                            } finally {
+                                draggedKeyId = null
                             }
-                        )
+                        }
                     }
                     .testTag("keyframe_graph_canvas")
             ) {

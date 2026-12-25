@@ -15,10 +15,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ChevronLeft
@@ -105,12 +107,14 @@ fun LayersPropertiesTab(
     var linkSourceProp by remember(layer.id) { mutableStateOf(LayerLinkProperty.POS_X) }
     var linkSourceId by remember(layer.id, otherLayers) { mutableStateOf(otherLayers.firstOrNull()?.id) }
 
+    val scrollState = rememberSaveable(layer.id, saver = ScrollState.Saver) { ScrollState(0) }
     Column(
         verticalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scrollState)
             .padding(horizontal = 12.dp, vertical = 8.dp)
+            .testTag("layers_properties_scroll")
     ) {
         // Keyframe Bar
         Surface(

@@ -54,6 +54,7 @@ object Media3VideoEffects {
         val highlightClip: Boolean = false,
         val shadowClip: Boolean = false,
         val skinOverlay: Boolean = false,
+        val clipStartMs: Long = 0L,
         val bitmapGen: Int = 0
     )
 
@@ -71,7 +72,7 @@ object Media3VideoEffects {
             val bmpChanged = prev == null ||
                 prev.curveBitmap !== config.curveBitmap ||
                 prev.lutBitmap !== config.lutBitmap
-            val nextGen = if (bmpChanged) genCounter.incrementAndGet() else (prev?.bitmapGen ?: 1)
+            val nextGen = if (bmpChanged) genCounter.incrementAndGet() else prev.bitmapGen
             currentConfig.set(config.copy(bitmapGen = nextGen))
         }
 
@@ -87,8 +88,30 @@ object Media3VideoEffects {
         bgColorHex: Long,
         transitionIn: ClipTransition? = null,
         includePresentation: Boolean = true,
-        lutLibrary: List<LutLibraryItem> = emptyList()
+        lutLibrary: List<LutLibraryItem> = emptyList(),
+        clipStartMs: Long = 0L,
+        targetFps: Int = 30,
+        context: Context? = null
     ): List<Effect> = buildList {
+        val allowOpticalFlow = clip.smoothSlowMo &&
+            SpeedCurveEngine.hasSlowMotion(clip) &&
+            (context == null || OpticalFlowSupportChecker.isSupported(context, clip))
+        if (allowOpticalFlow) {
+            val span = (clip.trimEndMs - clip.trimStartMs).coerceAtLeast(100L)
+            val avgSpd = SpeedCurveEngine.averageSpeed(span, clip.effectiveDurationMs).coerceIn(0.1f, 1.0f)
+            add(
+                OpticalFlowGlEffect(
+                    OpticalFlowHolder(
+                        OpticalFlowConfig(
+                            enabled = true,
+                            targetFps = targetFps,
+                            speedScaledInPts = true,
+                            playbackSpeedHint = avgSpd
+                        )
+                    )
+                )
+            )
+        }
         val trackZoom = if (clip.cameraTracking.enabled) 1.12f else 1f
         val sx = (if (clip.mirrorHorizontal) -1f else 1f) * clip.cropZoom * clip.stabilizeLevel.cropFactor * trackZoom
         val sy = (if (clip.mirrorVertical) -1f else 1f) * clip.cropZoom * clip.stabilizeLevel.cropFactor * trackZoom
@@ -109,7 +132,7 @@ object Media3VideoEffects {
                 )
             )
         }
-        val config = buildConfig(clip, bgColorHex, transitionIn, lutLibrary, null)
+        val config = buildConfig(clip, bgColorHex, transitionIn, lutLibrary, null, clipStartMs)
         if (!isEffectNoOp(config)) {
             add(LStudioMasterGlEffect(LiveShaderHolder(config)))
         }
@@ -133,7 +156,8 @@ object Media3VideoEffects {
         bgColorHex: Long,
         transitionIn: ClipTransition?,
         lutLibrary: List<LutLibraryItem>,
-        analysis: ColorAnalysisState?
+        analysis: ColorAnalysisState?,
+        clipStartMs: Long = 0L
     ): ProShaderConfig {
         val activeLut = CubeLutEngine.resolveLut(clip.colorGrade.activeLutId, lutLibrary)
         val curveBmp = CubeLutEngine.buildCurveLookupBitmap(clip)
@@ -157,7 +181,8 @@ object Media3VideoEffects {
             beforeAfterSplit = split,
             highlightClip = analysis?.highlightClipping == true,
             shadowClip = analysis?.shadowClipping == true,
-            skinOverlay = analysis?.skinToneIndicator == true
+            skinOverlay = analysis?.skinToneIndicator == true,
+            clipStartMs = clipStartMs
         )
     }
 
@@ -178,7 +203,11 @@ object Media3VideoEffects {
             !clip.chromaEnabled &&
             clip.transitionAfter.preset == TransitionPreset.NONE &&
             (c.transitionIn == null || c.transitionIn.preset == TransitionPreset.NONE) &&
-            clip.opacity >= 0.99f &&
+            clip.opacity >= 0.999f &&
+            clip.fadeInMs == 0L &&
+            clip.fadeOutMs == 0L &&
+            clip.blendMode == com.lestudio.editor.model.BlendModeOption.NORMAL &&
+            clip.keyframes.isEmpty() &&
             c.beforeAfterSplit < 0f &&
             !c.highlightClip && !c.shadowClip && !c.skinOverlay
     }
@@ -228,19 +257,20 @@ object Media3VideoEffects {
         }
 
         // Reusable pass-through identity array allocated once
-        private val identityVecs = Array(48) { FloatArray(4) }.also { arr ->
+        private val identityVecs = Array(50) { FloatArray(4) }.also { arr ->
             arr[0][1] = 1f; arr[0][2] = -1f; arr[0][3] = 1f // uP0: clipDur=1, split=-1, opacity=1
             arr[1][3] = 1f // uP1: gamma=1
             arr[13][0] = 1f; arr[13][1] = 1f; arr[13][2] = 1f // filterRgbScale=1
             arr[17][3] = 0f; arr[18][3] = 1f; arr[19][3] = 2f // shiftIdx=(0,1,2)
             arr[40][3] = 0.15f // targetFeather
             arr[46][1] = 0.05f // maskFeather
+            arr[48][2] = 1f // maskScale=1
         }
 
         private var curveTexId: Int = 0
         private var lutTexId: Int = 0
         private var uploadedGen: Int = -1
-        private val uniformNames = Array(48) { i -> "uP$i" }
+        private val uniformNames = Array(50) { i -> "uP$i" }
         private val vecBuf = FloatArray(4)
 
         private fun syncTextures(cfg: ProShaderConfig) {
@@ -320,7 +350,7 @@ object Media3VideoEffects {
                     glProgram.setSamplerTexIdUniform("uTexSampler", inputTexId, 0)
                     glProgram.setSamplerTexIdUniform("uCurveTex", curveTexId, 1)
                     glProgram.setSamplerTexIdUniform("uLutTex", lutTexId, 2)
-                    for (i in 0 until 48) {
+                    for (i in 0 until 50) {
                         glProgram.setFloatsUniform(uniformNames[i], identityVecs[i])
                     }
                     glProgram.bindAttributesAndUniforms()
@@ -390,15 +420,10 @@ object Media3VideoEffects {
                 val totalSharpen = maxOf(adj.sharpen, fin.sharpen).coerceIn(0f, 1f)
                 val totalClarity = maxOf(fin.clarity, clip.enhance.clarity, adj.brilliance * 0.6f).coerceIn(0f, 1f)
 
-                val maskIdx = when (clip.maskShape) {
-                    MaskShape.NONE -> 0f
-                    MaskShape.CIRCLE -> 1f
-                    MaskShape.RECTANGLE -> 2f
-                    MaskShape.SPLIT -> 3f
-                    MaskShape.FILMSTRIP -> 4f
-                    MaskShape.HEART -> 5f
-                    MaskShape.STAR -> 6f
-                }
+                val timelineMs = cfg.clipStartMs + localMs
+                val resolvedMask = CompositingEvaluator.resolveClipMask(clip, timelineMs)
+                val maskIdx = CompositingEvaluator.maskTypeShaderCode(resolvedMask.shape)
+                val resolvedOpacity = CompositingEvaluator.resolveClipOpacity(clip, localMs, timelineMs)
 
                 val tIn = cfg.transitionIn
                 val tInType = transitionTypeCode(tIn?.preset)
@@ -410,7 +435,7 @@ object Media3VideoEffects {
                 glProgram.setSamplerTexIdUniform("uCurveTex", curveTexId, 1)
                 glProgram.setSamplerTexIdUniform("uLutTex", lutTexId, 2)
 
-                setP(0, timeSec * clip.effectSpeed.coerceIn(0.3f, 2.5f), (clip.effectiveDurationMs / 1000f).coerceAtLeast(0.4f), cfg.beforeAfterSplit, clip.opacity.coerceIn(0.05f, 1f))
+                setP(0, timeSec * clip.effectSpeed.coerceIn(0.3f, 2.5f), (clip.effectiveDurationMs / 1000f).coerceAtLeast(0.4f), cfg.beforeAfterSplit, resolvedOpacity)
                 setP(1, scalars.exposure, scalars.brightness, scalars.contrast, g.gamma)
                 setP(2, adj.highlights, adj.shadows, g.whites, g.blacks)
                 setP(3, scalars.saturation, g.vibrance, scalars.temp, scalars.tint)
@@ -462,11 +487,13 @@ object Media3VideoEffects {
                 } else {
                     setP(42, 0f, 0f, 0f, 0f)
                 }
-                setP(43, 0.3f + clip.relight.distance * 0.4f, 0.38f, clip.relight.radius.coerceIn(0.2f, 1f), if (clip.maskInvert) 1f else 0f)
+                setP(43, 0.3f + clip.relight.distance * 0.4f, 0.38f, clip.relight.radius.coerceIn(0.2f, 1f), if (resolvedMask.invert) 1f else 0f)
                 setP(44, rOf(clip.chromaColorHex), gOf(clip.chromaColorHex), bOf(clip.chromaColorHex), if (clip.chromaEnabled) 1f else 0f)
                 setP(45, rOf(cfg.bgColorHex), gOf(cfg.bgColorHex), bOf(cfg.bgColorHex), clip.chromaIntensity.coerceIn(0.08f, 0.85f))
-                setP(46, clip.chromaShadow.coerceIn(0.02f, 0.5f), clip.maskFeather.coerceIn(0.01f, 0.35f), tInType, tInDur)
+                setP(46, clip.chromaShadow.coerceIn(0.02f, 0.5f), resolvedMask.feather.coerceIn(0.004f, 0.45f), tInType, tInDur)
                 setP(47, tOutType, tOutDur, 0f, 0f)
+                setP(48, resolvedMask.centerX, resolvedMask.centerY, resolvedMask.scale.coerceIn(0.1f, 2.5f), resolvedMask.rotationDeg * PI.toFloat() / 180f)
+                setP(49, CompositingEvaluator.blendShaderCode(clip.blendMode), clip.blendIntensity.coerceIn(0f, 1f), 0f, 0f)
 
                 glProgram.bindAttributesAndUniforms()
                 GLES20.glClearColor(0f, 0f, 0f, 1f)

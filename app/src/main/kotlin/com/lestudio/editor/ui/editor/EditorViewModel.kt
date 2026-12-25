@@ -52,6 +52,9 @@ import com.lestudio.editor.media.MediaMetadataHelper
 import com.lestudio.editor.media.MultiCodecAudioExporter
 import com.lestudio.editor.media.OfflineMusicEngine
 import com.lestudio.editor.media.OfflineSfxEngine
+import com.lestudio.editor.media.OpticalFlowConfig
+import com.lestudio.editor.media.OpticalFlowHolder
+import com.lestudio.editor.media.OpticalFlowSupportChecker
 import com.lestudio.editor.media.ProAudioDspEngine
 import com.lestudio.editor.media.AudioFocusState
 import com.lestudio.editor.media.PlaybackAudioFocusController
@@ -62,6 +65,7 @@ import com.lestudio.editor.media.SampleMediaCatalog
 import com.lestudio.editor.media.SampleMediaDescriptor
 import com.lestudio.editor.media.SampleMediaKind
 import com.lestudio.editor.media.SelfieCutoutProcessor
+import com.lestudio.editor.media.SpeedCurveEngine
 import com.lestudio.editor.media.SrtCaptionEngine
 import com.lestudio.editor.media.TtsLanguageHelper
 import com.lestudio.editor.media.VocalStemSeparator
@@ -136,6 +140,7 @@ import com.lestudio.editor.model.LayerKeyframe
 import com.lestudio.editor.model.LayerLightConfig
 import com.lestudio.editor.model.LayerLinkProperty
 import com.lestudio.editor.model.LayerMaskConfig
+import com.lestudio.editor.model.LayerMaskShape
 import com.lestudio.editor.model.LayerModel3DConfig
 import com.lestudio.editor.model.LayerNode
 import com.lestudio.editor.model.LayerObjectTarget
@@ -158,6 +163,7 @@ import com.lestudio.editor.model.RetouchSettings
 import com.lestudio.editor.model.SelectedTimelineTarget
 import com.lestudio.editor.model.SfxPreset
 import com.lestudio.editor.model.SpeedCurvePreset
+import com.lestudio.editor.model.SpeedPoint
 import com.lestudio.editor.model.StabilizeLevel
 import com.lestudio.editor.model.StickerItem
 import com.lestudio.editor.model.TeluguVoicePreset
@@ -354,17 +360,20 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     private var lastEffectSignature: String = ""
     private var previewAudioPlayer: ExoPlayer? = null
     private val liveShaderHolder = Media3VideoEffects.LiveShaderHolder()
+    private val liveOpticalFlowHolder = OpticalFlowHolder()
     private var liveEffectAttached: Boolean = false
     private var effectsDisabledDueToGlError: Boolean = false
     private var glRecoveryAttempts: Int = 0
     private var exoVideoClipIds: List<String> = emptyList()
     private var clockPlaybackActive: Boolean = false
     private var lastSeekDecoderMs: Long = 0L
+    private var lastAppliedPlaybackSpeed: Float = 1.0f
     private var lastWatchdogPosMs: Long = -1L
     private var lastWatchdogTickAt: Long = 0L
     private var lastCutoutScrubMs: Long = -1L
     private var activeAudioTrackIdInPlayer: String? = null
     private var lastCoverThumb: Bitmap? = null
+    private var speedSnapshot: EditorSnapshot? = null
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
@@ -551,7 +560,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             effectsDisabledDueToGlError = false
             _uiState.update { it.copy(safePreviewMode = false) }
             runCatching {
-                videoPlayer.setVideoEffects(listOf(liveShaderHolder.effect))
+                videoPlayer.setVideoEffects(listOf(liveOpticalFlowHolder.effect, liveShaderHolder.effect))
                 liveEffectAttached = true
                 if (videoPlayer.mediaItemCount > 0) {
                     val wasPlaying = _uiState.value.isPlaying
@@ -623,12 +632,15 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 if (p != VideoEffectPreset.NONE) clip.copy(effect = p, effectIntensity = kfInt, effectSpeed = kfSpd) else clip
             } else clip
             val idx = state.clips.indexOfFirst { it.id == effectiveClip.id }
+            val clipStartMs = if (idx > 0) state.clips.take(idx).sumOf { it.effectiveDurationMs } else 0L
             val transIn = if (idx > 0) state.clips[idx - 1].transitionAfter else null
             val hasAnimatedColor = effectiveClip.colorGrade.colorKeyframes.isNotEmpty() ||
+                effectiveClip.keyframes.isNotEmpty() ||
                 activeSessionPrimary?.keyframes?.isNotEmpty() == true ||
                 activeLayerPrimary?.effectKeyframes?.isNotEmpty() == true
             val sig = buildString {
                 append(effectiveClip.id).append('|')
+                append(clipStartMs).append('|')
                 if (hasAnimatedColor) append(state.playheadMs / 60L).append('|')
                 append(effectiveClip.filter.name).append('|').append(effectiveClip.filterIntensity).append('|')
                 append(effectiveClip.effect.name).append('|').append(effectiveClip.effectIntensity).append('|').append(effectiveClip.effectSpeed).append('|')
@@ -641,8 +653,15 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 append(effectiveClip.retouch.smooth).append('|').append(effectiveClip.retouch.brighten).append('|')
                 append(effectiveClip.enhance.clarity).append('|')
                 append(effectiveClip.maskShape.name).append('|').append(effectiveClip.maskInvert).append('|').append(effectiveClip.maskFeather).append('|')
+                append(effectiveClip.maskCenterX).append('|').append(effectiveClip.maskCenterY).append('|')
+                append(effectiveClip.maskScale).append('|').append(effectiveClip.maskRotationDeg).append('|')
                 append(effectiveClip.chromaEnabled).append('|').append(effectiveClip.chromaColorHex).append('|').append(effectiveClip.chromaIntensity).append('|')
                 append(effectiveClip.opacity).append('|')
+                append(effectiveClip.fadeInMs).append('|').append(effectiveClip.fadeOutMs).append('|')
+                append(effectiveClip.blendMode.name).append('|').append(effectiveClip.blendIntensity).append('|')
+                append(effectiveClip.speed).append('|').append(effectiveClip.speedCurve.name).append('|')
+                append(effectiveClip.speedCurvePoints.hashCode()).append('|').append(effectiveClip.smoothSlowMo).append('|')
+                append(effectiveClip.keyframes.hashCode()).append('|')
                 append(state.colorAnalysis.highlightClipping).append('|')
                 append(state.colorAnalysis.shadowClipping).append('|')
                 append(state.colorAnalysis.skinToneIndicator).append('|')
@@ -657,13 +676,30 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
 
             if (effectsDisabledDueToGlError) return@launch
 
+            val instantSpeed = SpeedCurveEngine.speedAtTimelineOffsetMs(
+                effectiveClip,
+                (state.playheadMs - clipStartMs).coerceAtLeast(0L)
+            )
+            val allowFlow = effectiveClip.smoothSlowMo &&
+                OpticalFlowSupportChecker.isSupported(context, effectiveClip) &&
+                (instantSpeed < 0.98f || SpeedCurveEngine.hasSlowMotion(effectiveClip))
+            liveOpticalFlowHolder.update(
+                OpticalFlowConfig(
+                    enabled = allowFlow && instantSpeed < 0.98f,
+                    targetFps = state.exportSettings.frameRate.fps,
+                    speedScaledInPts = false,
+                    playbackSpeedHint = instantSpeed.coerceIn(0.1f, 1.0f)
+                )
+            )
+
             val config = withContext(Dispatchers.Default) {
                 Media3VideoEffects.buildConfig(
                     clip = effectiveClip,
                     bgColorHex = state.bgColorHex,
                     transitionIn = transIn,
                     lutLibrary = state.lutLibrary,
-                    analysis = state.colorAnalysis
+                    analysis = state.colorAnalysis,
+                    clipStartMs = clipStartMs
                 )
             }
             liveShaderHolder.update(config)
@@ -671,7 +707,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             if (exoVideoClipIds.isEmpty()) {
                 return@launch
             }
-            if (!liveEffectAttached && Media3VideoEffects.isEffectNoOp(config)) {
+            if (!liveEffectAttached && Media3VideoEffects.isEffectNoOp(config) && !allowFlow) {
                 return@launch
             }
 
@@ -684,7 +720,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     if (hasMedia && videoPlayer.playbackState != Player.STATE_IDLE) {
                         videoPlayer.stop()
                     }
-                    videoPlayer.setVideoEffects(listOf(liveShaderHolder.effect))
+                    videoPlayer.setVideoEffects(listOf(liveOpticalFlowHolder.effect, liveShaderHolder.effect))
                     liveEffectAttached = true
                     if (hasMedia) {
                         videoPlayer.prepare()
@@ -759,7 +795,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         val idx = state.clips.indexOfFirst { it.id == clip.id }.coerceAtLeast(0)
         var clipStartMs = 0L
         for (i in 0 until idx) clipStartMs += state.clips[i].effectiveDurationMs
-        val localSrcMs = (clip.trimStartMs + ((state.playheadMs - clipStartMs).coerceAtLeast(0L) * clip.speed).toLong())
+        val localSrcMs = (clip.trimStartMs + SpeedCurveEngine.timelineToSourceOffsetMs(clip, (state.playheadMs - clipStartMs).coerceAtLeast(0L)))
             .coerceIn(clip.trimStartMs, clip.trimEndMs.coerceAtLeast(clip.trimStartMs))
         cutoutJob?.cancel()
         cutoutJob = viewModelScope.launch {
@@ -866,9 +902,9 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 width = meta.width,
                 height = meta.height,
                 isPhoto = isImg,
-                filter = if (applyPending) pending!!.filter else VideoFilterPreset.NONE,
-                effect = if (applyPending) pending!!.effect else VideoEffectPreset.NONE,
-                speed = if (applyPending) pending!!.speed else 1.0f
+                filter = if (applyPending) pending.filter else VideoFilterPreset.NONE,
+                effect = if (applyPending) pending.effect else VideoEffectPreset.NONE,
+                speed = if (applyPending) pending.speed else 1.0f
             )
             pushSnapshot()
             _uiState.update {
@@ -876,14 +912,14 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     clips = it.clips + newClip,
                     selectedClipId = clipId,
                     projectName = when {
-                        applyPending -> pending!!.title
+                        applyPending -> pending.title
                         projectNameOverride != null && it.clips.isEmpty() -> projectNameOverride
                         it.clips.isEmpty() -> meta.displayName.substringBeforeLast('.')
                         else -> it.projectName
                     },
-                    aspectRatio = if (applyPending) pending!!.ratio else it.aspectRatio,
+                    aspectRatio = if (applyPending) pending.ratio else it.aspectRatio,
                     pendingTemplate = if (applyPending) null else it.pendingTemplate,
-                    toastMessage = if (applyPending) "Added ${meta.displayName} with ${pending!!.title}" else "Added ${meta.displayName}"
+                    toastMessage = if (applyPending) "Added ${meta.displayName} with ${pending.title}" else "Added ${meta.displayName}"
                 )
             }
             rebuildExoPlayerPlaylist(if (_uiState.value.clips.size == 1) 0L else _uiState.value.playheadMs)
@@ -975,6 +1011,13 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             showToast("Select a video clip to extract audio")
             return
         }
+        val clipIndex = _uiState.value.clips.indexOfFirst { it.id == clip.id }.coerceAtLeast(0)
+        var clipStartMs = 0L
+        for (i in 0 until clipIndex) clipStartMs += _uiState.value.clips[i].effectiveDurationMs
+        val avgSpd = SpeedCurveEngine.averageSpeed(
+            (clip.trimEndMs - clip.trimStartMs).coerceAtLeast(100L),
+            clip.effectiveDurationMs
+        ).coerceIn(0.25f, 4.0f)
         viewModelScope.launch {
             val waveform = MediaMetadataHelper.extractWaveform(context, clip.uri, bars = 64)
             addAudioTrackItem(
@@ -985,11 +1028,15 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 isTts = false,
                 characterName = null,
                 filter = null,
-                waveform = waveform
+                waveform = waveform,
+                startOnTimelineMs = clipStartMs,
+                sourceTrimStartMs = clip.trimStartMs,
+                sourceTotalDurationMs = clip.sourceDurationMs,
+                speed = avgSpd
             )
             // Mute the original clip so audio isn't doubled
             updateSelectedClip(recordUndo = false) { it.copy(isMuted = true) }
-            showToast("Extracted audio to its own track")
+            showToast("Extracted audio synced to clip timing")
         }
     }
 
@@ -1004,7 +1051,10 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         waveform: List<Float>,
         startOnTimelineMs: Long? = null,
         recordUndo: Boolean = true,
-        showAddedToast: Boolean = true
+        showAddedToast: Boolean = true,
+        sourceTrimStartMs: Long = 0L,
+        sourceTotalDurationMs: Long = durationMs,
+        speed: Float = 1.0f
     ) {
         if (recordUndo) pushSnapshot()
         val id = "aud_${UUID.randomUUID().toString().take(8)}"
@@ -1014,7 +1064,9 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             uri = uri,
             title = title,
             durationMs = durationMs,
-            sourceTotalDurationMs = durationMs,
+            sourceTrimStartMs = sourceTrimStartMs,
+            sourceTotalDurationMs = sourceTotalDurationMs,
+            speed = speed,
             startOnTimelineMs = startPos,
             volume = 1.0f,
             isVoiceover = isVoiceover,
@@ -1236,14 +1288,22 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private fun applyActiveClipPlaybackParams() {
-        val clips = _uiState.value.clips
+        val state = _uiState.value
+        val clips = state.clips
         if (clips.isEmpty()) return
         val exoId = exoVideoClipIds.getOrNull(videoPlayer.currentMediaItemIndex)
         val clip = (exoId?.let { id -> clips.find { it.id == id } })
-            ?: resolveClipAtPlayhead(_uiState.value)
+            ?: resolveClipAtPlayhead(state)
             ?: return
-        videoPlayer.playbackParameters = PlaybackParameters(clip.speed.coerceIn(0.1f, 4.0f))
-        val muted = _uiState.value.isProjectMuted || clip.isMuted || !clip.isVisible
+        val exoPos = if (videoPlayer.mediaItemCount > 0) videoPlayer.currentPosition.coerceAtLeast(0L) else 0L
+        val instantSpeed = SpeedCurveEngine.speedAtSourceOffsetMs(clip, exoPos).coerceIn(0.1f, 100f)
+        if (kotlin.math.abs(lastAppliedPlaybackSpeed - instantSpeed) > 0.01f ||
+            kotlin.math.abs(videoPlayer.playbackParameters.speed - instantSpeed) > 0.01f
+        ) {
+            lastAppliedPlaybackSpeed = instantSpeed
+            videoPlayer.playbackParameters = PlaybackParameters(instantSpeed)
+        }
+        val muted = state.isProjectMuted || clip.isMuted || !clip.isVisible
         videoPlayer.volume = if (muted) 0f else (clip.volume * audioFocusDuckMultiplier).coerceIn(0f, 1f)
     }
 
@@ -1309,8 +1369,10 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     activeClip = clip
                     val exoIdx = exoVideoClipIds.indexOf(clip.id)
                     if (exoIdx in 0 until videoPlayer.mediaItemCount) {
-                        val offsetInClipMs = ((videoClamped - acc) * clip.speed).toLong()
-                            .coerceIn(0L, (clip.trimEndMs - clip.trimStartMs).coerceAtLeast(0L))
+                        val offsetInClipMs = SpeedCurveEngine.timelineToSourceOffsetMs(
+                            clip,
+                            (videoClamped - acc).coerceAtLeast(0L)
+                        ).coerceIn(0L, (clip.trimEndMs - clip.trimStartMs).coerceAtLeast(0L))
                         videoPlayer.seekTo(exoIdx, offsetInClipMs)
                     }
                     break
@@ -1322,6 +1384,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 if (videoPlayer.isPlaying) videoPlayer.pause()
             }
         }
+        applyActiveClipPlaybackParams()
         syncMultiTrackAudio(clamped, shouldPlay = _uiState.value.isPlaying)
         scheduleLiveEffectsSync()
         scheduleScopeRefresh()
@@ -1361,15 +1424,17 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 if (onExoVideo) {
                     if (clockPlaybackActive || !videoPlayer.isPlaying) {
                         clockPlaybackActive = false
-                        val exoIdx = exoVideoClipIds.indexOf(activeClip!!.id)
+                        val exoIdx = exoVideoClipIds.indexOf(activeClip.id)
                         var clipStart = 0L
                         for (c in clips) {
                             if (c.id == activeClip.id) break
                             clipStart += c.effectiveDurationMs
                         }
                         if (exoIdx in 0 until videoPlayer.mediaItemCount) {
-                            val offset = ((state.playheadMs - clipStart).coerceAtLeast(0L) * activeClip.speed).toLong()
-                                .coerceIn(0L, (activeClip.trimEndMs - activeClip.trimStartMs).coerceAtLeast(0L))
+                            val offset = SpeedCurveEngine.timelineToSourceOffsetMs(
+                                activeClip,
+                                (state.playheadMs - clipStart).coerceAtLeast(0L)
+                            ).coerceIn(0L, (activeClip.trimEndMs - activeClip.trimStartMs).coerceAtLeast(0L))
                             videoPlayer.seekTo(exoIdx, offset)
                         }
                         if (videoPlayer.playbackState == Player.STATE_IDLE) videoPlayer.prepare()
@@ -1379,7 +1444,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                         lastWatchdogTickAt = now
                     }
                     val playingClipId = exoVideoClipIds.getOrNull(videoPlayer.currentMediaItemIndex)
-                    val playingClip = clips.find { it.id == playingClipId } ?: activeClip!!
+                    val playingClip = clips.find { it.id == playingClipId } ?: activeClip
                     var clipStart = 0L
                     for (c in clips) {
                         if (c.id == playingClip.id) break
@@ -1402,8 +1467,23 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                             lastWatchdogPosMs = exoPos
                             lastWatchdogTickAt = now
                         }
+                        val dynamicSpeed = SpeedCurveEngine.speedAtSourceOffsetMs(playingClip, exoPos).coerceIn(0.1f, 100f)
+                        if (kotlin.math.abs(dynamicSpeed - lastAppliedPlaybackSpeed) > 0.03f) {
+                            lastAppliedPlaybackSpeed = dynamicSpeed
+                            videoPlayer.playbackParameters = PlaybackParameters(dynamicSpeed)
+                            if (playingClip.smoothSlowMo && OpticalFlowSupportChecker.isSupported(context, playingClip)) {
+                                liveOpticalFlowHolder.update(
+                                    OpticalFlowConfig(
+                                        enabled = dynamicSpeed < 0.98f,
+                                        targetFps = state.exportSettings.frameRate.fps,
+                                        speedScaledInPts = false,
+                                        playbackSpeedHint = dynamicSpeed.coerceIn(0.1f, 1.0f)
+                                    )
+                                )
+                            }
+                        }
                     }
-                    currentPos = (clipStart + (exoPos / playingClip.speed.coerceAtLeast(0.1f)).toLong())
+                    currentPos = (clipStart + SpeedCurveEngine.sourceToTimelineOffsetMs(playingClip, exoPos))
                         .coerceIn(0L, totalEnd)
                 } else {
                     if (!clockPlaybackActive || videoPlayer.isPlaying) {
@@ -1744,6 +1824,16 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             "anim_combo" -> AnimationCategory.COMBO
             else -> null
         }
+        if (sheet == EditorSheet.MASK || sheet == EditorSheet.OPACITY_BLEND) {
+            if (compositingSnapshot == null) compositingSnapshot = snapshotOf(_uiState.value)
+        } else {
+            compositingSnapshot = null
+        }
+        if (sheet == EditorSheet.SPEED) {
+            if (speedSnapshot == null) speedSnapshot = snapshotOf(_uiState.value)
+        } else {
+            finalizePendingSpeedSnapshot()
+        }
         _uiState.update { s ->
             val nextBgMode = if (sheet == EditorSheet.BACKGROUND && bgChoice != null && s.bgMode == CanvasBackgroundMode.NONE) bgChoice else s.bgMode
             s.copy(
@@ -1770,7 +1860,18 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             }
             return
         }
-        _uiState.update { it.copy(activeSheet = if (it.activeSheet == sheet) EditorSheet.NONE else sheet) }
+        val nextSheet = if (_uiState.value.activeSheet == sheet) EditorSheet.NONE else sheet
+        if (nextSheet == EditorSheet.MASK || nextSheet == EditorSheet.OPACITY_BLEND) {
+            compositingSnapshot = snapshotOf(_uiState.value)
+        } else if (nextSheet == EditorSheet.NONE && (_uiState.value.activeSheet == EditorSheet.MASK || _uiState.value.activeSheet == EditorSheet.OPACITY_BLEND)) {
+            compositingSnapshot = null
+        }
+        if (nextSheet == EditorSheet.SPEED && speedSnapshot == null) {
+            speedSnapshot = snapshotOf(_uiState.value)
+        } else if (nextSheet != EditorSheet.SPEED && speedSnapshot != null) {
+            finalizePendingSpeedSnapshot()
+        }
+        _uiState.update { it.copy(activeSheet = nextSheet) }
         scheduleScopeRefresh(immediate = true)
         syncLiveAudioDsp()
         refreshMeterLoop()
@@ -2153,18 +2254,31 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     }
     fun openVoiceStudio(tab: Int = 0) = _uiState.update { it.copy(activeSheet = EditorSheet.VOICE_CHARACTER, voiceStudioTab = tab.coerceIn(0, 3)) }
     fun setVoiceStudioTab(tab: Int) = _uiState.update { it.copy(voiceStudioTab = tab.coerceIn(0, 3)) }
+    private fun finalizePendingSpeedSnapshot() {
+        val snap = speedSnapshot ?: return
+        speedSnapshot = null
+        val current = _uiState.value
+        if (snap.clips != current.clips) {
+            undoStack.addLast(snap)
+            if (undoStack.size > 40) undoStack.removeFirst()
+            redoStack.clear()
+            _uiState.update { it.copy(canUndo = undoStack.isNotEmpty(), canRedo = false) }
+        }
+    }
+
     fun closeSheet() {
+        finalizePendingSpeedSnapshot()
+        compositingSnapshot = null
         _uiState.update { it.copy(activeSheet = EditorSheet.NONE) }
         syncLiveAudioDsp()
         refreshMeterLoop()
     }
-    fun toggleFullscreen() = _uiState.update { s ->
-        val nextFullscreen = !s.isFullscreen && s.workspaceLayout.fullscreenMode == FullscreenPanelMode.NONE
-        val updatedLayout = s.workspaceLayout.copy(
-            fullscreenMode = if (nextFullscreen) FullscreenPanelMode.PREVIEW else FullscreenPanelMode.NONE
+    fun toggleFullscreen() {
+        val entering = !_uiState.value.isFullscreen &&
+            _uiState.value.workspaceLayout.fullscreenMode == FullscreenPanelMode.NONE
+        setWorkspaceFullscreenMode(
+            if (entering) FullscreenPanelMode.PREVIEW else FullscreenPanelMode.NONE
         )
-        workspaceRepository.persistActiveWorkspace(updatedLayout, s.timelineZoomDpPerSec)
-        s.copy(isFullscreen = nextFullscreen, workspaceLayout = updatedLayout)
     }
     fun showToast(msg: String) = _uiState.update { it.copy(toastMessage = msg) }
     fun clearToast() = _uiState.update { it.copy(toastMessage = null) }
@@ -2331,14 +2445,41 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         if (idx < 0) { showToast("Move playhead inside a clip to split"); return }
         pushSnapshot()
         val target = clips[idx]
-        val splitSourceMs = (target.trimStartMs + ((playhead - acc) * target.speed).toLong())
+        val localTimelineMs = (playhead - acc).coerceAtLeast(0L)
+        val splitSourceOffsetMs = SpeedCurveEngine.timelineToSourceOffsetMs(target, localTimelineMs)
+        val splitSourceMs = (target.trimStartMs + splitSourceOffsetMs)
             .coerceIn(target.trimStartMs + 150L, target.trimEndMs - 150L)
         val firstId = "${target.id}_a_${UUID.randomUUID().toString().take(4)}"
         val secondId = "${target.id}_b_${UUID.randomUUID().toString().take(4)}"
+        val hasCurve = SpeedCurveEngine.isCurveActive(target.speedCurve, target.speedCurvePoints)
+        val (firstClip, secondClip) = if (hasCurve) {
+            val totalSpan = (target.trimEndMs - target.trimStartMs).coerceAtLeast(100L).toFloat()
+            val splitFrac = ((splitSourceMs - target.trimStartMs).toFloat() / totalSpan).coerceIn(0.05f, 0.95f)
+            val (leftPts, rightPts) = SpeedCurveEngine.splitCurvePoints(
+                SpeedCurveEngine.resolveClipPoints(target),
+                splitFrac
+            )
+            target.copy(
+                id = firstId,
+                trimEndMs = splitSourceMs,
+                speed = SpeedCurveEngine.averageSpeed(leftPts),
+                speedCurve = SpeedCurvePreset.CUSTOM,
+                speedCurvePoints = leftPts
+            ) to target.copy(
+                id = secondId,
+                trimStartMs = splitSourceMs,
+                speed = SpeedCurveEngine.averageSpeed(rightPts),
+                speedCurve = SpeedCurvePreset.CUSTOM,
+                speedCurvePoints = rightPts
+            )
+        } else {
+            target.copy(id = firstId, trimEndMs = splitSourceMs) to
+                target.copy(id = secondId, trimStartMs = splitSourceMs)
+        }
         val updated = clips.toMutableList().apply {
             removeAt(idx)
-            add(idx, target.copy(id = secondId, trimStartMs = splitSourceMs))
-            add(idx, target.copy(id = firstId, trimEndMs = splitSourceMs))
+            add(idx, secondClip)
+            add(idx, firstClip)
         }
         val thumbs = _uiState.value.thumbnailsByClip[target.id].orEmpty()
         val half = (thumbs.size / 2).coerceAtLeast(1)
@@ -2402,12 +2543,49 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun toggleKeyframeAtPlayhead() {
-        val target = _uiState.value.selectedClip ?: return
         val now = _uiState.value.playheadMs
+        val overlayTarget = _uiState.value.activeTimelineTarget as? SelectedTimelineTarget.Overlay
+        if (overlayTarget != null) {
+            val ov = _uiState.value.overlays.find { it.id == overlayTarget.id } ?: return
+            val existing = ov.keyframes.find { kotlin.math.abs(it.timeMs - now) < 200L }
+            updateSelectedOverlayIfTargeted(
+                recordUndo = true,
+                toast = if (existing != null) "Keyframe removed" else "Keyframe added at ${formatTimecode(now)}"
+            ) { item ->
+                val updated = if (existing != null) {
+                    item.keyframes.filterNot { k -> k.id == existing.id }
+                } else {
+                    item.keyframes + KeyframePoint(
+                        id = "kf_${UUID.randomUUID().toString().take(5)}",
+                        timeMs = now,
+                        scale = item.scale,
+                        opacity = item.opacity,
+                        maskCenterX = if (item.mask != MaskShape.NONE) item.maskCenterX else null,
+                        maskCenterY = if (item.mask != MaskShape.NONE) item.maskCenterY else null,
+                        maskScale = if (item.mask != MaskShape.NONE) item.maskScale else null,
+                        maskRotationDeg = if (item.mask != MaskShape.NONE) item.maskRotationDeg else null,
+                        maskFeather = if (item.mask != MaskShape.NONE) item.maskFeather else null
+                    )
+                }
+                item.copy(keyframes = updated)
+            }
+            return
+        }
+        val target = _uiState.value.selectedClip ?: return
         val existing = target.keyframes.find { kotlin.math.abs(it.timeMs - now) < 200L }
         updateSelectedClip(toast = if (existing != null) "Keyframe removed" else "Keyframe added at ${formatTimecode(now)}") { clip ->
             val updated = if (existing != null) clip.keyframes.filterNot { k -> k.id == existing.id }
-            else clip.keyframes + KeyframePoint(id = "kf_${UUID.randomUUID().toString().take(5)}", timeMs = now, scale = clip.cropZoom, opacity = clip.opacity)
+            else clip.keyframes + KeyframePoint(
+                id = "kf_${UUID.randomUUID().toString().take(5)}",
+                timeMs = now,
+                scale = clip.cropZoom,
+                opacity = clip.opacity,
+                maskCenterX = if (clip.maskShape != MaskShape.NONE) clip.maskCenterX else null,
+                maskCenterY = if (clip.maskShape != MaskShape.NONE) clip.maskCenterY else null,
+                maskScale = if (clip.maskShape != MaskShape.NONE) clip.maskScale else null,
+                maskRotationDeg = if (clip.maskShape != MaskShape.NONE) clip.maskRotationDeg else null,
+                maskFeather = if (clip.maskShape != MaskShape.NONE) clip.maskFeather else null
+            )
             clip.copy(keyframes = updated)
         }
     }
@@ -2422,15 +2600,211 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
 
     // ---- Pro Clip Sub-Actions ----
 
+    private fun shouldRecordSpeedUndoImmediately(): Boolean =
+        speedSnapshot == null && preEditToolbarSnapshot == null
+
+    private fun syncAfterClipSpeedEdit(prevClips: List<VideoClipItem>, clipId: String, toast: String? = null) {
+        val state = _uiState.value
+        val newClips = state.clips
+        val clipIdx = newClips.indexOfFirst { it.id == clipId }
+        if (clipIdx < 0) return
+
+        val oldClip = prevClips.getOrNull(clipIdx)
+        val newClip = newClips[clipIdx]
+
+        var prevStart = 0L
+        for (i in 0 until clipIdx) prevStart += prevClips.getOrNull(i)?.effectiveDurationMs ?: 0L
+        val prevDur = oldClip?.effectiveDurationMs ?: newClip.effectiveDurationMs
+        val prevEnd = prevStart + prevDur
+
+        var newStart = 0L
+        for (i in 0 until clipIdx) newStart += newClips[i].effectiveDurationMs
+        val newDur = newClip.effectiveDurationMs
+        val deltaDur = newDur - prevDur
+        val newTotalDur = newClips.sumOf { it.effectiveDurationMs }.coerceAtLeast(100L)
+
+        val curPlayhead = state.playheadMs
+        val nextPlayhead = when {
+            oldClip != null && curPlayhead in prevStart..prevEnd -> {
+                val srcOffset = SpeedCurveEngine.timelineToSourceOffsetMs(
+                    oldClip,
+                    (curPlayhead - prevStart).coerceAtLeast(0L)
+                )
+                val mapped = SpeedCurveEngine.sourceToTimelineOffsetMs(newClip, srcOffset)
+                (newStart + mapped).coerceIn(0L, newTotalDur)
+            }
+            curPlayhead > prevEnd -> (curPlayhead + deltaDur).coerceIn(0L, newTotalDur)
+            else -> curPlayhead.coerceIn(0L, newTotalDur)
+        }
+
+        val clipWindows = buildMap<String, Pair<Long, Long>> {
+            var acc = 0L
+            newClips.forEach { c ->
+                val dur = c.effectiveDurationMs
+                put(c.id, acc to (acc + dur))
+                acc += dur
+            }
+        }
+        val updatedLayers = state.layers.map { node ->
+            val win = node.linkedEntityId?.let { clipWindows[it] }
+            if (win != null) node.copy(startMs = win.first, endMs = win.second) else node
+        }
+
+        // Keep any extracted audio track matching this clip's URI & timing window synchronized
+        val clipSrcSpan = (newClip.trimEndMs - newClip.trimStartMs).coerceAtLeast(100L)
+        val avgClipSpeed = SpeedCurveEngine.averageSpeed(clipSrcSpan, newDur).coerceIn(0.25f, 4.0f)
+        val updatedAudio = state.audioTracks.map { aud ->
+            val matchesExtracted = aud.uri == newClip.uri &&
+                kotlin.math.abs(aud.startOnTimelineMs - prevStart) <= 100L &&
+                kotlin.math.abs(aud.durationMs - prevDur) <= 150L
+            if (matchesExtracted) {
+                aud.copy(
+                    startOnTimelineMs = newStart,
+                    durationMs = newDur,
+                    speed = avgClipSpeed
+                )
+            } else if (deltaDur != 0L && aud.startOnTimelineMs >= prevEnd) {
+                aud.copy(startOnTimelineMs = (aud.startOnTimelineMs + deltaDur).coerceAtLeast(0L))
+            } else aud
+        }
+
+        _uiState.update { s ->
+            s.copy(
+                playheadMs = nextPlayhead,
+                layers = updatedLayers,
+                audioTracks = updatedAudio,
+                toastMessage = toast ?: s.toastMessage
+            )
+        }
+        seekTimeline(nextPlayhead)
+        applyActiveClipPlaybackParams()
+        syncMultiTrackAudio(nextPlayhead, shouldPlay = _uiState.value.isPlaying)
+        scheduleLiveEffectsSync()
+    }
+
     fun setClipSpeed(speed: Float) {
-        updateSelectedClip(toast = "Speed ${speed}×") { it.copy(speed = speed, speedCurve = SpeedCurvePreset.NONE) }
-        applyActiveClipPlaybackParams()
+        val targetId = _uiState.value.selectedClip?.id ?: return
+        val prevClips = _uiState.value.clips
+        val safe = SpeedCurveEngine.normalSpeed(speed)
+        updateSelectedClip(recordUndo = shouldRecordSpeedUndoImmediately()) {
+            it.copy(
+                speed = safe,
+                speedCurve = SpeedCurvePreset.NONE,
+                speedCurvePoints = emptyList()
+            )
+        }
+        syncAfterClipSpeedEdit(prevClips, targetId)
     }
+
     fun setClipSpeedCurve(curve: SpeedCurvePreset) {
-        updateSelectedClip(toast = "Curve: ${curve.label}") { it.copy(speed = curve.avgSpeed, speedCurve = curve) }
-        applyActiveClipPlaybackParams()
+        val targetId = _uiState.value.selectedClip?.id ?: return
+        val prevClips = _uiState.value.clips
+        val pts = if (curve == SpeedCurvePreset.NONE) emptyList() else SpeedCurveEngine.presetPoints(curve)
+        val avg = if (pts.size >= 2) SpeedCurveEngine.averageSpeed(pts) else 1.0f
+        updateSelectedClip(
+            recordUndo = shouldRecordSpeedUndoImmediately(),
+            toast = "Curve: ${curve.label}"
+        ) {
+            it.copy(
+                speed = avg,
+                speedCurve = curve,
+                speedCurvePoints = pts
+            )
+        }
+        syncAfterClipSpeedEdit(prevClips, targetId)
     }
-    fun setSmoothSlowMo(enabled: Boolean) = updateSelectedClip(recordUndo = false) { it.copy(smoothSlowMo = enabled) }
+
+    fun setClipSpeedCurvePoints(points: List<SpeedPoint>) {
+        val targetId = _uiState.value.selectedClip?.id ?: return
+        val prevClips = _uiState.value.clips
+        val sanitized = SpeedCurveEngine.sanitizePoints(points)
+        val avg = SpeedCurveEngine.averageSpeed(sanitized)
+        updateSelectedClip(recordUndo = shouldRecordSpeedUndoImmediately()) {
+            it.copy(
+                speed = avg,
+                speedCurve = SpeedCurvePreset.CUSTOM,
+                speedCurvePoints = sanitized
+            )
+        }
+        syncAfterClipSpeedEdit(prevClips, targetId)
+    }
+
+    fun setSmoothSlowMo(enabled: Boolean) {
+        val clip = _uiState.value.selectedClip ?: return
+        if (enabled && !OpticalFlowSupportChecker.isSupported(context, clip)) {
+            val reason = OpticalFlowSupportChecker.supportReason(context, clip) ?: "Optical Flow unsupported on this clip"
+            showToast(reason)
+            updateSelectedClip(recordUndo = false) { it.copy(smoothSlowMo = false) }
+            return
+        }
+        updateSelectedClip(
+            recordUndo = shouldRecordSpeedUndoImmediately(),
+            toast = if (enabled) {
+                if (SpeedCurveEngine.hasSlowMotion(clip)) "Optical Flow enabled" else "Optical Flow armed for slow-mo (<1×)"
+            } else "Optical Flow off"
+        ) { it.copy(smoothSlowMo = enabled) }
+        scheduleLiveEffectsSync(immediate = true)
+    }
+
+    fun applySpeedSheet() {
+        val snap = speedSnapshot
+        speedSnapshot = null
+        if (snap != null) {
+            val current = _uiState.value
+            if (snap.clips != current.clips) {
+                undoStack.addLast(snap)
+                if (undoStack.size > 40) undoStack.removeFirst()
+                redoStack.clear()
+            }
+        }
+        _uiState.update {
+            it.copy(
+                activeSheet = EditorSheet.NONE,
+                canUndo = undoStack.isNotEmpty(),
+                canRedo = redoStack.isNotEmpty(),
+                toastMessage = "Speed saved"
+            )
+        }
+        applyActiveClipPlaybackParams()
+        scheduleLiveEffectsSync(immediate = true)
+        scheduleAutoSave()
+    }
+
+    fun cancelSpeedSheet() {
+        val snap = speedSnapshot
+        speedSnapshot = null
+        if (snap != null) {
+            _uiState.update { s ->
+                s.copy(
+                    clips = snap.clips,
+                    audioTracks = snap.audioTracks,
+                    layers = snap.layers,
+                    activeSheet = EditorSheet.NONE,
+                    toastMessage = "Speed changes reverted"
+                )
+            }
+            seekTimeline(_uiState.value.playheadMs)
+            applyActiveClipPlaybackParams()
+            rebuildAudioPlayerPlaylist()
+            scheduleLiveEffectsSync(immediate = true)
+        } else {
+            _uiState.update { it.copy(activeSheet = EditorSheet.NONE) }
+        }
+    }
+
+    fun resetSpeedSheet() {
+        val targetId = _uiState.value.selectedClip?.id ?: return
+        val prevClips = _uiState.value.clips
+        updateSelectedClip(recordUndo = shouldRecordSpeedUndoImmediately()) {
+            it.copy(
+                speed = 1.0f,
+                speedCurve = SpeedCurvePreset.NONE,
+                speedCurvePoints = emptyList(),
+                smoothSlowMo = false
+            )
+        }
+        syncAfterClipSpeedEdit(prevClips, targetId, toast = "Speed & Curve reset")
+    }
 
     fun setClipAnimation(cat: AnimationCategory, preset: ClipAnimationPreset, durationMs: Long) =
         updateSelectedClip(toast = "Animation: ${preset.label}") { it.copy(animationCategory = cat, animation = preset, animationDurationMs = durationMs) }
@@ -2471,9 +2845,172 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         scheduleAutoSave()
     }
 
+    private var compositingSnapshot: EditorSnapshot? = null
+
+    private fun updateSelectedLayerIfTargeted(
+        transform: (LayerNode) -> LayerNode
+    ): Boolean {
+        val tgt = _uiState.value.activeTimelineTarget as? SelectedTimelineTarget.ProLayer ?: return false
+        _uiState.update { s ->
+            s.copy(layers = s.layers.map { if (it.id == tgt.id) transform(it) else it })
+        }
+        scheduleLiveEffectsSync(immediate = true)
+        scheduleAutoSave()
+        return true
+    }
+
+    private fun maskShapeToLayerMaskShape(shape: MaskShape): LayerMaskShape = when (shape) {
+        MaskShape.NONE -> LayerMaskShape.NONE
+        MaskShape.CIRCLE -> LayerMaskShape.CIRCLE
+        MaskShape.RECTANGLE -> LayerMaskShape.RECT
+        MaskShape.SPLIT -> LayerMaskShape.LINEAR_WIPE
+        MaskShape.FILMSTRIP -> LayerMaskShape.RECT
+        MaskShape.HEART -> LayerMaskShape.HEART
+        MaskShape.STAR -> LayerMaskShape.STAR
+    }
+
     fun setClipMask(shape: MaskShape, invert: Boolean, feather: Float) {
-        if (updateSelectedOverlayIfTargeted(recordUndo = false) { it.copy(mask = shape) }) return
-        updateSelectedClip(recordUndo = false) { it.copy(maskShape = shape, maskInvert = invert, maskFeather = feather) }
+        val currentClip = _uiState.value.selectedClip
+        updateSelectedMask(
+            shape = shape,
+            invert = invert,
+            feather = feather,
+            centerX = currentClip?.maskCenterX ?: 0f,
+            centerY = currentClip?.maskCenterY ?: 0f,
+            scale = currentClip?.maskScale ?: 1f,
+            rotationDeg = currentClip?.maskRotationDeg ?: 0f
+        )
+    }
+
+    fun updateSelectedMask(
+        shape: MaskShape,
+        invert: Boolean,
+        feather: Float,
+        centerX: Float,
+        centerY: Float,
+        scale: Float,
+        rotationDeg: Float
+    ) {
+        val cx = centerX.coerceIn(-0.5f, 0.5f)
+        val cy = centerY.coerceIn(-0.5f, 0.5f)
+        val sc = scale.coerceIn(0.1f, 2.5f)
+        val rot = rotationDeg.coerceIn(-180f, 180f)
+        val ft = feather.coerceIn(0f, 1f)
+        if (updateSelectedOverlayIfTargeted(recordUndo = false) {
+                it.copy(
+                    mask = shape,
+                    maskInvert = invert,
+                    maskFeather = ft,
+                    maskCenterX = cx,
+                    maskCenterY = cy,
+                    maskScale = sc,
+                    maskRotationDeg = rot
+                )
+            }
+        ) return
+        if (updateSelectedLayerIfTargeted {
+                it.copy(
+                    mask = it.mask.copy(
+                        shape = maskShapeToLayerMaskShape(shape),
+                        invert = invert,
+                        feather = ft,
+                        offsetX = cx * 2f,
+                        offsetY = cy * 2f,
+                        scale = sc.coerceIn(0.1f, 1.5f),
+                        rotationDeg = rot
+                    )
+                )
+            }
+        ) return
+        updateSelectedClip(recordUndo = false) {
+            it.copy(
+                maskShape = shape,
+                maskInvert = invert,
+                maskFeather = ft,
+                maskCenterX = cx,
+                maskCenterY = cy,
+                maskScale = sc,
+                maskRotationDeg = rot
+            )
+        }
+    }
+
+    fun updateSelectedMaskTransform(
+        centerX: Float,
+        centerY: Float,
+        scale: Float,
+        rotationDeg: Float
+    ) {
+        val cx = centerX.coerceIn(-0.5f, 0.5f)
+        val cy = centerY.coerceIn(-0.5f, 0.5f)
+        val sc = scale.coerceIn(0.1f, 2.5f)
+        val rot = rotationDeg.coerceIn(-180f, 180f)
+        if (updateSelectedOverlayIfTargeted(recordUndo = false) {
+                it.copy(maskCenterX = cx, maskCenterY = cy, maskScale = sc, maskRotationDeg = rot)
+            }
+        ) return
+        if (updateSelectedLayerIfTargeted {
+                it.copy(
+                    mask = it.mask.copy(
+                        offsetX = cx * 2f,
+                        offsetY = cy * 2f,
+                        scale = sc.coerceIn(0.1f, 1.5f),
+                        rotationDeg = rot
+                    )
+                )
+            }
+        ) return
+        updateSelectedClip(recordUndo = false) {
+            it.copy(maskCenterX = cx, maskCenterY = cy, maskScale = sc, maskRotationDeg = rot)
+        }
+    }
+
+    fun addOrUpdateCompositingKeyframe(includeMask: Boolean) {
+        val now = _uiState.value.playheadMs
+        if (updateSelectedOverlayIfTargeted(
+                recordUndo = true,
+                toast = if (includeMask) "Mask keyframe saved" else "Opacity keyframe saved"
+            ) { ov ->
+                val existing = ov.keyframes.find { kotlin.math.abs(it.timeMs - now) < 200L }
+                val newKf = if (includeMask) {
+                    (existing ?: KeyframePoint(id = "kf_${UUID.randomUUID().toString().take(5)}", timeMs = now, scale = ov.scale, opacity = ov.opacity)).copy(
+                        opacity = ov.opacity,
+                        maskCenterX = ov.maskCenterX,
+                        maskCenterY = ov.maskCenterY,
+                        maskScale = ov.maskScale,
+                        maskRotationDeg = ov.maskRotationDeg,
+                        maskFeather = ov.maskFeather
+                    )
+                } else {
+                    (existing ?: KeyframePoint(id = "kf_${UUID.randomUUID().toString().take(5)}", timeMs = now, scale = ov.scale, opacity = ov.opacity)).copy(
+                        opacity = ov.opacity
+                    )
+                }
+                val updated = if (existing != null) ov.keyframes.map { if (it.id == existing.id) newKf else it } else ov.keyframes + newKf
+                ov.copy(keyframes = updated.sortedBy { it.timeMs })
+            }
+        ) return
+
+        val clip = _uiState.value.selectedClip ?: return
+        val existing = clip.keyframes.find { kotlin.math.abs(it.timeMs - now) < 200L }
+        updateSelectedClip(toast = if (includeMask) "Mask keyframe saved" else "Opacity keyframe saved") { c ->
+            val newKf = if (includeMask) {
+                (existing ?: KeyframePoint(id = "kf_${UUID.randomUUID().toString().take(5)}", timeMs = now, scale = c.cropZoom, opacity = c.opacity)).copy(
+                    opacity = c.opacity,
+                    maskCenterX = c.maskCenterX,
+                    maskCenterY = c.maskCenterY,
+                    maskScale = c.maskScale,
+                    maskRotationDeg = c.maskRotationDeg,
+                    maskFeather = c.maskFeather
+                )
+            } else {
+                (existing ?: KeyframePoint(id = "kf_${UUID.randomUUID().toString().take(5)}", timeMs = now, scale = c.cropZoom, opacity = c.opacity)).copy(
+                    opacity = c.opacity
+                )
+            }
+            val updated = if (existing != null) c.keyframes.map { if (it.id == existing.id) newKf else it } else c.keyframes + newKf
+            c.copy(keyframes = updated.sortedBy { it.timeMs })
+        }
     }
 
     fun setClipCutoutAndChroma(mode: CutoutMode, chromaOn: Boolean, colorHex: Long, intensity: Float, shadow: Float) {
@@ -2484,9 +3021,121 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun setClipStabilize(level: StabilizeLevel) = updateSelectedClip(toast = "Stabilize: ${level.label}") { it.copy(stabilizeLevel = level) }
+
     fun setClipOpacityAndBlend(opacity: Float, blend: BlendModeOption) {
-        if (updateSelectedOverlayIfTargeted(recordUndo = false) { it.copy(opacity = opacity.coerceIn(0f, 1f), blendMode = blend) }) return
-        updateSelectedClip(recordUndo = false) { it.copy(opacity = opacity.coerceIn(0f, 1f), blendMode = blend) }
+        val currentClip = _uiState.value.selectedClip
+        updateSelectedOpacityBlend(
+            opacity = opacity,
+            fadeInMs = currentClip?.fadeInMs ?: 0L,
+            fadeOutMs = currentClip?.fadeOutMs ?: 0L,
+            blendMode = blend,
+            blendIntensity = currentClip?.blendIntensity ?: 1f
+        )
+    }
+
+    fun updateSelectedOpacityBlend(
+        opacity: Float,
+        fadeInMs: Long,
+        fadeOutMs: Long,
+        blendMode: BlendModeOption,
+        blendIntensity: Float
+    ) {
+        val op = opacity.coerceIn(0f, 1f)
+        val fIn = fadeInMs.coerceAtLeast(0L)
+        val fOut = fadeOutMs.coerceAtLeast(0L)
+        val bInt = blendIntensity.coerceIn(0f, 1f)
+        if (updateSelectedOverlayIfTargeted(recordUndo = false) {
+                it.copy(
+                    opacity = op,
+                    fadeInMs = fIn,
+                    fadeOutMs = fOut,
+                    blendMode = blendMode,
+                    blendIntensity = bInt
+                )
+            }
+        ) return
+        if (updateSelectedLayerIfTargeted {
+                it.copy(
+                    transform = it.transform.copy(opacity = op),
+                    fadeInMs = fIn,
+                    fadeOutMs = fOut,
+                    blendMode = com.lestudio.editor.media.CompositingEvaluator.toLayerBlendMode(blendMode),
+                    blendIntensity = bInt
+                )
+            }
+        ) return
+        updateSelectedClip(recordUndo = false) {
+            it.copy(
+                opacity = op,
+                fadeInMs = fIn,
+                fadeOutMs = fOut,
+                blendMode = blendMode,
+                blendIntensity = bInt
+            )
+        }
+    }
+
+    fun applyCompositingSheet() {
+        val snap = compositingSnapshot
+        compositingSnapshot = null
+        if (snap != null) {
+            undoStack.addLast(snap)
+            if (undoStack.size > 40) undoStack.removeFirst()
+            redoStack.clear()
+        }
+        _uiState.update {
+            it.copy(
+                activeSheet = EditorSheet.NONE,
+                canUndo = undoStack.isNotEmpty(),
+                canRedo = false,
+                toastMessage = "Changes saved"
+            )
+        }
+        scheduleLiveEffectsSync(immediate = true)
+        scheduleAutoSave()
+    }
+
+    fun cancelCompositingSheet() {
+        val snap = compositingSnapshot
+        compositingSnapshot = null
+        if (snap != null) {
+            _uiState.update { s ->
+                s.copy(
+                    clips = snap.clips,
+                    overlays = snap.overlays,
+                    layers = snap.layers,
+                    activeSheet = EditorSheet.NONE,
+                    toastMessage = "Changes cancelled"
+                )
+            }
+            scheduleLiveEffectsSync(immediate = true)
+        } else {
+            _uiState.update { it.copy(activeSheet = EditorSheet.NONE) }
+        }
+    }
+
+    fun resetCompositingSheet(sheet: EditorSheet) {
+        if (sheet == EditorSheet.MASK) {
+            updateSelectedMask(
+                shape = MaskShape.NONE,
+                invert = false,
+                feather = 0.1f,
+                centerX = 0f,
+                centerY = 0f,
+                scale = 1.0f,
+                rotationDeg = 0f
+            )
+            showToast("Mask reset")
+        } else if (sheet == EditorSheet.OPACITY_BLEND) {
+            updateSelectedOpacityBlend(
+                opacity = 1.0f,
+                fadeInMs = 0L,
+                fadeOutMs = 0L,
+                blendMode = BlendModeOption.NORMAL,
+                blendIntensity = 1.0f
+            )
+            showToast("Opacity & Blend reset")
+        }
     }
 
     fun setClipRetouch(retouch: RetouchSettings) = updateSelectedClip(recordUndo = false) { it.copy(retouch = retouch) }
@@ -3920,10 +4569,23 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 val clip = _uiState.value.clips.find { it.id == target.id } ?: return
                 val reset = when (panel) {
                     LayerToolPanelKind.TRANSFORM -> clip.copy(cropZoom = 1f, panXBias = 0f, panYBias = 0f, rotationDegrees = 0f, mirrorHorizontal = false, mirrorVertical = false)
-                    LayerToolPanelKind.SPEED_VOLUME -> clip.copy(speed = 1f, speedCurve = SpeedCurvePreset.NONE, smoothSlowMo = false, volume = 1f, isMuted = false)
+                    LayerToolPanelKind.SPEED_VOLUME -> clip.copy(speed = 1f, speedCurve = SpeedCurvePreset.NONE, speedCurvePoints = emptyList(), smoothSlowMo = false, volume = 1f, isMuted = false)
                     LayerToolPanelKind.COLOR_ADJUST -> clip.copy(adjust = AdjustSettings())
                     LayerToolPanelKind.FILTER_EFFECT -> clip.copy(filter = VideoFilterPreset.NONE, filterIntensity = 1f, effect = VideoEffectPreset.NONE, effectIntensity = 0.8f)
-                    LayerToolPanelKind.MASK_OPACITY -> clip.copy(opacity = 1f, maskShape = MaskShape.NONE, blendMode = BlendModeOption.NORMAL)
+                    LayerToolPanelKind.MASK_OPACITY -> clip.copy(
+                        opacity = 1f,
+                        fadeInMs = 0L,
+                        fadeOutMs = 0L,
+                        maskShape = MaskShape.NONE,
+                        maskInvert = false,
+                        maskFeather = 0.1f,
+                        maskCenterX = 0f,
+                        maskCenterY = 0f,
+                        maskScale = 1f,
+                        maskRotationDeg = 0f,
+                        blendMode = BlendModeOption.NORMAL,
+                        blendIntensity = 1f
+                    )
                     else -> clip
                 }
                 updateClipDirect(reset)
@@ -3949,7 +4611,20 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 val ov = _uiState.value.overlays.find { it.id == target.id } ?: return
                 val reset = when (panel) {
                     LayerToolPanelKind.TRANSFORM -> ov.copy(scale = 0.45f, rotationDeg = 0f, xBias = 0.78f, yBias = 0.16f)
-                    LayerToolPanelKind.MASK_OPACITY -> ov.copy(opacity = 0.85f, mask = MaskShape.RECTANGLE, blendMode = BlendModeOption.NORMAL)
+                    LayerToolPanelKind.MASK_OPACITY -> ov.copy(
+                        opacity = 1f,
+                        fadeInMs = 0L,
+                        fadeOutMs = 0L,
+                        mask = MaskShape.NONE,
+                        maskInvert = false,
+                        maskFeather = 0.08f,
+                        maskCenterX = 0f,
+                        maskCenterY = 0f,
+                        maskScale = 1f,
+                        maskRotationDeg = 0f,
+                        blendMode = BlendModeOption.NORMAL,
+                        blendIntensity = 1f
+                    )
                     else -> ov
                 }
                 updateOverlayDirect(reset)
@@ -3959,8 +4634,15 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 val reset = when (panel) {
                     LayerToolPanelKind.TRANSFORM -> node.copy(transform = LayerTransform3D())
                     LayerToolPanelKind.COLOR_ADJUST -> node.copy(effects = LayerEffectConfig())
-                    LayerToolPanelKind.FILTER_EFFECT -> node.copy(blendMode = LayerBlendMode.NORMAL, effects = LayerEffectConfig())
-                    LayerToolPanelKind.MASK_OPACITY -> node.copy(transform = node.transform.copy(opacity = 1f), mask = LayerMaskConfig())
+                    LayerToolPanelKind.FILTER_EFFECT -> node.copy(blendMode = LayerBlendMode.NORMAL, blendIntensity = 1f, effects = LayerEffectConfig())
+                    LayerToolPanelKind.MASK_OPACITY -> node.copy(
+                        transform = node.transform.copy(opacity = 1f),
+                        fadeInMs = 0L,
+                        fadeOutMs = 0L,
+                        blendMode = LayerBlendMode.NORMAL,
+                        blendIntensity = 1f,
+                        mask = LayerMaskConfig()
+                    )
                     LayerToolPanelKind.SHAPE_STYLE -> node.copy(shape = LayerShapeConfig())
                     LayerToolPanelKind.PARTICLE_FX -> node.copy(particle = LayerParticleConfig())
                     LayerToolPanelKind.MODEL_3D -> node.copy(model3D = LayerModel3DConfig(), transform = node.transform.copy(rotXDeg = 0f, rotYDeg = 0f))
@@ -3976,9 +4658,21 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun updateClipDirect(updated: VideoClipItem) {
+        val prevClips = _uiState.value.clips
+        val oldClip = prevClips.find { it.id == updated.id }
+        val speedChanged = oldClip != null && (
+            oldClip.speed != updated.speed ||
+                oldClip.speedCurve != updated.speedCurve ||
+                oldClip.speedCurvePoints != updated.speedCurvePoints ||
+                oldClip.smoothSlowMo != updated.smoothSlowMo
+            )
         _uiState.update { s -> s.copy(clips = s.clips.map { if (it.id == updated.id) updated else it }) }
-        scheduleLiveEffectsSync()
-        applyActiveClipPlaybackParams()
+        if (speedChanged) {
+            syncAfterClipSpeedEdit(prevClips, updated.id)
+        } else {
+            scheduleLiveEffectsSync()
+            applyActiveClipPlaybackParams()
+        }
         scheduleAutoSave()
     }
 
@@ -5647,7 +6341,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         clips.forEach { clip ->
             val dur = clip.effectiveDurationMs
             if (timelineMs in acc..(acc + dur)) {
-                val local = clip.trimStartMs + (timelineMs - acc).coerceAtLeast(0L)
+                val local = clip.trimStartMs + SpeedCurveEngine.timelineToSourceOffsetMs(clip, (timelineMs - acc).coerceAtLeast(0L))
                 return clip to local
             }
             acc += dur
@@ -6857,24 +7551,44 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             val panels = s.workspaceLayout.panels
             val top = panels.find { it.panelId == topId } ?: return@update s
             val bottom = panels.find { it.panelId == bottomId } ?: return@update s
-            if (top.collapsed || bottom.collapsed) return@update s
+            if (top.collapsed && bottom.collapsed) return@update s
 
             val topW = if (isLandscape) top.landscapeWeight else top.portraitWeight
             val botW = if (isLandscape) bottom.landscapeWeight else bottom.portraitWeight
-            val sum = topW + botW
 
-            val minTop = topId.minFraction.coerceAtMost(sum - bottomId.minFraction)
-            val maxTop = topId.maxFraction.coerceAtMost(sum - bottomId.minFraction)
-            val newTop = (topW + deltaFraction).coerceIn(minTop, maxTop.coerceAtLeast(minTop))
-            val newBot = (sum - newTop).coerceIn(bottomId.minFraction, bottomId.maxFraction)
-
-            val updatedPanels = panels.map { p ->
-                when (p.panelId) {
-                    topId -> if (isLandscape) p.copy(landscapeWeight = newTop) else p.copy(portraitWeight = newTop)
-                    bottomId -> if (isLandscape) p.copy(landscapeWeight = newBot) else p.copy(portraitWeight = newBot)
-                    else -> p
+            val updatedPanels = when {
+                !top.collapsed && !bottom.collapsed -> {
+                    val sum = topW + botW
+                    val minTop = maxOf(topId.minFraction, sum - bottomId.maxFraction)
+                    val maxTop = minOf(topId.maxFraction, sum - bottomId.minFraction)
+                    val newTop = (topW + deltaFraction).coerceIn(minTop, maxTop.coerceAtLeast(minTop))
+                    val newBot = (sum - newTop).coerceIn(bottomId.minFraction, bottomId.maxFraction)
+                    panels.map { p ->
+                        when (p.panelId) {
+                            topId -> if (isLandscape) p.copy(landscapeWeight = newTop) else p.copy(portraitWeight = newTop)
+                            bottomId -> if (isLandscape) p.copy(landscapeWeight = newBot) else p.copy(portraitWeight = newBot)
+                            else -> p
+                        }
+                    }
+                }
+                !top.collapsed && bottom.collapsed -> {
+                    val newTop = (topW + deltaFraction).coerceIn(topId.minFraction, topId.maxFraction)
+                    panels.map { p ->
+                        if (p.panelId == topId) {
+                            if (isLandscape) p.copy(landscapeWeight = newTop) else p.copy(portraitWeight = newTop)
+                        } else p
+                    }
+                }
+                else -> {
+                    val newBot = (botW - deltaFraction).coerceIn(bottomId.minFraction, bottomId.maxFraction)
+                    panels.map { p ->
+                        if (p.panelId == bottomId) {
+                            if (isLandscape) p.copy(landscapeWeight = newBot) else p.copy(portraitWeight = newBot)
+                        } else p
+                    }
                 }
             }
+
             s.copy(
                 workspaceLayout = s.workspaceLayout.copy(
                     panels = updatedPanels,
@@ -6923,10 +7637,27 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             val updated = s.workspaceLayout.panels.map { p ->
                 if (p.panelId == panelId) p.copy(collapsed = !p.collapsed) else p
             }
-            val safe = if (updated.any { it.visible && !it.collapsed }) updated else updated.map {
-                if (it.panelId == panelId) it.copy(collapsed = false) else it
+            s.copy(workspaceLayout = s.workspaceLayout.copy(panels = updated))
+        }
+        scheduleWorkspaceSave()
+    }
+
+    fun toggleWorkspacePanelCollapseFromDivider(
+        primaryId: WorkspacePanelId,
+        secondaryId: WorkspacePanelId? = null
+    ) {
+        _uiState.update { s ->
+            val panels = s.workspaceLayout.panels
+            val primary = panels.find { it.panelId == primaryId }
+            val targetId = when {
+                primary != null -> primaryId
+                secondaryId != null -> secondaryId
+                else -> return@update s
             }
-            s.copy(workspaceLayout = s.workspaceLayout.copy(panels = safe))
+            val updated = panels.map { p ->
+                if (p.panelId == targetId) p.copy(collapsed = !p.collapsed) else p
+            }
+            s.copy(workspaceLayout = s.workspaceLayout.copy(panels = updated))
         }
         scheduleWorkspaceSave()
     }
@@ -6982,15 +7713,23 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
 
     fun setWorkspaceFullscreenMode(mode: FullscreenPanelMode) {
         _uiState.update { s ->
-            val nextPanels = if (mode.panelId != null) {
-                s.workspaceLayout.panels.map { p ->
+            val layout = s.workspaceLayout
+            val nextLayout = if (mode.panelId != null) {
+                val ensuredPanels = layout.panels.map { p ->
                     if (p.panelId == mode.panelId) p.copy(visible = true, collapsed = false) else p
                 }
-            } else s.workspaceLayout.panels
-            val nextLayout = s.workspaceLayout.copy(
-                fullscreenMode = mode,
-                panels = nextPanels
-            )
+                layout.copy(
+                    fullscreenMode = mode,
+                    preFullscreenBackup = layout.preFullscreenBackup ?: layout.panels,
+                    panels = ensuredPanels
+                )
+            } else {
+                layout.copy(
+                    fullscreenMode = FullscreenPanelMode.NONE,
+                    panels = layout.preFullscreenBackup ?: layout.panels,
+                    preFullscreenBackup = null
+                )
+            }
             s.copy(
                 workspaceLayout = nextLayout,
                 isFullscreen = mode != FullscreenPanelMode.NONE
