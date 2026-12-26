@@ -14,14 +14,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -137,6 +140,7 @@ fun VoiceStudioDockedConsole(
     onPreviewVoiceFilter: (Uri, VoiceFilterPreset, VoiceTuneParams) -> Unit,
     onStopPreview: () -> Unit,
     onPreviewAudio: (Uri) -> Unit,
+    isDockedInWorkspace: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val selectedTab = uiState.voiceStudioTab.coerceIn(0, 3)
@@ -261,13 +265,17 @@ fun VoiceStudioDockedConsole(
 
     Surface(
         color = Color.Transparent,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        shape = if (isDockedInWorkspace) RoundedCornerShape(0.dp) else RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
         modifier = modifier
             .fillMaxWidth()
-            .liquidGlassSheet(topCornerRadius = 24.dp)
-            .imePadding()
+            .then(if (isDockedInWorkspace) Modifier else Modifier.liquidGlassSheet(topCornerRadius = 24.dp))
+            .then(if (isDockedInWorkspace) Modifier else Modifier.imePadding())
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(if (isDockedInWorkspace) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBars))
+        ) {
             // 1. Compact Studio Console Header
             Row(
                 modifier = Modifier
@@ -330,7 +338,7 @@ fun VoiceStudioDockedConsole(
                     }
                 }
                 IconButton(onClick = onDismiss, modifier = Modifier.testTag("voice_sheet_close")) {
-                    Icon(Icons.Rounded.Check, contentDescription = "Done", tint = StitchPrimary, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Rounded.Check, contentDescription = "Apply voice", tint = StitchPrimary, modifier = Modifier.size(20.dp))
                 }
             }
 

@@ -3,6 +3,7 @@ package com.lestudio.editor.ui.editor.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -118,7 +119,6 @@ import com.lestudio.editor.ui.theme.TextMuted
 import com.lestudio.editor.ui.theme.TextPrimary
 import com.lestudio.editor.ui.theme.TextSecondary
 import com.lestudio.editor.ui.theme.liquidGlassBar
-import com.lestudio.editor.ui.theme.liquidGlassSurface
 
 /**
  * CapCut-inspired 3-level action stack (Main -> Sub -> Sub-sub) + Layer-Contextual Toolbars.
@@ -200,6 +200,7 @@ fun BottomActionToolbar(
     onToggleToolPanelMaximize: (String) -> Unit = {},
     onResetToolPanelHeight: (String) -> Unit = {},
     onToggleToolNestedSection: (String, String, Boolean) -> Unit = { _, _, _ -> },
+    showSubPanelInline: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     var stack by remember { mutableStateOf(listOf(ToolbarMenu.MAIN)) }
@@ -486,8 +487,8 @@ fun BottomActionToolbar(
             val propertiesPanelExpanded = uiState.workspaceLayout.placement(com.lestudio.editor.model.WorkspacePanelId.PROPERTIES).let {
                 it.visible && !it.collapsed
             }
-            // Docked nested tool sub-panel with Back, Apply, Cancel, Reset controls (when Properties panel is not already hosting it)
-            if (activeSubPanel != null && !propertiesPanelExpanded) {
+            // Docked nested tool sub-panel with Back, Apply, Cancel, Reset controls (when hosted inline and Properties panel is not already hosting it)
+            if (showSubPanelInline && activeSubPanel != null && !propertiesPanelExpanded) {
                 LayerToolSubPanelCard(
                     panelKind = activeSubPanel,
                     uiState = uiState,
@@ -524,7 +525,10 @@ fun BottomActionToolbar(
                     Box(
                         modifier = Modifier
                             .size(width = 48.dp, height = 54.dp)
-                            .clickable {
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null
+                            ) {
                                 when {
                                     activeSubPanel != null -> onBackFromToolPanel()
                                     isLayerMode -> onClearLayerSelection()
@@ -558,28 +562,26 @@ fun BottomActionToolbar(
                     horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     items(items = actions, key = { "${layerKind.name}_${activeMenu.name}_${it.id}" }) { btn ->
-                        val isSelected = (btn.sheet != null && activeSheet == btn.sheet) ||
-                            (btn.toolPanel != null && activeSubPanel == btn.toolPanel)
                         val hasSubMenu = btn.nextMenu != null || btn.toolPanel != null
                         val iconTint = when {
-                            isSelected -> StitchPrimary
                             btn.isDestructive -> StatusRose
                             btn.isAccent -> StitchPrimary
                             else -> StitchOnSurface
+                        }
+                        val labelColor = when {
+                            btn.isDestructive -> StatusRose
+                            btn.isAccent -> StitchPrimary
+                            else -> StitchOnSurfaceVariant
                         }
                         Column(
                             modifier = Modifier
                                 .widthIn(min = 56.dp)
                                 .height(54.dp)
-                                .then(
-                                    if (isSelected) Modifier.liquidGlassSurface(
-                                        shape = RoundedCornerShape(12.dp),
-                                        elevated = true,
-                                        activeCyan = true,
-                                        topSheen = true
-                                    ) else Modifier.clip(RoundedCornerShape(12.dp))
-                                )
-                                .clickable {
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null
+                                ) {
                                     when {
                                         btn.toolPanel != null -> onOpenToolPanel(btn.toolPanel)
                                         btn.nextMenu != null -> stack = stack + btn.nextMenu
@@ -612,24 +614,12 @@ fun BottomActionToolbar(
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = if (btn.nextMenu != null) "${btn.label} ›" else btn.label,
-                                color = when {
-                                    isSelected -> StitchPrimary
-                                    btn.isDestructive -> StatusRose
-                                    btn.isAccent -> StitchPrimary
-                                    else -> StitchOnSurfaceVariant
-                                },
+                                color = labelColor,
                                 fontSize = 10.sp,
-                                fontWeight = if (isSelected || btn.isAccent) FontWeight.SemiBold else FontWeight.Normal,
+                                fontWeight = if (btn.isAccent) FontWeight.SemiBold else FontWeight.Normal,
                                 textAlign = TextAlign.Center,
                                 maxLines = 1,
                                 softWrap = false
-                            )
-                            Spacer(modifier = Modifier.height(3.dp))
-                            Box(
-                                modifier = Modifier
-                                    .width(if (isSelected) 16.dp else 0.dp)
-                                    .height(2.dp)
-                                    .background(if (isSelected) StitchPrimary else Color.Transparent)
                             )
                         }
                     }

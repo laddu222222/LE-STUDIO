@@ -114,23 +114,6 @@ fun BasicColorCorrectionTab(
         }
     }
 
-    // White Balance Presets
-    Text("White Balance", color = StitchOnSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-    Row(
-        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        WhiteBalancePreset.entries.forEach { preset ->
-            ProChoiceChip(
-                label = preset.label,
-                selected = g.whiteBalancePreset == preset,
-                onClick = {
-                    onUpdateProfile(g.copy(whiteBalancePreset = preset))
-                }
-            )
-        }
-    }
-
     // All 15 Basic Color Correction controls
     ProSliderRow(
         label = "Exposure",

@@ -155,7 +155,7 @@ enum class EffectCategory(val label: String) {
 }
 
 enum class CanvasBackgroundMode(val label: String) {
-    NONE("Black"),
+    NONE("None"),
     COLOR("Color"),
     GRADIENT("Gradient"),
     BLUR("Blur")

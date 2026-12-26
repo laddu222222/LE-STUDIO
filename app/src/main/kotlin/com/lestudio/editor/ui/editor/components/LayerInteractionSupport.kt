@@ -307,7 +307,7 @@ fun BoxScope.TimelineSelectionChrome(
 
     if (isSelected || isMultiSelected) {
         val borderColor = when {
-            isSelected -> StitchPrimary
+            isSelected -> Color.White
             else -> TrackVideo
         }
         Box(

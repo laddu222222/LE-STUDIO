@@ -21,8 +21,6 @@ import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -36,11 +34,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.lestudio.editor.ui.editor.EditorViewModel
-import com.lestudio.editor.ui.theme.SplineSansMonoFamily
 import com.lestudio.editor.ui.theme.StatusRose
 import com.lestudio.editor.ui.theme.StitchHairline
 import com.lestudio.editor.ui.theme.StitchMuted
@@ -54,7 +48,7 @@ import com.lestudio.editor.ui.theme.StitchSurfaceLowest
 
 /**
  * Single-row dark charcoal editor playback & timeline control bar:
- * [Mute] [Current Time] —— [Play/Pause] —— [Total Duration] [Fullscreen] [Undo] [Redo]
+ * [Mute] [Fullscreen] —— [Play/Pause] —— [Undo] [Redo]
  *
  * Play/Pause stays at the exact horizontal center whenever width allows, while preserving
  * 48.dp touch targets and zero wrapping/overlap on compact phones.
@@ -143,24 +137,20 @@ fun PlaybackControlRow(
                 }
             }
 
-            // 2. Current Time (immediately next to Mute)
-            Text(
-                text = EditorViewModel.formatTimecode(playheadMs),
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontFamily = SplineSansMonoFamily,
-                    fontFeatureSettings = "tnum",
-                    fontSize = 10.5.sp,
-                    lineHeight = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 0.1.sp
-                ),
-                color = StitchPrimary,
-                maxLines = 1,
-                softWrap = false,
+            // 2. Fullscreen Preview (right side of Mute)
+            IconButton(
+                onClick = onToggleFullscreen,
                 modifier = Modifier
-                    .layoutId("currentTime")
-                    .testTag("current_time_text")
-            )
+                    .layoutId("fullscreen")
+                    .testTag("fullscreen_button")
+            ) {
+                Icon(
+                    imageVector = if (isFullscreen) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
+                    contentDescription = if (isFullscreen) "Exit fullscreen" else "Fullscreen preview",
+                    tint = if (isFullscreen) StitchPrimary else StitchOnSurfaceVariant,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
 
             // 3. Play / Pause (exact horizontal center)
             Box(
@@ -191,40 +181,6 @@ fun PlaybackControlRow(
                         modifier = Modifier.size(20.dp)
                     )
                 }
-            }
-
-            // 4. Total Duration (on the right side of Play/Pause)
-            Text(
-                text = EditorViewModel.formatTimecode(totalDurationMs),
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontFamily = SplineSansMonoFamily,
-                    fontFeatureSettings = "tnum",
-                    fontSize = 10.5.sp,
-                    lineHeight = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = 0.1.sp
-                ),
-                color = StitchOnSurfaceVariant,
-                maxLines = 1,
-                softWrap = false,
-                modifier = Modifier
-                    .layoutId("totalDuration")
-                    .testTag("total_duration_text")
-            )
-
-            // 5. Fullscreen Preview
-            IconButton(
-                onClick = onToggleFullscreen,
-                modifier = Modifier
-                    .layoutId("fullscreen")
-                    .testTag("fullscreen_button")
-            ) {
-                Icon(
-                    imageVector = if (isFullscreen) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
-                    contentDescription = if (isFullscreen) "Exit fullscreen" else "Fullscreen preview",
-                    tint = if (isFullscreen) StitchPrimary else StitchOnSurfaceVariant,
-                    modifier = Modifier.size(20.dp)
-                )
             }
 
             // 6. Undo
@@ -265,58 +221,32 @@ fun PlaybackControlRow(
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
 
         val mute = measurables.first { it.layoutId == "mute" }.measure(loose)
-        val currentTime = measurables.first { it.layoutId == "currentTime" }.measure(loose)
-        val playPause = measurables.first { it.layoutId == "playPause" }.measure(loose)
-        val totalDuration = measurables.first { it.layoutId == "totalDuration" }.measure(loose)
         val fullscreen = measurables.first { it.layoutId == "fullscreen" }.measure(loose)
+        val playPause = measurables.first { it.layoutId == "playPause" }.measure(loose)
         val undo = measurables.first { it.layoutId == "undo" }.measure(loose)
         val redo = measurables.first { it.layoutId == "redo" }.measure(loose)
 
-        // Internal transparent padding inside 48dp IconButtons around their ~20dp icon / 28dp pill
-        val iconSideInset = 10.dp.roundToPx()
-        // Visual radius of the 34dp Play/Pause circle inside its 48dp touch target
-        val playCircleInset = 7.dp.roundToPx()
-        val minVisualGap = 4.dp.roundToPx()
-        val labelGap = 6.dp.roundToPx()
-
-        // Far-left cluster: [Mute] [Current Time]
+        // Far-left cluster: [Mute] [Fullscreen]
         val muteX = 0
-        val currentTimeX = (muteX + mute.width - iconSideInset + labelGap).coerceAtLeast(muteX + mute.width / 2)
+        val fullscreenX = muteX + mute.width
 
-        // Far-right cluster: [Fullscreen] [Undo] [Redo]
+        // Far-right cluster: [Undo] [Redo]
         val redoX = barWidth - redo.width
         val undoX = redoX - undo.width
-        val fullscreenX = undoX - fullscreen.width
-
-        // Available visual bounds for [Play/Pause] circle + [Total Duration]
-        val rightIconVisualLeft = fullscreenX + iconSideInset
-        val minPlayX = (currentTimeX + currentTime.width + minVisualGap - playCircleInset).coerceAtLeast(0)
-        val maxPlayX = (rightIconVisualLeft - minVisualGap - totalDuration.width - minVisualGap - playPause.width + playCircleInset)
-            .coerceAtLeast(minPlayX)
 
         // Keep Play/Pause strictly at exact horizontal center whenever width permits
+        val minPlayX = (fullscreenX + fullscreen.width).coerceAtLeast(0)
+        val maxPlayX = (undoX - playPause.width).coerceAtLeast(minPlayX)
         val idealPlayX = (barWidth - playPause.width) / 2
         val playX = idealPlayX.coerceIn(minPlayX, maxPlayX)
-
-        // Place Total Duration between Play/Pause and Fullscreen:
-        // flush near Fullscreen with breathing room when wide, cleanly centered in the gap on phones.
-        val playCircleRight = playX + playPause.width - playCircleInset
-        val freeRightGap = rightIconVisualLeft - playCircleRight - totalDuration.width
-        val totalDurationX = if (freeRightGap >= 20.dp.roundToPx()) {
-            rightIconVisualLeft - totalDuration.width - labelGap
-        } else {
-            playCircleRight + (freeRightGap / 2).coerceAtLeast(minVisualGap / 2)
-        }
 
         layout(barWidth, barHeight) {
             fun placeCenterY(placeable: androidx.compose.ui.layout.Placeable, x: Int) {
                 placeable.placeRelative(x, (barHeight - placeable.height) / 2)
             }
             placeCenterY(mute, muteX)
-            placeCenterY(currentTime, currentTimeX)
-            placeCenterY(playPause, playX)
-            placeCenterY(totalDuration, totalDurationX)
             placeCenterY(fullscreen, fullscreenX)
+            placeCenterY(playPause, playX)
             placeCenterY(undo, undoX)
             placeCenterY(redo, redoX)
         }

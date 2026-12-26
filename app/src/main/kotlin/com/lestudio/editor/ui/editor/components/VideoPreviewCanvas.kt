@@ -1817,11 +1817,11 @@ private fun OverlayPiPBadge(
                 blendMode = composeBlend
             }
             .then(
-                if (isSelected) Modifier.border(1.5.dp, StitchPrimary, badgeShape) else Modifier
+                if (isSelected) Modifier.border(1.5.dp, Color.White, badgeShape) else Modifier
             ),
         shape = badgeShape,
         color = StitchSurfaceHighOpaque.copy(alpha = 0.92f),
-        border = BorderStroke(1.dp, if (isSelected) StitchPrimary else TrackOverlay)
+        border = BorderStroke(1.dp, if (isSelected) Color.White else TrackOverlay)
     ) {
         if (thumb != null && !thumb!!.isRecycled) {
             Box(modifier = Modifier.size(width = 104.dp, height = 74.dp)) {
@@ -2161,7 +2161,7 @@ private fun PreviewStickerBadge(
             .then(
                 if (isSelected) {
                     Modifier
-                        .border(1.5.dp, StitchPrimary, RoundedCornerShape(10.dp))
+                        .border(1.5.dp, Color.White, RoundedCornerShape(10.dp))
                         .padding(4.dp)
                 } else Modifier
             )

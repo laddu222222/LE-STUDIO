@@ -233,7 +233,8 @@ fun EditorToolSheetHost(
     onToggleToolPanelCollapse: (String) -> Unit = {},
     onToggleToolPanelMaximize: (String) -> Unit = {},
     onResetToolPanelHeight: (String) -> Unit = {},
-    onToggleToolNestedSection: (String, String, Boolean) -> Unit = { _, _, _ -> }
+    onToggleToolNestedSection: (String, String, Boolean) -> Unit = { _, _, _ -> },
+    onApplySheet: (EditorSheet) -> Unit = { onDismiss() }
 ) {
     val sheet = uiState.activeSheet
     var showExportPreflight by remember(sheet) { mutableStateOf(false) }
@@ -292,7 +293,7 @@ fun EditorToolSheetHost(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Color.Transparent,
         contentColor = StitchOnSurface,
-        scrimColor = Color.Black.copy(alpha = 0.42f),
+        scrimColor = Color.Black.copy(alpha = 0.14f),
         dragHandle = null
     ) {
         val sheetToolKey = ToolPanelKeys.forSheet(sheet)
@@ -316,7 +317,7 @@ fun EditorToolSheetHost(
             when {
                 isCompositingSheet -> onApplyCompositing()
                 isSpeedSheet -> onApplySpeed()
-                else -> onDismiss()
+                else -> onApplySheet(sheet)
             }
         }
         BoxWithConstraints(

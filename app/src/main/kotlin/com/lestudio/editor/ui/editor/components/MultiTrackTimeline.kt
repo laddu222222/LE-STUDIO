@@ -820,7 +820,9 @@ private fun VideoThumbnailTrack(
                                     isSelected = isSelected,
                                     onSingleTap = {
                                         onSelectClip(latestClip.id)
-                                        onSelectTarget(SelectedTimelineTarget.Clip(latestClip.id))
+                                        val tgt = SelectedTimelineTarget.Clip(latestClip.id)
+                                        onSelectTarget(tgt)
+                                        onDoubleTapTarget(tgt)
                                     },
                                     onDoubleTap = {
                                         onSelectClip(latestClip.id)

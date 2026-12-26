@@ -110,6 +110,7 @@ fun ColorGradingWorkstation(
     onUndo: () -> Unit,
     onRedo: () -> Unit,
     onDismiss: () -> Unit,
+    isDockedInWorkspace: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val targetOverlay = (uiState.activeTimelineTarget as? SelectedTimelineTarget.Overlay)?.let { t ->
@@ -130,17 +131,17 @@ fun ColorGradingWorkstation(
     } ?: uiState.selectedClip
 
     Surface(
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        shape = if (isDockedInWorkspace) RoundedCornerShape(0.dp) else RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
         color = Color.Transparent,
         modifier = modifier
             .fillMaxWidth()
-            .liquidGlassSheet(topCornerRadius = 24.dp)
+            .then(if (isDockedInWorkspace) Modifier else Modifier.liquidGlassSheet(topCornerRadius = 24.dp))
             .testTag("color_grading_workstation")
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .navigationBarsPadding()
+                .then(if (isDockedInWorkspace) Modifier else Modifier.navigationBarsPadding())
         ) {
             // Top Workstation Bar: Scrollable Controls + Pinned Reset & Apply ✓
             Row(

@@ -108,6 +108,7 @@ fun EffectsStudioDockedConsole(
     onHoldBeforeOriginal: (Boolean) -> Unit,
     onCancel: () -> Unit,
     onApply: () -> Unit,
+    isDockedInWorkspace: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val stack = uiState.effectsSessionStack
@@ -128,12 +129,17 @@ fun EffectsStudioDockedConsole(
 
     Surface(
         color = Color.Transparent,
+        shape = if (isDockedInWorkspace) RoundedCornerShape(0.dp) else RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
         modifier = modifier
             .fillMaxSize()
-            .liquidGlassSheet(topCornerRadius = 22.dp)
-            .windowInsetsPadding(WindowInsets.navigationBars)
+            .then(if (isDockedInWorkspace) Modifier else Modifier.liquidGlassSheet(topCornerRadius = 22.dp))
+            .then(if (isDockedInWorkspace) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBars))
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(if (isDockedInWorkspace) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBars))
+        ) {
             // Top Docked Studio Header Bar
             Row(
                 modifier = Modifier

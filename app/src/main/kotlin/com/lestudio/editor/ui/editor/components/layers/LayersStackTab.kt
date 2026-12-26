@@ -301,7 +301,7 @@ private fun LayerRowCard(
         color = if (isSelected) StitchSecondaryContainer.copy(alpha = 0.48f) else StitchSurfaceContainerOpaque,
         border = BorderStroke(
             width = if (isSelected) 1.5.dp else 1.dp,
-            color = if (isSelected) StitchPrimary else StitchBorderSubtle
+            color = if (isSelected) Color.White else StitchBorderSubtle
         ),
         onClick = onSelect,
         modifier = Modifier

@@ -69,15 +69,14 @@ import com.lestudio.editor.model.SelectedTimelineTarget
 import com.lestudio.editor.model.ToolPanelKeys
 import com.lestudio.editor.model.toolPanelState
 import com.lestudio.editor.ui.editor.components.BottomActionToolbar
-import com.lestudio.editor.ui.editor.components.CompactStudioTimeline
 import com.lestudio.editor.ui.editor.components.TimelineSelectionContext
 import com.lestudio.editor.ui.editor.components.DrawSheetBody
 import com.lestudio.editor.ui.editor.components.EditorToolSheetHost
 import com.lestudio.editor.ui.editor.components.ExportStatusDialog
 import com.lestudio.editor.ui.editor.components.LayerLongPressContextMenuDialog
 import com.lestudio.editor.ui.editor.components.LayerRenameDialog
+import com.lestudio.editor.ui.editor.components.LayerToolSubPanelCard
 import com.lestudio.editor.ui.editor.components.UniversalToolPanel
-import com.lestudio.editor.ui.editor.components.VideoPreviewCanvas
 import com.lestudio.editor.ui.editor.components.VoiceStudioDockedConsole
 import com.lestudio.editor.ui.editor.components.adjust.ColorGradingWorkstation
 import com.lestudio.editor.ui.editor.components.audio.ProAudioWorkstation
@@ -268,67 +267,22 @@ fun LStudioEditorScreen(
                 }
             }
 
-            if (isDrawMode || isAnyStudioMode) {
-                val activeStudioToolKey = ToolPanelKeys.forSheet(uiState.activeSheet)
-                val activeStudioPanelState = uiState.workspaceLayout.toolPanelState(activeStudioToolKey)
-                BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
-                    val stageHeightDp = maxHeight.value
-                    val timelineAllowanceDp = if (isAnyStudioMode && !isAnyFullscreen && !activeStudioPanelState.maximized) 68f else 0f
-                    val availablePanelHeightDp = (stageHeightDp - timelineAllowanceDp).coerceAtLeast(180f)
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        VideoPreviewCanvas(
-                            uiState = uiState,
-                            player = viewModel.videoPlayer,
-                            isDrawMode = isDrawMode,
-                            onAddDrawStroke = { viewModel.addDrawStroke(it) },
-                            onTogglePlay = { viewModel.togglePlayPause() },
-                            onImportVideo = { videoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) },
-                            onRecordCamera = onOpenCamera,
-                            onExitFullscreen = { viewModel.toggleFullscreen() },
-                            onSelectCanvasItem = { viewModel.selectCanvasItem(it) },
-                            onBeginGesture = { viewModel.beginGestureUndo() },
-                            onUpdateTextTransform = { id, xb, yb, sc, rot -> viewModel.updateTextTransform(id, xb, yb, sc, rot) },
-                            onUpdateStickerTransform = { id, xb, yb, sc, rot -> viewModel.updateStickerTransform(id, xb, yb, sc, rot) },
-                            onUpdateOverlayTransform = { id, xb, yb, sc, rot -> viewModel.updateOverlayTransform(id, xb, yb, sc, rot) },
-                            onUpdateLayerTransform = { id, px, py, sc, rz -> viewModel.updateLayerTransform(id, px, py, sc, rz) },
-                            onUpdateClipPanZoom = { z, px, py -> viewModel.updateClipPanZoom(z, px, py) },
-                            onDoubleTapSelection = { viewModel.doubleTapOpenCanvasSelection(it) },
-                            onSelectScopeMode = { viewModel.setColorScopeMode(it) },
-                            onCloseScopes = { viewModel.toggleColorScopes() },
-                            onCloseLoudnessMeter = { viewModel.toggleLoudnessMeter() },
-                            onBeforeAfterSplitChange = { viewModel.setBeforeAfterSplit(it) },
-                            onEyedropperPick = { xb, yb -> viewModel.pickTextEyedropperColorAt(xb, yb) },
-                            onTrackTargetPick = { xb, yb -> viewModel.pickTextTrackTargetAt(xb, yb) },
-                            onUpdateMaskTransform = { cx, cy, sc, rot -> viewModel.updateSelectedMaskTransform(cx, cy, sc, rot) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f)
-                        )
-
-                        // Always-visible compact scrubbable timeline strip above every docked Pro Studio (hidden only while maximized)
-                        if (isAnyStudioMode && !isAnyFullscreen && !activeStudioPanelState.maximized) {
-                            CompactStudioTimeline(
-                                uiState = uiState,
-                                onTogglePlay = { viewModel.togglePlayPause() },
-                                onSeek = { viewModel.seekTimeline(it) },
-                                onSelectClip = { viewModel.selectClip(it) },
-                                onSelectAudio = { viewModel.selectAudio(it) },
-                                onSelectText = { viewModel.selectText(it) },
-                                onAddClip = { videoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) },
-                                onExpandFullTimeline = {
-                                    when {
-                                        isVoiceStudioMode -> {
-                                            viewModel.stopVoicePreview()
-                                            viewModel.clearPendingTtsText()
-                                            viewModel.closeSheet()
-                                        }
-                                        isEffectsStudioMode -> viewModel.cancelEffectsSession()
-                                        else -> viewModel.closeSheet()
-                                    }
-                                }
-                            )
-                        }
-
+            // Always keep the main workspace (Preview + FULL MultiTrackTimeline + fixed BottomActionToolbar)
+            // mounted and completely unchanged. Any opened main tool panel floats above the fixed bottom toolbar.
+            WorkspaceMainStageSection(
+                uiState = uiState,
+                viewModel = viewModel,
+                layersCallbacks = sharedLayersCallbacks,
+                isDrawMode = isDrawMode,
+                isAnyFullscreen = isAnyFullscreen,
+                onPickVideo = { videoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) },
+                onReplaceClip = { replaceClipLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) },
+                onOpenCamera = onOpenCamera,
+                onShowContextMenu = { contextMenuTarget = it },
+                panelOverlay = if ((isDrawMode || isAnyStudioMode) && !isAnyFullscreen) {
+                    { stageHeightDp ->
+                        val previewReserveDp = if (stageHeightDp > 360f) 96f else 0f
+                        val availablePanelHeightDp = (stageHeightDp - previewReserveDp).coerceAtLeast(180f)
                         DockedStudioHostSection(
                             uiState = uiState,
                             viewModel = viewModel,
@@ -371,21 +325,11 @@ fun LStudioEditorScreen(
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
-                }
-            } else {
-                WorkspaceMainStageSection(
-                    uiState = uiState,
-                    viewModel = viewModel,
-                    layersCallbacks = sharedLayersCallbacks,
-                    isDrawMode = isDrawMode,
-                    isAnyFullscreen = isAnyFullscreen,
-                    onPickVideo = { videoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) },
-                    onReplaceClip = { replaceClipLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) },
-                    onOpenCamera = onOpenCamera,
-                    onShowContextMenu = { contextMenuTarget = it },
-                    modifier = Modifier.fillMaxWidth().weight(1f)
-                )
-            }
+                } else {
+                    null
+                },
+                modifier = Modifier.fillMaxWidth().weight(1f)
+            )
         }
 
         AnimatedVisibility(
@@ -487,7 +431,13 @@ private fun rememberSharedLayersCallbacks(
             }
         },
         onSyncMediaLayers = { viewModel.syncSceneEntitiesToLayers() },
-        onSelectLayer = { viewModel.selectLayer(it) },
+        onSelectLayer = { id ->
+            viewModel.selectLayer(id)
+            val node = viewModel.uiState.value.layers.find { it.id == id }
+            if (node != null) {
+                viewModel.doubleTapOpenLayerEditor(SelectedTimelineTarget.ProLayer(node.id, node.type))
+            }
+        },
         onToggleMultiSelect = { viewModel.toggleLayerMultiSelect(it) },
         onClearMultiSelect = { viewModel.clearLayerMultiSelect() },
         onToggleVisibility = { viewModel.toggleLayerVisibility(it) },
@@ -561,6 +511,7 @@ private fun WorkspaceMainStageSection(
     onReplaceClip: () -> Unit,
     onOpenCamera: () -> Unit,
     onShowContextMenu: (SelectedTimelineTarget) -> Unit,
+    panelOverlay: (@Composable (availableStageHeightDp: Float) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     var toolbarCtx by remember { mutableStateOf(TimelineSelectionContext.NONE) }
@@ -627,6 +578,12 @@ private fun WorkspaceMainStageSection(
             },
             onSelectTarget = { target ->
                 viewModel.selectTimelineTarget(target)
+                toolbarCtx = when (target) {
+                    is SelectedTimelineTarget.Clip -> TimelineSelectionContext.CLIP
+                    is SelectedTimelineTarget.Audio -> TimelineSelectionContext.AUDIO
+                    is SelectedTimelineTarget.Text -> TimelineSelectionContext.TEXT
+                    else -> TimelineSelectionContext.NONE
+                }
                 selectionSignal++
             },
             onDoubleTapTarget = { viewModel.doubleTapOpenLayerEditor(it) },
@@ -688,24 +645,62 @@ private fun WorkspaceMainStageSection(
     }
 
     Column(modifier = modifier) {
-        WorkspaceLayoutHost(
-            uiState = uiState,
-            player = viewModel.videoPlayer,
-            isDrawMode = isDrawMode,
-            callbacks = panelCallbacks,
-            onResizeVerticalPair = { top, bot, df, isLand ->
-                viewModel.resizeWorkspaceVerticalPair(top, bot, df, isLand)
-            },
-            onResizeHorizontalSplit = { df -> viewModel.resizeWorkspaceHorizontalSplit(df) },
-            onFinishResizePersist = { viewModel.persistActiveWorkspaceNow() },
-            onDoubleTapDivider = { topId, bottomId -> viewModel.toggleWorkspacePanelCollapseFromDivider(topId, bottomId) },
-            onToggleCollapse = { id -> viewModel.toggleWorkspacePanelCollapse(id) },
-            onToggleMaximize = { id -> viewModel.toggleWorkspacePanelMaximize(id) },
-            onToggleFullscreenPanel = { id -> viewModel.toggleWorkspacePanelFullscreen(id) },
-            onExitFullscreenMode = { viewModel.setWorkspaceFullscreenMode(FullscreenPanelMode.NONE) },
-            onHidePanel = { id -> viewModel.toggleWorkspacePanelVisibility(id) },
-            modifier = Modifier.fillMaxWidth().weight(1f)
-        )
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
+            val stageHeightDp = maxHeight.value
+            // Full Preview + MultiTrackTimeline stay completely untouched behind any tool panel overlay
+            WorkspaceLayoutHost(
+                uiState = uiState,
+                player = viewModel.videoPlayer,
+                isDrawMode = isDrawMode,
+                callbacks = panelCallbacks,
+                onResizeVerticalPair = { top, bot, df, isLand ->
+                    viewModel.resizeWorkspaceVerticalPair(top, bot, df, isLand)
+                },
+                onResizeHorizontalSplit = { df -> viewModel.resizeWorkspaceHorizontalSplit(df) },
+                onFinishResizePersist = { viewModel.persistActiveWorkspaceNow() },
+                onDoubleTapDivider = { topId, bottomId -> viewModel.toggleWorkspacePanelCollapseFromDivider(topId, bottomId) },
+                onToggleCollapse = { id -> viewModel.toggleWorkspacePanelCollapse(id) },
+                onToggleMaximize = { id -> viewModel.toggleWorkspacePanelMaximize(id) },
+                onToggleFullscreenPanel = { id -> viewModel.toggleWorkspacePanelFullscreen(id) },
+                onExitFullscreenMode = { viewModel.setWorkspaceFullscreenMode(FullscreenPanelMode.NONE) },
+                onHidePanel = { id -> viewModel.toggleWorkspacePanelVisibility(id) },
+                modifier = Modifier.fillMaxSize()
+            )
+
+            val activeSubPanel = uiState.activeToolPanel
+            val propertiesPanelExpanded = uiState.workspaceLayout.placement(com.lestudio.editor.model.WorkspacePanelId.PROPERTIES).let {
+                it.visible && !it.collapsed
+            }
+            if (panelOverlay != null) {
+                Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+                    panelOverlay(stageHeightDp)
+                }
+            } else if (!isAnyFullscreen && activeSubPanel != null && !propertiesPanelExpanded) {
+                LayerToolSubPanelCard(
+                    panelKind = activeSubPanel,
+                    uiState = uiState,
+                    availableHeightDp = (stageHeightDp - 72f).coerceAtLeast(180f),
+                    onBack = { viewModel.closeToolbarSubPanelBack() },
+                    onCancel = { viewModel.cancelToolbarSubPanel() },
+                    onApply = { viewModel.applyToolbarSubPanel() },
+                    onReset = { viewModel.resetActiveToolPanel() },
+                    onUpdateClip = { viewModel.updateClipDirect(it) },
+                    onUpdateAudio = { viewModel.updateAudioDirect(it) },
+                    onUpdateText = { viewModel.updateTextItem(it, pushUndo = false) },
+                    onUpdateSticker = { viewModel.updateStickerDirect(it) },
+                    onUpdateOverlay = { viewModel.updateOverlayDirect(it) },
+                    onUpdateLayer = { viewModel.updateLayer(it) },
+                    onAddKeyframeAtPlayhead = { viewModel.addKeyframeForActiveTarget() },
+                    onOpenFullSheet = { viewModel.openSheet(it) },
+                    onToolPanelHeightChange = { k, f -> viewModel.updateToolPanelHeight(k, f) },
+                    onToggleToolPanelCollapse = { k -> viewModel.toggleToolPanelCollapse(k) },
+                    onToggleToolPanelMaximize = { k -> viewModel.toggleToolPanelMaximize(k) },
+                    onResetToolPanelHeight = { k -> viewModel.resetToolPanelHeight(k) },
+                    onToggleToolNestedSection = { k, sec, def -> viewModel.toggleToolNestedSection(k, sec, def) },
+                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                )
+            }
+        }
 
         if (!isAnyFullscreen) {
             BottomActionToolbar(
@@ -758,7 +753,8 @@ private fun WorkspaceMainStageSection(
                 onToggleToolPanelCollapse = { k -> viewModel.toggleToolPanelCollapse(k) },
                 onToggleToolPanelMaximize = { k -> viewModel.toggleToolPanelMaximize(k) },
                 onResetToolPanelHeight = { k -> viewModel.resetToolPanelHeight(k) },
-                onToggleToolNestedSection = { k, sec, def -> viewModel.toggleToolNestedSection(k, sec, def) }
+                onToggleToolNestedSection = { k, sec, def -> viewModel.toggleToolNestedSection(k, sec, def) },
+                showSubPanelInline = false
             )
         }
     }
@@ -863,6 +859,7 @@ private fun DockedStudioHostSection(
         badge = panelBadge,
         state = panelState,
         availableHeightDp = availablePanelHeightDp,
+        showHeader = true,
         manageBodyScroll = manageScroll,
         bodyHorizontalPadding = if (isDrawMode) 14.dp else 0.dp,
         bodyBottomPadding = if (isDrawMode) 14.dp else 0.dp,
@@ -871,8 +868,16 @@ private fun DockedStudioHostSection(
         onToggleMaximize = { viewModel.toggleToolPanelMaximize(activeKey) },
         onResetHeight = { viewModel.resetToolPanelHeight(activeKey) },
         onToggleNestedSection = { sec, def -> viewModel.toggleToolNestedSection(activeKey, sec, def) },
-        onApply = if (isAssetsStudioMode || isDrawMode) onClosePanel else null,
-        applyLabel = if (isAssetsStudioMode || isDrawMode) "Done" else null,
+        onApply = when {
+            isAssetsStudioMode -> onClosePanel
+            isDrawMode -> { { viewModel.applyToolSheetAndCreateLayer(EditorSheet.DRAW) } }
+            else -> null
+        },
+        applyLabel = when {
+            isAssetsStudioMode -> "Done"
+            isDrawMode -> "Apply"
+            else -> null
+        },
         modifier = modifier
     ) {
         if (isVoiceStudioMode) {
@@ -882,7 +887,11 @@ private fun DockedStudioHostSection(
                 uiState = uiState,
                 teluguVoices = teluguVoices,
                 isTeluguInstalled = isTeluguInstalled,
-                onDismiss = { viewModel.stopVoicePreview(); viewModel.clearPendingTtsText(); viewModel.closeSheet() },
+                onDismiss = {
+                    viewModel.stopVoicePreview()
+                    viewModel.clearPendingTtsText()
+                    viewModel.applyToolSheetAndCreateLayer(EditorSheet.VOICE_CHARACTER)
+                },
                 onSelectStudioTab = { viewModel.setVoiceStudioTab(it) },
                 onGenerateTeluguTts = { text, model, tune, voiceName, autoCap ->
                     viewModel.generateTeluguTts(text, model, tune, voiceName, autoCap)
@@ -947,7 +956,7 @@ private fun DockedStudioHostSection(
                 onResetAllGrading = { viewModel.resetClipAllGrading() },
                 onUndo = { viewModel.undo() },
                 onRedo = { viewModel.redo() },
-                onDismiss = { viewModel.closeSheet() },
+                onDismiss = { viewModel.applyToolSheetAndCreateLayer(EditorSheet.ADJUST) },
                 modifier = Modifier.fillMaxSize()
             )
         }
@@ -1005,7 +1014,7 @@ private fun DockedStudioHostSection(
                 onSeekTimeline = { viewModel.seekTimeline(it) },
                 onUndo = { viewModel.undo() },
                 onRedo = { viewModel.redo() },
-                onDismiss = { viewModel.closeSheet() },
+                onDismiss = { viewModel.applyToolSheetAndCreateLayer(EditorSheet.AUDIO_STUDIO) },
                 modifier = Modifier.fillMaxSize()
             )
         }
@@ -1057,7 +1066,7 @@ private fun DockedStudioHostSection(
                 onImportSrt = { viewModel.importSrtCaptions(it) },
                 onUndo = { viewModel.undo() },
                 onRedo = { viewModel.redo() },
-                onDismiss = { viewModel.closeSheet() },
+                onDismiss = { viewModel.applyToolSheetAndCreateLayer(EditorSheet.TEXT_STUDIO) },
                 modifier = Modifier.fillMaxSize()
             )
         }
@@ -1065,7 +1074,9 @@ private fun DockedStudioHostSection(
         if (isLayersStudioMode) {
             LayersWorkstation(
                 uiState = uiState,
-                callbacks = layersCallbacks,
+                callbacks = layersCallbacks.copy(
+                    onDismiss = { viewModel.applyToolSheetAndCreateLayer(EditorSheet.LAYERS_STUDIO) }
+                ),
                 modifier = Modifier.fillMaxSize()
             )
         }
@@ -1145,6 +1156,7 @@ private fun EditorToolSheetHostSection(
     EditorToolSheetHost(
         uiState = uiState,
         onDismiss = { viewModel.closeSheet() },
+        onApplySheet = { sheet -> viewModel.applyToolSheetAndCreateLayer(sheet) },
         onOpenSheet = { viewModel.openSheet(it) },
         onImportAudio = onImportAudio,
         onExtractAudio = { viewModel.extractAudioFromSelectedClip() },

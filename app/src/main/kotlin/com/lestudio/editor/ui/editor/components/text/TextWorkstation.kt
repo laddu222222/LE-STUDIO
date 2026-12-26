@@ -144,19 +144,24 @@ fun ProTextWorkstation(
     onUndo: () -> Unit,
     onRedo: () -> Unit,
     onDismiss: () -> Unit,
+    isDockedInWorkspace: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val active = uiState.selectedText
 
     Surface(
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        shape = if (isDockedInWorkspace) RoundedCornerShape(0.dp) else RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
         color = Color.Transparent,
         modifier = modifier
             .fillMaxWidth()
-            .liquidGlassSheet(topCornerRadius = 24.dp)
+            .then(if (isDockedInWorkspace) Modifier else Modifier.liquidGlassSheet(topCornerRadius = 24.dp))
             .testTag("pro_text_workstation")
     ) {
-        Column(modifier = Modifier.fillMaxSize().navigationBarsPadding()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(if (isDockedInWorkspace) Modifier else Modifier.navigationBarsPadding())
+        ) {
             // Top Utility Bar
             Row(
                 modifier = Modifier

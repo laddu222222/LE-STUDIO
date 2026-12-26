@@ -1,8 +1,13 @@
 package com.lestudio.editor.ui.editor.components.workspace
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -55,12 +61,21 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -116,6 +131,19 @@ fun WorkspaceSettingsSheet(
     var saveNameDraft by remember { mutableStateOf("My Studio") }
     var renameTarget by remember { mutableStateOf<WorkspacePresetItem?>(null) }
     var renameDraft by remember { mutableStateOf("") }
+    var sheetHeightFraction by rememberSaveable("workspace_settings_height_frac") { mutableFloatStateOf(0.88f) }
+    var isDraggingHandle by remember { mutableStateOf(false) }
+    val density = LocalDensity.current
+    val pillColor by animateColorAsState(
+        targetValue = if (isDraggingHandle) com.lestudio.editor.ui.theme.StitchPrimary else Color.White.copy(alpha = 0.36f),
+        animationSpec = tween(140),
+        label = "ws_settings_pill_color"
+    )
+    val pillWidth by animateDpAsState(
+        targetValue = if (isDraggingHandle) 60.dp else 44.dp,
+        animationSpec = tween(140),
+        label = "ws_settings_pill_width"
+    )
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -124,17 +152,20 @@ fun WorkspaceSettingsSheet(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.65f))
+                .background(Color.Black.copy(alpha = 0.48f))
                 .clickable(onClick = onDismiss),
             contentAlignment = Alignment.BottomCenter
         ) {
             val isWideLayout = maxWidth >= 600.dp || maxWidth > maxHeight
+            val containerPx = with(density) { maxHeight.toPx() }.coerceAtLeast(240f)
+            val currentFracState = rememberUpdatedState(sheetHeightFraction)
+            val currentContainerPxState = rememberUpdatedState(containerPx)
             Surface(
-                color = androidx.compose.ui.graphics.Color.Transparent,
+                color = Color.Transparent,
                 shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .fillMaxHeight(0.88f)
+                    .fillMaxHeight(sheetHeightFraction)
                     .liquidGlassSheet(topCornerRadius = 24.dp)
                     .clickable(enabled = false) {}
                     .testTag("workspace_settings_sheet")
@@ -144,6 +175,42 @@ fun WorkspaceSettingsSheet(
                         .fillMaxSize()
                         .navigationBarsPadding()
                 ) {
+                    // Top draggable resize handle (drag up to expand, drag down to shrink, double-tap to reset)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(24.dp)
+                            .semantics {
+                                contentDescription = "Resize Workspace Settings panel. Drag up to expand, drag down to shrink, double-tap to reset height."
+                            }
+                            .pointerInput(Unit) {
+                                detectTapGestures(
+                                    onDoubleTap = { sheetHeightFraction = 0.88f }
+                                )
+                            }
+                            .pointerInput(Unit) {
+                                detectVerticalDragGestures(
+                                    onDragStart = { isDraggingHandle = true },
+                                    onDragEnd = { isDraggingHandle = false },
+                                    onDragCancel = { isDraggingHandle = false },
+                                    onVerticalDrag = { change, dragAmount ->
+                                        change.consume()
+                                        val delta = -dragAmount / currentContainerPxState.value
+                                        sheetHeightFraction = (currentFracState.value + delta).coerceIn(0.32f, 0.95f)
+                                    }
+                                )
+                            }
+                            .testTag("workspace_settings_resize_handle"),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(width = pillWidth, height = 4.dp)
+                                .clip(CircleShape)
+                                .background(pillColor)
+                        )
+                    }
+
                     // Header
                     Row(
                         modifier = Modifier

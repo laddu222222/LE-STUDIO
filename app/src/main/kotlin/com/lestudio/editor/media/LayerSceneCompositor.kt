@@ -311,7 +311,9 @@ object LayerSceneCompositor {
             LayerType.SHAPE -> drawShape(canvas, width, height, cx, cy, layer)
             LayerType.IMAGE, LayerType.FREEZE_FRAME, LayerType.MEDIA, LayerType.VIDEO, LayerType.THREE_D ->
                 drawMediaOrPlaceholder(context, canvas, width, height, cx, cy, layer, showGizmos)
-            LayerType.TEXT -> drawTextLayer(canvas, width, height, cx, cy, layer)
+            LayerType.TEXT -> if (layer.linkedEntityId.isNullOrBlank() && layer.textContent.isNotBlank()) {
+                drawTextLayer(canvas, width, height, cx, cy, layer)
+            }
             LayerType.PARTICLE -> drawParticles(canvas, width, height, layer, timeMs)
             LayerType.MODEL_3D -> drawProcedural3DModel(canvas, width, height, layer, transform, cam, lights, timeMs)
             LayerType.VIDEO_MASK, LayerType.TRACK_MATTE -> drawShape(canvas, width, height, cx, cy, layer)

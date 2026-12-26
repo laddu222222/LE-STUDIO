@@ -2136,20 +2136,46 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         val state = _uiState.value
         val enabledEntries = state.effectsSessionStack.filter { it.enabled && it.preset != VideoEffectPreset.NONE }
         if (enabledEntries.isEmpty() && state.effectsSessionEditingLayerId == null) {
+            pushSnapshot()
+            val compLayers = state.layers.filter { it.compId == state.activeCompId }
+            val maxZ = compLayers.maxOfOrNull { it.zOrder } ?: -1
+            val maxLane = compLayers.maxOfOrNull { it.laneIndex } ?: -1
+            val count = compLayers.count { it.type == LayerType.ADJUSTMENT } + 1
+            val totalEndMs = state.totalDurationMs.coerceAtLeast(3000L)
+            val defaultStart = state.playheadMs.coerceIn(0L, (totalEndMs - 500L).coerceAtLeast(0L))
+            val defaultEnd = (defaultStart + 4000L).coerceAtMost(totalEndMs).coerceAtLeast(defaultStart + 500L)
+            val newId = "lyr_fx_${UUID.randomUUID().toString().take(8)}"
+            val node = LayerNode(
+                id = newId,
+                name = "Effect Layer ${count.toString().padStart(2, '0')}",
+                type = LayerType.ADJUSTMENT,
+                compId = state.activeCompId,
+                zOrder = maxZ + 1,
+                laneIndex = maxLane + 1,
+                startMs = defaultStart,
+                endMs = defaultEnd,
+                isVisible = true,
+                colorLabel = LayerColorLabel.VIOLET,
+                effectPresetName = VideoEffectPreset.NONE.name
+            )
+            preEffectsSessionSnapshot = null
+            preEffectsColorAnalysis = null
             _uiState.update {
                 it.copy(
+                    layers = it.layers + node,
+                    selectedLayerId = newId,
+                    activeTimelineTarget = SelectedTimelineTarget.ProLayer(newId, LayerType.ADJUSTMENT),
                     colorAnalysis = it.colorAnalysis.copy(holdBeforeOriginal = false),
                     activeSheet = EditorSheet.NONE,
                     effectsSessionActive = false,
                     effectsSessionStack = emptyList(),
                     selectedSessionEffectId = null,
                     effectsSessionEditingLayerId = null,
-                    toastMessage = "No active effects to apply"
+                    toastMessage = "Created ${node.name}"
                 )
             }
-            preEffectsSessionSnapshot = null
-            preEffectsColorAnalysis = null
             scheduleLiveEffectsSync(immediate = true)
+            scheduleAutoSave()
             return
         }
 
@@ -2264,6 +2290,268 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             redoStack.clear()
             _uiState.update { it.copy(canUndo = undoStack.isNotEmpty(), canRedo = false) }
         }
+    }
+
+    fun shouldCreateLayerOnApply(sheet: EditorSheet): Boolean = when (sheet) {
+        EditorSheet.NONE,
+        EditorSheet.ASSETS,
+        EditorSheet.SPEED,
+        EditorSheet.ANIMATION,
+        EditorSheet.EDIT_TRANSFORM,
+        EditorSheet.CUTOUT_CHROMA,
+        EditorSheet.MASK,
+        EditorSheet.RETOUCH,
+        EditorSheet.STABILIZE,
+        EditorSheet.OPACITY_BLEND,
+        EditorSheet.TRANSITION -> false
+        else -> true
+    }
+
+    fun applyToolSheetAndCreateLayer(sheet: EditorSheet) {
+        if (sheet == EditorSheet.EFFECTS) {
+            applyEffectsSession()
+            return
+        }
+        if (!shouldCreateLayerOnApply(sheet)) {
+            closeSheet()
+            return
+        }
+        finalizePendingSpeedSnapshot()
+        compositingSnapshot = null
+
+        val state = _uiState.value
+        val compLayers = state.layers.filter { it.compId == state.activeCompId }
+        val maxZ = compLayers.maxOfOrNull { it.zOrder } ?: -1
+        val maxLane = compLayers.maxOfOrNull { it.laneIndex } ?: -1
+        val totalEndMs = state.totalDurationMs.coerceAtLeast(3000L)
+        val defaultStart = state.playheadMs.coerceIn(0L, (totalEndMs - 500L).coerceAtLeast(0L))
+        val defaultDur = maxOf(minOf(totalEndMs, 5000L), 3000L)
+        val defaultEnd = (defaultStart + defaultDur).coerceAtLeast(defaultStart + 500L)
+        val newId = "lyr_${UUID.randomUUID().toString().take(8)}"
+
+        val node: LayerNode = when (sheet) {
+            EditorSheet.LAYERS_STUDIO -> {
+                val count = compLayers.size + 1
+                LayerNode(
+                    id = newId,
+                    name = "Layer ${count.toString().padStart(2, '0')}",
+                    type = LayerType.MEDIA,
+                    compId = state.activeCompId,
+                    zOrder = maxZ + 1,
+                    laneIndex = maxLane + 1,
+                    startMs = defaultStart,
+                    endMs = defaultEnd,
+                    colorLabel = LayerColorLabel.BLUE
+                )
+            }
+            EditorSheet.ADJUST -> {
+                val count = compLayers.count { it.type == LayerType.ADJUSTMENT } + 1
+                val lookLabel = state.selectedClip?.colorGrade?.filmLook
+                    ?.takeIf { it != com.lestudio.editor.model.CinematicFilmLook.NONE }?.displayName
+                LayerNode(
+                    id = newId,
+                    name = lookLabel?.let { "Color: ${it.take(16)}" } ?: "Color Layer ${count.toString().padStart(2, '0')}",
+                    type = LayerType.ADJUSTMENT,
+                    compId = state.activeCompId,
+                    zOrder = maxZ + 1,
+                    laneIndex = maxLane + 1,
+                    startMs = defaultStart,
+                    endMs = defaultEnd,
+                    colorLabel = LayerColorLabel.VIOLET
+                )
+            }
+            EditorSheet.AUDIO_STUDIO,
+            EditorSheet.AUDIO,
+            EditorSheet.SFX,
+            EditorSheet.BEAT_SYNC,
+            EditorSheet.DENOISE,
+            EditorSheet.AUTOCUT -> {
+                val audio = state.selectedAudio ?: state.audioTracks.lastOrNull()
+                val count = compLayers.count { it.type == LayerType.AUDIO } + 1
+                val label = when {
+                    audio != null && audio.title.isNotBlank() -> audio.title.take(22)
+                    sheet == EditorSheet.SFX -> "SFX Layer ${count.toString().padStart(2, '0')}"
+                    sheet == EditorSheet.BEAT_SYNC -> "Beat Sync ${count.toString().padStart(2, '0')}"
+                    else -> "Audio Layer ${count.toString().padStart(2, '0')}"
+                }
+                val startMs = audio?.startOnTimelineMs ?: defaultStart
+                val endMs = audio?.let { it.startOnTimelineMs + it.durationMs.coerceAtLeast(500L) } ?: defaultEnd
+                LayerNode(
+                    id = newId,
+                    name = label,
+                    type = LayerType.AUDIO,
+                    compId = state.activeCompId,
+                    zOrder = maxZ + 1,
+                    laneIndex = maxLane + 1,
+                    startMs = startMs,
+                    endMs = endMs,
+                    linkedEntityId = audio?.id,
+                    mediaUriString = audio?.uri?.toString(),
+                    colorLabel = LayerColorLabel.EMERALD
+                )
+            }
+            EditorSheet.VOICE_CHARACTER -> {
+                val voiceTrack = state.audioTracks.lastOrNull { it.isVoiceover || it.isTts } ?: state.selectedAudio
+                val count = compLayers.count { it.type == LayerType.AUDIO } + 1
+                val startMs = voiceTrack?.startOnTimelineMs ?: defaultStart
+                val endMs = voiceTrack?.let { it.startOnTimelineMs + it.durationMs.coerceAtLeast(500L) } ?: defaultEnd
+                LayerNode(
+                    id = newId,
+                    name = voiceTrack?.title?.take(22)?.takeIf { it.isNotBlank() } ?: "Voice Layer ${count.toString().padStart(2, '0')}",
+                    type = LayerType.AUDIO,
+                    compId = state.activeCompId,
+                    zOrder = maxZ + 1,
+                    laneIndex = maxLane + 1,
+                    startMs = startMs,
+                    endMs = endMs,
+                    linkedEntityId = voiceTrack?.id,
+                    mediaUriString = voiceTrack?.uri?.toString(),
+                    colorLabel = LayerColorLabel.EMERALD
+                )
+            }
+            EditorSheet.TEXT_STUDIO,
+            EditorSheet.TEXT -> {
+                val txt = state.selectedText ?: state.textOverlays.lastOrNull()
+                val count = compLayers.count { it.type == LayerType.TEXT } + 1
+                val startMs = txt?.startMs ?: defaultStart
+                val endMs = txt?.endMs?.coerceAtLeast(txt.startMs + 500L) ?: defaultEnd
+                LayerNode(
+                    id = newId,
+                    name = txt?.text?.take(22)?.takeIf { it.isNotBlank() } ?: "Text Layer ${count.toString().padStart(2, '0')}",
+                    type = LayerType.TEXT,
+                    compId = state.activeCompId,
+                    zOrder = maxZ + 1,
+                    laneIndex = maxLane + 1,
+                    startMs = startMs,
+                    endMs = endMs,
+                    linkedEntityId = txt?.id,
+                    textContent = txt?.text ?: "",
+                    colorLabel = LayerColorLabel.ROSE
+                )
+            }
+            EditorSheet.OVERLAY -> {
+                val ov = (state.activeTimelineTarget as? SelectedTimelineTarget.Overlay)
+                    ?.let { t -> state.overlays.find { it.id == t.id } }
+                    ?: state.overlays.lastOrNull()
+                val count = compLayers.count { it.type == LayerType.IMAGE || it.type == LayerType.VIDEO } + 1
+                val startMs = ov?.startMs ?: defaultStart
+                val endMs = ov?.endMs?.coerceAtLeast(ov.startMs + 500L) ?: defaultEnd
+                LayerNode(
+                    id = newId,
+                    name = ov?.displayName?.take(22)?.takeIf { it.isNotBlank() } ?: "Overlay Layer ${count.toString().padStart(2, '0')}",
+                    type = if (ov?.isVideo == true) LayerType.VIDEO else LayerType.IMAGE,
+                    compId = state.activeCompId,
+                    zOrder = maxZ + 1,
+                    laneIndex = maxLane + 1,
+                    startMs = startMs,
+                    endMs = endMs,
+                    linkedEntityId = ov?.id,
+                    mediaUriString = null,
+                    colorLabel = LayerColorLabel.BLUE
+                )
+            }
+            EditorSheet.STICKERS -> {
+                val stk = (state.activeTimelineTarget as? SelectedTimelineTarget.Sticker)
+                    ?.let { t -> state.stickers.find { it.id == t.id } }
+                    ?: state.stickers.lastOrNull()
+                val count = compLayers.count { it.type == LayerType.IMAGE } + 1
+                val startMs = stk?.startMs ?: defaultStart
+                val endMs = stk?.endMs?.coerceAtLeast(stk.startMs + 500L) ?: defaultEnd
+                LayerNode(
+                    id = newId,
+                    name = stk?.let { "Sticker ${it.label}".take(22) } ?: "Sticker Layer ${count.toString().padStart(2, '0')}",
+                    type = LayerType.IMAGE,
+                    compId = state.activeCompId,
+                    zOrder = maxZ + 1,
+                    laneIndex = maxLane + 1,
+                    startMs = startMs,
+                    endMs = endMs,
+                    linkedEntityId = stk?.id,
+                    mediaUriString = null,
+                    colorLabel = LayerColorLabel.CYAN
+                )
+            }
+            EditorSheet.DRAW -> {
+                val count = compLayers.count { it.type == LayerType.MEDIA } + 1
+                LayerNode(
+                    id = newId,
+                    name = "Draw Layer ${count.toString().padStart(2, '0')}",
+                    type = LayerType.MEDIA,
+                    compId = state.activeCompId,
+                    zOrder = maxZ + 1,
+                    laneIndex = maxLane + 1,
+                    startMs = defaultStart,
+                    endMs = defaultEnd,
+                    mediaUriString = null,
+                    colorLabel = LayerColorLabel.ROSE
+                )
+            }
+            EditorSheet.FILTERS,
+            EditorSheet.MOTION_BLUR,
+            EditorSheet.CAMERA_TRACKING,
+            EditorSheet.ENHANCE,
+            EditorSheet.RELIGHT,
+            EditorSheet.STYLE -> {
+                val count = compLayers.count { it.type == LayerType.ADJUSTMENT } + 1
+                val prefix = when (sheet) {
+                    EditorSheet.FILTERS -> state.selectedClip?.filter
+                        ?.takeIf { it != VideoFilterPreset.NONE }?.displayName?.let { "Filter: $it" } ?: "Filter"
+                    EditorSheet.MOTION_BLUR -> "Motion Blur"
+                    EditorSheet.CAMERA_TRACKING -> "Tracking"
+                    EditorSheet.ENHANCE -> "Enhance"
+                    EditorSheet.RELIGHT -> "Relight"
+                    EditorSheet.STYLE -> state.selectedClip?.stylePreset
+                        ?.takeIf { it != ClipStylePreset.NONE }?.label?.let { "Style: $it" } ?: "Style"
+                    else -> "Effect"
+                }
+                LayerNode(
+                    id = newId,
+                    name = "$prefix ${count.toString().padStart(2, '0')}".take(24),
+                    type = LayerType.ADJUSTMENT,
+                    compId = state.activeCompId,
+                    zOrder = maxZ + 1,
+                    laneIndex = maxLane + 1,
+                    startMs = defaultStart,
+                    endMs = defaultEnd,
+                    colorLabel = LayerColorLabel.VIOLET
+                )
+            }
+            else -> { // Canvas tools: RATIO, BACKGROUND, COVER, EXPORT_SETTINGS
+                val count = compLayers.count { it.type == LayerType.ADJUSTMENT } + 1
+                val prefix = when (sheet) {
+                    EditorSheet.RATIO -> "Ratio ${state.aspectRatio.label}"
+                    EditorSheet.BACKGROUND -> "Canvas ${state.bgMode.label}"
+                    EditorSheet.COVER -> "Cover ${state.coverSettings.template}"
+                    EditorSheet.EXPORT_SETTINGS -> "Canvas ${state.resolution.label}"
+                    else -> "Canvas"
+                }
+                LayerNode(
+                    id = newId,
+                    name = "$prefix ${count.toString().padStart(2, '0')}".take(24),
+                    type = LayerType.ADJUSTMENT,
+                    compId = state.activeCompId,
+                    zOrder = maxZ + 1,
+                    laneIndex = maxLane + 1,
+                    startMs = defaultStart,
+                    endMs = defaultEnd,
+                    colorLabel = LayerColorLabel.AMBER
+                )
+            }
+        }
+
+        pushSnapshot()
+        _uiState.update {
+            it.copy(
+                layers = it.layers + node,
+                selectedLayerId = node.id,
+                activeSheet = EditorSheet.NONE,
+                toastMessage = "Created ${node.name}"
+            )
+        }
+        scheduleLiveEffectsSync(immediate = true)
+        syncLiveAudioDsp()
+        refreshMeterLoop()
+        scheduleAutoSave()
     }
 
     fun closeSheet() {

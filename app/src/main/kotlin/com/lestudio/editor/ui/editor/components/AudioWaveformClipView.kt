@@ -210,7 +210,9 @@ fun AudioWaveformTrack(
                             isSelected = isSelected,
                             onSingleTap = {
                                 onSelectAudio(latestTrack.id)
-                                onSelectTarget(SelectedTimelineTarget.Audio(latestTrack.id))
+                                val tgt = SelectedTimelineTarget.Audio(latestTrack.id)
+                                onSelectTarget(tgt)
+                                onDoubleTapTarget(tgt)
                             },
                             onDoubleTap = {
                                 onSelectAudio(latestTrack.id)

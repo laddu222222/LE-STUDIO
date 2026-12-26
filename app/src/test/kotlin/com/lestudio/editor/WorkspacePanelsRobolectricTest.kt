@@ -41,6 +41,7 @@ import com.lestudio.editor.model.WorkspaceLayoutConfig
 import com.lestudio.editor.model.WorkspacePanelId
 import com.lestudio.editor.ui.editor.EditorViewModel
 import com.lestudio.editor.ui.editor.components.MultiTrackTimeline
+import com.lestudio.editor.ui.editor.components.PlaybackControlRow
 import com.lestudio.editor.ui.editor.components.layers.LayersCallbacks
 import com.lestudio.editor.ui.editor.components.workspace.KeyframeGraphPanel
 import com.lestudio.editor.ui.editor.components.workspace.WorkspaceLayoutHost
@@ -1176,5 +1177,53 @@ class WorkspacePanelsRobolectricTest {
         } finally {
             player.release()
         }
+    }
+
+    @Test
+    fun playbackControlRow_removesTimecodesAndPlacesFullscreenRightOfMute() {
+        composeRule.setContent {
+            LStudioTheme {
+                Box(modifier = Modifier.width(390.dp)) {
+                    PlaybackControlRow(
+                        playheadMs = 1_250L,
+                        totalDurationMs = 9_500L,
+                        isPlaying = false,
+                        isLooping = false,
+                        canUndo = true,
+                        canRedo = true,
+                        isFullscreen = false,
+                        isProjectMuted = false,
+                        hasCover = false,
+                        onPlayPause = {},
+                        onStepBack = {},
+                        onStepForward = {},
+                        onToggleLoop = {},
+                        onUndo = {},
+                        onRedo = {},
+                        onToggleFullscreen = {},
+                        onToggleMuteProject = {},
+                        onOpenCover = {}
+                    )
+                }
+            }
+        }
+        composeRule.waitForIdle()
+
+        // Starting & ending time labels are removed
+        assertTrue(composeRule.onAllNodesWithTag("current_time_text").fetchSemanticsNodes().isEmpty())
+        assertTrue(composeRule.onAllNodesWithTag("total_duration_text").fetchSemanticsNodes().isEmpty())
+
+        val muteBounds = composeRule.onNodeWithTag("timeline_mute_clip_audio").getBoundsInRoot()
+        val fullscreenBounds = composeRule.onNodeWithTag("fullscreen_button").getBoundsInRoot()
+        val playBounds = composeRule.onNodeWithTag("play_pause_button").getBoundsInRoot()
+        val undoBounds = composeRule.onNodeWithTag("undo_button").getBoundsInRoot()
+        val redoBounds = composeRule.onNodeWithTag("redo_button").getBoundsInRoot()
+
+        assertTrue(
+            "Fullscreen (${fullscreenBounds.left}) must sit directly right of Mute (${muteBounds.right})",
+            fullscreenBounds.left >= muteBounds.right - 1.dp && fullscreenBounds.right <= playBounds.left + 1.dp
+        )
+        assertTrue(undoBounds.left >= playBounds.right - 1.dp)
+        assertTrue(redoBounds.left >= undoBounds.right - 1.dp)
     }
 }

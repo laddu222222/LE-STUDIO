@@ -41,12 +41,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.CloseFullscreen
-import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -69,6 +64,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -124,26 +120,18 @@ fun computeToolPanelHeightDp(
     availableHeightDp: Float,
     state: ToolPanelState
 ): Float {
-    val safeAvail = availableHeightDp.coerceAtLeast(ToolPanelDefaults.COLLAPSED_HEADER_DP + 40f)
-    return when {
-        state.collapsed -> ToolPanelDefaults.COLLAPSED_HEADER_DP + 14f
-        state.maximized -> (safeAvail * ToolPanelDefaults.MAX_HEIGHT_FRACTION)
-            .coerceAtLeast(ToolPanelDefaults.COLLAPSED_HEADER_DP + 80f)
-        else -> {
-            val minDp = (safeAvail * ToolPanelDefaults.MIN_HEIGHT_FRACTION)
-                .coerceAtLeast(ToolPanelDefaults.COLLAPSED_HEADER_DP + 72f)
-                .coerceAtMost(safeAvail)
-            val maxDp = (safeAvail * ToolPanelDefaults.MAX_HEIGHT_FRACTION)
-                .coerceAtLeast(minDp)
-            (safeAvail * state.heightFraction).coerceIn(minDp, maxDp)
-        }
-    }
+    val safeAvail = availableHeightDp.coerceAtLeast(ToolPanelDefaults.COLLAPSED_HEADER_DP + 72f)
+    val minDp = (safeAvail * ToolPanelDefaults.MIN_HEIGHT_FRACTION)
+        .coerceAtLeast(ToolPanelDefaults.COLLAPSED_HEADER_DP + 72f)
+        .coerceAtMost(safeAvail)
+    val maxDp = (safeAvail * ToolPanelDefaults.MAX_HEIGHT_FRACTION)
+        .coerceAtLeast(minDp)
+    return (safeAvail * state.heightFraction).coerceIn(minDp, maxDp)
 }
 
 /**
- * Single reusable adjustable, expandable, collapsible, maximizable, and vertically
- * scrollable panel chrome used across all 12 bottom main toolbars, modal tool sheets,
- * and contextual layer sub-panels.
+ * Single reusable adjustable and vertically scrollable panel chrome used across all
+ * 12 bottom main toolbars, modal tool sheets, and contextual layer sub-panels.
  *
  * Gesture isolation:
  * - Only the dedicated top resize handle captures vertical drag / double-tap gestures.
@@ -164,6 +152,7 @@ fun UniversalToolPanel(
     badge: String? = null,
     allowMaximize: Boolean = true,
     showResizeHandle: Boolean = true,
+    showHeader: Boolean = true,
     manageBodyScroll: Boolean = true,
     applyNavigationBarsPadding: Boolean = false,
     applyImePadding: Boolean = false,
@@ -202,29 +191,21 @@ fun UniversalToolPanel(
     val currentAvailablePxState = rememberUpdatedState(with(density) { safeAvailableDp.dp.toPx() }.coerceAtLeast(160f))
     val currentOnHeightChange = rememberUpdatedState(onHeightFractionChange)
     val currentOnResetHeight = rememberUpdatedState(onResetHeight)
-    val currentIsCollapsed = rememberUpdatedState(state.collapsed)
-    val currentIsMaximized = rememberUpdatedState(state.maximized)
 
     val bodyScrollState = rememberToolPanelScrollState("utp_scroll_$toolKey")
 
     val handlePillColor by animateColorAsState(
-        targetValue = if (isDragging) StitchPrimary else Color.White.copy(alpha = 0.30f),
+        targetValue = if (isDragging) StitchPrimary else Color.White.copy(alpha = 0.36f),
         animationSpec = tween(140),
         label = "utp_pill_color_$toolKey"
     )
     val handlePillWidth by animateDpAsState(
-        targetValue = if (isDragging) 58.dp else 40.dp,
+        targetValue = if (isDragging) 60.dp else 44.dp,
         animationSpec = tween(140),
         label = "utp_pill_width_$toolKey"
     )
 
-    val heightModifier = if (availableHeightDp != null) {
-        Modifier.height(if (isDragging) targetHeightDp.dp else animatedHeightDp)
-    } else if (state.collapsed) {
-        Modifier
-    } else {
-        Modifier.height(if (isDragging) targetHeightDp.dp else animatedHeightDp)
-    }
+    val heightModifier = Modifier.height(if (isDragging) targetHeightDp.dp else animatedHeightDp)
 
     val containerModifier = modifier
         .fillMaxWidth()
@@ -247,12 +228,12 @@ fun UniversalToolPanel(
             modifier = containerModifier
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
-                // Dedicated top resize handle (drag up to expand, drag down to shrink, double-tap to reset)
+                // Single top draggable resize handle (drag up to expand, drag down to shrink, double-tap to reset)
                 if (showResizeHandle) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(18.dp)
+                            .height(ToolPanelDefaults.RESIZE_HANDLE_HEIGHT_DP.dp)
                             .semantics {
                                 contentDescription = "Resize $title panel. Drag up to expand, drag down to shrink, double-tap to restore default height."
                             }
@@ -269,13 +250,8 @@ fun UniversalToolPanel(
                                     onVerticalDrag = { change, dragAmount ->
                                         change.consume()
                                         val containerPx = currentAvailablePxState.value
-                                        val baseFraction = when {
-                                            currentIsCollapsed.value -> ToolPanelDefaults.MIN_HEIGHT_FRACTION
-                                            currentIsMaximized.value -> ToolPanelDefaults.MAX_HEIGHT_FRACTION
-                                            else -> currentFractionState.value
-                                        }
                                         val deltaFraction = -dragAmount / containerPx
-                                        val next = (baseFraction + deltaFraction).coerceIn(
+                                        val next = (currentFractionState.value + deltaFraction).coerceIn(
                                             ToolPanelDefaults.MIN_HEIGHT_FRACTION,
                                             ToolPanelDefaults.MAX_HEIGHT_FRACTION
                                         )
@@ -295,13 +271,14 @@ fun UniversalToolPanel(
                     }
                 }
 
-                // Compact pinned header bar with Expand/Collapse, Maximize/Restore, and optional tool actions
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 44.dp)
-                        .liquidGlassBar(edgeBottom = !state.collapsed)
-                        .padding(start = 10.dp, end = 4.dp),
+                // Compact pinned header bar with tool title and optional Reset / Cancel / Apply actions
+                if (showHeader) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 44.dp)
+                            .liquidGlassBar(edgeBottom = true)
+                            .padding(start = 12.dp, end = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -327,25 +304,7 @@ fun UniversalToolPanel(
                                 )
                             }
                         }
-                        Column(modifier = Modifier.weight(1f, fill = false)) {
-                            Text(
-                                text = title,
-                                color = StitchOnSurface,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            if (!subtitle.isNullOrBlank()) {
-                                Text(
-                                    text = subtitle,
-                                    color = StitchOnSurfaceVariant,
-                                    fontSize = 10.sp,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
+
                     }
 
                     Row(
@@ -354,7 +313,7 @@ fun UniversalToolPanel(
                     ) {
                         headerActions?.invoke(this)
 
-                        if (onResetTool != null && !state.collapsed) {
+                        if (onResetTool != null) {
                             IconButton(
                                 onClick = onResetTool,
                                 modifier = Modifier.testTag(resetTestTag ?: "utp_reset_$toolKey")
@@ -368,7 +327,7 @@ fun UniversalToolPanel(
                             }
                         }
 
-                        if (onCancel != null && !state.collapsed) {
+                        if (onCancel != null) {
                             IconButton(
                                 onClick = onCancel,
                                 modifier = Modifier.testTag(cancelTestTag ?: "utp_cancel_$toolKey")
@@ -416,90 +375,43 @@ fun UniversalToolPanel(
                             }
                         }
 
-                        if (allowMaximize) {
-                            IconButton(
-                                onClick = onToggleMaximize,
-                                modifier = Modifier.testTag("utp_maximize_$toolKey")
-                            ) {
-                                Icon(
-                                    imageVector = if (state.maximized) {
-                                        Icons.Rounded.CloseFullscreen
-                                    } else {
-                                        Icons.Rounded.OpenInFull
-                                    },
-                                    contentDescription = if (state.maximized) {
-                                        "Restore $title panel size"
-                                    } else {
-                                        "Maximize $title panel"
-                                    },
-                                    tint = if (state.maximized) StitchPrimary else StitchOnSurfaceVariant,
-                                    modifier = Modifier.size(17.dp)
-                                )
-                            }
-                        }
-
-                        IconButton(
-                            onClick = onToggleCollapse,
-                            modifier = Modifier.testTag("utp_collapse_$toolKey")
-                        ) {
-                            Icon(
-                                imageVector = if (state.collapsed) {
-                                    Icons.Rounded.KeyboardArrowUp
-                                } else {
-                                    Icons.Rounded.KeyboardArrowDown
-                                },
-                                contentDescription = if (state.collapsed) {
-                                    "Expand $title panel"
-                                } else {
-                                    "Collapse $title panel"
-                                },
-                                tint = StitchOnSurface,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
                     }
                 }
+                }
 
-                // Expandable body + pinned optional footer
-                AnimatedVisibility(
-                    visible = !state.collapsed,
-                    enter = expandVertically(
-                        animationSpec = spring(dampingRatio = 0.88f, stiffness = Spring.StiffnessMediumLow)
-                    ) + fadeIn(tween(140)),
-                    exit = shrinkVertically(
-                        animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMedium)
-                    ) + fadeOut(tween(100)),
-                    modifier = Modifier.weight(1f, fill = !state.collapsed)
+                // Always-visible vertically scrollable body + pinned optional footer
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
                 ) {
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        if (manageBodyScroll) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .weight(1f)
-                                    .verticalScroll(bodyScrollState)
-                                    .padding(horizontal = bodyHorizontalPadding)
-                                    .padding(top = 8.dp, bottom = bodyBottomPadding)
-                                    .testTag("utp_body_scroll_$toolKey")
-                            ) {
-                                bodyContent()
-                            }
-                        } else {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .weight(1f)
-                                    .testTag("utp_body_host_$toolKey")
-                            ) {
-                                bodyContent()
-                            }
+                    if (manageBodyScroll) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f)
+                                .verticalScroll(bodyScrollState)
+                                .padding(horizontal = bodyHorizontalPadding)
+                                .padding(top = 8.dp, bottom = bodyBottomPadding)
+                                .testTag("utp_body_scroll_$toolKey")
+                        ) {
+                            bodyContent()
                         }
+                    } else {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f)
+                                .testTag("utp_body_host_$toolKey")
+                        ) {
+                            bodyContent()
+                        }
+                    }
 
-                        if (footer != null) {
-                            HorizontalDivider(color = StitchHairline, thickness = 0.8.dp)
-                            Box(modifier = Modifier.fillMaxWidth()) {
-                                footer()
-                            }
+                    if (footer != null) {
+                        HorizontalDivider(color = StitchHairline, thickness = 0.8.dp)
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            footer()
                         }
                     }
                 }
@@ -553,6 +465,27 @@ fun UniversalNestedSection(
         label = "utp_nested_chev_$sectionKey"
     )
     val sectionScroll = rememberToolPanelScrollState("utp_section_scroll_${resolvedToolKey}_$sectionKey")
+    val density = LocalDensity.current
+    var customHeightDp by rememberSaveable("utp_section_h_${resolvedToolKey}_$sectionKey") {
+        mutableStateOf<Float?>(null)
+    }
+    var measuredBodyHeightDp by remember(resolvedToolKey, sectionKey) {
+        mutableStateOf(maxBodyHeightDp?.value ?: 200f)
+    }
+    var isResizingSection by remember(resolvedToolKey, sectionKey) { mutableStateOf(false) }
+    val resizePillColor by animateColorAsState(
+        targetValue = if (isResizingSection) StitchPrimary else Color.White.copy(alpha = 0.34f),
+        animationSpec = tween(140),
+        label = "utp_section_pill_color_$sectionKey"
+    )
+    val resizePillWidth by animateDpAsState(
+        targetValue = if (isResizingSection) 52.dp else 36.dp,
+        animationSpec = tween(140),
+        label = "utp_section_pill_width_$sectionKey"
+    )
+    val minSectionHeightDp = 72f
+    val maxSectionHeightDp = 620f
+    val currentHeightState = rememberUpdatedState(customHeightDp ?: measuredBodyHeightDp)
 
     Surface(
         shape = RoundedCornerShape(12.dp),
@@ -635,9 +568,20 @@ fun UniversalNestedSection(
                 Column(modifier = Modifier.fillMaxWidth()) {
                     HorizontalDivider(color = StitchHairline, thickness = 0.7.dp)
                     val bodyMod = if (maxBodyHeightDp != null) {
+                        val heightMod = if (customHeightDp != null) {
+                            Modifier.height(customHeightDp!!.dp)
+                        } else {
+                            Modifier.heightIn(max = maxBodyHeightDp)
+                        }
                         Modifier
                             .fillMaxWidth()
-                            .heightIn(max = maxBodyHeightDp)
+                            .then(heightMod)
+                            .onSizeChanged { sz ->
+                                val hDp = with(density) { sz.height.toDp().value }
+                                if (hDp > 0f && !isResizingSection) {
+                                    measuredBodyHeightDp = hDp
+                                }
+                            }
                             .verticalScroll(sectionScroll)
                             .padding(horizontal = 12.dp, vertical = 10.dp)
                     } else {
@@ -650,6 +594,46 @@ fun UniversalNestedSection(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         content = content
                     )
+
+                    if (maxBodyHeightDp != null) {
+                        HorizontalDivider(color = StitchHairline.copy(alpha = 0.75f), thickness = 0.7.dp)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(22.dp)
+                                .semantics {
+                                    contentDescription = "Resize $title section. Drag down to expand, drag up to shrink, double-tap to reset height."
+                                }
+                                .pointerInput(resolvedToolKey, sectionKey) {
+                                    detectTapGestures(
+                                        onDoubleTap = { customHeightDp = null }
+                                    )
+                                }
+                                .pointerInput(resolvedToolKey, sectionKey) {
+                                    detectVerticalDragGestures(
+                                        onDragStart = { isResizingSection = true },
+                                        onDragEnd = { isResizingSection = false },
+                                        onDragCancel = { isResizingSection = false },
+                                        onVerticalDrag = { change, dragAmount ->
+                                            change.consume()
+                                            val deltaDp = with(density) { dragAmount.toDp().value }
+                                            val next = (currentHeightState.value + deltaDp)
+                                                .coerceIn(minSectionHeightDp, maxSectionHeightDp)
+                                            customHeightDp = next
+                                        }
+                                    )
+                                }
+                                .testTag("utp_section_resize_${resolvedToolKey}_$sectionKey"),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(width = resizePillWidth, height = 3.5.dp)
+                                    .clip(CircleShape)
+                                    .background(resizePillColor)
+                            )
+                        }
+                    }
                 }
             }
         }
