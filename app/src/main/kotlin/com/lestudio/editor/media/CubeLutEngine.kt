@@ -2,7 +2,6 @@ package com.lestudio.editor.media
 
 import android.graphics.Bitmap
 import android.graphics.Color
-import com.lestudio.editor.model.ColorGradeProfile
 import com.lestudio.editor.model.CurvePoint
 import com.lestudio.editor.model.HslColorChannel
 import com.lestudio.editor.model.LutLibraryItem
@@ -10,12 +9,10 @@ import com.lestudio.editor.model.VideoClipItem
 import java.io.File
 import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.roundToInt
-import kotlin.math.sqrt
 
 data class ParsedCubeLut(
     val id: String,
@@ -53,7 +50,18 @@ object CubeLutEngine {
             val path = item?.filePath
             if (path != null) {
                 val file = File(path)
-                if (file.exists()) parseCubeText(lutId, item.name, file.readText()) else null
+                if (file.exists()) {
+                    val bytes = runCatching { file.readBytes() }.getOrNull()
+                    if (bytes != null) {
+                        val res = UniversalLutParser.parseBytes(
+                            id = lutId,
+                            fallbackTitle = item.name,
+                            bytes = bytes,
+                            extensionHint = file.extension
+                        )
+                        (res as? LutParseResult.Success)?.lut
+                    } else null
+                } else null
             } else null
         }
         if (parsed != null) {
@@ -68,68 +76,15 @@ object CubeLutEngine {
         return parsed
     }
 
-    fun parseCubeText(id: String, fallbackTitle: String, rawText: String): ParsedCubeLut? {
-        var title = fallbackTitle
-        var size = 0
-        val min = floatArrayOf(0f, 0f, 0f)
-        val max = floatArrayOf(1f, 1f, 1f)
-        val values = ArrayList<Float>(33 * 33 * 33 * 3)
+    fun evictLutCache(lutId: String) {
+        synchronized(lutCache) {
+            lutCache.remove(lutId)
+        }
+    }
 
-        for (rawLine in rawText.lineSequence()) {
-            val line = rawLine.substringBefore('#').trim()
-            if (line.isEmpty()) continue
-            when {
-                line.startsWith("TITLE", ignoreCase = true) -> {
-                    val t = line.substringAfter("TITLE", "").trim().trim('"')
-                    if (t.isNotBlank()) title = t
-                }
-                line.startsWith("LUT_3D_SIZE", ignoreCase = true) -> {
-                    size = line.split(Regex("\\s+")).getOrNull(1)?.toIntOrNull() ?: 0
-                }
-                line.startsWith("DOMAIN_MIN", ignoreCase = true) -> {
-                    val parts = line.split(Regex("\\s+"))
-                    if (parts.size >= 4) {
-                        min[0] = parts[1].toFloatOrNull() ?: 0f
-                        min[1] = parts[2].toFloatOrNull() ?: 0f
-                        min[2] = parts[3].toFloatOrNull() ?: 0f
-                    }
-                }
-                line.startsWith("DOMAIN_MAX", ignoreCase = true) -> {
-                    val parts = line.split(Regex("\\s+"))
-                    if (parts.size >= 4) {
-                        max[0] = parts[1].toFloatOrNull() ?: 1f
-                        max[1] = parts[2].toFloatOrNull() ?: 1f
-                        max[2] = parts[3].toFloatOrNull() ?: 1f
-                    }
-                }
-                else -> {
-                    val parts = line.split(Regex("\\s+"))
-                    if (parts.size >= 3) {
-                        val r = parts[0].toFloatOrNull()
-                        val g = parts[1].toFloatOrNull()
-                        val b = parts[2].toFloatOrNull()
-                        if (r != null && g != null && b != null) {
-                            values.add(r.coerceIn(0f, 1f))
-                            values.add(g.coerceIn(0f, 1f))
-                            values.add(b.coerceIn(0f, 1f))
-                        }
-                    }
-                }
-            }
-        }
-        if (size !in 2..65) {
-            val inferred = kotlin.math.cbrt((values.size / 3).toDouble()).roundToInt()
-            if (inferred in 2..65 && inferred * inferred * inferred * 3 == values.size) {
-                size = inferred
-            } else {
-                return null
-            }
-        }
-        val expected = size * size * size * 3
-        if (values.size < expected) return null
-        val arr = FloatArray(expected)
-        for (i in 0 until expected) arr[i] = values[i]
-        return ParsedCubeLut(id, title, size, min, max, arr)
+    fun parseCubeText(id: String, fallbackTitle: String, rawText: String): ParsedCubeLut? {
+        val result = UniversalLutParser.parseText(id, fallbackTitle, rawText, extensionHint = "cube")
+        return (result as? LutParseResult.Success)?.lut
     }
 
     /**

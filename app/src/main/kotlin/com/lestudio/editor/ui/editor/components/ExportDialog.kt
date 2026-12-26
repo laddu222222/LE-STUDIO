@@ -1,7 +1,6 @@
 package com.lestudio.editor.ui.editor.components
 
 import android.content.Intent
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,7 +19,6 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -44,7 +42,6 @@ import androidx.core.content.FileProvider
 import com.lestudio.editor.model.ExportUiState
 import com.lestudio.editor.ui.editor.EditorViewModel
 import com.lestudio.editor.ui.theme.SplineSansMonoFamily
-import com.lestudio.editor.ui.theme.StitchBorderSubtle
 import com.lestudio.editor.ui.theme.StitchDelete
 import com.lestudio.editor.ui.theme.StitchOnSurface
 import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant

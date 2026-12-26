@@ -144,14 +144,27 @@ class AudioLibraryRepository(
         null
     }
 
+    fun encodeSfxPreset(payload: com.lestudio.editor.model.SfxDesignerPresetPayload): String =
+        json.encodeToString(payload)
+
+    fun decodeSfxPreset(raw: String): com.lestudio.editor.model.SfxDesignerPresetPayload? = try {
+        json.decodeFromString<com.lestudio.editor.model.SfxDesignerPresetPayload>(raw)
+    } catch (_: Exception) {
+        null
+    }
+
     suspend fun saveAudioPreset(name: String, category: String, profile: ProAudioProfile, accentHex: Long = 0xFF7C3AED) {
+        saveRawAudioPreset(name, category, encodeProfile(profile), accentHex)
+    }
+
+    suspend fun saveRawAudioPreset(name: String, category: String, payloadJson: String, accentHex: Long = 0xFF34D399) {
         withContext(Dispatchers.IO) {
             dao.upsertAudioPreset(
                 AudioPresetEntity(
                     id = "ap_${UUID.randomUUID().toString().take(8)}",
                     name = name.trim().ifBlank { "Custom Audio Preset" },
                     category = category,
-                    payloadJson = encodeProfile(profile),
+                    payloadJson = payloadJson,
                     accentHex = accentHex,
                     createdAtMs = System.currentTimeMillis()
                 )

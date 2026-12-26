@@ -1,7 +1,6 @@
 package com.lestudio.editor.ui.editor.components.audio
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,26 +17,20 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -48,21 +41,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.lestudio.editor.media.CinematicSfxEngine
 import com.lestudio.editor.model.AudioTrackItem
-import com.lestudio.editor.model.CinematicSfxCategory
-import com.lestudio.editor.model.CinematicSfxRecipe
 import com.lestudio.editor.model.EditorUiState
 import com.lestudio.editor.model.MusicGenerationConfig
 import com.lestudio.editor.model.MusicGenre
 import com.lestudio.editor.model.MusicKey
 import com.lestudio.editor.model.MusicMood
 import com.lestudio.editor.model.SavedMusicLibraryItem
-import com.lestudio.editor.model.SoundLayerItem
 import com.lestudio.editor.ui.theme.KeyframeGold
 import com.lestudio.editor.ui.theme.SplineSansMonoFamily
 import com.lestudio.editor.ui.theme.StitchBorderSubtle
-import com.lestudio.editor.ui.theme.StitchDelete
 import com.lestudio.editor.ui.theme.StitchOnSurface
 import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
 import com.lestudio.editor.ui.theme.StitchPrimary
@@ -71,129 +59,7 @@ import com.lestudio.editor.ui.theme.TrackAudio
 import com.lestudio.editor.ui.theme.TrackEffect
 import com.lestudio.editor.ui.theme.TrackVideo
 import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
-import java.util.UUID
 import kotlin.math.roundToInt
-
-// ---- Module 5: Cinematic Sound Design (9 Categories + Layering) ----
-
-@Composable
-internal fun AudioSfxTab(
-    isProcessing: Boolean,
-    onAddSfxRecipe: (CinematicSfxRecipe, Float, Float, Float, Float) -> Unit,
-    onRenderSfxLayers: (List<SoundLayerItem>, String) -> Unit
-) {
-    var activeCat by remember { mutableStateOf(CinematicSfxCategory.WHOOSH) }
-    var pitch by remember { mutableFloatStateOf(1.0f) }
-    var darkness by remember { mutableFloatStateOf(0.45f) }
-    var intensity by remember { mutableFloatStateOf(0.85f) }
-    var durScale by remember { mutableFloatStateOf(1.0f) }
-    val layerStack = remember { mutableStateListOf<SoundLayerItem>() }
-
-    val recipes = remember(activeCat) { CinematicSfxEngine.catalog.filter { it.category == activeCat } }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        // Category Chips (all 9 categories)
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            CinematicSfxCategory.entries.forEach { cat ->
-                AudioPresetChip(cat.label, activeCat == cat) { activeCat = cat }
-            }
-        }
-
-        // Synth Parameters
-        AudioSectionCard(title = "SFX Synthesis Parameters") {
-            AudioSliderRow("Pitch", pitch, 0.5f..2.0f, 1.0f, "${String.format("%.2f", pitch)}×") { pitch = it }
-            AudioSliderRow("Darkness / Filter", darkness, 0.05f..0.95f, 0.45f, "${(darkness * 100).roundToInt()}%") { darkness = it }
-            AudioSliderRow("Intensity", intensity, 0.2f..1.0f, 0.85f, "${(intensity * 100).roundToInt()}%") { intensity = it }
-            AudioSliderRow("Length Scale", durScale, 0.4f..2.2f, 1.0f, "${String.format("%.1f", durScale)}×") { durScale = it }
-        }
-
-        // Recipes in Category
-        AudioSectionCard(title = "${activeCat.label} Library (Offline Synth)") {
-            recipes.forEach { recipe ->
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = StitchSurfaceContainerOpaque,
-                    border = BorderStroke(1.dp, StitchBorderSubtle),
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(recipe.name, color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                            Text("${recipe.defaultDurationMs} ms · ${recipe.category.label}", fontFamily = SplineSansMonoFamily, color = StitchOnSurfaceVariant, fontSize = 9.sp)
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            AudioCompactPill("+ Layer", false, Color(recipe.accentHex)) {
-                                layerStack.add(
-                                    SoundLayerItem(
-                                        id = "lay_${UUID.randomUUID().toString().take(5)}",
-                                        recipe = recipe,
-                                        offsetMs = (layerStack.size * 220L),
-                                        pitch = pitch
-                                    )
-                                )
-                            }
-                            AudioCompactPill("+ Add", true, TrackAudio) {
-                                onAddSfxRecipe(recipe, pitch, darkness, intensity, durScale)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // Sound Layering Builder
-        AudioSectionCard(
-            title = "Sound Layering (${layerStack.size} layers)",
-            trailing = {
-                if (layerStack.isNotEmpty()) {
-                    AudioCompactPill("Clear", false, StitchDelete) { layerStack.clear() }
-                }
-            }
-        ) {
-            if (layerStack.isEmpty()) {
-                Text("Tap \"+ Layer\" on any Whoosh, Riser, Impact or Hit to build a custom cinematic sound stack.", color = StitchOnSurfaceVariant, fontSize = 11.sp)
-            } else {
-                layerStack.forEachIndexed { idx, lay ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text("${idx + 1}. ${lay.recipe.name} (+${lay.offsetMs}ms)", color = StitchOnSurface, fontSize = 11.sp, modifier = Modifier.weight(1f))
-                        IconButton(onClick = { layerStack.removeAt(idx) }) {
-                            Icon(Icons.Rounded.Delete, contentDescription = "Remove layer", tint = StitchOnSurfaceVariant, modifier = Modifier.size(16.dp))
-                        }
-                    }
-                }
-                Spacer(Modifier.height(6.dp))
-                Button(
-                    enabled = !isProcessing,
-                    onClick = { onRenderSfxLayers(layerStack.toList(), "Layered Hit"); layerStack.clear() },
-                    colors = stitchPrimaryButtonColors(),
-                    shape = CircleShape,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(Icons.Rounded.Layers, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(if (isProcessing) "Rendering…" else "Bounce Layered SFX to Timeline", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                }
-            }
-        }
-    }
-}
 
 // ---- Module 6: Audio Sync ----
 

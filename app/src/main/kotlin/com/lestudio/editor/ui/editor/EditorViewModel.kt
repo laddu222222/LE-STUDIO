@@ -13,7 +13,6 @@ import android.util.Log
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import com.lestudio.editor.model.PendingTemplateRecipe
-import com.lestudio.editor.model.TransitionPreset
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.C
@@ -35,7 +34,6 @@ import com.lestudio.editor.data.local.ProjectSerializer
 import com.lestudio.editor.data.local.TextLibraryRepository
 import com.lestudio.editor.data.local.WorkspaceLibraryRepository
 import com.lestudio.editor.data.local.WorkspacePresets
-import com.lestudio.editor.media.CinematicTitlePresets
 import com.lestudio.editor.media.LayerGraphEvaluator
 import com.lestudio.editor.media.OfflineSmartTextEngine
 import com.lestudio.editor.media.TextMotionTracker
@@ -87,7 +85,6 @@ import com.lestudio.editor.model.AudioEqPreset
 import com.lestudio.editor.model.AudioExportConfig
 import com.lestudio.editor.model.AudioExportUiState
 import com.lestudio.editor.model.AudioKeyframe
-import com.lestudio.editor.model.AudioSyncReport
 import com.lestudio.editor.model.AudioTrackItem
 import com.lestudio.editor.model.AudioWorkstationTab
 import com.lestudio.editor.model.CinematicSfxRecipe
@@ -171,12 +168,9 @@ import com.lestudio.editor.model.CinematicTitlePresetItem
 import com.lestudio.editor.model.FontCatalogItem
 import com.lestudio.editor.model.ProTextProfile
 import com.lestudio.editor.model.SmartTextLang
-import com.lestudio.editor.model.TextAlignOption
 import com.lestudio.editor.model.TextAnimationConfig
-import com.lestudio.editor.model.TextCaseOption
 import com.lestudio.editor.model.TextClipboardPayload
 import com.lestudio.editor.model.TextFillMode
-import com.lestudio.editor.model.TextFontOption
 import com.lestudio.editor.model.TextKeyframe
 import com.lestudio.editor.model.TextOverlayItem
 import com.lestudio.editor.model.TextStyleOption
@@ -193,7 +187,6 @@ import com.lestudio.editor.model.FullscreenPanelMode
 import com.lestudio.editor.model.KeyframeGraphParam
 import com.lestudio.editor.model.LayerEaseType
 import com.lestudio.editor.model.WorkspaceDockZone
-import com.lestudio.editor.model.WorkspaceLayoutConfig
 import com.lestudio.editor.model.WorkspacePanelId
 import com.lestudio.editor.model.WorkspacePresetItem
 import kotlinx.coroutines.Dispatchers
@@ -353,6 +346,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     private var recordingTimerJob: Job? = null
     private var autoSaveJob: Job? = null
     private var previewEffectJob: Job? = null
+    private var pendingLiveEffectsSync: Boolean = false
     private var pausedSeekJob: Job? = null
     private var scopeJob: Job? = null
     private var meterJob: Job? = null
@@ -600,11 +594,33 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private fun scheduleLiveEffectsSync(immediate: Boolean = false) {
-        previewEffectJob?.cancel()
+        if (immediate) {
+            pendingLiveEffectsSync = false
+            previewEffectJob?.cancel()
+            previewEffectJob = viewModelScope.launch {
+                syncLiveEffectsOnce()
+            }
+            return
+        }
+        if (previewEffectJob?.isActive == true) {
+            pendingLiveEffectsSync = true
+            return
+        }
         previewEffectJob = viewModelScope.launch {
-            if (!immediate) delay(38L)
-            val state = _uiState.value
-            val clip = resolveClipAtPlayhead(state) ?: return@launch
+            do {
+                pendingLiveEffectsSync = false
+                syncLiveEffectsOnce()
+                if (pendingLiveEffectsSync) {
+                    delay(16L)
+                }
+            } while (pendingLiveEffectsSync)
+        }
+        scheduleScopeRefresh()
+    }
+
+    private suspend fun syncLiveEffectsOnce() {
+        val state = _uiState.value
+        val clip = resolveClipAtPlayhead(state) ?: return
             val activeSessionPrimary = state.effectsSessionStack.lastOrNull { it.enabled && it.preset != VideoEffectPreset.NONE }
             val activeLayerPrimary = state.activeCompLayers.lastOrNull {
                 it.effectPresetName != null &&
@@ -671,10 +687,10 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 append(state.lutLibrary.size).append('|')
                 append(state.bgColorHex)
             }
-            if (sig == lastEffectSignature) return@launch
+            if (sig == lastEffectSignature) return
             lastEffectSignature = sig
 
-            if (effectsDisabledDueToGlError) return@launch
+            if (effectsDisabledDueToGlError) return
 
             val instantSpeed = SpeedCurveEngine.speedAtTimelineOffsetMs(
                 effectiveClip,
@@ -705,10 +721,10 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             liveShaderHolder.update(config)
 
             if (exoVideoClipIds.isEmpty()) {
-                return@launch
+                return
             }
             if (!liveEffectAttached && Media3VideoEffects.isEffectNoOp(config) && !allowFlow) {
-                return@launch
+                return
             }
 
             try {
@@ -754,8 +770,6 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             } catch (e: Exception) {
                 Log.w("LStudioPlayer", "Failed to apply live shader effect", e)
             }
-        }
-        scheduleScopeRefresh()
     }
 
     private fun scheduleScopeRefresh(immediate: Boolean = false) {
@@ -1197,12 +1211,15 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         if (s.isProjectMuted || track.isMuted || !track.isVisible) return 0f
         var gain = track.volume.coerceIn(0f, 1.5f).coerceAtMost(1f)
         val posInClip = (playheadMs - track.startOnTimelineMs).coerceIn(0L, track.durationMs)
-        if (track.fadeInMs > 0L && posInClip < track.fadeInMs) {
-            gain *= (posInClip.toFloat() / track.fadeInMs.toFloat()).coerceIn(0f, 1f)
+        val edit = track.audioProfile.edit
+        val fadeInMs = if (edit.fadeInCurve == com.lestudio.editor.model.AudioFadeCurve.NONE) 0L else if (edit.fadeInMs > 0L) edit.fadeInMs else track.fadeInMs
+        if (fadeInMs > 0L && posInClip < fadeInMs) {
+            gain *= ProAudioDspEngine.evaluateFadeGain(posInClip.toFloat() / fadeInMs.toFloat(), edit.fadeInCurve)
         }
         val remaining = (track.durationMs - posInClip).coerceAtLeast(0L)
-        if (track.fadeOutMs > 0L && remaining < track.fadeOutMs) {
-            gain *= (remaining.toFloat() / track.fadeOutMs.toFloat()).coerceIn(0f, 1f)
+        val fadeOutMs = if (edit.fadeOutCurve == com.lestudio.editor.model.AudioFadeCurve.NONE) 0L else if (edit.fadeOutMs > 0L) edit.fadeOutMs else track.fadeOutMs
+        if (fadeOutMs > 0L && remaining < fadeOutMs) {
+            gain *= ProAudioDspEngine.evaluateFadeGain(remaining.toFloat() / fadeOutMs.toFloat(), edit.fadeOutCurve)
         }
         return (gain * audioFocusDuckMultiplier).coerceIn(0f, 1f)
     }
@@ -3440,10 +3457,38 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     // ---- Audio Track Actions ----
 
     fun setAudioTrackProps(trackId: String, volume: Float, muted: Boolean, fadeInMs: Long, fadeOutMs: Long, speed: Float) {
+        val safeIn = fadeInMs.coerceAtLeast(0L)
+        val safeOut = fadeOutMs.coerceAtLeast(0L)
         _uiState.update { s ->
             s.copy(audioTracks = s.audioTracks.map {
-                if (it.id == trackId) it.copy(volume = volume, isMuted = muted, fadeInMs = fadeInMs, fadeOutMs = fadeOutMs, speed = speed)
-                else it
+                if (it.id == trackId) {
+                    val prevEdit = it.audioProfile.edit
+                    val nextInCurve = when {
+                        safeIn == 0L -> com.lestudio.editor.model.AudioFadeCurve.NONE
+                        prevEdit.fadeInCurve == com.lestudio.editor.model.AudioFadeCurve.NONE -> com.lestudio.editor.model.AudioFadeCurve.LINEAR
+                        else -> prevEdit.fadeInCurve
+                    }
+                    val nextOutCurve = when {
+                        safeOut == 0L -> com.lestudio.editor.model.AudioFadeCurve.NONE
+                        prevEdit.fadeOutCurve == com.lestudio.editor.model.AudioFadeCurve.NONE -> com.lestudio.editor.model.AudioFadeCurve.LINEAR
+                        else -> prevEdit.fadeOutCurve
+                    }
+                    it.copy(
+                        volume = volume,
+                        isMuted = muted,
+                        fadeInMs = safeIn,
+                        fadeOutMs = safeOut,
+                        speed = speed,
+                        audioProfile = it.audioProfile.copy(
+                            edit = prevEdit.copy(
+                                fadeInMs = safeIn,
+                                fadeOutMs = safeOut,
+                                fadeInCurve = nextInCurve,
+                                fadeOutCurve = nextOutCurve
+                            )
+                        )
+                    )
+                } else it
             })
         }
         val state = _uiState.value
@@ -3788,16 +3833,24 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
 
     fun importCubeLutUri(uri: Uri) {
         viewModelScope.launch {
-            val fallbackName = MediaMetadataHelper.queryDisplayName(context, uri) ?: "Imported.cube"
-            val imported = colorLibraryRepository.importCubeLut(uri, fallbackName)
-            if (imported == null) {
-                showToast("Invalid .cube LUT file (missing LUT_3D_SIZE)")
-                return@launch
-            }
-            updateSelectedClip(toast = "Imported & applied ${imported.name}") { c ->
-                c.copy(colorGrade = c.colorGrade.copy(activeLutId = imported.id, lutIntensity = 1.0f))
+            val fallbackName = MediaMetadataHelper.queryDisplayName(context, uri) ?: "Imported LUT"
+            when (val result = colorLibraryRepository.importLut(uri, fallbackName)) {
+                is com.lestudio.editor.data.local.LutImportResult.Error -> {
+                    _uiState.update { it.copy(lutImportError = result.message, toastMessage = result.message) }
+                }
+                is com.lestudio.editor.data.local.LutImportResult.Success -> {
+                    _uiState.update { it.copy(lutImportError = null) }
+                    val imported = result.item
+                    updateSelectedClip(toast = "Imported ${result.dimensionLabel} ${result.formatLabel}: ${imported.name}") { c ->
+                        c.copy(colorGrade = c.colorGrade.copy(activeLutId = imported.id, lutIntensity = 1.0f))
+                    }
+                }
             }
         }
+    }
+
+    fun clearLutImportError() {
+        _uiState.update { it.copy(lutImportError = null) }
     }
 
     fun bakeCustomLut(title: String) {
@@ -5654,6 +5707,15 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun stopAudioPreview() {
+        runCatching {
+            previewAudioPlayer?.pause()
+            previewAudioPlayer?.stop()
+            previewAudioPlayer?.clearMediaItems()
+        }
+        _uiState.update { it.copy(isPreviewingVoice = false) }
+    }
+
     // =====================================================================
     // 9-MODULE PRO AUDIO PRODUCTION WORKSTATION (100% Offline DSP Engine)
     // =====================================================================
@@ -5669,10 +5731,24 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         }
         val vProfile = s.voiceProfiles.firstOrNull { it.id == track.audioProfile.voice.activeVoiceProfileId }
         val bypass = !s.audioLivePreview || s.audioBypassEnabled
+        val effFadeInMs = if (track.audioProfile.edit.fadeInCurve == com.lestudio.editor.model.AudioFadeCurve.NONE) {
+            0L
+        } else if (track.audioProfile.edit.fadeInMs > 0L) {
+            track.audioProfile.edit.fadeInMs
+        } else {
+            track.fadeInMs
+        }
+        val effFadeOutMs = if (track.audioProfile.edit.fadeOutCurve == com.lestudio.editor.model.AudioFadeCurve.NONE) {
+            0L
+        } else if (track.audioProfile.edit.fadeOutMs > 0L) {
+            track.audioProfile.edit.fadeOutMs
+        } else {
+            track.fadeOutMs
+        }
         liveAudioProcessor.updateConfig(
             volume = track.volume,
-            fadeInMs = if (track.audioProfile.edit.fadeInMs > 0L) track.audioProfile.edit.fadeInMs else track.fadeInMs,
-            fadeOutMs = if (track.audioProfile.edit.fadeOutMs > 0L) track.audioProfile.edit.fadeOutMs else track.fadeOutMs,
+            fadeInMs = effFadeInMs,
+            fadeOutMs = effFadeOutMs,
             totalDurationMs = track.durationMs,
             eqPreset = track.eqPreset,
             channelMode = track.channelMode,
@@ -5753,6 +5829,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             )
         }
         syncLiveAudioDsp()
+        syncLiveAudioGainNow()
         if (pushUndo) scheduleAutoSave()
     }
 
@@ -6040,10 +6117,78 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
 
     // ---- Module 5: Cinematic Sound Design ----
 
-    fun addCinematicSfxRecipe(recipe: CinematicSfxRecipe, pitch: Float, darkness: Float, intensity: Float, durScale: Float) {
+    fun previewCinematicSfxRecipe(
+        recipe: CinematicSfxRecipe,
+        pitch: Float,
+        darkness: Float,
+        intensity: Float,
+        durScale: Float,
+        fadeInMs: Float = 0f,
+        fadeOutMs: Float = 0f,
+        stereoWidth: Float = 1.0f,
+        drive: Float = 0.15f
+    ) {
         _uiState.update { it.copy(isProcessingAudioJob = true) }
         viewModelScope.launch {
-            CinematicSfxEngine.generateSingleSfxFile(context, recipe, pitch, darkness, intensity, durScale).onSuccess { file ->
+            CinematicSfxEngine.generateSingleSfxFile(
+                context = context,
+                recipe = recipe,
+                pitch = pitch,
+                darkness = darkness,
+                intensity = intensity,
+                durationScale = durScale,
+                fadeInMs = fadeInMs,
+                fadeOutMs = fadeOutMs,
+                stereoWidth = stereoWidth,
+                drive = drive,
+                isPreview = true
+            ).onSuccess { file ->
+                previewVoiceFilterUri(Uri.fromFile(file))
+                _uiState.update { it.copy(isProcessingAudioJob = false) }
+            }.onFailure { err ->
+                _uiState.update { it.copy(isProcessingAudioJob = false, toastMessage = err.message ?: "SFX preview failed") }
+            }
+        }
+    }
+
+    fun previewLayeredSfx(layers: List<SoundLayerItem>) {
+        if (layers.isEmpty()) return
+        _uiState.update { it.copy(isProcessingAudioJob = true) }
+        viewModelScope.launch {
+            CinematicSfxEngine.renderLayeredSfxFile(context, layers, "Preview", isPreview = true).onSuccess { (file, _) ->
+                previewVoiceFilterUri(Uri.fromFile(file))
+                _uiState.update { it.copy(isProcessingAudioJob = false) }
+            }.onFailure { err ->
+                _uiState.update { it.copy(isProcessingAudioJob = false, toastMessage = err.message ?: "Layer preview failed") }
+            }
+        }
+    }
+
+    fun addCinematicSfxRecipe(
+        recipe: CinematicSfxRecipe,
+        pitch: Float,
+        darkness: Float,
+        intensity: Float,
+        durScale: Float,
+        fadeInMs: Float = 0f,
+        fadeOutMs: Float = 0f,
+        stereoWidth: Float = 1.0f,
+        drive: Float = 0.15f
+    ) {
+        _uiState.update { it.copy(isProcessingAudioJob = true) }
+        viewModelScope.launch {
+            CinematicSfxEngine.generateSingleSfxFile(
+                context = context,
+                recipe = recipe,
+                pitch = pitch,
+                darkness = darkness,
+                intensity = intensity,
+                durationScale = durScale,
+                fadeInMs = fadeInMs,
+                fadeOutMs = fadeOutMs,
+                stereoWidth = stereoWidth,
+                drive = drive
+            ).onSuccess { file ->
                 val uri = Uri.fromFile(file)
                 val dur = MediaMetadataHelper.extractAudioDurationMs(context, uri).coerceAtLeast(recipe.defaultDurationMs)
                 val wf = MediaMetadataHelper.extractWaveform(context, uri, bars = 48)
@@ -6068,6 +6213,15 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             }.onFailure { err ->
                 _uiState.update { it.copy(isProcessingAudioJob = false, toastMessage = err.message ?: "Layer bounce failed") }
             }
+        }
+    }
+
+    fun saveSfxPreset(name: String, payload: com.lestudio.editor.model.SfxDesignerPresetPayload) {
+        viewModelScope.launch {
+            val encoded = audioLibraryRepository.encodeSfxPreset(payload)
+            val catColor = CinematicSfxEngine.catalog.firstOrNull { it.id == payload.recipeId }?.accentHex ?: 0xFF34D399
+            audioLibraryRepository.saveRawAudioPreset(name, "SFX", encoded, catColor)
+            showToast("Saved SFX preset \"$name\"")
         }
     }
 
@@ -9084,6 +9238,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         workspaceSaveJob?.cancel()
         tickerJob?.cancel(); recordingTimerJob?.cancel(); autoSaveJob?.cancel(); previewEffectJob?.cancel(); scopeJob?.cancel(); meterJob?.cancel(); cutoutJob?.cancel()
         ProxyAndCacheManager.cancelActiveProxy()
+        SelfieCutoutProcessor.release()
         exportEngine.cancelExport(); voiceEngine.release(); audioFocusController.release()
         videoPlayer.release(); audioPlayer.release(); auxAudioPlayers.forEach { it.release() }; previewAudioPlayer?.release()
     }

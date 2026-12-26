@@ -8,18 +8,15 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -98,13 +95,11 @@ import com.lestudio.editor.ui.theme.StitchOnSurface
 import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
 import com.lestudio.editor.ui.theme.StitchPrimary
 import com.lestudio.editor.ui.theme.StitchSuccess
-import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
 import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
 import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
 import com.lestudio.editor.ui.theme.StitchWarning
 import com.lestudio.editor.ui.theme.liquidGlassBar
 import com.lestudio.editor.ui.theme.liquidGlassPill
-import com.lestudio.editor.ui.theme.liquidGlassSheet
 import kotlinx.coroutines.delay
 
 @Composable
@@ -431,13 +426,7 @@ private fun rememberSharedLayersCallbacks(
             }
         },
         onSyncMediaLayers = { viewModel.syncSceneEntitiesToLayers() },
-        onSelectLayer = { id ->
-            viewModel.selectLayer(id)
-            val node = viewModel.uiState.value.layers.find { it.id == id }
-            if (node != null) {
-                viewModel.doubleTapOpenLayerEditor(SelectedTimelineTarget.ProLayer(node.id, node.type))
-            }
-        },
+        onSelectLayer = { viewModel.selectLayer(it) },
         onToggleMultiSelect = { viewModel.toggleLayerMultiSelect(it) },
         onClearMultiSelect = { viewModel.clearLayerMultiSelect() },
         onToggleVisibility = { viewModel.toggleLayerVisibility(it) },
@@ -853,13 +842,15 @@ private fun DockedStudioHostSection(
     }
 
     val panelState = uiState.workspaceLayout.toolPanelState(activeKey)
+    val hasOwnHeaderBar = isVoiceStudioMode || isAdjustMode || isAudioStudioMode ||
+        isTextStudioMode || isLayersStudioMode || isEffectsStudioMode
     UniversalToolPanel(
         toolKey = activeKey,
         title = panelTitle,
-        badge = panelBadge,
+        badge = if (hasOwnHeaderBar) null else panelBadge,
         state = panelState,
         availableHeightDp = availablePanelHeightDp,
-        showHeader = true,
+        showHeader = !hasOwnHeaderBar,
         manageBodyScroll = manageScroll,
         bodyHorizontalPadding = if (isDrawMode) 14.dp else 0.dp,
         bodyBottomPadding = if (isDrawMode) 14.dp else 0.dp,
@@ -956,6 +947,8 @@ private fun DockedStudioHostSection(
                 onResetAllGrading = { viewModel.resetClipAllGrading() },
                 onUndo = { viewModel.undo() },
                 onRedo = { viewModel.redo() },
+                onBeginGestureUndo = { viewModel.beginGestureUndo() },
+                onDismissLutImportError = { viewModel.clearLutImportError() },
                 onDismiss = { viewModel.applyToolSheetAndCreateLayer(EditorSheet.ADJUST) },
                 modifier = Modifier.fillMaxSize()
             )
@@ -996,7 +989,16 @@ private fun DockedStudioHostSection(
                 onAddSfxRecipe = { recipe, pitch, darkness, intensity, durScale ->
                     viewModel.addCinematicSfxRecipe(recipe, pitch, darkness, intensity, durScale)
                 },
+                onAddSfxRecipeStyled = { recipe, pitch, darkness, intensity, durScale, fi, fo, width, drive ->
+                    viewModel.addCinematicSfxRecipe(recipe, pitch, darkness, intensity, durScale, fi, fo, width, drive)
+                },
+                onPreviewSfxRecipe = { recipe, pitch, darkness, intensity, durScale, fi, fo, width, drive ->
+                    viewModel.previewCinematicSfxRecipe(recipe, pitch, darkness, intensity, durScale, fi, fo, width, drive)
+                },
+                onPreviewSfxLayers = { layers -> viewModel.previewLayeredSfx(layers) },
+                onStopSfxPreview = { viewModel.stopAudioPreview() },
                 onRenderSfxLayers = { layers, title -> viewModel.renderLayeredSfx(layers, title) },
+                onSaveSfxPreset = { name, payload -> viewModel.saveSfxPreset(name, payload) },
                 onDetectBeatsBpm = { viewModel.detectAudioBeatsBpm(it) },
                 onSyncSubtitlesToSpeech = { viewModel.syncSubtitlesToSpeech() },
                 onSyncWaveformToTrack = { viewModel.syncWaveformToReference(it) },

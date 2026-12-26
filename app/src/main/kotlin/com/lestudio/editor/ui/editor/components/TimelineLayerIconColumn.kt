@@ -5,7 +5,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -26,7 +25,6 @@ import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Brush
-import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.ClosedCaption
 import androidx.compose.material.icons.rounded.ColorLens
 import androidx.compose.material.icons.rounded.Create
@@ -75,7 +73,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.clickable
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -273,11 +270,7 @@ fun TimelineLayerIconColumn(
                         .pointerInput(track.id, track.target, track.isSelected) {
                             detectTapGestures(
                                 onTap = {
-                                    if (track.isSelected && track.target != SelectedTimelineTarget.None) {
-                                        onDoubleTapTrack(track)
-                                    } else {
-                                        onSelectTrack(track)
-                                    }
+                                    onSelectTrack(track)
                                 },
                                 onDoubleTap = { onDoubleTapTrack(track) },
                                 onLongPress = { menuExpanded = true }

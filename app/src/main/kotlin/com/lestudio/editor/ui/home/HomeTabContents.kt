@@ -50,7 +50,6 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -78,7 +77,6 @@ import com.lestudio.editor.ui.theme.SplineSansMonoFamily
 import com.lestudio.editor.ui.theme.StatusEmerald
 import com.lestudio.editor.ui.theme.StatusRose
 import com.lestudio.editor.ui.theme.StitchBorderSubtle
-import com.lestudio.editor.ui.theme.StitchOnPrimary
 import com.lestudio.editor.ui.theme.StitchOnSurface
 import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
 import com.lestudio.editor.ui.theme.StitchPrimary

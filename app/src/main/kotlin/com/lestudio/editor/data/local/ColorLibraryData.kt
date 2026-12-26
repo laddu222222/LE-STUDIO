@@ -8,8 +8,10 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
+import com.lestudio.editor.media.CubeLutEngine
+import com.lestudio.editor.media.LutParseResult
+import com.lestudio.editor.media.UniversalLutParser
 import com.lestudio.editor.model.AdjustSettings
-import com.lestudio.editor.model.ColorGradeProfile
 import com.lestudio.editor.model.FullColorClipboardPayload
 import com.lestudio.editor.model.HslAdjust
 import com.lestudio.editor.model.HslColorChannel
@@ -21,8 +23,19 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.UUID
+
+sealed class LutImportResult {
+    data class Success(
+        val item: LutLibraryItem,
+        val formatLabel: String,
+        val dimensionLabel: String
+    ) : LutImportResult()
+
+    data class Error(val message: String) : LutImportResult()
+}
 
 @Entity(tableName = "color_presets")
 data class ColorPresetEntity(
@@ -194,15 +207,63 @@ class ColorLibraryRepository(
         dao.deleteColorPreset(id)
     }
 
-    suspend fun importCubeLut(uri: Uri, fallbackName: String): LutLibraryItem? = withContext(Dispatchers.IO) {
-        val text = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: return@withContext null
-        saveCubeTextToLibrary(
-            title = extractCubeTitle(text) ?: fallbackName.substringBeforeLast('.').ifBlank { "Imported LUT" },
-            category = "Imported",
-            cubeText = text,
-            accentHex = 0xFF38BDF8
+    suspend fun importLut(uri: Uri, fallbackName: String): LutImportResult = withContext(Dispatchers.IO) {
+        val bytes = readBytesWithLimit(uri, UniversalLutParser.MAX_FILE_BYTES)
+            ?: return@withContext LutImportResult.Error("Could not read LUT file or file exceeds 24 MB.")
+        val baseName = fallbackName.substringBeforeLast('.').trim().ifBlank { "Imported LUT" }
+        val extHint = fallbackName.substringAfterLast('.', "").takeIf { it.isNotBlank() && it != fallbackName }
+        val parsedResult = UniversalLutParser.parseBytes(
+            id = "pending",
+            fallbackTitle = baseName,
+            bytes = bytes,
+            extensionHint = extHint
         )
+        when (parsedResult) {
+            is LutParseResult.Failure -> LutImportResult.Error(parsedResult.reason)
+            is LutParseResult.Success -> {
+                val id = "lut_${UUID.randomUUID().toString().take(8)}"
+                val safeName = parsedResult.lut.title.trim().ifBlank { baseName }
+                val normalizedCubeText = UniversalLutParser.toCubeText(
+                    parsedResult.lut.copy(id = id, title = safeName)
+                )
+                val file = File(lutDir, "$id.cube")
+                runCatching { file.writeText(normalizedCubeText) }.onFailure {
+                    return@withContext LutImportResult.Error("Failed to save LUT to local library.")
+                }
+                val accentHex = when (parsedResult.dimension) {
+                    com.lestudio.editor.media.LutDimension.ONE_D -> 0xFF22D3EE
+                    com.lestudio.editor.media.LutDimension.THREE_D -> 0xFF38BDF8
+                }
+                val entity = LutEntryEntity(
+                    id = id,
+                    name = safeName,
+                    category = parsedResult.format.label,
+                    cubeSize = parsedResult.lut.size,
+                    filePath = file.absolutePath,
+                    accentHex = accentHex,
+                    createdAtMs = System.currentTimeMillis()
+                )
+                dao.upsertLutEntry(entity)
+                val item = LutLibraryItem(
+                    id = entity.id,
+                    name = entity.name,
+                    category = entity.category,
+                    isBuiltIn = false,
+                    cubeSize = entity.cubeSize,
+                    filePath = entity.filePath,
+                    accentHex = accentHex
+                )
+                LutImportResult.Success(
+                    item = item,
+                    formatLabel = parsedResult.format.label,
+                    dimensionLabel = parsedResult.dimension.label
+                )
+            }
+        }
     }
+
+    suspend fun importCubeLut(uri: Uri, fallbackName: String): LutLibraryItem? =
+        (importLut(uri, fallbackName) as? LutImportResult.Success)?.item
 
     suspend fun saveCubeTextToLibrary(
         title: String,
@@ -210,16 +271,18 @@ class ColorLibraryRepository(
         cubeText: String,
         accentHex: Long = 0xFFA855F7
     ): LutLibraryItem? = withContext(Dispatchers.IO) {
-        val size = detectCubeSize(cubeText) ?: return@withContext null
+        val parsed = UniversalLutParser.parseText("pending", title, cubeText, extensionHint = "cube")
+        val success = parsed as? LutParseResult.Success ?: return@withContext null
         val id = "lut_${UUID.randomUUID().toString().take(8)}"
-        val safeName = title.trim().ifBlank { "Custom LUT" }
+        val safeName = title.trim().ifBlank { success.lut.title.ifBlank { "Custom LUT" } }
+        val normalized = UniversalLutParser.toCubeText(success.lut.copy(id = id, title = safeName))
         val file = File(lutDir, "$id.cube")
-        file.writeText(cubeText)
+        file.writeText(normalized)
         val entity = LutEntryEntity(
             id = id,
             name = safeName,
             category = category,
-            cubeSize = size,
+            cubeSize = success.lut.size,
             filePath = file.absolutePath,
             accentHex = accentHex,
             createdAtMs = System.currentTimeMillis()
@@ -230,7 +293,7 @@ class ColorLibraryRepository(
             name = entity.name,
             category = entity.category,
             isBuiltIn = false,
-            cubeSize = size,
+            cubeSize = entity.cubeSize,
             filePath = entity.filePath,
             accentHex = accentHex
         )
@@ -238,30 +301,25 @@ class ColorLibraryRepository(
 
     suspend fun deleteCustomLut(item: LutLibraryItem) = withContext(Dispatchers.IO) {
         if (!item.isBuiltIn) {
+            CubeLutEngine.evictLutCache(item.id)
             item.filePath?.let { path -> File(path).takeIf { it.exists() }?.delete() }
             dao.deleteLutEntry(item.id)
         }
     }
 
-    private fun extractCubeTitle(text: String): String? {
-        for (line in text.lineSequence().take(24)) {
-            val trimmed = line.trim()
-            if (trimmed.startsWith("TITLE", ignoreCase = true)) {
-                val raw = trimmed.substringAfter("TITLE", "").trim().trim('"')
-                if (raw.isNotBlank()) return raw
+    private fun readBytesWithLimit(uri: Uri, maxBytes: Int): ByteArray? = runCatching {
+        context.contentResolver.openInputStream(uri)?.use { input ->
+            val out = ByteArrayOutputStream()
+            val buf = ByteArray(16 * 1024)
+            var total = 0
+            while (true) {
+                val read = input.read(buf)
+                if (read <= 0) break
+                total += read
+                if (total > maxBytes) return null
+                out.write(buf, 0, read)
             }
+            out.toByteArray()
         }
-        return null
-    }
-
-    private fun detectCubeSize(text: String): Int? {
-        for (line in text.lineSequence()) {
-            val trimmed = line.trim()
-            if (trimmed.startsWith("LUT_3D_SIZE", ignoreCase = true)) {
-                val n = trimmed.split(Regex("\\s+")).getOrNull(1)?.toIntOrNull()
-                if (n != null && n in 2..65) return n
-            }
-        }
-        return null
-    }
+    }.getOrNull()
 }

@@ -14,7 +14,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
@@ -59,7 +58,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import android.graphics.Bitmap
-import android.media.MediaMetadataRetriever
 import android.view.LayoutInflater
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -70,19 +68,23 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.Shape
 import com.lestudio.editor.R
 import com.lestudio.editor.media.ActiveCutTransition
 import com.lestudio.editor.media.ColorGradeEvaluator
+import com.lestudio.editor.media.CubeLutEngine
 import com.lestudio.editor.media.FrameCacheManager
 import com.lestudio.editor.media.MediaMetadataHelper
 import com.lestudio.editor.media.TransitionEvaluator
+import com.lestudio.editor.model.ColorGradeProfile
+import com.lestudio.editor.model.ColorWheelsSettings
 import java.lang.ref.WeakReference
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.yield
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -375,29 +377,46 @@ fun VideoPreviewCanvas(
             )
     }
     var gradedImageBitmap by remember(activeClip?.id, activeClip?.uri) { mutableStateOf<Bitmap?>(null) }
-    LaunchedEffect(activeImageBitmap, activeClip, holdOriginal, needsFullBitmapGrade) {
-        val raw = activeImageBitmap
-        val clip = activeClip
-        if (raw == null || raw.isRecycled || clip == null || holdOriginal || !needsFullBitmapGrade) {
-            gradedImageBitmap = null
-            return@LaunchedEffect
+    val latestRawImageBitmap by rememberUpdatedState(activeImageBitmap)
+    val latestActiveClip by rememberUpdatedState(activeClip)
+    val latestHoldOriginal by rememberUpdatedState(holdOriginal)
+    val latestNeedsFullBitmapGrade by rememberUpdatedState(needsFullBitmapGrade)
+    val latestLutLibrary by rememberUpdatedState(uiState.lutLibrary)
+    // Conflate rapid wheel/slider drags so graded frames update continuously back-to-back instead of cancelling on every pixel.
+    LaunchedEffect(activeClip?.id, activeClip?.uri) {
+        snapshotFlow {
+            Triple(latestRawImageBitmap, latestActiveClip, latestHoldOriginal to latestNeedsFullBitmapGrade)
         }
-        yield()
-        gradedImageBitmap = withContext(Dispatchers.Default) {
-            runCatching {
-                val maxSide = maxOf(raw.width, raw.height).coerceAtLeast(1)
-                val targetScale = if (maxSide > 540) 540f / maxSide else 1f
-                val sample = if (targetScale < 1f) {
-                    Bitmap.createScaledBitmap(
-                        raw,
-                        (raw.width * targetScale).roundToInt().coerceAtLeast(32),
-                        (raw.height * targetScale).roundToInt().coerceAtLeast(32),
-                        true
-                    )
-                } else raw
-                ColorGradeEvaluator.applyGradeToBitmap(sample, clip, uiState.lutLibrary, 0L)
-            }.getOrNull()
-        }
+            .conflate()
+            .collect { (raw, clip, flags) ->
+                val (hold, needsGrade) = flags
+                if (raw == null || raw.isRecycled || clip == null || hold || !needsGrade) {
+                    gradedImageBitmap = null
+                    return@collect
+                }
+                val luts = latestLutLibrary
+                gradedImageBitmap = withContext(Dispatchers.Default) {
+                    runCatching {
+                        val maxSide = maxOf(raw.width, raw.height).coerceAtLeast(1)
+                        val targetScale = if (maxSide > 540) 540f / maxSide else 1f
+                        val sample = if (targetScale < 1f) {
+                            Bitmap.createScaledBitmap(
+                                raw,
+                                (raw.width * targetScale).roundToInt().coerceAtLeast(32),
+                                (raw.height * targetScale).roundToInt().coerceAtLeast(32),
+                                true
+                            )
+                        } else raw
+                        try {
+                            ColorGradeEvaluator.applyGradeToBitmap(sample, clip, luts, 0L)
+                        } finally {
+                            if (sample !== raw && !sample.isRecycled) {
+                                sample.recycle()
+                            }
+                        }
+                    }.getOrNull()
+                }
+            }
     }
     val liveImageColorFilter = remember(activeClip, activeFilter, activeFilterIntensity, activeAdjust, holdOriginal) {
         if (activeClip == null || holdOriginal) null else buildLivePreviewColorFilter(activeClip)
@@ -405,33 +424,54 @@ fun VideoPreviewCanvas(
     val activeTransition = remember(uiState.clips, uiState.playheadMs) {
         TransitionEvaluator.findActiveCutTransition(uiState.clips, uiState.playheadMs)
     }
-    val activeTexts = uiState.textOverlays
-        .filter { it.proText.isVisible && uiState.playheadMs in it.startMs..it.endMs }
-        .sortedBy { it.proText.zOrder }
-    val behindTexts = activeTexts.filter { it.proText.effects.behindSubjectEnabled }
-    val frontTexts = activeTexts.filterNot { it.proText.effects.behindSubjectEnabled }
-    val activeStickers = uiState.stickers.filter { it.isVisible && uiState.playheadMs in it.startMs..it.endMs }
-    val activeOverlays = uiState.overlays
-        .filter { it.isVisible && uiState.playheadMs in it.startMs..it.endMs }
-        .sortedBy { it.zIndex }
+    val activeTexts = remember(uiState.textOverlays, uiState.playheadMs) {
+        uiState.textOverlays
+            .filter { it.proText.isVisible && uiState.playheadMs in it.startMs..it.endMs }
+            .sortedBy { it.proText.zOrder }
+    }
+    val behindTexts = remember(activeTexts) {
+        activeTexts.filter { it.proText.effects.behindSubjectEnabled }
+    }
+    val frontTexts = remember(activeTexts) {
+        activeTexts.filterNot { it.proText.effects.behindSubjectEnabled }
+    }
+    val activeStickers = remember(uiState.stickers, uiState.playheadMs) {
+        uiState.stickers.filter { it.isVisible && uiState.playheadMs in it.startMs..it.endMs }
+    }
+    val activeOverlays = remember(uiState.overlays, uiState.playheadMs) {
+        uiState.overlays
+            .filter { it.isVisible && uiState.playheadMs in it.startMs..it.endMs }
+            .sortedBy { it.zIndex }
+    }
 
-    val frameRatio = if (uiState.aspectRatio == AspectRatioOption.ORIGINAL && activeClip != null) {
-        (activeClip.width.toFloat() / activeClip.height.coerceAtLeast(1).toFloat()).coerceIn(0.45f, 2.4f)
-    } else {
-        uiState.aspectRatio.ratio
+    val frameRatio = remember(uiState.aspectRatio, activeClip?.width, activeClip?.height) {
+        if (uiState.aspectRatio == AspectRatioOption.ORIGINAL && activeClip != null) {
+            (activeClip.width.toFloat() / activeClip.height.coerceAtLeast(1).toFloat()).coerceIn(0.45f, 2.4f)
+        } else {
+            uiState.aspectRatio.ratio
+        }
     }
 
     val pulseDuration = (700f / activeEffectSpeed.coerceIn(0.4f, 2.5f)).toInt().coerceIn(220, 1800)
-    val infiniteTransition = rememberInfiniteTransition(label = "effect_pulse")
-    val pulseProgress by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = pulseDuration),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "pulse_progress"
-    )
+    val needsPulseAnimation = uiState.isPlaying && (
+        (activeClip != null && activeClip.animation != ClipAnimationPreset.NONE) ||
+            evaluatedEffects.isNotEmpty()
+        )
+    // Only drive the infinite transition while playing an animated clip/effect so paused dragging & scrubbing stay jitter-free.
+    val pulseProgress = if (needsPulseAnimation) {
+        val infiniteTransition = rememberInfiniteTransition(label = "effect_pulse")
+        infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = pulseDuration),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "pulse_progress"
+        ).value
+    } else {
+        0.5f
+    }
 
     val livePoints = remember { mutableStateListOf<DrawPoint>() }
 
@@ -1875,6 +1915,109 @@ private fun OverlayPiPBadge(
     }
 }
 
+private fun buildLivePreviewColorMatrix(
+    adj: AdjustSettings,
+    f: VideoFilterPreset,
+    fi: Float,
+    g: ColorGradeProfile
+): ColorMatrix {
+    val exposureMul = Math.pow(2.0, g.exposure.toDouble()).toFloat().coerceIn(0.25f, 3.5f)
+    val contrast = (1f + (adj.contrast + f.contrast * fi) * 0.85f).coerceIn(0.2f, 2.5f)
+    val brightnessOff = (adj.brightness * 90f).coerceIn(-160f, 160f)
+    val sat = (1f + adj.saturation + f.saturation * fi).coerceIn(0f, 2.5f)
+    val temp = adj.temp.coerceIn(-1f, 1f)
+    val wheels: ColorWheelsSettings = g.wheels
+
+    val wheelRGain = 1f + wheels.gain.x * 0.35f + wheels.gain.luma * 0.40f
+    val wheelGGain = 1f - wheels.gain.y * 0.30f + wheels.gain.luma * 0.40f
+    val wheelBGain = 1f - wheels.gain.x * 0.35f + wheels.gain.luma * 0.40f
+    val sharedWheelLuma = (
+        wheels.lift.luma * 0.14f +
+            wheels.gamma.luma * 0.35f +
+            wheels.offset.luma * 0.30f +
+            wheels.masterLuminance * 0.30f
+        ) * 255f
+    val wheelROff = (wheels.lift.x * 0.10f + wheels.gamma.x * 0.25f + wheels.offset.x * 0.22f) * 255f + sharedWheelLuma
+    val wheelGOff = (-wheels.lift.y * 0.09f - wheels.gamma.y * 0.22f - wheels.offset.y * 0.20f) * 255f + sharedWheelLuma
+    val wheelBOff = (-wheels.lift.x * 0.10f - wheels.gamma.x * 0.25f - wheels.offset.x * 0.22f) * 255f + sharedWheelLuma
+
+    val curves = g.rgbCurves
+    val masterMid = if (curves.isDefault) 0f else CubeLutEngine.sampleMonotoneSpline(curves.master, 0.5f) - 0.5f
+    val lumaMid = if (curves.isDefault) 0f else CubeLutEngine.sampleMonotoneSpline(curves.luminance, 0.5f) - 0.5f
+    val rCurve0 = if (curves.isDefault) 0f else CubeLutEngine.sampleMonotoneSpline(curves.red, 0f)
+    val rCurve1 = if (curves.isDefault) 1f else CubeLutEngine.sampleMonotoneSpline(curves.red, 1f)
+    val gCurve0 = if (curves.isDefault) 0f else CubeLutEngine.sampleMonotoneSpline(curves.green, 0f)
+    val gCurve1 = if (curves.isDefault) 1f else CubeLutEngine.sampleMonotoneSpline(curves.green, 1f)
+    val bCurve0 = if (curves.isDefault) 0f else CubeLutEngine.sampleMonotoneSpline(curves.blue, 0f)
+    val bCurve1 = if (curves.isDefault) 1f else CubeLutEngine.sampleMonotoneSpline(curves.blue, 1f)
+    val rCurveMid = if (curves.isDefault) 0f else CubeLutEngine.sampleMonotoneSpline(curves.red, 0.5f) - 0.5f
+    val gCurveMid = if (curves.isDefault) 0f else CubeLutEngine.sampleMonotoneSpline(curves.green, 0.5f) - 0.5f
+    val bCurveMid = if (curves.isDefault) 0f else CubeLutEngine.sampleMonotoneSpline(curves.blue, 0.5f) - 0.5f
+
+    val hsl = g.hslCurves
+    val hasHsl = !hsl.isDefault
+    val hslSatMul = if (hasHsl) {
+        val hvs = (CubeLutEngine.sampleMonotoneSpline(hsl.hueVsSat, 0.25f) +
+            CubeLutEngine.sampleMonotoneSpline(hsl.hueVsSat, 0.50f) +
+            CubeLutEngine.sampleMonotoneSpline(hsl.hueVsSat, 0.75f)) / 3f * 2f
+        val lvs = (CubeLutEngine.sampleMonotoneSpline(hsl.lumVsSat, 0.25f) +
+            CubeLutEngine.sampleMonotoneSpline(hsl.lumVsSat, 0.50f) +
+            CubeLutEngine.sampleMonotoneSpline(hsl.lumVsSat, 0.75f)) / 3f * 2f
+        val svs = (CubeLutEngine.sampleMonotoneSpline(hsl.satVsSat, 0.25f) +
+            CubeLutEngine.sampleMonotoneSpline(hsl.satVsSat, 0.50f) +
+            CubeLutEngine.sampleMonotoneSpline(hsl.satVsSat, 0.75f)) / 3f * 2f
+        (hvs * lvs * svs).coerceIn(0f, 2.5f)
+    } else 1f
+    val hslLumOff = if (hasHsl) {
+        val hvl = (CubeLutEngine.sampleMonotoneSpline(hsl.hueVsLum, 0.25f) +
+            CubeLutEngine.sampleMonotoneSpline(hsl.hueVsLum, 0.50f) +
+            CubeLutEngine.sampleMonotoneSpline(hsl.hueVsLum, 0.75f)) / 3f - 0.5f
+        val svl = (CubeLutEngine.sampleMonotoneSpline(hsl.satVsLum, 0.25f) +
+            CubeLutEngine.sampleMonotoneSpline(hsl.satVsLum, 0.50f) +
+            CubeLutEngine.sampleMonotoneSpline(hsl.satVsLum, 0.75f)) / 3f - 0.5f
+        (hvl * 0.6f + svl * 0.5f) * 200f
+    } else 0f
+    val hslHueShiftRad = if (hasHsl) {
+        val avgShift = (CubeLutEngine.sampleMonotoneSpline(hsl.hueVsHue, 0.25f) +
+            CubeLutEngine.sampleMonotoneSpline(hsl.hueVsHue, 0.50f) +
+            CubeLutEngine.sampleMonotoneSpline(hsl.hueVsHue, 0.75f)) / 3f - 0.5f
+        avgShift * Math.PI.toFloat()
+    } else 0f
+
+    val rScale = ((1f + (f.rScale - 1f) * fi + temp * 0.22f) * wheelRGain * (rCurve1 - rCurve0).coerceIn(0.15f, 2.2f)).coerceIn(0.2f, 2.4f)
+    val gScale = ((1f + (f.gScale - 1f) * fi + g.tint * 0.16f) * wheelGGain * (gCurve1 - gCurve0).coerceIn(0.15f, 2.2f)).coerceIn(0.2f, 2.4f)
+    val bScale = ((1f + (f.bScale - 1f) * fi - temp * 0.22f) * wheelBGain * (bCurve1 - bCurve0).coerceIn(0.15f, 2.2f)).coerceIn(0.2f, 2.4f)
+    val baseOff = (1f - contrast) * 128f + brightnessOff + (masterMid + lumaMid) * 180f + hslLumOff
+
+    val mat = ColorMatrix()
+    mat.setToSaturation(if (f.grayscale && fi > 0.25f) 0f else (sat * hslSatMul).coerceIn(0f, 3.0f))
+    if (kotlin.math.abs(hslHueShiftRad) > 0.005f) {
+        val cosA = kotlin.math.cos(hslHueShiftRad)
+        val sinA = kotlin.math.sin(hslHueShiftRad)
+        val lumR = 0.213f
+        val lumG = 0.715f
+        val lumB = 0.072f
+        mat.timesAssign(
+            ColorMatrix(
+                floatArrayOf(
+                    lumR + cosA * (1f - lumR) + sinA * (-lumR), lumG + cosA * (-lumG) + sinA * (-lumG), lumB + cosA * (-lumB) + sinA * (1f - lumB), 0f, 0f,
+                    lumR + cosA * (-lumR) + sinA * (0.143f), lumG + cosA * (1f - lumG) + sinA * (0.140f), lumB + cosA * (-lumB) + sinA * (-0.283f), 0f, 0f,
+                    lumR + cosA * (-lumR) + sinA * (-(1f - lumR)), lumG + cosA * (-lumG) + sinA * (lumG), lumB + cosA * (1f - lumB) + sinA * (lumB), 0f, 0f,
+                    0f, 0f, 0f, 1f, 0f
+                )
+            )
+        )
+    }
+    val scale = floatArrayOf(
+        rScale * contrast * exposureMul, 0f, 0f, 0f, (baseOff + wheelROff + (rCurve0 * 128f) + rCurveMid * 120f).coerceIn(-255f, 255f),
+        0f, gScale * contrast * exposureMul, 0f, 0f, (baseOff + wheelGOff + (gCurve0 * 128f) + gCurveMid * 120f).coerceIn(-255f, 255f),
+        0f, 0f, bScale * contrast * exposureMul, 0f, (baseOff + wheelBOff + (bCurve0 * 128f) + bCurveMid * 120f).coerceIn(-255f, 255f),
+        0f, 0f, 0f, 1f, 0f
+    )
+    mat.timesAssign(ColorMatrix(scale))
+    return mat
+}
+
 private fun buildLivePreviewColorFilter(clip: VideoClipItem): ColorFilter? {
     val adj = clip.adjust
     val f = clip.filter
@@ -1882,26 +2025,7 @@ private fun buildLivePreviewColorFilter(clip: VideoClipItem): ColorFilter? {
     val g = clip.colorGrade
     val isNeutral = f == VideoFilterPreset.NONE && adj.isDefault && g.isDefault
     if (isNeutral) return null
-
-    val exposureMul = Math.pow(2.0, g.exposure.toDouble()).toFloat().coerceIn(0.25f, 3.5f)
-    val contrast = (1f + (adj.contrast + f.contrast * fi) * 0.85f).coerceIn(0.2f, 2.5f)
-    val brightnessOff = (adj.brightness * 90f).coerceIn(-160f, 160f)
-    val sat = (1f + adj.saturation + f.saturation * fi).coerceIn(0f, 2.5f)
-    val temp = adj.temp.coerceIn(-1f, 1f)
-    val rScale = (1f + (f.rScale - 1f) * fi + temp * 0.22f).coerceIn(0.2f, 2f)
-    val gScale = (1f + (f.gScale - 1f) * fi + g.tint * 0.16f).coerceIn(0.2f, 2f)
-    val bScale = (1f + (f.bScale - 1f) * fi - temp * 0.22f).coerceIn(0.2f, 2f)
-
-    val mat = ColorMatrix()
-    mat.setToSaturation(if (f.grayscale && fi > 0.25f) 0f else sat)
-    val scale = floatArrayOf(
-        rScale * contrast * exposureMul, 0f, 0f, 0f, (1f - contrast) * 128f + brightnessOff,
-        0f, gScale * contrast * exposureMul, 0f, 0f, (1f - contrast) * 128f + brightnessOff,
-        0f, 0f, bScale * contrast * exposureMul, 0f, (1f - contrast) * 128f + brightnessOff,
-        0f, 0f, 0f, 1f, 0f
-    )
-    mat.timesAssign(ColorMatrix(scale))
-    return ColorFilter.colorMatrix(mat)
+    return ColorFilter.colorMatrix(buildLivePreviewColorMatrix(adj, f, fi, g))
 }
 
 private fun buildLivePreviewColorFilterForOverlay(ov: OverlayMediaItem): ColorFilter? {
@@ -1910,26 +2034,7 @@ private fun buildLivePreviewColorFilterForOverlay(ov: OverlayMediaItem): ColorFi
     val fi = ov.filterIntensity.coerceIn(0f, 1f)
     val g = ov.colorGrade
     if (f == VideoFilterPreset.NONE && adj.isDefault && g.isDefault) return null
-
-    val exposureMul = Math.pow(2.0, g.exposure.toDouble()).toFloat().coerceIn(0.25f, 3.5f)
-    val contrast = (1f + (adj.contrast + f.contrast * fi) * 0.85f).coerceIn(0.2f, 2.5f)
-    val brightnessOff = (adj.brightness * 90f).coerceIn(-160f, 160f)
-    val sat = (1f + adj.saturation + f.saturation * fi).coerceIn(0f, 2.5f)
-    val temp = adj.temp.coerceIn(-1f, 1f)
-    val rScale = (1f + (f.rScale - 1f) * fi + temp * 0.22f).coerceIn(0.2f, 2f)
-    val gScale = (1f + (f.gScale - 1f) * fi + g.tint * 0.16f).coerceIn(0.2f, 2f)
-    val bScale = (1f + (f.bScale - 1f) * fi - temp * 0.22f).coerceIn(0.2f, 2f)
-
-    val mat = ColorMatrix()
-    mat.setToSaturation(if (f.grayscale && fi > 0.25f) 0f else sat)
-    val scale = floatArrayOf(
-        rScale * contrast * exposureMul, 0f, 0f, 0f, (1f - contrast) * 128f + brightnessOff,
-        0f, gScale * contrast * exposureMul, 0f, 0f, (1f - contrast) * 128f + brightnessOff,
-        0f, 0f, bScale * contrast * exposureMul, 0f, (1f - contrast) * 128f + brightnessOff,
-        0f, 0f, 0f, 1f, 0f
-    )
-    mat.timesAssign(ColorMatrix(scale))
-    return ColorFilter.colorMatrix(mat)
+    return ColorFilter.colorMatrix(buildLivePreviewColorMatrix(adj, f, fi, g))
 }
 
 @Composable

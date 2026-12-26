@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -148,7 +147,6 @@ fun UniversalToolPanel(
     onResetHeight: () -> Unit,
     modifier: Modifier = Modifier,
     availableHeightDp: Float? = null,
-    subtitle: String? = null,
     badge: String? = null,
     allowMaximize: Boolean = true,
     showResizeHandle: Boolean = true,
@@ -271,8 +269,14 @@ fun UniversalToolPanel(
                     }
                 }
 
-                // Compact pinned header bar with tool title and optional Reset / Cancel / Apply actions
-                if (showHeader) {
+                // Compact pinned header bar (omitted completely when no header content/actions are provided)
+                val hasHeaderContent = headerLeading != null ||
+                    !badge.isNullOrBlank() ||
+                    headerActions != null ||
+                    onResetTool != null ||
+                    onCancel != null ||
+                    onApply != null
+                if (showHeader && hasHeaderContent) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()

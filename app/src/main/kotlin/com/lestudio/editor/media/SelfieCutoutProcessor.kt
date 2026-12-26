@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
@@ -41,6 +40,13 @@ object SelfieCutoutProcessor {
                     .build()
             ).also { cachedSegmenter = it }
         }
+    }
+
+    fun release() {
+        val segmenter = synchronized(this) {
+            cachedSegmenter.also { cachedSegmenter = null }
+        }
+        runCatching { segmenter?.close() }
     }
 
     /**

@@ -25,7 +25,7 @@ data class ToolPanelState(
 object ToolPanelDefaults {
     const val MIN_HEIGHT_FRACTION = 0.24f
     const val MAX_HEIGHT_FRACTION = 0.90f
-    const val DEFAULT_STUDIO_FRACTION = 0.68f
+    const val DEFAULT_STUDIO_FRACTION = 0.50f
     const val DEFAULT_DRAW_FRACTION = 0.44f
     const val DEFAULT_SHEET_FRACTION = 0.56f
     const val DEFAULT_SUBPANEL_FRACTION = 0.38f

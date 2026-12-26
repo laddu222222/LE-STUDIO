@@ -1,7 +1,6 @@
 package com.lestudio.editor.ui.editor.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -11,25 +10,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCut
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -38,11 +29,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -111,7 +99,6 @@ import com.lestudio.editor.model.VoiceIsolationMode
 import com.lestudio.editor.ui.theme.KeyframeGold
 import com.lestudio.editor.ui.theme.SplineSansMonoFamily
 import com.lestudio.editor.ui.theme.StatusRose
-import com.lestudio.editor.ui.theme.StitchBorderSubtle
 import com.lestudio.editor.ui.theme.StitchHairline
 import com.lestudio.editor.ui.theme.StitchOnPrimary
 import com.lestudio.editor.ui.theme.StitchOnSurface
@@ -121,7 +108,6 @@ import com.lestudio.editor.ui.theme.StitchSecondaryContainer
 import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
 import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
 import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
-import com.lestudio.editor.ui.theme.liquidGlassSheet
 import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
 import java.util.Locale
 import kotlin.math.abs
@@ -665,7 +651,7 @@ private fun SpeedSheetBody(
                         .testTag("speed_curve_preset_${curve.name.lowercase()}"),
                     shape = RoundedCornerShape(12.dp),
                     color = if (sel) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
-                    border = BorderStroke(if (sel) 1.5.dp else 1.dp, if (sel) StitchPrimary else StitchHairline)
+                    border = BorderStroke(if (sel) 1.5.dp else 1.dp, if (sel) Color.White else StitchHairline)
                 ) {
                     Column(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),

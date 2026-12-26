@@ -10,7 +10,6 @@ import java.io.File
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.exp
-import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.tanh
@@ -66,7 +65,11 @@ object CinematicSfxEngine {
         pitch: Float = recipe.defaultPitch,
         darkness: Float = recipe.defaultDarkness,
         intensity: Float = 0.85f,
-        durationScale: Float = 1.0f
+        durationScale: Float = 1.0f,
+        fadeInMs: Float = 0f,
+        fadeOutMs: Float = 0f,
+        stereoWidth: Float = 1.0f,
+        drive: Float = 0.15f
     ): DecodedPcmAudio {
         val durMs = (recipe.defaultDurationMs * durationScale.coerceIn(0.4f, 2.5f)).toLong().coerceIn(180L, 12_000L)
         val n = ((durMs / 1000.0) * SAMPLE_RATE).toInt().coerceAtLeast(1024)
@@ -75,6 +78,10 @@ object CinematicSfxEngine {
         val rng = Random(recipe.id.hashCode())
         val lpAlpha = AudioPcmIo.buildLowPassCoeff(400f + (1f - darkness.coerceIn(0f, 1f)) * 9000f, SAMPLE_RATE)
         var lpL = 0f; var lpR = 0f
+        val fadeInSamples = ((fadeInMs.coerceIn(0f, 1500f) / 1000.0) * SAMPLE_RATE).toInt().coerceIn(0, n / 2)
+        val fadeOutSamples = ((fadeOutMs.coerceIn(0f, 2000f) / 1000.0) * SAMPLE_RATE).toInt().coerceIn(0, n / 2)
+        val widthMul = stereoWidth.coerceIn(0f, 2f)
+        val driveGain = 1f + drive.coerceIn(0f, 1f) * 2.2f
 
         for (i in 0 until n) {
             val t = i.toDouble() / SAMPLE_RATE
@@ -186,8 +193,24 @@ object CinematicSfxEngine {
 
             lpL += lpAlpha * (sL - lpL)
             lpR += lpAlpha * (sR - lpR)
-            l[i] = (lpL * intensity).coerceIn(-0.98f, 0.98f)
-            r[i] = (lpR * intensity).coerceIn(-0.98f, 0.98f)
+
+            val mid = (lpL + lpR) * 0.5f
+            val side = (lpL - lpR) * 0.5f * widthMul
+            var shapedL = tanh(((mid + side) * driveGain).toDouble()).toFloat()
+            var shapedR = tanh(((mid - side) * driveGain).toDouble()).toFloat()
+
+            var fadeEnv = 1f
+            if (fadeInSamples > 0 && i < fadeInSamples) {
+                fadeEnv *= i.toFloat() / fadeInSamples.toFloat()
+            }
+            if (fadeOutSamples > 0 && i >= n - fadeOutSamples) {
+                fadeEnv *= (n - 1 - i).coerceAtLeast(0).toFloat() / fadeOutSamples.toFloat()
+            }
+            shapedL *= fadeEnv * intensity
+            shapedR *= fadeEnv * intensity
+
+            l[i] = shapedL.coerceIn(-0.98f, 0.98f)
+            r[i] = shapedR.coerceIn(-0.98f, 0.98f)
         }
         return DecodedPcmAudio(l, r, SAMPLE_RATE)
     }
@@ -198,12 +221,28 @@ object CinematicSfxEngine {
         pitch: Float,
         darkness: Float,
         intensity: Float,
-        durationScale: Float
+        durationScale: Float,
+        fadeInMs: Float = 0f,
+        fadeOutMs: Float = 0f,
+        stereoWidth: Float = 1.0f,
+        drive: Float = 0.15f,
+        isPreview: Boolean = false
     ): Result<File> = withContext(Dispatchers.IO) {
         runCatching {
             val dir = File(context.cacheDir, "sfx").apply { mkdirs() }
-            val out = File(dir, "csfx_${recipe.id}_${System.currentTimeMillis()}.wav")
-            val pcm = synthesizeRecipePcm(recipe, pitch, darkness, intensity, durationScale)
+            val name = if (isPreview) "csfx_preview.wav" else "csfx_${recipe.id}_${System.currentTimeMillis()}.wav"
+            val out = File(dir, name)
+            val pcm = synthesizeRecipePcm(
+                recipe = recipe,
+                pitch = pitch,
+                darkness = darkness,
+                intensity = intensity,
+                durationScale = durationScale,
+                fadeInMs = fadeInMs,
+                fadeOutMs = fadeOutMs,
+                stereoWidth = stereoWidth,
+                drive = drive
+            )
             AudioPcmIo.writeWavStereo(out, pcm, stereo = true)
             out
         }
@@ -212,12 +251,23 @@ object CinematicSfxEngine {
     suspend fun renderLayeredSfxFile(
         context: Context,
         layers: List<SoundLayerItem>,
-        title: String = "Layered SFX"
+        title: String = "Layered SFX",
+        isPreview: Boolean = false
     ): Result<Pair<File, DecodedPcmAudio>> = withContext(Dispatchers.IO) {
         runCatching {
             require(layers.isNotEmpty()) { "Add at least one sound layer first." }
             val rendered = layers.map { layer ->
-                val pcm = synthesizeRecipePcm(layer.recipe, pitch = layer.pitch)
+                val pcm = synthesizeRecipePcm(
+                    recipe = layer.recipe,
+                    pitch = layer.pitch,
+                    darkness = layer.darkness,
+                    intensity = layer.intensity,
+                    durationScale = layer.durationScale,
+                    fadeInMs = layer.fadeInMs,
+                    fadeOutMs = layer.fadeOutMs,
+                    stereoWidth = layer.stereoWidth,
+                    drive = layer.drive
+                )
                 Triple(layer, pcm, ((layer.offsetMs / 1000.0) * SAMPLE_RATE).toInt().coerceAtLeast(0))
             }
             val totalFrames = rendered.maxOf { (_, pcm, off) -> off + pcm.frameCount }.coerceAtLeast(SAMPLE_RATE / 2)
@@ -238,8 +288,13 @@ object CinematicSfxEngine {
             }
             val resultPcm = DecodedPcmAudio(mixL, mixR, SAMPLE_RATE)
             val dir = File(context.cacheDir, "sfx").apply { mkdirs() }
-            val safe = title.replace(Regex("[^a-zA-Z0-9._-]"), "_").take(20).ifBlank { "layer" }
-            val file = File(dir, "layer_${safe}_${System.currentTimeMillis()}.wav")
+            val name = if (isPreview) {
+                "csfx_layer_preview.wav"
+            } else {
+                val safe = title.replace(Regex("[^a-zA-Z0-9._-]"), "_").take(20).ifBlank { "layer" }
+                "layer_${safe}_${System.currentTimeMillis()}.wav"
+            }
+            val file = File(dir, name)
             AudioPcmIo.writeWavStereo(file, resultPcm, stereo = true)
             file to resultPcm
         }

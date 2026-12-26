@@ -2,12 +2,9 @@ package com.lestudio.editor.media
 
 import android.graphics.Bitmap
 import android.graphics.Color
-import com.lestudio.editor.model.AdjustSettings
 import com.lestudio.editor.model.CinematicFilmLook
-import com.lestudio.editor.model.ColorGradeProfile
 import com.lestudio.editor.model.ColorKeyframe
 import com.lestudio.editor.model.GradingTargetMode
-import com.lestudio.editor.model.HslAdjust
 import com.lestudio.editor.model.HslColorChannel
 import com.lestudio.editor.model.LogProfileMode
 import com.lestudio.editor.model.LutLibraryItem
@@ -16,7 +13,6 @@ import com.lestudio.editor.model.ShiftChannelSource
 import com.lestudio.editor.model.VideoClipItem
 import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min

@@ -3,7 +3,6 @@ package com.lestudio.editor.media
 import com.lestudio.editor.model.TextAnimationConfig
 import com.lestudio.editor.model.TextEaseType
 import com.lestudio.editor.model.TextInAnim
-import com.lestudio.editor.model.TextKeyframe
 import com.lestudio.editor.model.TextLoopAnim
 import com.lestudio.editor.model.TextOutAnim
 import com.lestudio.editor.model.TextOverlayItem

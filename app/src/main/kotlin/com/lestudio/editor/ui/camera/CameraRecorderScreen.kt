@@ -28,18 +28,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -57,7 +53,6 @@ import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -105,7 +100,6 @@ import com.lestudio.editor.ui.theme.StitchSecondaryContainer
 import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
 import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
 import com.lestudio.editor.ui.theme.StitchWarning
-import com.lestudio.editor.ui.theme.TrackOverlay
 import com.lestudio.editor.ui.theme.liquidGlassCard
 import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
 import kotlinx.coroutines.delay
@@ -182,6 +176,8 @@ fun CameraRecorderScreen(
     var boundCamera by remember { mutableStateOf<Camera?>(null) }
     var activeRecording by remember { mutableStateOf<Recording?>(null) }
     var discardOnFinalize by remember { mutableStateOf(false) }
+    var boundCameraProvider by remember { mutableStateOf<ProcessCameraProvider?>(null) }
+    var isScreenDisposed by remember { mutableStateOf(false) }
 
     val previewView = remember {
         PreviewView(context).apply {
@@ -194,6 +190,7 @@ fun CameraRecorderScreen(
 
     DisposableEffect(Unit) {
         onDispose {
+            isScreenDisposed = true
             try {
                 if (activeRecording != null) {
                     discardOnFinalize = true
@@ -202,6 +199,10 @@ fun CameraRecorderScreen(
             } catch (_: Exception) {
             }
             activeRecording = null
+            runCatching { boundCameraProvider?.unbindAll() }
+            boundCameraProvider = null
+            boundCamera = null
+            videoCapture = null
         }
     }
 
@@ -221,8 +222,14 @@ fun CameraRecorderScreen(
         if (!hasCameraPermission) return@LaunchedEffect
         val future = ProcessCameraProvider.getInstance(context)
         future.addListener({
+            if (isScreenDisposed) return@addListener
             try {
                 val provider = future.get()
+                if (isScreenDisposed) {
+                    runCatching { provider.unbindAll() }
+                    return@addListener
+                }
+                boundCameraProvider = provider
                 val preview = Preview.Builder().build().also {
                     it.surfaceProvider = previewView.surfaceProvider
                 }

@@ -21,13 +21,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -60,7 +58,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lestudio.editor.ui.theme.JetBrainsMonoFamily
 import com.lestudio.editor.ui.theme.SliderCyan
-import com.lestudio.editor.ui.theme.SliderCyanHalo
 import com.lestudio.editor.ui.theme.SliderPanelDark
 import com.lestudio.editor.ui.theme.SliderThumbOutline
 import com.lestudio.editor.ui.theme.SliderTrackBg

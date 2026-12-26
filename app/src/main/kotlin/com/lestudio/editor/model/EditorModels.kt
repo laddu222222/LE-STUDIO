@@ -643,6 +643,7 @@ data class EditorUiState(
     val colorAnalysis: ColorAnalysisState = ColorAnalysisState(),
     val scopeFrameData: ScopeFrameData? = null,
     val lutLibrary: List<LutLibraryItem> = emptyList(),
+    val lutImportError: String? = null,
     val savedColorPresets: List<SavedColorPresetItem> = emptyList(),
     val hasCopiedColorGrade: Boolean = false,
     // 9-Module Pro Audio Workstation State

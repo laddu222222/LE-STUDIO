@@ -3,7 +3,6 @@ package com.lestudio.editor.media
 import com.lestudio.editor.model.SpeedCurvePreset
 import com.lestudio.editor.model.SpeedPoint
 import com.lestudio.editor.model.VideoClipItem
-import kotlin.math.abs
 
 /**
  * Single authoritative speed & curve timing engine for LE-STUDIO.

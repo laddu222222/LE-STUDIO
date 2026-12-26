@@ -75,9 +75,7 @@ import com.lestudio.editor.ui.theme.StitchSurfaceHighest
 import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
 import com.lestudio.editor.ui.theme.TrackAudio
 import com.lestudio.editor.ui.theme.TrackEffect
-import com.lestudio.editor.ui.theme.TrackOverlay
 import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
-import com.lestudio.editor.ui.theme.stitchSecondaryButtonColors
 
 @Composable
 fun TransitionSheetBody(

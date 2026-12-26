@@ -32,8 +32,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -60,7 +58,6 @@ import com.lestudio.editor.model.LayerLightType
 import com.lestudio.editor.model.LayerLinkProperty
 import com.lestudio.editor.model.LayerMaskShape
 import com.lestudio.editor.model.LayerModel3DShape
-import com.lestudio.editor.model.LayerNode
 import com.lestudio.editor.model.LayerParticlePreset
 import com.lestudio.editor.model.LayerShapeType
 import com.lestudio.editor.model.LayerType

@@ -20,7 +20,6 @@ import androidx.media3.common.audio.SonicAudioProcessor
 import androidx.media3.common.audio.SpeedProvider
 import androidx.media3.common.util.Size
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.effect.Presentation
 import androidx.media3.effect.StaticOverlaySettings
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.DefaultEncoderFactory
@@ -42,7 +41,6 @@ import com.lestudio.editor.model.ExportSettings
 import com.lestudio.editor.model.ExportUiState
 import com.lestudio.editor.model.LayerNode
 import com.lestudio.editor.model.OverlayMediaItem
-import com.lestudio.editor.model.SpeedCurvePreset
 import com.lestudio.editor.model.StickerItem
 import com.lestudio.editor.model.TextOverlayItem
 import com.lestudio.editor.model.VideoClipItem

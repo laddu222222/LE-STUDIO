@@ -2,7 +2,6 @@ package com.lestudio.editor.ui.editor.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
@@ -15,14 +14,12 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -207,11 +204,11 @@ fun Modifier.timelineLongPressDrag(
                             val change = event.changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull true
                             if (event.changes.count { it.pressed } >= 2) return@withTimeoutOrNull true
                             if (!change.pressed) {
-                                // Quick release -> tap, double-tap, or tap on already-selected layer
+                                // Quick release -> tap or double-tap
                                 val now = event.changes.firstOrNull()?.uptimeMillis ?: System.currentTimeMillis()
                                 val isDouble = (now - lastTapUpTimeMs) in 1..doubleTapTimeout
                                 lastTapUpTimeMs = if (isDouble) 0L else now
-                                if (isDouble || isSelected) onDoubleTap() else onSingleTap()
+                                if (isDouble) onDoubleTap() else onSingleTap()
                                 return@withTimeoutOrNull true
                             }
                             val delta = change.positionChange()

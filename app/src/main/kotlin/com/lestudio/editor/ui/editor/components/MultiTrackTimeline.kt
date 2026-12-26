@@ -66,7 +66,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
@@ -86,22 +85,16 @@ import com.lestudio.editor.ui.theme.BeatMarkerGold
 import com.lestudio.editor.ui.theme.PureBlack
 import com.lestudio.editor.ui.theme.SplineSansMonoFamily
 import com.lestudio.editor.ui.theme.StitchBorderSubtle
-import com.lestudio.editor.ui.theme.StitchHairline
 import com.lestudio.editor.ui.theme.StitchMuted
 import com.lestudio.editor.ui.theme.StitchOnPrimary
 import com.lestudio.editor.ui.theme.StitchOnSurface
-import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
 import com.lestudio.editor.ui.theme.StitchPrimary
 import com.lestudio.editor.ui.theme.StitchSecondaryContainer
 import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
 import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
 import com.lestudio.editor.ui.theme.StitchSurfaceLowest
-import com.lestudio.editor.ui.theme.TrackAudio
 import com.lestudio.editor.ui.theme.TrackEffect
-import com.lestudio.editor.ui.theme.TrackOverlay
-import com.lestudio.editor.ui.theme.TrackText
 import com.lestudio.editor.ui.theme.TrackVideo
-import com.lestudio.editor.ui.theme.liquidGlassBar
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.math.abs
@@ -243,14 +236,16 @@ fun MultiTrackTimeline(
     }
 
     // 1. User scroll -> drive playheadMs cleanly without jumping during zoom or active drag
+    val latestOnSeek by rememberUpdatedState(onSeek)
+    val latestIsDragging by rememberUpdatedState(dragState.isDragging)
     LaunchedEffect(scrollState) {
         snapshotFlow { scrollState.value to scrollState.isScrollInProgress }
             .distinctUntilChanged()
             .collect { (scrollPx, isScrolling) ->
                 val curPxPerMs = latestPxPerMs
-                if (isScrolling && !dragState.isDragging && curPxPerMs > 0f) {
+                if (isScrolling && !latestIsDragging && curPxPerMs > 0f) {
                     val targetMs = (scrollPx / curPxPerMs).toLong().coerceIn(0L, latestTimelineTotalMs)
-                    onSeek(targetMs)
+                    latestOnSeek(targetMs)
                 }
             }
     }
@@ -294,6 +289,11 @@ fun MultiTrackTimeline(
             uiState.dynamicTrackSlots.filter { it.category == TimelineTrackCategory.EFFECT }.map { it.laneIndex })
             .distinct().sorted()
     }
+    val overlaysByLane = remember(uiState.overlays) { uiState.overlays.groupBy { it.laneIndex } }
+    val audioTracksByLane = remember(uiState.audioTracks) { uiState.audioTracks.groupBy { it.laneIndex } }
+    val textsByLane = remember(uiState.textOverlays) { uiState.textOverlays.groupBy { it.laneIndex } }
+    val stickersByLane = remember(uiState.stickers) { uiState.stickers.groupBy { it.laneIndex } }
+    val effectLayersByLane = remember(uiState.activeCompLayers) { uiState.activeCompLayers.groupBy { it.laneIndex } }
 
     // Full-width, sidebar-free, footer-free scrollable + pinch-zoomable multitrack timeline
     BoxWithConstraints(
@@ -434,7 +434,7 @@ fun MultiTrackTimeline(
 
                         // 2. Multi-Track Overlay / Image Lanes (30.dp each)
                         overlayLanes.forEach { lane ->
-                            val laneOverlays = uiState.overlays.filter { it.laneIndex == lane }
+                            val laneOverlays = overlaysByLane[lane].orEmpty()
                             val isLaneActive = activeTarget is SelectedTimelineTarget.Overlay && laneOverlays.any { it.id == activeTarget.id }
                             TrackLaneContainer(isActive = isLaneActive) {
                                 OverlayMediaLane(
@@ -475,7 +475,7 @@ fun MultiTrackTimeline(
 
                         // 3. Multi-Track Audio Waveform Lanes (44.dp each)
                         audioLanes.forEach { lane ->
-                            val laneAudios = uiState.audioTracks.filter { it.laneIndex == lane }
+                            val laneAudios = audioTracksByLane[lane].orEmpty()
                             val isLaneActive = activeTarget is SelectedTimelineTarget.Audio && laneAudios.any { it.id == activeTarget.id }
                             TrackLaneContainer(isActive = isLaneActive) {
                                 AudioWaveformTrack(
@@ -518,7 +518,7 @@ fun MultiTrackTimeline(
 
                         // 4. Multi-Track Text Lanes (30.dp each)
                         textLanes.forEach { lane ->
-                            val laneTexts = uiState.textOverlays.filter { it.laneIndex == lane }
+                            val laneTexts = textsByLane[lane].orEmpty()
                             val isLaneActive = activeTarget is SelectedTimelineTarget.Text && laneTexts.any { it.id == activeTarget.id }
                             TrackLaneContainer(isActive = isLaneActive) {
                                 TextLayerLane(
@@ -560,7 +560,7 @@ fun MultiTrackTimeline(
 
                         // 5. Multi-Track Sticker Lanes (30.dp each)
                         stickerLanes.forEach { lane ->
-                            val laneStickers = uiState.stickers.filter { it.laneIndex == lane }
+                            val laneStickers = stickersByLane[lane].orEmpty()
                             val isLaneActive = activeTarget is SelectedTimelineTarget.Sticker && laneStickers.any { it.id == activeTarget.id }
                             TrackLaneContainer(isActive = isLaneActive) {
                                 StickerMediaLane(
@@ -600,7 +600,7 @@ fun MultiTrackTimeline(
 
                         // 6. Multi-Track Pro Effect / Node Lanes (30.dp each)
                         effectLanes.forEach { lane ->
-                            val laneLayers = uiState.activeCompLayers.filter { it.laneIndex == lane }
+                            val laneLayers = effectLayersByLane[lane].orEmpty()
                             val isLaneActive = activeTarget is SelectedTimelineTarget.ProLayer && laneLayers.any { it.id == activeTarget.id }
                             TrackLaneContainer(isActive = isLaneActive) {
                                 ProLayerSingleLane(
@@ -683,13 +683,27 @@ private fun TimecodeRuler(
             fontFeatureSettings = "tnum"
         )
     }
+    val density = LocalDensity.current
+    val pxPerSec = with(density) { dpPerSecond.toPx() }
+    val labelStep = when {
+        pxPerSec < 32f -> 5
+        pxPerSec < 48f -> 2
+        else -> 1
+    }
+    val measuredLabels = remember(totalSeconds, labelStep, textMeasurer, labelStyle) {
+        buildMap {
+            for (sec in 0..totalSeconds step labelStep) {
+                put(sec, textMeasurer.measure(text = EditorViewModel.formatRulerTime(sec), style = labelStyle))
+            }
+        }
+    }
 
     Canvas(
         modifier = Modifier
             .width(totalWidth)
             .height(20.dp)
     ) {
-        val pxPerSec = dpPerSecond.toPx()
+        val drawPxPerSec = dpPerSecond.toPx()
         val majorTickH = 6.dp.toPx()
         val minorTickH = 3.dp.toPx()
         val tickW = 1.dp.toPx()
@@ -697,14 +711,9 @@ private fun TimecodeRuler(
         val minorColor = StitchBorderSubtle.copy(alpha = 0.55f)
         val firstPad = 6.dp.toPx()
         val regularPad = 2.dp.toPx()
-        val labelStep = when {
-            pxPerSec < 32f -> 5
-            pxPerSec < 48f -> 2
-            else -> 1
-        }
 
         for (sec in 0..totalSeconds) {
-            val x = sec * pxPerSec
+            val x = sec * drawPxPerSec
             drawRect(
                 color = majorColor,
                 topLeft = Offset(x, size.height - majorTickH),
@@ -712,14 +721,11 @@ private fun TimecodeRuler(
             )
             drawRect(
                 color = minorColor,
-                topLeft = Offset(x + pxPerSec * 0.5f, size.height - minorTickH),
+                topLeft = Offset(x + drawPxPerSec * 0.5f, size.height - minorTickH),
                 size = Size(tickW, minorTickH)
             )
-            if (sec % labelStep == 0) {
-                val measured = textMeasurer.measure(
-                    text = EditorViewModel.formatRulerTime(sec),
-                    style = labelStyle
-                )
+            val measured = measuredLabels[sec]
+            if (measured != null) {
                 drawText(
                     textLayoutResult = measured,
                     topLeft = Offset(x + if (sec == 0) firstPad else regularPad, 0f)
@@ -820,9 +826,7 @@ private fun VideoThumbnailTrack(
                                     isSelected = isSelected,
                                     onSingleTap = {
                                         onSelectClip(latestClip.id)
-                                        val tgt = SelectedTimelineTarget.Clip(latestClip.id)
-                                        onSelectTarget(tgt)
-                                        onDoubleTapTarget(tgt)
+                                        onSelectTarget(SelectedTimelineTarget.Clip(latestClip.id))
                                     },
                                     onDoubleTap = {
                                         onSelectClip(latestClip.id)

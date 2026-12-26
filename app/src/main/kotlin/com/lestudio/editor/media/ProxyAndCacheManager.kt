@@ -92,6 +92,7 @@ object ProxyAndCacheManager {
         WaveformCache.trimMemory(aggressive)
         if (aggressive) {
             FrameCacheManager.clearAll()
+            SelfieCutoutProcessor.release()
         }
     }
 

@@ -8,7 +8,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Redo
 import androidx.compose.material.icons.automirrored.rounded.Undo
@@ -33,12 +31,9 @@ import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -58,7 +53,6 @@ import androidx.compose.ui.unit.sp
 import com.lestudio.editor.model.AudioAutomationParam
 import com.lestudio.editor.model.AudioEaseType
 import com.lestudio.editor.model.AudioExportConfig
-import com.lestudio.editor.model.AudioTrackItem
 import com.lestudio.editor.model.AudioWorkstationTab
 import com.lestudio.editor.model.CinematicSfxRecipe
 import com.lestudio.editor.model.EditorUiState
@@ -122,7 +116,12 @@ fun ProAudioWorkstation(
     onApplyVoiceProfile: (VoiceProfileItem) -> Unit,
     onDeleteVoiceProfile: (String) -> Unit,
     onAddSfxRecipe: (CinematicSfxRecipe, Float, Float, Float, Float) -> Unit,
+    onAddSfxRecipeStyled: (CinematicSfxRecipe, Float, Float, Float, Float, Float, Float, Float, Float) -> Unit = { r, p, d, i, s, _, _, _, _ -> onAddSfxRecipe(r, p, d, i, s) },
+    onPreviewSfxRecipe: (CinematicSfxRecipe, Float, Float, Float, Float, Float, Float, Float, Float) -> Unit = { _, _, _, _, _, _, _, _, _ -> },
+    onPreviewSfxLayers: (List<SoundLayerItem>) -> Unit = {},
+    onStopSfxPreview: () -> Unit = {},
     onRenderSfxLayers: (List<SoundLayerItem>, String) -> Unit,
+    onSaveSfxPreset: (String, com.lestudio.editor.model.SfxDesignerPresetPayload) -> Unit = { _, _ -> },
     onDetectBeatsBpm: (Float) -> Unit,
     onSyncSubtitlesToSpeech: () -> Unit,
     onSyncWaveformToTrack: (String) -> Unit,
@@ -369,16 +368,16 @@ fun ProAudioWorkstation(
                             onUpdateProfile = { p, undo -> onUpdateTrackProfile(p, undo) },
                             onAddKeyframe = { param, value -> onAddKeyframe(param, value, AudioEaseType.BEZIER) },
                             onSavePreset = { n -> onSaveAudioPreset(n, "FX") },
-                            onApplyPreset = onApplyAudioPreset
+                            onApplyPreset = onApplyAudioPreset,
+                            detectedBpm = uiState.audioSyncReport.detectedBpm,
+                            firstBeatMs = uiState.beatMarkersMs.firstOrNull(),
+                            onAutoDetectBeatgrid = { onDetectBeatsBpm(0.6f) }
                         )
                         AudioWorkstationTab.VOICE -> AudioVoiceTab(
                             track = activeTrack,
-                            voiceProfiles = uiState.voiceProfiles,
                             onUpdateProfile = { p, undo -> onUpdateTrackProfile(p, undo) },
                             onOpenVoiceStudioTab = onOpenVoiceStudioTab,
-                            onCloneVoiceFromTrack = onCloneVoiceFromTrack,
-                            onApplyVoiceProfile = onApplyVoiceProfile,
-                            onDeleteVoiceProfile = onDeleteVoiceProfile,
+                            onImportAudio = onImportAudio,
                             onAddKeyframe = { param, value -> onAddKeyframe(param, value, AudioEaseType.BEZIER) }
                         )
                         AudioWorkstationTab.MIXER -> AudioMixerTab(
@@ -395,8 +394,14 @@ fun ProAudioWorkstation(
                         )
                         AudioWorkstationTab.SFX -> AudioSfxTab(
                             isProcessing = uiState.isProcessingAudioJob,
-                            onAddSfxRecipe = onAddSfxRecipe,
-                            onRenderSfxLayers = onRenderSfxLayers
+                            isPreviewing = uiState.isPreviewingVoice,
+                            savedSfxPresets = uiState.savedAudioPresets.filter { it.category == "SFX" },
+                            onAddSfxRecipe = onAddSfxRecipeStyled,
+                            onPreviewSfxRecipe = onPreviewSfxRecipe,
+                            onPreviewSfxLayers = onPreviewSfxLayers,
+                            onStopSfxPreview = onStopSfxPreview,
+                            onRenderSfxLayers = onRenderSfxLayers,
+                            onSaveSfxPreset = onSaveSfxPreset
                         )
                         AudioWorkstationTab.SYNC -> AudioSyncTab(
                             uiState = uiState,
@@ -516,15 +521,16 @@ internal fun AudioPresetChip(
     label: String,
     selected: Boolean,
     accent: Color = TrackAudio,
+    selectedBorderColor: Color = accent,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
     Surface(
+        onClick = onClick,
         shape = CircleShape,
         color = if (selected) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
-        border = BorderStroke(1.dp, if (selected) accent else StitchHairline),
-        modifier = Modifier
-            .minimumInteractiveComponentSize()
-            .clickable(onClick = onClick)
+        border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) selectedBorderColor else StitchHairline),
+        modifier = modifier.minimumInteractiveComponentSize()
     ) {
         Text(
             text = label,
@@ -628,13 +634,14 @@ internal fun AudioSectionCard(
 @Composable
 internal fun AudioKeyframeQuickButton(
     label: String = "+ Keyframe",
+    modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
     Surface(
         shape = CircleShape,
         color = StitchSecondaryContainer,
         border = BorderStroke(1.dp, TrackAudio.copy(alpha = 0.7f)),
-        modifier = Modifier
+        modifier = modifier
             .minimumInteractiveComponentSize()
             .clickable(onClick = onClick)
     ) {

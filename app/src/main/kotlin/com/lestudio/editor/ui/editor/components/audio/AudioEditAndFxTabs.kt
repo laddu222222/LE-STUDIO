@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,7 +23,6 @@ import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ContentCut
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Loop
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.SwapHoriz
@@ -53,8 +51,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lestudio.editor.model.AudioAutomationParam
 import com.lestudio.editor.model.AudioFadeCurve
-import com.lestudio.editor.model.AudioFxRack
-import com.lestudio.editor.model.AudioFxType
 import com.lestudio.editor.model.AudioTrackItem
 import com.lestudio.editor.model.ProAudioProfile
 import com.lestudio.editor.model.SavedAudioPresetItem
@@ -65,8 +61,6 @@ import com.lestudio.editor.ui.theme.StitchDelete
 import com.lestudio.editor.ui.theme.StitchOnSurface
 import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
 import com.lestudio.editor.ui.theme.StitchPrimary
-import com.lestudio.editor.ui.theme.StitchSecondaryContainer
-import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
 import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
 import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
 import com.lestudio.editor.ui.theme.TrackAudio
@@ -244,12 +238,30 @@ internal fun AudioEditTab(
                 range = 0f..4000f,
                 defaultVal = 0f,
                 valueLabel = "${edit.fadeInMs} ms",
-                onValueChange = { onUpdateProfile(profile.copy(edit = edit.copy(fadeInMs = it.toLong())), false) }
+                onValueChange = { rawMs ->
+                    val ms = rawMs.toLong().coerceAtLeast(0L)
+                    val nextCurve = when {
+                        ms == 0L -> AudioFadeCurve.NONE
+                        edit.fadeInCurve == AudioFadeCurve.NONE -> AudioFadeCurve.LINEAR
+                        else -> edit.fadeInCurve
+                    }
+                    onUpdateProfile(profile.copy(edit = edit.copy(fadeInMs = ms, fadeInCurve = nextCurve)), false)
+                }
             )
             Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 AudioFadeCurve.entries.forEach { c ->
-                    AudioPresetChip(c.label, edit.fadeInCurve == c) {
-                        onUpdateProfile(profile.copy(edit = edit.copy(fadeInCurve = c)), true)
+                    AudioPresetChip(
+                        label = c.label,
+                        selected = edit.fadeInCurve == c,
+                        selectedBorderColor = Color.White,
+                        modifier = Modifier.testTag("fade_in_curve_${c.name.lowercase()}")
+                    ) {
+                        val nextEdit = if (c == AudioFadeCurve.NONE) {
+                            edit.copy(fadeInCurve = AudioFadeCurve.NONE, fadeInMs = 0L)
+                        } else {
+                            edit.copy(fadeInCurve = c)
+                        }
+                        onUpdateProfile(profile.copy(edit = nextEdit), true)
                     }
                 }
             }
@@ -260,12 +272,30 @@ internal fun AudioEditTab(
                 range = 0f..4000f,
                 defaultVal = 0f,
                 valueLabel = "${edit.fadeOutMs} ms",
-                onValueChange = { onUpdateProfile(profile.copy(edit = edit.copy(fadeOutMs = it.toLong())), false) }
+                onValueChange = { rawMs ->
+                    val ms = rawMs.toLong().coerceAtLeast(0L)
+                    val nextCurve = when {
+                        ms == 0L -> AudioFadeCurve.NONE
+                        edit.fadeOutCurve == AudioFadeCurve.NONE -> AudioFadeCurve.LINEAR
+                        else -> edit.fadeOutCurve
+                    }
+                    onUpdateProfile(profile.copy(edit = edit.copy(fadeOutMs = ms, fadeOutCurve = nextCurve)), false)
+                }
             )
             Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 AudioFadeCurve.entries.forEach { c ->
-                    AudioPresetChip(c.label, edit.fadeOutCurve == c) {
-                        onUpdateProfile(profile.copy(edit = edit.copy(fadeOutCurve = c)), true)
+                    AudioPresetChip(
+                        label = c.label,
+                        selected = edit.fadeOutCurve == c,
+                        selectedBorderColor = Color.White,
+                        modifier = Modifier.testTag("fade_out_curve_${c.name.lowercase()}")
+                    ) {
+                        val nextEdit = if (c == AudioFadeCurve.NONE) {
+                            edit.copy(fadeOutCurve = AudioFadeCurve.NONE, fadeOutMs = 0L)
+                        } else {
+                            edit.copy(fadeOutCurve = c)
+                        }
+                        onUpdateProfile(profile.copy(edit = nextEdit), true)
                     }
                 }
             }
@@ -346,195 +376,4 @@ private fun EditActionTile(
             Text(label, color = StitchOnSurface, fontSize = 10.sp, maxLines = 1, softWrap = false)
         }
     }
-}
-
-// ---- Module 2: Audio Effects (11 FX) ----
-
-@Composable
-internal fun AudioFxTab(
-    track: AudioTrackItem,
-    savedPresets: List<SavedAudioPresetItem>,
-    onUpdateProfile: (ProAudioProfile, Boolean) -> Unit,
-    onAddKeyframe: (AudioAutomationParam, Float) -> Unit,
-    onSavePreset: (String) -> Unit,
-    onApplyPreset: (String) -> Unit
-) {
-    val profile = track.audioProfile
-    val fx = profile.fx
-    var selectedFx by remember { mutableStateOf(AudioFxType.ECHO) }
-    var showSaveDialog by remember { mutableStateOf(false) }
-    var presetName by remember { mutableStateOf("Cinema Space FX") }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        // Quick FX Presets
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            AudioPresetChip("Clean", fx.isDefault) {
-                onUpdateProfile(profile.copy(fx = AudioFxRack()), true)
-            }
-            AudioPresetChip("Studio Hall", false) {
-                onUpdateProfile(profile.copy(fx = fx.copy(reverb = fx.reverb.copy(enabled = true, roomSize = 0.72f, wetMix = 0.36f))), true)
-            }
-            AudioPresetChip("Slap Echo", false) {
-                onUpdateProfile(profile.copy(fx = fx.copy(echo = fx.echo.copy(enabled = true, delayMs = 190f, feedback = 0.45f, wetMix = 0.4f))), true)
-            }
-            AudioPresetChip("Massive Sub", false) {
-                onUpdateProfile(profile.copy(fx = fx.copy(bassBoost = fx.bassBoost.copy(enabled = true, gainDb = 9f, frequencyHz = 85f))), true)
-            }
-            AudioPresetChip("Radio Grit", false) {
-                onUpdateProfile(profile.copy(fx = fx.copy(distortion = fx.distortion.copy(enabled = true, drive = 0.55f, wetMix = 0.5f))), true)
-            }
-            AudioPresetChip("Wide Stereo", false) {
-                onUpdateProfile(profile.copy(fx = fx.copy(stereoWidth = fx.stereoWidth.copy(enabled = true, width = 1.75f), chorus = fx.chorus.copy(enabled = true, wetMix = 0.28f))), true)
-            }
-            AudioPresetChip("Save FX", false, TrackAudio) { showSaveDialog = true }
-            savedPresets.forEach { p ->
-                AudioPresetChip(p.name, false, Color(p.accentHex)) { onApplyPreset(p.id) }
-            }
-        }
-
-        // 11 FX Rack Chips
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            AudioFxType.entries.forEach { type ->
-                val enabled = isFxEnabled(fx, type)
-                AudioPresetChip(
-                    label = (if (enabled) "● " else "") + type.label,
-                    selected = selectedFx == type,
-                    accent = if (enabled) TrackAudio else StitchPrimary,
-                    onClick = { selectedFx = type }
-                )
-            }
-        }
-
-        // Selected FX Parameter Card
-        AudioSectionCard(
-            title = selectedFx.label,
-            trailing = {
-                val kfParam = when (selectedFx) {
-                    AudioFxType.ECHO -> AudioAutomationParam.ECHO_WET
-                    AudioFxType.REVERB -> AudioAutomationParam.REVERB_WET
-                    AudioFxType.DISTORTION -> AudioAutomationParam.DISTORTION
-                    AudioFxType.PITCH_SHIFT -> AudioAutomationParam.PITCH
-                    AudioFxType.STEREO_WIDTH -> AudioAutomationParam.STEREO_WIDTH
-                    else -> AudioAutomationParam.VOLUME
-                }
-                AudioKeyframeQuickButton {
-                    val v = when (selectedFx) {
-                        AudioFxType.ECHO -> fx.echo.wetMix
-                        AudioFxType.REVERB -> fx.reverb.wetMix
-                        AudioFxType.DISTORTION -> fx.distortion.wetMix
-                        AudioFxType.PITCH_SHIFT -> fx.pitchShift.semitones
-                        AudioFxType.STEREO_WIDTH -> fx.stereoWidth.width
-                        else -> track.volume
-                    }
-                    onAddKeyframe(kfParam, v)
-                }
-            }
-        ) {
-            when (selectedFx) {
-                AudioFxType.ECHO -> {
-                    AudioToggleRow("Enable Echo", null, fx.echo.enabled) { onUpdateProfile(profile.copy(fx = fx.copy(echo = fx.echo.copy(enabled = it))), true) }
-                    AudioSliderRow("Delay Time", fx.echo.delayMs, 60f..950f, 260f, "${fx.echo.delayMs.roundToInt()} ms") { onUpdateProfile(profile.copy(fx = fx.copy(echo = fx.echo.copy(delayMs = it, enabled = true))), false) }
-                    AudioSliderRow("Feedback", fx.echo.feedback, 0f..0.85f, 0.42f, "${(fx.echo.feedback * 100).roundToInt()}%") { onUpdateProfile(profile.copy(fx = fx.copy(echo = fx.echo.copy(feedback = it, enabled = true))), false) }
-                    AudioSliderRow("Wet Mix", fx.echo.wetMix, 0f..1f, 0.35f, "${(fx.echo.wetMix * 100).roundToInt()}%") { onUpdateProfile(profile.copy(fx = fx.copy(echo = fx.echo.copy(wetMix = it, enabled = true))), false) }
-                }
-                AudioFxType.REVERB -> {
-                    AudioToggleRow("Enable Reverb", null, fx.reverb.enabled) { onUpdateProfile(profile.copy(fx = fx.copy(reverb = fx.reverb.copy(enabled = it))), true) }
-                    AudioSliderRow("Room Size", fx.reverb.roomSize, 0.1f..1f, 0.55f, "${(fx.reverb.roomSize * 100).roundToInt()}%") { onUpdateProfile(profile.copy(fx = fx.copy(reverb = fx.reverb.copy(roomSize = it, enabled = true))), false) }
-                    AudioSliderRow("Damping", fx.reverb.damping, 0.05f..0.9f, 0.45f, "${(fx.reverb.damping * 100).roundToInt()}%") { onUpdateProfile(profile.copy(fx = fx.copy(reverb = fx.reverb.copy(damping = it, enabled = true))), false) }
-                    AudioSliderRow("Wet Mix", fx.reverb.wetMix, 0f..1f, 0.32f, "${(fx.reverb.wetMix * 100).roundToInt()}%") { onUpdateProfile(profile.copy(fx = fx.copy(reverb = fx.reverb.copy(wetMix = it, enabled = true))), false) }
-                }
-                AudioFxType.DELAY -> {
-                    AudioToggleRow("Enable Stereo Delay", null, fx.delay.enabled) { onUpdateProfile(profile.copy(fx = fx.copy(delay = fx.delay.copy(enabled = it))), true) }
-                    AudioToggleRow("Ping-Pong Mode", "Bounce echoes left & right", fx.delay.pingPong) { onUpdateProfile(profile.copy(fx = fx.copy(delay = fx.delay.copy(pingPong = it, enabled = true))), true) }
-                    AudioSliderRow("Left Time", fx.delay.timeLeftMs, 40f..900f, 240f, "${fx.delay.timeLeftMs.roundToInt()} ms") { onUpdateProfile(profile.copy(fx = fx.copy(delay = fx.delay.copy(timeLeftMs = it, enabled = true))), false) }
-                    AudioSliderRow("Right Time", fx.delay.timeRightMs, 40f..900f, 360f, "${fx.delay.timeRightMs.roundToInt()} ms") { onUpdateProfile(profile.copy(fx = fx.copy(delay = fx.delay.copy(timeRightMs = it, enabled = true))), false) }
-                    AudioSliderRow("Feedback", fx.delay.feedback, 0f..0.85f, 0.38f, "${(fx.delay.feedback * 100).roundToInt()}%") { onUpdateProfile(profile.copy(fx = fx.copy(delay = fx.delay.copy(feedback = it, enabled = true))), false) }
-                    AudioSliderRow("Wet Mix", fx.delay.wetMix, 0f..1f, 0.30f, "${(fx.delay.wetMix * 100).roundToInt()}%") { onUpdateProfile(profile.copy(fx = fx.copy(delay = fx.delay.copy(wetMix = it, enabled = true))), false) }
-                }
-                AudioFxType.BASS_BOOST -> {
-                    AudioToggleRow("Enable Bass Boost", null, fx.bassBoost.enabled) { onUpdateProfile(profile.copy(fx = fx.copy(bassBoost = fx.bassBoost.copy(enabled = it))), true) }
-                    AudioSliderRow("Low Shelf Gain", fx.bassBoost.gainDb, 0f..15f, 6f, "+${String.format("%.1f", fx.bassBoost.gainDb)} dB") { onUpdateProfile(profile.copy(fx = fx.copy(bassBoost = fx.bassBoost.copy(gainDb = it, enabled = true))), false) }
-                    AudioSliderRow("Center Frequency", fx.bassBoost.frequencyHz, 45f..240f, 95f, "${fx.bassBoost.frequencyHz.roundToInt()} Hz") { onUpdateProfile(profile.copy(fx = fx.copy(bassBoost = fx.bassBoost.copy(frequencyHz = it, enabled = true))), false) }
-                }
-                AudioFxType.DISTORTION -> {
-                    AudioToggleRow("Enable Distortion", null, fx.distortion.enabled) { onUpdateProfile(profile.copy(fx = fx.copy(distortion = fx.distortion.copy(enabled = it))), true) }
-                    AudioSliderRow("Drive", fx.distortion.drive, 0f..1f, 0.45f, "${(fx.distortion.drive * 100).roundToInt()}%") { onUpdateProfile(profile.copy(fx = fx.copy(distortion = fx.distortion.copy(drive = it, enabled = true))), false) }
-                    AudioSliderRow("Tone", fx.distortion.tone, 0f..1f, 0.65f, "${(fx.distortion.tone * 100).roundToInt()}%") { onUpdateProfile(profile.copy(fx = fx.copy(distortion = fx.distortion.copy(tone = it, enabled = true))), false) }
-                    AudioSliderRow("Wet Mix", fx.distortion.wetMix, 0f..1f, 0.45f, "${(fx.distortion.wetMix * 100).roundToInt()}%") { onUpdateProfile(profile.copy(fx = fx.copy(distortion = fx.distortion.copy(wetMix = it, enabled = true))), false) }
-                }
-                AudioFxType.CHORUS -> {
-                    AudioToggleRow("Enable Chorus", null, fx.chorus.enabled) { onUpdateProfile(profile.copy(fx = fx.copy(chorus = fx.chorus.copy(enabled = it))), true) }
-                    AudioSliderRow("Rate", fx.chorus.rateHz, 0.2f..6f, 1.4f, "${String.format("%.1f", fx.chorus.rateHz)} Hz") { onUpdateProfile(profile.copy(fx = fx.copy(chorus = fx.chorus.copy(rateHz = it, enabled = true))), false) }
-                    AudioSliderRow("Depth", fx.chorus.depthMs, 1f..18f, 6f, "${String.format("%.1f", fx.chorus.depthMs)} ms") { onUpdateProfile(profile.copy(fx = fx.copy(chorus = fx.chorus.copy(depthMs = it, enabled = true))), false) }
-                    AudioSliderRow("Wet Mix", fx.chorus.wetMix, 0f..1f, 0.35f, "${(fx.chorus.wetMix * 100).roundToInt()}%") { onUpdateProfile(profile.copy(fx = fx.copy(chorus = fx.chorus.copy(wetMix = it, enabled = true))), false) }
-                }
-                AudioFxType.FLANGER -> {
-                    AudioToggleRow("Enable Flanger", null, fx.flanger.enabled) { onUpdateProfile(profile.copy(fx = fx.copy(flanger = fx.flanger.copy(enabled = it))), true) }
-                    AudioSliderRow("Rate", fx.flanger.rateHz, 0.1f..4f, 0.55f, "${String.format("%.2f", fx.flanger.rateHz)} Hz") { onUpdateProfile(profile.copy(fx = fx.copy(flanger = fx.flanger.copy(rateHz = it, enabled = true))), false) }
-                    AudioSliderRow("Depth", fx.flanger.depthMs, 0.5f..8f, 3.2f, "${String.format("%.1f", fx.flanger.depthMs)} ms") { onUpdateProfile(profile.copy(fx = fx.copy(flanger = fx.flanger.copy(depthMs = it, enabled = true))), false) }
-                    AudioSliderRow("Feedback", fx.flanger.feedback, 0f..0.85f, 0.55f, "${(fx.flanger.feedback * 100).roundToInt()}%") { onUpdateProfile(profile.copy(fx = fx.copy(flanger = fx.flanger.copy(feedback = it, enabled = true))), false) }
-                    AudioSliderRow("Wet Mix", fx.flanger.wetMix, 0f..1f, 0.38f, "${(fx.flanger.wetMix * 100).roundToInt()}%") { onUpdateProfile(profile.copy(fx = fx.copy(flanger = fx.flanger.copy(wetMix = it, enabled = true))), false) }
-                }
-                AudioFxType.PHASER -> {
-                    AudioToggleRow("Enable Phaser", null, fx.phaser.enabled) { onUpdateProfile(profile.copy(fx = fx.copy(phaser = fx.phaser.copy(enabled = it))), true) }
-                    AudioSliderRow("Rate", fx.phaser.rateHz, 0.1f..5f, 0.8f, "${String.format("%.1f", fx.phaser.rateHz)} Hz") { onUpdateProfile(profile.copy(fx = fx.copy(phaser = fx.phaser.copy(rateHz = it, enabled = true))), false) }
-                    AudioSliderRow("Depth", fx.phaser.depth, 0f..1f, 0.7f, "${(fx.phaser.depth * 100).roundToInt()}%") { onUpdateProfile(profile.copy(fx = fx.copy(phaser = fx.phaser.copy(depth = it, enabled = true))), false) }
-                    AudioSliderRow("Feedback", fx.phaser.feedback, 0f..0.75f, 0.45f, "${(fx.phaser.feedback * 100).roundToInt()}%") { onUpdateProfile(profile.copy(fx = fx.copy(phaser = fx.phaser.copy(feedback = it, enabled = true))), false) }
-                    AudioSliderRow("Wet Mix", fx.phaser.wetMix, 0f..1f, 0.4f, "${(fx.phaser.wetMix * 100).roundToInt()}%") { onUpdateProfile(profile.copy(fx = fx.copy(phaser = fx.phaser.copy(wetMix = it, enabled = true))), false) }
-                }
-                AudioFxType.PITCH_SHIFT -> {
-                    AudioToggleRow("Enable Pitch Shift", null, fx.pitchShift.enabled) { onUpdateProfile(profile.copy(fx = fx.copy(pitchShift = fx.pitchShift.copy(enabled = it))), true) }
-                    AudioSliderRow("Semitones", fx.pitchShift.semitones, -12f..12f, 0f, "${String.format("%+.1f", fx.pitchShift.semitones)} st") { onUpdateProfile(profile.copy(fx = fx.copy(pitchShift = fx.pitchShift.copy(semitones = it, enabled = true))), false) }
-                    AudioSliderRow("Fine Cents", fx.pitchShift.cents, -100f..100f, 0f, "${fx.pitchShift.cents.roundToInt()} ct") { onUpdateProfile(profile.copy(fx = fx.copy(pitchShift = fx.pitchShift.copy(cents = it, enabled = true))), false) }
-                }
-                AudioFxType.TIME_REMAP -> {
-                    AudioToggleRow("Enable Time Remap", "Smooth speed ramp curve across clip", fx.timeRemap.enabled) { onUpdateProfile(profile.copy(fx = fx.copy(timeRemap = fx.timeRemap.copy(enabled = it))), true) }
-                    AudioSliderRow("Start Speed", fx.timeRemap.startSpeed, 0.25f..3f, 1.0f, "${String.format("%.2f", fx.timeRemap.startSpeed)}×") { onUpdateProfile(profile.copy(fx = fx.copy(timeRemap = fx.timeRemap.copy(startSpeed = it, enabled = true))), false) }
-                    AudioSliderRow("Mid Speed", fx.timeRemap.midSpeed, 0.25f..3f, 0.65f, "${String.format("%.2f", fx.timeRemap.midSpeed)}×") { onUpdateProfile(profile.copy(fx = fx.copy(timeRemap = fx.timeRemap.copy(midSpeed = it, enabled = true))), false) }
-                    AudioSliderRow("End Speed", fx.timeRemap.endSpeed, 0.25f..3f, 1.45f, "${String.format("%.2f", fx.timeRemap.endSpeed)}×") { onUpdateProfile(profile.copy(fx = fx.copy(timeRemap = fx.timeRemap.copy(endSpeed = it, enabled = true))), false) }
-                }
-                AudioFxType.STEREO_WIDTH -> {
-                    AudioToggleRow("Enable Stereo Width", "Mid/Side imaging control", fx.stereoWidth.enabled) { onUpdateProfile(profile.copy(fx = fx.copy(stereoWidth = fx.stereoWidth.copy(enabled = it))), true) }
-                    AudioSliderRow("Stereo Width", fx.stereoWidth.width, 0f..2f, 1.35f, "${(fx.stereoWidth.width * 100).roundToInt()}%") { onUpdateProfile(profile.copy(fx = fx.copy(stereoWidth = fx.stereoWidth.copy(width = it, enabled = true))), false) }
-                }
-            }
-        }
-    }
-
-    if (showSaveDialog) {
-        AlertDialog(
-            onDismissRequest = { showSaveDialog = false },
-            containerColor = StitchSurfaceLowOpaque,
-            title = { Text("Save FX Rack Preset", color = StitchOnSurface) },
-            text = { OutlinedTextField(value = presetName, onValueChange = { presetName = it }, singleLine = true) },
-            confirmButton = { TextButton(onClick = { onSavePreset(presetName); showSaveDialog = false }) { Text("Save", color = StitchPrimary, fontWeight = FontWeight.Bold) } },
-            dismissButton = { TextButton(onClick = { showSaveDialog = false }) { Text("Cancel", color = StitchOnSurfaceVariant) } }
-        )
-    }
-}
-
-private fun isFxEnabled(fx: AudioFxRack, type: AudioFxType): Boolean = when (type) {
-    AudioFxType.ECHO -> fx.echo.enabled
-    AudioFxType.REVERB -> fx.reverb.enabled
-    AudioFxType.DELAY -> fx.delay.enabled
-    AudioFxType.BASS_BOOST -> fx.bassBoost.enabled
-    AudioFxType.DISTORTION -> fx.distortion.enabled
-    AudioFxType.CHORUS -> fx.chorus.enabled
-    AudioFxType.FLANGER -> fx.flanger.enabled
-    AudioFxType.PHASER -> fx.phaser.enabled
-    AudioFxType.PITCH_SHIFT -> fx.pitchShift.enabled
-    AudioFxType.TIME_REMAP -> fx.timeRemap.enabled
-    AudioFxType.STEREO_WIDTH -> fx.stereoWidth.enabled
 }

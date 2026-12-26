@@ -17,6 +17,7 @@ enum class AudioWorkstationTab(val shortTitle: String, val fullTitle: String) {
 
 @Serializable
 enum class AudioFadeCurve(val label: String) {
+    NONE("None"),
     LINEAR("Linear"),
     EXPONENTIAL("Exp"),
     LOGARITHMIC("Log"),
@@ -69,8 +70,8 @@ data class AudioEditSettings(
     val preservePitch: Boolean = true,
     val fadeInMs: Long = 0L,
     val fadeOutMs: Long = 0L,
-    val fadeInCurve: AudioFadeCurve = AudioFadeCurve.S_CURVE,
-    val fadeOutCurve: AudioFadeCurve = AudioFadeCurve.S_CURVE,
+    val fadeInCurve: AudioFadeCurve = AudioFadeCurve.NONE,
+    val fadeOutCurve: AudioFadeCurve = AudioFadeCurve.NONE,
     val normalizeEnabled: Boolean = false,
     val normalizeTargetLufs: Float = -14f,
     val normalizedGainDb: Float = 0f
@@ -78,26 +79,75 @@ data class AudioEditSettings(
     val isDefault: Boolean
         get() = trimStartMs == 0L && trimEndMs == 0L && !loopEnabled && loopCount <= 1 &&
             !isReversed && timeStretchRate == 1.0f && fadeInMs == 0L && fadeOutMs == 0L &&
+            fadeInCurve == AudioFadeCurve.NONE && fadeOutCurve == AudioFadeCurve.NONE &&
             !normalizeEnabled && normalizedGainDb == 0f
 }
 
-// ---- Module 2: Audio Effects (11 FX) ----
+// ---- Module 2: Audio Effects (22 FX Rack) ----
+
+@Serializable
+enum class AudioFilterType(val label: String) {
+    LOW_PASS("Low Pass"),
+    HIGH_PASS("High Pass"),
+    BAND_PASS("Band Pass")
+}
+
+@Serializable
+enum class AudioReverseMode(val label: String) {
+    FULL_CLIP("Full Clip"),
+    SELECTED_RANGE("Selected Range")
+}
+
+@Serializable
+enum class AudioRollDivision(val label: String, val beatsPerSlice: Float) {
+    DIV_1_1("1/1", 4f),
+    DIV_1_2("1/2", 2f),
+    DIV_1_4("1/4", 1f),
+    DIV_1_8("1/8", 0.5f),
+    DIV_1_16("1/16", 0.25f),
+    DIV_1_32("1/32", 0.125f)
+}
+
+@Serializable
+enum class NoiseColorType(val label: String) {
+    WHITE("White"),
+    PINK("Pink"),
+    BROWN("Brown")
+}
 
 @Serializable
 data class EchoFxSettings(
     val enabled: Boolean = false,
     val delayMs: Float = 260f,
     val feedback: Float = 0.42f,
-    val wetMix: Float = 0.35f
+    val wetMix: Float = 0.35f,
+    val bpmSync: Boolean = false,
+    val pingPong: Boolean = false
 )
 
 @Serializable
 data class ReverbFxSettings(
     val enabled: Boolean = false,
     val roomSize: Float = 0.55f,
+    val decay: Float = 0.65f,
+    val wetDry: Float = 0.5f,
     val damping: Float = 0.45f,
     val preDelayMs: Float = 18f,
+    val diffusion: Float = 0.65f,
+    val lowCutHz: Float = 90f,
+    val highCutHz: Float = 11500f,
+    val stereoWidth: Float = 1.25f,
     val wetMix: Float = 0.32f
+)
+
+@Serializable
+data class FilterFxSettings(
+    val enabled: Boolean = false,
+    val filterType: AudioFilterType = AudioFilterType.LOW_PASS,
+    val cutoffHz: Float = 1800f,
+    val resonance: Float = 1.2f,
+    val slopeDb: Int = 12,
+    val mix: Float = 1.0f
 )
 
 @Serializable
@@ -107,6 +157,7 @@ data class DelayFxSettings(
     val timeRightMs: Float = 360f,
     val pingPong: Boolean = true,
     val feedback: Float = 0.38f,
+    val width: Float = 1.3f,
     val wetMix: Float = 0.30f
 )
 
@@ -114,7 +165,9 @@ data class DelayFxSettings(
 data class BassBoostFxSettings(
     val enabled: Boolean = false,
     val gainDb: Float = 6f,
-    val frequencyHz: Float = 95f
+    val frequencyHz: Float = 95f,
+    val qFactor: Float = 0.75f,
+    val mix: Float = 1.0f
 )
 
 @Serializable
@@ -122,6 +175,7 @@ data class DistortionFxSettings(
     val enabled: Boolean = false,
     val drive: Float = 0.45f,
     val tone: Float = 0.65f,
+    val outputGain: Float = 0.85f,
     val wetMix: Float = 0.45f
 )
 
@@ -130,6 +184,8 @@ data class ChorusFxSettings(
     val enabled: Boolean = false,
     val rateHz: Float = 1.4f,
     val depthMs: Float = 6f,
+    val delayMs: Float = 10f,
+    val stereoSpread: Float = 0.75f,
     val wetMix: Float = 0.35f
 )
 
@@ -139,6 +195,8 @@ data class FlangerFxSettings(
     val rateHz: Float = 0.55f,
     val depthMs: Float = 3.2f,
     val feedback: Float = 0.55f,
+    val delayMs: Float = 2.0f,
+    val phaseDeg: Float = 90f,
     val wetMix: Float = 0.38f
 )
 
@@ -148,14 +206,119 @@ data class PhaserFxSettings(
     val rateHz: Float = 0.8f,
     val depth: Float = 0.7f,
     val feedback: Float = 0.45f,
+    val stages: Int = 4,
+    val frequencyHz: Float = 900f,
     val wetMix: Float = 0.4f
+)
+
+@Serializable
+data class ReverseFxSettings(
+    val enabled: Boolean = false,
+    val mode: AudioReverseMode = AudioReverseMode.FULL_CLIP,
+    val startFraction: Float = 0f,
+    val endFraction: Float = 1f,
+    val speed: Float = 1.0f,
+    val fadeInMs: Float = 40f,
+    val fadeOutMs: Float = 40f
+)
+
+@Serializable
+data class RollFxSettings(
+    val enabled: Boolean = false,
+    val division: AudioRollDivision = AudioRollDivision.DIV_1_8,
+    val lengthMs: Float = 180f,
+    val repeatCount: Int = 4,
+    val decay: Float = 0.25f,
+    val mix: Float = 0.85f
+)
+
+@Serializable
+data class RollFilterFxSettings(
+    val enabled: Boolean = false,
+    val rollLengthMs: Float = 160f,
+    val cutoffHz: Float = 2200f,
+    val resonance: Float = 2.2f,
+    val feedback: Float = 0.38f,
+    val mix: Float = 0.8f,
+    val bpmSync: Boolean = true
+)
+
+@Serializable
+data class SteelFxSettings(
+    val enabled: Boolean = false,
+    val intensity: Float = 0.65f,
+    val tone: Float = 0.6f,
+    val frequencyHz: Float = 440f,
+    val feedback: Float = 0.72f,
+    val wetMix: Float = 0.45f
+)
+
+@Serializable
+data class GateFxSettings(
+    val enabled: Boolean = false,
+    val thresholdDb: Float = -34f,
+    val attackMs: Float = 4f,
+    val releaseMs: Float = 110f,
+    val holdMs: Float = 45f,
+    val rangeDb: Float = -48f,
+    val hysteresisDb: Float = 4f
+)
+
+@Serializable
+data class DoubleBeatFxSettings(
+    val enabled: Boolean = false,
+    val division: Float = 2f,
+    val repeatCount: Int = 2,
+    val mix: Float = 0.6f,
+    val bpm: Float = 120f
+)
+
+@Serializable
+data class ColorNoiseFxSettings(
+    val enabled: Boolean = false,
+    val colorType: NoiseColorType = NoiseColorType.PINK,
+    val intensity: Float = 0.4f,
+    val frequencyHz: Float = 4800f,
+    val volume: Float = 0.35f,
+    val mix: Float = 0.35f
+)
+
+@Serializable
+data class BeatgridFxSettings(
+    val enabled: Boolean = false,
+    val bpm: Float = 120f,
+    val beatOffsetMs: Float = 0f,
+    val gridSize: Float = 1f,
+    val firstBeatMs: Float = 0f
+)
+
+@Serializable
+data class BandPassFxSettings(
+    val enabled: Boolean = false,
+    val centerHz: Float = 1200f,
+    val bandwidthOct: Float = 1.2f,
+    val resonance: Float = 1.4f,
+    val slopeDb: Int = 12,
+    val mix: Float = 0.85f
+)
+
+@Serializable
+data class BandStopFxSettings(
+    val enabled: Boolean = false,
+    val centerHz: Float = 1000f,
+    val bandwidthOct: Float = 1.0f,
+    val depth: Float = 0.85f,
+    val resonance: Float = 1.8f,
+    val mix: Float = 1.0f
 )
 
 @Serializable
 data class PitchShiftFxSettings(
     val enabled: Boolean = false,
     val semitones: Float = 0f,
-    val cents: Float = 0f
+    val cents: Float = 0f,
+    val formant: Float = 0f,
+    val preserveDuration: Boolean = true
 )
 
 @Serializable
@@ -163,44 +326,74 @@ data class TimeRemapFxSettings(
     val enabled: Boolean = false,
     val startSpeed: Float = 1.0f,
     val midSpeed: Float = 0.65f,
-    val endSpeed: Float = 1.45f
+    val endSpeed: Float = 1.45f,
+    val curve: AudioEaseType = AudioEaseType.BEZIER
 )
 
 @Serializable
 data class StereoWidthFxSettings(
     val enabled: Boolean = false,
-    val width: Float = 1.35f // 0 = mono, 1 = normal, 2 = extra wide
+    val width: Float = 1.35f, // 0 = mono, 1 = normal, 2 = extra wide
+    val balance: Float = 0f,
+    val midGainDb: Float = 0f,
+    val sideGainDb: Float = 0f,
+    val monoCheck: Boolean = false
 )
 
 @Serializable
 data class AudioFxRack(
     val echo: EchoFxSettings = EchoFxSettings(),
     val reverb: ReverbFxSettings = ReverbFxSettings(),
+    val filter: FilterFxSettings = FilterFxSettings(),
     val delay: DelayFxSettings = DelayFxSettings(),
     val bassBoost: BassBoostFxSettings = BassBoostFxSettings(),
     val distortion: DistortionFxSettings = DistortionFxSettings(),
     val chorus: ChorusFxSettings = ChorusFxSettings(),
     val flanger: FlangerFxSettings = FlangerFxSettings(),
     val phaser: PhaserFxSettings = PhaserFxSettings(),
+    val reverse: ReverseFxSettings = ReverseFxSettings(),
+    val roll: RollFxSettings = RollFxSettings(),
+    val rollFilter: RollFilterFxSettings = RollFilterFxSettings(),
+    val steel: SteelFxSettings = SteelFxSettings(),
+    val gate: GateFxSettings = GateFxSettings(),
+    val doubleBeat: DoubleBeatFxSettings = DoubleBeatFxSettings(),
+    val colorNoise: ColorNoiseFxSettings = ColorNoiseFxSettings(),
+    val beatgrid: BeatgridFxSettings = BeatgridFxSettings(),
+    val bandPass: BandPassFxSettings = BandPassFxSettings(),
+    val bandStop: BandStopFxSettings = BandStopFxSettings(),
     val pitchShift: PitchShiftFxSettings = PitchShiftFxSettings(),
     val timeRemap: TimeRemapFxSettings = TimeRemapFxSettings(),
     val stereoWidth: StereoWidthFxSettings = StereoWidthFxSettings()
 ) {
     val isDefault: Boolean
-        get() = !echo.enabled && !reverb.enabled && !delay.enabled && !bassBoost.enabled &&
-            !distortion.enabled && !chorus.enabled && !flanger.enabled && !phaser.enabled &&
+        get() = !echo.enabled && !reverb.enabled && !filter.enabled && !delay.enabled &&
+            !bassBoost.enabled && !distortion.enabled && !chorus.enabled && !flanger.enabled &&
+            !phaser.enabled && !reverse.enabled && !roll.enabled && !rollFilter.enabled &&
+            !steel.enabled && !gate.enabled && !doubleBeat.enabled && !colorNoise.enabled &&
+            !beatgrid.enabled && !bandPass.enabled && !bandStop.enabled &&
             !pitchShift.enabled && !timeRemap.enabled && !stereoWidth.enabled
 }
 
 enum class AudioFxType(val label: String) {
     ECHO("Echo"),
     REVERB("Reverb"),
-    DELAY("Delay"),
+    FILTER("Filter"),
+    FLANGER("Flanger"),
+    PHASER("Phaser"),
+    REVERSE("Reverse"),
+    ROLL("Roll"),
+    ROLL_FILTER("Roll Filter"),
+    STEEL("Steel"),
+    GATE("Gate"),
+    DOUBLE_BEAT("Double Beat"),
+    COLOR_NOISE("Color Noise"),
+    BEATGRID("Beatgrid"),
+    BAND_PASS("Band Pass"),
+    BAND_STOP("Band Stop"),
+    DELAY("Stereo Delay"),
     BASS_BOOST("Bass Boost"),
     DISTORTION("Distortion"),
     CHORUS("Chorus"),
-    FLANGER("Flanger"),
-    PHASER("Phaser"),
     PITCH_SHIFT("Pitch Shift"),
     TIME_REMAP("Time Remap"),
     STEREO_WIDTH("Stereo Width")
@@ -377,7 +570,28 @@ data class SoundLayerItem(
     val recipe: CinematicSfxRecipe,
     val offsetMs: Long = 0L,
     val gainDb: Float = 0f,
-    val pitch: Float = 1.0f
+    val pitch: Float = 1.0f,
+    val darkness: Float = recipe.defaultDarkness,
+    val intensity: Float = 0.85f,
+    val durationScale: Float = 1.0f,
+    val fadeInMs: Float = 0f,
+    val fadeOutMs: Float = 0f,
+    val stereoWidth: Float = 1.0f,
+    val drive: Float = 0.15f
+)
+
+@Serializable
+data class SfxDesignerPresetPayload(
+    val categoryName: String = CinematicSfxCategory.WHOOSH.name,
+    val recipeId: String = "sfx_wh_soft",
+    val pitch: Float = 1.0f,
+    val darkness: Float = 0.45f,
+    val intensity: Float = 0.85f,
+    val durationScale: Float = 1.0f,
+    val fadeInMs: Float = 0f,
+    val fadeOutMs: Float = 0f,
+    val stereoWidth: Float = 1.0f,
+    val drive: Float = 0.15f
 )
 
 // ---- Module 6: Audio Sync ----

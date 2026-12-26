@@ -8,12 +8,10 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -30,15 +28,12 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Compare
 import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -61,7 +56,6 @@ import com.lestudio.editor.model.LutLibraryItem
 import com.lestudio.editor.model.SelectedTimelineTarget
 import com.lestudio.editor.model.VideoClipItem
 import com.lestudio.editor.ui.editor.components.PrecisionSliderRow
-import com.lestudio.editor.ui.theme.StitchBorderSubtle
 import com.lestudio.editor.ui.theme.StitchHairline
 import com.lestudio.editor.ui.theme.StitchOnPrimary
 import com.lestudio.editor.ui.theme.StitchOnSurface
@@ -70,7 +64,6 @@ import com.lestudio.editor.ui.theme.StitchPrimary
 import com.lestudio.editor.ui.theme.StitchSecondaryContainer
 import com.lestudio.editor.ui.theme.StitchSurface
 import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
-import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
 import com.lestudio.editor.ui.theme.liquidGlassBar
 import com.lestudio.editor.ui.theme.liquidGlassSheet
 import kotlin.math.roundToInt
@@ -110,6 +103,8 @@ fun ColorGradingWorkstation(
     onUndo: () -> Unit,
     onRedo: () -> Unit,
     onDismiss: () -> Unit,
+    onBeginGestureUndo: () -> Unit = {},
+    onDismissLutImportError: () -> Unit = {},
     isDockedInWorkspace: Boolean = true,
     modifier: Modifier = Modifier
 ) {
@@ -274,24 +269,27 @@ fun ColorGradingWorkstation(
                 }
             }
 
-            // 11 Category Tabs Strip
+            // Row 1: Main Sections (Horizontal scroll, no wrap, white border on selected)
+            val mainSectionsScrollState = rememberScrollState()
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(StitchSurface.copy(alpha = 0.85f))
-                    .horizontalScroll(rememberScrollState())
+                    .testTag("color_studio_main_sections_row")
+                    .horizontalScroll(mainSectionsScrollState)
                     .padding(horizontal = 10.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 AdjustWorkstationTab.entries.forEach { tab ->
                     val active = tab == uiState.adjustTab
                     Surface(
+                        onClick = { onSelectTab(tab) },
                         shape = CircleShape,
                         color = if (active) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
-                        border = BorderStroke(1.dp, if (active) StitchPrimary else StitchHairline),
+                        border = BorderStroke(if (active) 1.5.dp else 1.dp, if (active) Color.White else StitchHairline),
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
-                            .clickable { onSelectTab(tab) }
                             .testTag("adjust_tab_${tab.name.lowercase()}")
                     ) {
                         Box(
@@ -310,6 +308,8 @@ fun ColorGradingWorkstation(
                     }
                 }
             }
+
+            HorizontalDivider(thickness = 1.dp, color = StitchHairline)
 
             // Scrollable Tab Content Area
             Box(
@@ -340,11 +340,13 @@ fun ColorGradingWorkstation(
                             )
                             AdjustWorkstationTab.WHEELS -> ColorWheelsTab(
                                 profile = clip.colorGrade,
-                                onUpdateProfile = onUpdateProfile
+                                onUpdateProfile = onUpdateProfile,
+                                onBeginGestureUndo = onBeginGestureUndo
                             )
                             AdjustWorkstationTab.RGB_CURVES -> RgbCurvesTab(
                                 profile = clip.colorGrade,
-                                onUpdateProfile = onUpdateProfile
+                                onUpdateProfile = onUpdateProfile,
+                                onBeginGestureUndo = onBeginGestureUndo
                             )
                             AdjustWorkstationTab.HSL_MIXER -> HslMixerTab(
                                 hsl = clip.hsl,
@@ -353,7 +355,8 @@ fun ColorGradingWorkstation(
                             )
                             AdjustWorkstationTab.HSL_CURVES -> HslCurvesTab(
                                 profile = clip.colorGrade,
-                                onUpdateProfile = onUpdateProfile
+                                onUpdateProfile = onUpdateProfile,
+                                onBeginGestureUndo = onBeginGestureUndo
                             )
                             AdjustWorkstationTab.ADVANCED_TOOLS -> AdvancedColorToolsTab(
                                 profile = clip.colorGrade,
@@ -369,7 +372,9 @@ fun ColorGradingWorkstation(
                                 onExportLut = onExportLut,
                                 onDeleteCustomLut = onDeleteCustomLut,
                                 onToggleBeforeAfter = onToggleBeforeAfter,
-                                onHoldBeforeOriginal = onHoldBeforeOriginal
+                                onHoldBeforeOriginal = onHoldBeforeOriginal,
+                                lutImportError = uiState.lutImportError,
+                                onDismissLutImportError = onDismissLutImportError
                             )
                             AdjustWorkstationTab.FILM_LOOKS -> CinematicFilmLooksTab(
                                 profile = clip.colorGrade,
@@ -442,16 +447,15 @@ fun ProChoiceChip(
     selected: Boolean,
     accent: Color = StitchPrimary,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    selectedBorderColor: Color = Color.White
 ) {
     Surface(
+        onClick = onClick,
         shape = CircleShape,
         color = if (selected) StitchSecondaryContainer else StitchSurfaceContainerOpaque,
-        border = BorderStroke(1.dp, if (selected) accent else StitchHairline),
-        modifier = modifier
-            .minimumInteractiveComponentSize()
-            .clip(CircleShape)
-            .clickable(onClick = onClick)
+        border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) selectedBorderColor else StitchHairline),
+        modifier = modifier.minimumInteractiveComponentSize()
     ) {
         Box(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
@@ -459,7 +463,7 @@ fun ProChoiceChip(
         ) {
             Text(
                 text = label,
-                color = if (selected) StitchPrimary else StitchOnSurfaceVariant,
+                color = if (selected) accent else StitchOnSurfaceVariant,
                 fontSize = 11.sp,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                 maxLines = 1,

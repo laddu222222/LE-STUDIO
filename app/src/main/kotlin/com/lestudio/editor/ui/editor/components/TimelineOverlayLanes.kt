@@ -167,9 +167,7 @@ fun TextLayerLane(
                             isSelected = isSelected,
                             onSingleTap = {
                                 onSelectText(latestItem.id)
-                                val tgt = SelectedTimelineTarget.Text(latestItem.id)
-                                onSelectTarget(tgt)
-                                onDoubleTapTarget(tgt)
+                                onSelectTarget(SelectedTimelineTarget.Text(latestItem.id))
                             },
                             onDoubleTap = {
                                 onSelectText(latestItem.id)
@@ -415,11 +413,7 @@ fun OverlayMediaLane(
                             itemKey = "ov_${ov.id}",
                             isLocked = ov.isLocked,
                             isSelected = isSelected,
-                            onSingleTap = {
-                                val tgt = SelectedTimelineTarget.Overlay(latestOv.id)
-                                onSelectTarget(tgt)
-                                onDoubleTapTarget(tgt)
-                            },
+                            onSingleTap = { onSelectTarget(SelectedTimelineTarget.Overlay(latestOv.id)) },
                             onDoubleTap = { onDoubleTapTarget(SelectedTimelineTarget.Overlay(latestOv.id)) },
                             onLongPress = { onLongPressTarget(SelectedTimelineTarget.Overlay(latestOv.id)) },
                             onLockedDragAttempt = onLockedDragAttempt,
@@ -655,11 +649,7 @@ fun StickerMediaLane(
                             itemKey = "stk_${stk.id}",
                             isLocked = stk.isLocked,
                             isSelected = isSelected,
-                            onSingleTap = {
-                                val tgt = SelectedTimelineTarget.Sticker(latestStk.id)
-                                onSelectTarget(tgt)
-                                onDoubleTapTarget(tgt)
-                            },
+                            onSingleTap = { onSelectTarget(SelectedTimelineTarget.Sticker(latestStk.id)) },
                             onDoubleTap = { onDoubleTapTarget(SelectedTimelineTarget.Sticker(latestStk.id)) },
                             onLongPress = { onLongPressTarget(SelectedTimelineTarget.Sticker(latestStk.id)) },
                             onLockedDragAttempt = onLockedDragAttempt,
@@ -888,11 +878,7 @@ fun ProLayerSingleLane(
                             itemKey = "prolayer_${layer.id}",
                             isLocked = layer.isLocked,
                             isSelected = isSelected,
-                            onSingleTap = {
-                                val tgt = SelectedTimelineTarget.ProLayer(latestLayer.id, latestLayer.type)
-                                onSelectTarget(tgt)
-                                onDoubleTapTarget(tgt)
-                            },
+                            onSingleTap = { onSelectTarget(SelectedTimelineTarget.ProLayer(latestLayer.id, latestLayer.type)) },
                             onDoubleTap = { onDoubleTapTarget(SelectedTimelineTarget.ProLayer(latestLayer.id, latestLayer.type)) },
                             onLongPress = { onLongPressTarget(SelectedTimelineTarget.ProLayer(latestLayer.id, latestLayer.type)) },
                             onLockedDragAttempt = onLockedDragAttempt,
