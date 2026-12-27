@@ -611,7 +611,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 pendingLiveEffectsSync = false
                 syncLiveEffectsOnce()
                 if (pendingLiveEffectsSync) {
-                    delay(16L)
+                    delay(8L)
                 }
             } while (pendingLiveEffectsSync)
         }
@@ -749,13 +749,13 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 ) {
                     // Throttle paused seeks so continuous slider drags do not choke MediaCodec.
                     val now = SystemClock.uptimeMillis()
-                    if (now - lastSeekDecoderMs >= 135L) {
+                    if (now - lastSeekDecoderMs >= 32L) {
                         lastSeekDecoderMs = now
                         videoPlayer.seekTo(videoPlayer.currentMediaItemIndex, videoPlayer.currentPosition)
                     } else {
                         pausedSeekJob?.cancel()
                         pausedSeekJob = viewModelScope.launch {
-                            delay(150L)
+                            delay(40L)
                             val stNow = _uiState.value
                             if (!stNow.isPlaying &&
                                 videoPlayer.playbackState == Player.STATE_READY &&
