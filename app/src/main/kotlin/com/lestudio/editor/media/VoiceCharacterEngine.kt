@@ -21,7 +21,10 @@ import com.lestudio.editor.model.VoiceFilterPreset
 import com.lestudio.editor.model.VoiceTuneParams
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -55,6 +58,7 @@ data class TtsSynthesisResult(
 class VoiceCharacterEngine(private val context: Context) {
 
     private var tts: TextToSpeech? = null
+    private val ttsMutex = Mutex()
     @Volatile private var isTtsReady: Boolean = false
     private var audioRecord: AudioRecord? = null
     @Volatile private var recordingActive: Boolean = false
@@ -247,45 +251,61 @@ class VoiceCharacterEngine(private val context: Context) {
         var synthStartMs = 0L
         var synthTotalMs = 0L
 
-        val synthesisOk = suspendCancellableCoroutine<Boolean> { cont ->
-            engine.setPitch(targetPitch)
-            engine.setSpeechRate(targetRate)
-            engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                override fun onStart(id: String?) {
-                    if (id == utteranceId) synthStartMs = SystemClock.elapsedRealtime()
-                }
-                override fun onRangeStart(id: String?, start: Int, end: Int, frame: Int) {
-                    if (id == utteranceId && synthStartMs > 0L) {
-                        val elapsed = (SystemClock.elapsedRealtime() - synthStartMs).coerceAtLeast(0L)
-                        synchronized(capturedRanges) {
-                            capturedRanges.add(TtsLanguageHelper.TtsWordTiming(start, end, elapsed))
+        val synthesisOk = ttsMutex.withLock {
+            withTimeoutOrNull(30_000L) {
+                suspendCancellableCoroutine<Boolean> { cont ->
+                    engine.setPitch(targetPitch)
+                    engine.setSpeechRate(targetRate)
+                    engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                        override fun onStart(id: String?) {
+                            if (id == utteranceId) synthStartMs = SystemClock.elapsedRealtime()
                         }
+                        override fun onRangeStart(id: String?, start: Int, end: Int, frame: Int) {
+                            if (id == utteranceId && synthStartMs > 0L) {
+                                val elapsed = (SystemClock.elapsedRealtime() - synthStartMs).coerceAtLeast(0L)
+                                synchronized(capturedRanges) {
+                                    capturedRanges.add(TtsLanguageHelper.TtsWordTiming(start, end, elapsed))
+                                }
+                            }
+                        }
+                        override fun onDone(id: String?) {
+                            if (id == utteranceId) {
+                                if (synthStartMs > 0L) {
+                                    synthTotalMs = (SystemClock.elapsedRealtime() - synthStartMs).coerceAtLeast(1L)
+                                }
+                                engine.setOnUtteranceProgressListener(null)
+                                if (cont.isActive) cont.resume(true)
+                            }
+                        }
+                        @Deprecated("Deprecated in Java")
+                        override fun onError(id: String?) {
+                            if (id == utteranceId) {
+                                engine.setOnUtteranceProgressListener(null)
+                                if (cont.isActive) cont.resume(false)
+                            }
+                        }
+                        override fun onError(id: String?, errorCode: Int) {
+                            if (id == utteranceId) {
+                                engine.setOnUtteranceProgressListener(null)
+                                if (cont.isActive) cont.resume(false)
+                            }
+                        }
+                    })
+                    val params = Bundle().apply {
+                        putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, utteranceId)
+                    }
+                    val code = engine.synthesizeToFile(cleanText, params, rawFile, utteranceId)
+                    if (code != TextToSpeech.SUCCESS && cont.isActive) {
+                        engine.setOnUtteranceProgressListener(null)
+                        cont.resume(false)
+                    }
+                    cont.invokeOnCancellation {
+                        engine.setOnUtteranceProgressListener(null)
+                        engine.stop()
+                        rawFile.delete()
                     }
                 }
-                override fun onDone(id: String?) {
-                    if (id == utteranceId) {
-                        if (synthStartMs > 0L) {
-                            synthTotalMs = (SystemClock.elapsedRealtime() - synthStartMs).coerceAtLeast(1L)
-                        }
-                        if (cont.isActive) cont.resume(true)
-                    }
-                }
-                @Deprecated("Deprecated in Java")
-                override fun onError(id: String?) {
-                    if (id == utteranceId && cont.isActive) cont.resume(false)
-                }
-                override fun onError(id: String?, errorCode: Int) {
-                    if (id == utteranceId && cont.isActive) cont.resume(false)
-                }
-            })
-            val params = Bundle().apply {
-                putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, utteranceId)
-            }
-            val code = engine.synthesizeToFile(cleanText, params, rawFile, utteranceId)
-            if (code != TextToSpeech.SUCCESS && cont.isActive) {
-                cont.resume(false)
-            }
-            cont.invokeOnCancellation { engine.stop() }
+            } ?: false
         }
 
         if (!synthesisOk || !rawFile.exists() || rawFile.length() < 44L) {
