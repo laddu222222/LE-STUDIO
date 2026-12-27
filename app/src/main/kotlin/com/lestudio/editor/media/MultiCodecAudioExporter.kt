@@ -223,7 +223,9 @@ object MultiCodecAudioExporter {
             AudioExportCodec.WAV -> AudioPcmIo.writeWavStereo(file, pcm, stereo = config.stereo)
             AudioExportCodec.FLAC -> writeLosslessFlac(file, pcm, stereo = config.stereo)
             AudioExportCodec.AAC -> encodeAacM4a(file, pcm, config.bitrateKbps * 1000, config.stereo)
-            AudioExportCodec.MP3 -> encodePureKotlinMp3(file, pcm, config.bitrateKbps, config.stereo)
+            AudioExportCodec.MP3 -> throw UnsupportedOperationException(
+                "Compliant MP3 encoding is not bundled yet. Please export as AAC (.m4a), WAV, or FLAC."
+            )
         }
     }
 

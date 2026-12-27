@@ -81,6 +81,16 @@ jobs:
             -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
             -Dkotlin.daemon.jvm.options="-Xmx1536m"
 
+      - name: Run Unit Tests
+        run: |
+          ./gradlew :app:testDebugUnitTest \
+            --no-daemon \
+            --no-configuration-cache \
+            --max-workers=2 \
+            --console=plain \
+            -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
+            -Dkotlin.daemon.jvm.options="-Xmx1536m"
+
       - name: Verify APK output
         run: |
           if [ ! -s app/build/outputs/apk/debug/app-debug.apk ]; then
