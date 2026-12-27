@@ -57,7 +57,7 @@ object AudioSyncEngine {
         val beats = mutableListOf<Long>()
         var lastBeat = -minGapFrames
         for (w in 1 until windows - 1) {
-            if (flux[w] >= threshold && flux[w] >= flux[w - 1] && flux[w] >= flux[w + 1] && w - lastBeat >= minGapFrames) {
+            if (flux[w] > 1e-4f && flux[w] >= threshold && flux[w] >= flux[w - 1] && flux[w] >= flux[w + 1] && w - lastBeat >= minGapFrames) {
                 lastBeat = w
                 beats.add(startOffsetMs + ((w.toLong() * hop * 1000L) / sr))
             }
@@ -141,7 +141,7 @@ object AudioSyncEngine {
         if (maxLag <= 0) return@withContext 0L
 
         var bestLag = 0
-        var bestScore = -1f
+        var bestScore = 0f
         for (lag in -maxLag..maxLag) {
             var num = 0f
             var dA = 0f

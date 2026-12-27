@@ -1039,7 +1039,7 @@ object ProAudioDspEngine {
                 val sibLevel = max(abs(sibL), abs(sibR))
                 val thr = AudioPcmIo.dbToLinear(profile.mixer.deEsser.thresholdDb)
                 if (sibLevel > thr) {
-                    val atten = AudioPcmIo.dbToLinear(-profile.mixer.deEsser.reductionDb)
+                    val atten = AudioPcmIo.dbToLinear(-abs(profile.mixer.deEsser.reductionDb))
                     val amt = ((sibLevel - thr) / sibLevel.coerceAtLeast(1e-4f)).coerceIn(0f, 1f)
                     val keep = 1f - amt * (1f - atten)
                     l = deEssLpL + sibL * keep

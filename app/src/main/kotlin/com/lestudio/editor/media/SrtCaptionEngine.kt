@@ -37,7 +37,7 @@ object SrtCaptionEngine {
             .replace("\r\n", "\n")
             .replace("\r", "\n")
 
-        val blocks = normalized.split(Regex("""\n{2,}"""))
+        val blocks = normalized.split(Regex("""\n(?:[ \t]*\n)+"""))
         val cues = mutableListOf<SrtCue>()
         var skipped = 0
 

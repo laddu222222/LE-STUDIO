@@ -47,7 +47,7 @@ object OfflineSmartTextEngine {
 
     fun extractKeywords(text: String, maxKeywords: Int = 3): List<String> {
         return text.split(Regex("\\s+"))
-            .map { it.replace(Regex("[^a-zA-Z0-9\\u0C00-\\u0C7F]"), "") }
+            .map { it.replace(Regex("[^\\p{L}\\p{N}]"), "") }
             .filter { it.length >= 4 && it.lowercase() !in stopWords }
             .distinctBy { it.lowercase() }
             .sortedByDescending { it.length }
