@@ -1,27 +1,13 @@
 package com.lestudio.editor.ui.editor.components.text
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.unit.dp
 import com.lestudio.editor.model.EditorUiState
 import com.lestudio.editor.model.ProTextProfile
 import com.lestudio.editor.model.SmartTextLang
@@ -65,7 +51,6 @@ fun TextSmartTab(
     }
     var selectedSection by rememberSaveable { mutableStateOf<TextSmartSection?>(TextSmartSection.GENERATOR) }
     var targetLang by remember { mutableStateOf(SmartTextLang.TE) }
-    val controlsScroll = rememberScrollState()
 
     TextHorizontalStudioPanel(
         sections = TextSmartSection.entries.toTypedArray(),
@@ -75,32 +60,31 @@ fun TextSmartTab(
         onSelectSection = { selectedSection = it }
     ) {
         if (selectedSection != null) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .horizontalScroll(controlsScroll)
-                    .padding(horizontal = 10.dp, vertical = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            TextConfigColumn(testTag = "text_smart_controls_col") {
                 when (selectedSection) {
                     TextSmartSection.GENERATOR -> {
-                        TextStudioPill("Generate Cinematic Titles", selected = false, accent = TrackText) {
-                            onGenerateTitles("Cinematic Reel")
+                        TextPresetStripRow(testTag = "text_smart_presets_row") {
+                            TextStudioPill("Generate Cinematic Titles", selected = false, accent = TrackText) {
+                                onGenerateTitles("Cinematic Reel")
+                            }
+                            TextStudioPill("Keyword Highlight", selected = false, accent = TrackText, onClick = onHighlightKeywords)
                         }
-                        TextStudioPill("Keyword Highlight", selected = false, accent = TrackText, onClick = onHighlightKeywords)
                     }
                     TextSmartSection.PALETTE -> {
-                        TextStudioPill("Match Frame Colors", selected = uiState.smartPaletteResult != null, accent = KeyframeGold, onClick = onAnalyzeFrameColor)
-                        if (uiState.smartPaletteResult != null) {
-                            TextStudioPill("Apply Palette", selected = false, accent = KeyframeGold, onClick = onApplySmartPalette)
+                        TextPresetStripRow(testTag = "text_smart_presets_row") {
+                            TextStudioPill("Match Frame Colors", selected = uiState.smartPaletteResult != null, accent = KeyframeGold, onClick = onAnalyzeFrameColor)
+                            if (uiState.smartPaletteResult != null) {
+                                TextStudioPill("Apply Palette", selected = false, accent = KeyframeGold, onClick = onApplySmartPalette)
+                            }
+                            TextStudioPill("Track Subject Motion", selected = false, accent = TrackText, onClick = onRunMotionTrack)
                         }
-                        TextStudioPill("Track Subject Motion", selected = false, accent = TrackText, onClick = onRunMotionTrack)
                     }
                     TextSmartSection.LANGUAGES -> {
-                        SmartTextLang.entries.forEach { lang ->
-                            TextStudioPill(lang.label, selected = targetLang == lang, accent = TrackText) {
-                                targetLang = lang
+                        TextPresetStripRow(testTag = "text_smart_presets_row") {
+                            SmartTextLang.entries.forEach { lang ->
+                                TextStudioPill(lang.label, selected = targetLang == lang, accent = TrackText) {
+                                    targetLang = lang
+                                }
                             }
                         }
                         TextStudioPill("Translate & Replace", selected = false, accent = TrackText) {
@@ -137,7 +121,6 @@ fun TextAnimControlsTab(
     var selectedSection by rememberSaveable { mutableStateOf<TextControlsSection?>(TextControlsSection.TIMING) }
     val p = active.proText
     val anim = p.anim
-    val controlsScroll = rememberScrollState()
 
     TextHorizontalStudioPanel(
         sections = TextControlsSection.entries.toTypedArray(),
@@ -147,14 +130,7 @@ fun TextAnimControlsTab(
         onSelectSection = { selectedSection = it }
     ) {
         if (selectedSection != null) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .horizontalScroll(controlsScroll)
-                    .padding(horizontal = 10.dp, vertical = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            TextConfigColumn(testTag = "text_controls_controls_col") {
                 when (selectedSection) {
                     TextControlsSection.TIMING -> {
                         TextStudioSliderControl(
@@ -164,6 +140,7 @@ fun TextAnimControlsTab(
                             defaultValue = 600f,
                             valueText = "${anim.durationMs} ms",
                             accent = TrackText,
+                            modifier = Modifier.fillMaxWidth(),
                             onValueChange = { onUpdateProfile(p.copy(anim = anim.copy(durationMs = it.toLong())), false) }
                         )
                         TextStudioSliderControl(
@@ -173,6 +150,7 @@ fun TextAnimControlsTab(
                             defaultValue = 0f,
                             valueText = "${anim.startDelayMs} ms",
                             accent = TrackText,
+                            modifier = Modifier.fillMaxWidth(),
                             onValueChange = { onUpdateProfile(p.copy(anim = anim.copy(startDelayMs = it.toLong())), false) }
                         )
                         TextStudioSliderControl(
@@ -182,22 +160,27 @@ fun TextAnimControlsTab(
                             defaultValue = 1.0f,
                             valueText = String.format("%.2fx", anim.speed),
                             accent = TrackText,
+                            modifier = Modifier.fillMaxWidth(),
                             onValueChange = { onUpdateProfile(p.copy(anim = anim.copy(speed = it)), false) }
                         )
                     }
 
                     TextControlsSection.EASING -> {
-                        TextEaseType.entries.forEach { e ->
-                            TextStudioPill(e.label, selected = anim.easing == e, accent = TrackText) {
-                                onUpdateProfile(p.copy(anim = anim.copy(easing = e)), true)
+                        TextPresetStripRow(testTag = "text_controls_presets_row") {
+                            TextEaseType.entries.forEach { e ->
+                                TextStudioPill(e.label, selected = anim.easing == e, accent = TrackText) {
+                                    onUpdateProfile(p.copy(anim = anim.copy(easing = e)), true)
+                                }
                             }
                         }
                     }
 
                     TextControlsSection.GRANULARITY -> {
-                        TextAnimUnit.entries.forEach { u ->
-                            TextStudioPill(u.label, selected = anim.unit == u, accent = TrackText) {
-                                onUpdateProfile(p.copy(anim = anim.copy(unit = u)), true)
+                        TextPresetStripRow(testTag = "text_controls_presets_row") {
+                            TextAnimUnit.entries.forEach { u ->
+                                TextStudioPill(u.label, selected = anim.unit == u, accent = TrackText) {
+                                    onUpdateProfile(p.copy(anim = anim.copy(unit = u)), true)
+                                }
                             }
                         }
                     }

@@ -3,17 +3,15 @@ package com.lestudio.editor.ui.editor.components.text
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -37,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lestudio.editor.model.EditorUiState
@@ -84,7 +83,6 @@ fun TextStyleTab(
     var selectedSection by rememberSaveable { mutableStateOf<TextStyleSection?>(TextStyleSection.FILL) }
     val p = active.proText
     val st = p.style
-    val controlsScroll = rememberScrollState()
 
     TextHorizontalStudioPanel(
         sections = TextStyleSection.entries.toTypedArray(),
@@ -94,43 +92,40 @@ fun TextStyleTab(
         onSelectSection = { selectedSection = it }
     ) {
         if (selectedSection != null) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .horizontalScroll(controlsScroll)
-                    .padding(horizontal = 10.dp, vertical = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            TextConfigColumn(testTag = "text_style_controls_col") {
                 when (selectedSection) {
                     TextStyleSection.FILL -> {
-                        TextFillMode.entries.forEach { mode ->
-                            TextStudioPill(mode.label, selected = st.fillMode == mode, accent = TrackText) {
-                                onUpdateProfile(p.copy(style = st.copy(fillMode = mode)), true)
+                        TextPresetStripRow(testTag = "text_style_presets_row") {
+                            TextFillMode.entries.forEach { mode ->
+                                TextStudioPill(mode.label, selected = st.fillMode == mode, accent = TrackText) {
+                                    onUpdateProfile(p.copy(style = st.copy(fillMode = mode)), true)
+                                }
                             }
                         }
                         when (st.fillMode) {
                             TextFillMode.SOLID -> {
-                                textPaletteSwatches.forEach { hex ->
-                                    val sel = (st.solidColorHex and 0xFFFFFFL) == (hex and 0xFFFFFFL)
-                                    Surface(
-                                        shape = CircleShape,
-                                        color = Color(hex),
-                                        border = BorderStroke(if (sel) 2.dp else 1.dp, if (sel) StitchPrimary else StitchBorderSubtle),
-                                        modifier = Modifier
-                                            .size(36.dp)
-                                            .clickable {
-                                                onUpdateProfile(p.copy(style = st.copy(solidColorHex = hex)), true)
-                                            }
-                                    ) {}
+                                TextPresetStripRow {
+                                    textPaletteSwatches.forEach { hex ->
+                                        val sel = (st.solidColorHex and 0xFFFFFFL) == (hex and 0xFFFFFFL)
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = Color(hex),
+                                            border = BorderStroke(if (sel) 2.dp else 1.dp, if (sel) StitchPrimary else StitchBorderSubtle),
+                                            modifier = Modifier
+                                                .size(36.dp)
+                                                .clickable {
+                                                    onUpdateProfile(p.copy(style = st.copy(solidColorHex = hex)), true)
+                                                }
+                                        ) {}
+                                    }
+                                    TextStudioPill(
+                                        label = if (uiState.textEyedropperActive) "Drop Active" else "Dropper",
+                                        icon = Icons.Rounded.Colorize,
+                                        selected = uiState.textEyedropperActive,
+                                        accent = KeyframeGold,
+                                        onClick = onToggleEyedropper
+                                    )
                                 }
-                                TextStudioPill(
-                                    label = if (uiState.textEyedropperActive) "Drop Active" else "Dropper",
-                                    icon = Icons.Rounded.Colorize,
-                                    selected = uiState.textEyedropperActive,
-                                    accent = KeyframeGold,
-                                    onClick = onToggleEyedropper
-                                )
                                 TextStudioSliderControl(
                                     label = "Opacity",
                                     value = active.opacity,
@@ -138,13 +133,16 @@ fun TextStyleTab(
                                     defaultValue = 1f,
                                     valueText = "${(active.opacity * 100).toInt()}%",
                                     accent = TrackText,
+                                    modifier = Modifier.fillMaxWidth(),
                                     onValueChange = { onUpdateTextItem(active.copy(opacity = it), false) }
                                 )
                             }
                             TextFillMode.TEXTURE -> {
-                                TextTexturePreset.entries.forEach { tx ->
-                                    TextStudioPill(tx.label, selected = st.texturePreset == tx, accent = TrackText) {
-                                        onUpdateProfile(p.copy(style = st.copy(texturePreset = tx)), true)
+                                TextPresetStripRow {
+                                    TextTexturePreset.entries.forEach { tx ->
+                                        TextStudioPill(tx.label, selected = st.texturePreset == tx, accent = TrackText) {
+                                            onUpdateProfile(p.copy(style = st.copy(texturePreset = tx)), true)
+                                        }
                                     }
                                 }
                             }
@@ -162,6 +160,7 @@ fun TextStyleTab(
                                     defaultValue = 0f,
                                     valueText = "${st.gradientAngleDeg.toInt()}°",
                                     accent = TrackText,
+                                    modifier = Modifier.fillMaxWidth(),
                                     onValueChange = { onUpdateProfile(p.copy(style = st.copy(gradientAngleDeg = it)), false) }
                                 )
                             }
@@ -169,16 +168,18 @@ fun TextStyleTab(
                     }
 
                     TextStyleSection.STROKES -> {
-                        TextStudioPill(
-                            label = "+ Stroke",
-                            icon = Icons.Rounded.Add,
-                            selected = false,
-                            accent = TrackText,
-                            onClick = {
-                                val next = st.strokes + TextStrokeLayer("st_${UUID.randomUUID().toString().take(6)}", 0xFF000000, 6f + st.strokes.size * 4f)
-                                onUpdateProfile(p.copy(style = st.copy(strokes = next)), true)
-                            }
-                        )
+                        TextPresetStripRow(testTag = "text_style_presets_row") {
+                            TextStudioPill(
+                                label = "+ Stroke",
+                                icon = Icons.Rounded.Add,
+                                selected = false,
+                                accent = TrackText,
+                                onClick = {
+                                    val next = st.strokes + TextStrokeLayer("st_${UUID.randomUUID().toString().take(6)}", 0xFF000000, 6f + st.strokes.size * 4f)
+                                    onUpdateProfile(p.copy(style = st.copy(strokes = next)), true)
+                                }
+                            )
+                        }
                         st.strokes.forEachIndexed { idx, stroke ->
                             TextStudioSliderControl(
                                 label = "Stroke ${idx + 1}",
@@ -187,6 +188,7 @@ fun TextStyleTab(
                                 defaultValue = 6f,
                                 valueText = "${stroke.widthPx.toInt()}px",
                                 accent = TrackText,
+                                modifier = Modifier.fillMaxWidth(),
                                 onValueChange = { w ->
                                     val next = st.strokes.map { if (it.id == stroke.id) it.copy(widthPx = w) else it }
                                     onUpdateProfile(p.copy(style = st.copy(strokes = next)), false)
@@ -196,12 +198,26 @@ fun TextStyleTab(
                     }
 
                     TextStyleSection.SHADOWS -> {
-                        TextStudioPill(
-                            label = "Drop Shadow",
-                            selected = st.dropShadow.enabled,
-                            accent = TrackText,
-                            onClick = { onUpdateProfile(p.copy(style = st.copy(dropShadow = st.dropShadow.copy(enabled = !st.dropShadow.enabled))), true) }
-                        )
+                        TextPresetStripRow(testTag = "text_style_presets_row") {
+                            TextStudioPill(
+                                label = "Drop Shadow",
+                                selected = st.dropShadow.enabled,
+                                accent = TrackText,
+                                onClick = { onUpdateProfile(p.copy(style = st.copy(dropShadow = st.dropShadow.copy(enabled = !st.dropShadow.enabled))), true) }
+                            )
+                            TextStudioPill(
+                                label = "Outer Glow",
+                                selected = st.outerGlow.enabled,
+                                accent = KeyframeGold,
+                                onClick = { onUpdateProfile(p.copy(style = st.copy(outerGlow = st.outerGlow.copy(enabled = !st.outerGlow.enabled))), true) }
+                            )
+                            TextStudioPill(
+                                label = "Neon Glow",
+                                selected = st.neonGlow.enabled,
+                                accent = KeyframeGold,
+                                onClick = { onUpdateProfile(p.copy(style = st.copy(neonGlow = st.neonGlow.copy(enabled = !st.neonGlow.enabled))), true) }
+                            )
+                        }
                         if (st.dropShadow.enabled) {
                             TextStudioSliderControl(
                                 label = "Shadow Blur",
@@ -210,30 +226,26 @@ fun TextStyleTab(
                                 defaultValue = 8f,
                                 valueText = "${st.dropShadow.blurPx.toInt()}",
                                 accent = TrackText,
+                                modifier = Modifier.fillMaxWidth(),
                                 onValueChange = { onUpdateProfile(p.copy(style = st.copy(dropShadow = st.dropShadow.copy(blurPx = it))), false) }
                             )
                         }
-                        TextStudioPill(
-                            label = "Outer Glow",
-                            selected = st.outerGlow.enabled,
-                            accent = KeyframeGold,
-                            onClick = { onUpdateProfile(p.copy(style = st.copy(outerGlow = st.outerGlow.copy(enabled = !st.outerGlow.enabled))), true) }
-                        )
-                        TextStudioPill(
-                            label = "Neon Glow",
-                            selected = st.neonGlow.enabled,
-                            accent = KeyframeGold,
-                            onClick = { onUpdateProfile(p.copy(style = st.copy(neonGlow = st.neonGlow.copy(enabled = !st.neonGlow.enabled))), true) }
-                        )
                     }
 
                     TextStyleSection.BACKGROUND -> {
-                        TextStudioPill(
-                            label = "BG Box",
-                            selected = st.background.enabled,
-                            accent = TrackText,
-                            onClick = { onUpdateProfile(p.copy(style = st.copy(background = st.background.copy(enabled = !st.background.enabled))), true) }
-                        )
+                        TextPresetStripRow(testTag = "text_style_presets_row") {
+                            TextStudioPill(
+                                label = "BG Box",
+                                selected = st.background.enabled,
+                                accent = TrackText,
+                                onClick = { onUpdateProfile(p.copy(style = st.copy(background = st.background.copy(enabled = !st.background.enabled))), true) }
+                            )
+                            TextBlendMode.entries.forEach { bm ->
+                                TextStudioPill(bm.label, selected = st.blendMode == bm, accent = TrackText) {
+                                    onUpdateProfile(p.copy(style = st.copy(blendMode = bm)), true)
+                                }
+                            }
+                        }
                         if (st.background.enabled) {
                             TextStudioSliderControl(
                                 label = "BG Opacity",
@@ -242,13 +254,9 @@ fun TextStyleTab(
                                 defaultValue = 0.8f,
                                 valueText = "${(st.background.opacity * 100).toInt()}%",
                                 accent = TrackText,
+                                modifier = Modifier.fillMaxWidth(),
                                 onValueChange = { onUpdateProfile(p.copy(style = st.copy(background = st.background.copy(opacity = it))), false) }
                             )
-                        }
-                        TextBlendMode.entries.forEach { bm ->
-                            TextStudioPill(bm.label, selected = st.blendMode == bm, accent = TrackText) {
-                                onUpdateProfile(p.copy(style = st.copy(blendMode = bm)), true)
-                            }
                         }
                     }
 
@@ -283,7 +291,6 @@ fun TextTransformTab(
     var selectedSection by rememberSaveable { mutableStateOf<TextTransformSection?>(TextTransformSection.POSITION) }
     val p = active.proText
     val tr = p.transform
-    val controlsScroll = rememberScrollState()
 
     TextHorizontalStudioPanel(
         sections = TextTransformSection.entries.toTypedArray(),
@@ -293,14 +300,7 @@ fun TextTransformTab(
         onSelectSection = { selectedSection = it }
     ) {
         if (selectedSection != null) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .horizontalScroll(controlsScroll)
-                    .padding(horizontal = 10.dp, vertical = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            TextConfigColumn(testTag = "text_transform_controls_col") {
                 when (selectedSection) {
                     TextTransformSection.POSITION -> {
                         TextStudioSliderControl(
@@ -310,6 +310,7 @@ fun TextTransformTab(
                             defaultValue = 0.5f,
                             valueText = "${(active.xBias * 100).toInt()}%",
                             accent = TrackText,
+                            modifier = Modifier.fillMaxWidth(),
                             onValueChange = { onUpdateTextItem(active.copy(xBias = it), false) }
                         )
                         TextStudioSliderControl(
@@ -319,6 +320,7 @@ fun TextTransformTab(
                             defaultValue = 0.5f,
                             valueText = "${(active.verticalBias * 100).toInt()}%",
                             accent = TrackText,
+                            modifier = Modifier.fillMaxWidth(),
                             onValueChange = { onUpdateTextItem(active.copy(verticalBias = it), false) }
                         )
                         TextStudioSliderControl(
@@ -328,6 +330,7 @@ fun TextTransformTab(
                             defaultValue = 1.0f,
                             valueText = String.format("%.2fx", active.scale),
                             accent = TrackText,
+                            modifier = Modifier.fillMaxWidth(),
                             onValueChange = { onUpdateTextItem(active.copy(scale = it), false) }
                         )
                     }
@@ -340,13 +343,16 @@ fun TextTransformTab(
                             defaultValue = 0f,
                             valueText = "${active.rotationDeg.toInt()}°",
                             accent = TrackText,
+                            modifier = Modifier.fillMaxWidth(),
                             onValueChange = { onUpdateTextItem(active.copy(rotationDeg = it), false) }
                         )
-                        TextStudioPill("Flip H", selected = tr.flipH, accent = TrackText) {
-                            onUpdateProfile(p.copy(transform = tr.copy(flipH = !tr.flipH)), true)
-                        }
-                        TextStudioPill("Flip V", selected = tr.flipV, accent = TrackText) {
-                            onUpdateProfile(p.copy(transform = tr.copy(flipV = !tr.flipV)), true)
+                        TextPresetStripRow(testTag = "text_transform_presets_row") {
+                            TextStudioPill("Flip H", selected = tr.flipH, accent = TrackText) {
+                                onUpdateProfile(p.copy(transform = tr.copy(flipH = !tr.flipH)), true)
+                            }
+                            TextStudioPill("Flip V", selected = tr.flipV, accent = TrackText) {
+                                onUpdateProfile(p.copy(transform = tr.copy(flipV = !tr.flipV)), true)
+                            }
                         }
                     }
 
@@ -358,6 +364,7 @@ fun TextTransformTab(
                             defaultValue = 0f,
                             valueText = String.format("%.2f", tr.perspective),
                             accent = TrackText,
+                            modifier = Modifier.fillMaxWidth(),
                             onValueChange = { onUpdateProfile(p.copy(transform = tr.copy(perspective = it)), false) }
                         )
                         TextStudioSliderControl(
@@ -367,6 +374,7 @@ fun TextTransformTab(
                             defaultValue = 0f,
                             valueText = "${tr.rot3dX.toInt()}°",
                             accent = TrackText,
+                            modifier = Modifier.fillMaxWidth(),
                             onValueChange = { onUpdateProfile(p.copy(transform = tr.copy(rot3dX = it)), false) }
                         )
                         TextStudioSliderControl(
@@ -376,22 +384,29 @@ fun TextTransformTab(
                             defaultValue = 0f,
                             valueText = "${tr.rot3dY.toInt()}°",
                             accent = TrackText,
+                            modifier = Modifier.fillMaxWidth(),
                             onValueChange = { onUpdateProfile(p.copy(transform = tr.copy(rot3dY = it)), false) }
                         )
                     }
 
                     TextTransformSection.KEYFRAMES -> {
-                        TextStudioPill(
-                            label = "Stamp Keyframe",
-                            icon = Icons.Rounded.Key,
-                            selected = false,
-                            accent = KeyframeGold,
-                            onClick = onAddKeyframe
-                        )
+                        TextPresetStripRow(testTag = "text_transform_presets_row") {
+                            TextStudioPill(
+                                label = "Stamp Keyframe",
+                                icon = Icons.Rounded.Key,
+                                selected = false,
+                                accent = KeyframeGold,
+                                onClick = onAddKeyframe
+                            )
+                            if (p.keyframes.isNotEmpty()) {
+                                TextStudioPill("Remove Keyframe", icon = Icons.Rounded.DeleteOutline, selected = false, accent = StitchDelete, onClick = onRemoveKeyframe)
+                            }
+                        }
                         if (p.keyframes.isNotEmpty()) {
-                            TextStudioPill("Remove Keyframe", icon = Icons.Rounded.DeleteOutline, selected = false, accent = StitchDelete, onClick = onRemoveKeyframe)
-                            p.keyframes.forEach { kf ->
-                                TextStudioPill("◆ ${kf.timeMs / 1000f}s", selected = false, accent = KeyframeGold) {}
+                            TextPresetStripRow {
+                                p.keyframes.forEach { kf ->
+                                    TextStudioPill("◆ ${kf.timeMs / 1000f}s", selected = false, accent = KeyframeGold) {}
+                                }
                             }
                         }
                     }

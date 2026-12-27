@@ -1,23 +1,17 @@
 package com.lestudio.editor.ui.editor.components.text
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,15 +21,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -47,7 +38,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,12 +71,14 @@ import com.lestudio.editor.ui.theme.StitchPrimary
 import com.lestudio.editor.ui.theme.StitchSecondaryContainer
 import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
 import com.lestudio.editor.ui.theme.StitchSurfaceHighest
+import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
 import com.lestudio.editor.ui.theme.TrackText
 
 /**
- * Reusable horizontal layout shell for all Text Studio tabs.
- * Provides a top draggable handle, single horizontal section row, collapsible controls row,
- * 40dp minimum sizing, and zero unnecessary card headings.
+ * Shared layout shell for Text Studio tabs:
+ * - Fixed subcategory toolbar pinned at top with horizontal scrolling.
+ * - Configuration controls area below fills remaining panel height and scrolls vertically.
+ * - Solid dark-grey background, zero inner drag handles, zero collapse/expand.
  */
 @Composable
 fun <T : Enum<T>> TextHorizontalStudioPanel(
@@ -99,41 +91,40 @@ fun <T : Enum<T>> TextHorizontalStudioPanel(
 ) {
     val sectionsScroll = rememberScrollState()
     val verticalScrollState = rememberScrollState()
+    val activeSection = selectedSection ?: sections.firstOrNull()
 
     Surface(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxSize()
             .testTag("${testTagPrefix}_panel_root"),
-        color = StitchSurfaceHighOpaque,
-        tonalElevation = 4.dp
+        color = StitchSurfaceLowOpaque,
+        tonalElevation = 0.dp
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 4.dp, bottom = 6.dp)
-                .verticalScroll(verticalScrollState)
-                .testTag("${testTagPrefix}_panel_body"),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+                .fillMaxSize()
+                .padding(top = 2.dp)
+                .testTag("${testTagPrefix}_panel_body")
         ) {
-            // Single horizontal scrollable row of sections
+            // Fixed subcategory toolbar (horizontal scroll only)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("${testTagPrefix}_sections_row")
                     .horizontalScroll(sectionsScroll)
-                    .padding(horizontal = 10.dp),
+                    .padding(horizontal = 10.dp, vertical = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 sections.forEach { sec ->
-                    val isSel = selectedSection == sec
+                    val isSel = activeSection == sec
                     TextStudioPill(
                         label = sectionLabel(sec),
                         selected = isSel,
                         accent = TrackText,
                         modifier = Modifier.testTag("${testTagPrefix}_section_${sec.name.lowercase()}"),
                         onClick = {
-                            onSelectSection(if (isSel) null else sec)
+                            onSelectSection(sec)
                         }
                     )
                 }
@@ -141,15 +132,57 @@ fun <T : Enum<T>> TextHorizontalStudioPanel(
 
             HorizontalDivider(thickness = 0.8.dp, color = StitchHairline)
 
-            // Content block (controls row for selected section)
+            // Configuration controls container (vertical scroll)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .weight(1f)
+                    .testTag("${testTagPrefix}_controls_scroll")
+                    .verticalScroll(verticalScrollState)
             ) {
                 content()
             }
         }
     }
+}
+
+/**
+ * Vertically stacked container for configuration controls inside Text Studio tabs.
+ */
+@Composable
+fun TextConfigColumn(
+    testTag: String,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 10.dp, vertical = 6.dp)
+            .testTag(testTag),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        content = content
+    )
+}
+
+/**
+ * Horizontally scrolling strip for preset options, swatches, and compact chip rows.
+ */
+@Composable
+fun TextPresetStripRow(
+    testTag: String? = null,
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content
+    )
 }
 
 @Composable
@@ -214,6 +247,7 @@ fun TextStudioInlineField(
     placeholder: String,
     widthDp: Int,
     testTag: String,
+    modifier: Modifier = Modifier,
     onValueChange: (String) -> Unit
 ) {
     val focusManager = LocalFocusManager.current
@@ -222,8 +256,8 @@ fun TextStudioInlineField(
         shape = RoundedCornerShape(12.dp),
         color = StitchSurfaceHighOpaque,
         border = BorderStroke(1.dp, StitchBorderSubtle),
-        modifier = Modifier
-            .width(widthDp.dp)
+        modifier = modifier
+            .then(if (modifier == Modifier) Modifier.width(widthDp.dp) else Modifier)
             .height(40.dp)
     ) {
         Box(
@@ -293,7 +327,7 @@ fun TextStudioSliderControl(
         color = StitchSurfaceHighOpaque,
         border = BorderStroke(1.dp, if (isDragging) accent else StitchBorderSubtle),
         modifier = modifier
-            .widthIn(min = 148.dp, max = 210.dp)
+            .widthIn(min = 148.dp)
             .height(40.dp)
             .semantics {
                 contentDescription = "$label $valueText"

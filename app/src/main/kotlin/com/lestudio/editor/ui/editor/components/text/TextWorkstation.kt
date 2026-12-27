@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Redo
 import androidx.compose.material.icons.automirrored.rounded.Undo
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -64,6 +66,7 @@ import com.lestudio.editor.ui.editor.components.PrecisionSliderRow
 import com.lestudio.editor.ui.theme.KeyframeGold
 import com.lestudio.editor.ui.theme.StitchBorderSubtle
 import com.lestudio.editor.ui.theme.StitchDelete
+import com.lestudio.editor.ui.theme.StitchHairline
 import com.lestudio.editor.ui.theme.StitchOnPrimary
 import com.lestudio.editor.ui.theme.StitchOnSurface
 import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
@@ -74,7 +77,6 @@ import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
 import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
 import com.lestudio.editor.ui.theme.StitchSurfaceHighest
 import com.lestudio.editor.ui.theme.TrackText
-import com.lestudio.editor.ui.theme.liquidGlassBar
 import com.lestudio.editor.ui.theme.liquidGlassSheet
 import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
 
@@ -136,7 +138,7 @@ fun ProTextWorkstation(
 
     Surface(
         shape = if (isDockedInWorkspace) RoundedCornerShape(0.dp) else RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        color = Color.Transparent,
+        color = if (isDockedInWorkspace) StitchSurfaceLowOpaque else Color.Transparent,
         modifier = modifier
             .fillMaxWidth()
             .then(if (isDockedInWorkspace) Modifier else Modifier.liquidGlassSheet(topCornerRadius = 24.dp))
@@ -151,7 +153,7 @@ fun ProTextWorkstation(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .liquidGlassBar(edgeBottom = true)
+                    .background(StitchSurfaceLowOpaque)
                     .padding(horizontal = 6.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -281,13 +283,15 @@ fun ProTextWorkstation(
                 }
             }
 
+            HorizontalDivider(thickness = 0.8.dp, color = StitchHairline)
+
             // Active Layer Selector Strip
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(StitchSurfaceLowOpaque)
                     .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                    .padding(horizontal = 10.dp, vertical = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -347,7 +351,7 @@ fun ProTextWorkstation(
                     .fillMaxWidth()
                     .background(StitchSurfaceLowOpaque)
                     .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                    .padding(horizontal = 8.dp, vertical = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 TextWorkstationTab.entries.forEach { tab ->
@@ -373,8 +377,14 @@ fun ProTextWorkstation(
                 }
             }
 
-            // Tab Content Body
-            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+            // Tab Content Body (aligned tightly to top, immediately under tabs)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .background(StitchSurfaceLowOpaque),
+                contentAlignment = Alignment.TopStart
+            ) {
                 when (uiState.textTab) {
                     TextWorkstationTab.BASIC -> TextBasicTab(
                         uiState = uiState,
@@ -442,7 +452,8 @@ fun ProTextWorkstation(
                         onApplyTitlePreset = onApplyTitlePreset,
                         onSaveCustomPreset = onSaveCustomTextPreset,
                         onApplySavedPreset = onApplySavedTextPreset,
-                        onDeleteSavedPreset = onDeleteSavedTextPreset
+                        onDeleteSavedPreset = onDeleteSavedTextPreset,
+                        selectedPresetId = active?.proText?.appliedPresetId
                     )
                     TextWorkstationTab.SMART -> TextSmartTab(
                         uiState = uiState,
@@ -602,14 +613,20 @@ fun TxtColorSwatchRow(selectedHex: Long, onSelect: (Long) -> Unit) {
 
 @Composable
 fun EmptyTextPrompt(onAdd: () -> Unit) {
-    Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("No text layer selected", color = StitchOnSurface, style = MaterialTheme.typography.titleSmall)
-            Text("Tap below to add a cinematic title, caption, or lyric.", color = StitchOnSurfaceVariant, fontSize = 12.sp)
+            Text("Tap below to add a cinematic title, caption, or lyric.", color = StitchOnSurfaceVariant, fontSize = 11.sp)
             Button(onClick = onAdd, colors = stitchPrimaryButtonColors(), shape = CircleShape) {
-                Icon(Icons.Rounded.Add, null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Add, null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Add Text Layer", fontWeight = FontWeight.Bold)
+                Text("Add Text Layer", fontWeight = FontWeight.Bold, fontSize = 12.sp)
             }
         }
     }

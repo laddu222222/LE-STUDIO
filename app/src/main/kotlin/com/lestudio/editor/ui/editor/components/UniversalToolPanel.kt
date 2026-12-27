@@ -14,6 +14,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -147,6 +148,7 @@ fun UniversalToolPanel(
     onResetHeight: () -> Unit,
     modifier: Modifier = Modifier,
     availableHeightDp: Float? = null,
+    opaqueBackgroundColor: Color? = null,
     badge: String? = null,
     allowMaximize: Boolean = true,
     showResizeHandle: Boolean = true,
@@ -205,10 +207,20 @@ fun UniversalToolPanel(
 
     val heightModifier = Modifier.height(if (isDragging) targetHeightDp.dp else animatedHeightDp)
 
+    val panelShape = RoundedCornerShape(topStart = topCornerRadius, topEnd = topCornerRadius)
+    val surfaceDecorationModifier = if (opaqueBackgroundColor != null) {
+        Modifier
+            .clip(panelShape)
+            .background(opaqueBackgroundColor, panelShape)
+            .border(width = 1.dp, color = StitchBorderSubtle, shape = panelShape)
+    } else {
+        Modifier.liquidGlassSheet(topCornerRadius = topCornerRadius)
+    }
+
     val containerModifier = modifier
         .fillMaxWidth()
         .then(heightModifier)
-        .liquidGlassSheet(topCornerRadius = topCornerRadius)
+        .then(surfaceDecorationModifier)
         .let { m -> if (applyImePadding) m.imePadding() else m }
         .let { m -> if (applyNavigationBarsPadding) m.windowInsetsPadding(WindowInsets.navigationBars) else m }
         .testTag("utp_panel_$toolKey")

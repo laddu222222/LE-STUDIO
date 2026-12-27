@@ -850,6 +850,7 @@ private fun DockedStudioHostSection(
         badge = if (hasOwnHeaderBar) null else panelBadge,
         state = panelState,
         availableHeightDp = availablePanelHeightDp,
+        opaqueBackgroundColor = if (isTextStudioMode || isVoiceStudioMode || isEffectsStudioMode) StitchSurfaceLowOpaque else null,
         showHeader = !hasOwnHeaderBar,
         manageBodyScroll = manageScroll,
         bodyHorizontalPadding = if (isDrawMode) 14.dp else 0.dp,
@@ -909,6 +910,14 @@ private fun DockedStudioHostSection(
                 onPreviewVoiceFilter = { uri, filter, tune -> viewModel.previewVoiceFilterSample(uri, filter, tune) },
                 onStopPreview = { viewModel.stopVoicePreview() },
                 onPreviewAudio = { uri -> viewModel.previewVoiceFilterUri(uri) },
+                onUpdateSelectedProfile = { profile -> viewModel.updateSelectedAudioProfile(profile, pushUndo = false) },
+                onNormalizeSelectedAudio = { targetLufs -> viewModel.normalizeSelectedAudio(targetLufs) },
+                onSavePreset = { name, cat -> viewModel.saveAudioPreset(name, cat) },
+                onApplyPreset = { id -> viewModel.applyAudioPreset(id) },
+                onAddKeyframe = { param, value ->
+                    viewModel.addAudioKeyframe(param, value, com.lestudio.editor.model.AudioEaseType.LINEAR)
+                },
+                onUpdateExportConfig = { cfg -> viewModel.updateAudioExportConfig(cfg) },
                 modifier = Modifier.fillMaxSize()
             )
         }
