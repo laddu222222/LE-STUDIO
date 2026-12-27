@@ -154,6 +154,7 @@ object AudioPcmIo {
     }
 
     fun sliceStereo(src: DecodedPcmAudio, startMs: Long, endMs: Long): DecodedPcmAudio {
+        if (src.frameCount <= 0) return src
         val sr = src.sampleRate
         val sIdx = ((startMs.coerceAtLeast(0L) * sr) / 1000L).toInt().coerceIn(0, src.frameCount - 1)
         val eIdx = if (endMs > 0L) {

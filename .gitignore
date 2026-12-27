@@ -1,2 +1,6 @@
 
 .preview/
+.gradle/
+build/
+app/build/
+local.properties

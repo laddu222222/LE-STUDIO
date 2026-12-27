@@ -113,6 +113,9 @@ object WaveformCache {
             }
             newDeferred.complete(decoded)
             decoded
+        } catch (ce: kotlinx.coroutines.CancellationException) {
+            newDeferred.complete(null)
+            throw ce
         } catch (_: Throwable) {
             newDeferred.complete(null)
             null
@@ -184,6 +187,7 @@ object WaveformCache {
         if (peaks.size < 8) return emptyList()
         val windowMs = envelope.windowMs.coerceAtLeast(10)
         val startIdx = (sourceTrimStartMs / windowMs).toInt().coerceIn(0, peaks.lastIndex)
+        if (peaks.size - startIdx < 6) return emptyList()
         val spanSourceMs = (durationMs * speed.coerceAtLeast(0.1f)).toLong()
         val endIdx = ((sourceTrimStartMs + spanSourceMs) / windowMs).toInt().coerceIn(startIdx + 2, peaks.size)
         val sliceLen = endIdx - startIdx

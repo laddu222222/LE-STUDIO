@@ -226,6 +226,8 @@ object ProAudioDspEngine {
         private var lfoPhasePhaser = 0.0
         private val phaserStateL = FloatArray(8)
         private val phaserStateR = FloatArray(8)
+        private var lastPhaserOutL = 0f
+        private var lastPhaserOutR = 0f
 
         // Reverb Pre-delay, Diffuser & Tone filters
         private val preDelayMax = ((sampleRate * 0.14f).toInt()).coerceAtLeast(256)
@@ -400,6 +402,7 @@ object ProAudioDspEngine {
             revGrainBufL.fill(0f); revGrainBufR.fill(0f); revGrainPos = 0
             pitchBufL.fill(0f); pitchBufR.fill(0f); pitchWrite = 0; pitchRead = 0.0
             phaserStateL.fill(0f); phaserStateR.fill(0f)
+            lastPhaserOutL = 0f; lastPhaserOutR = 0f
             eqL.forEach { it.reset() }; eqR.forEach { it.reset() }
             bassL.reset(); bassR.reset()
             filter1L.reset(); filter1R.reset(); filter2L.reset(); filter2R.reset()
@@ -775,16 +778,21 @@ object ProAudioDspEngine {
                 val centerNorm = ((phFx.frequencyHz - 200f) / 3800f).coerceIn(0.05f, 0.75f)
                 val coef = (0.1f + centerNorm * 0.35f + lfo * 0.55f * phFx.depth.coerceIn(0f, 1f)).coerceIn(0.05f, 0.92f)
                 val stageCount = phFx.stages.coerceIn(2, 8)
-                var pl = l + phaserStateL[stageCount - 1] * phFx.feedback.coerceIn(0f, 0.85f)
-                var pr = r + phaserStateR[stageCount - 1] * phFx.feedback.coerceIn(0f, 0.85f)
+                val fb = phFx.feedback.coerceIn(0f, 0.85f)
+                var pl = l + lastPhaserOutL * fb
+                var pr = r + lastPhaserOutR * fb
                 for (st in 0 until stageCount) {
                     val tmpL = -coef * pl + phaserStateL[st]
-                    phaserStateL[st] = pl + coef * tmpL
-                    pl = tmpL
+                    val nextStateL = pl + coef * tmpL
+                    phaserStateL[st] = if (nextStateL.isFinite()) nextStateL else 0f
+                    pl = if (tmpL.isFinite()) tmpL else 0f
                     val tmpR = -coef * pr + phaserStateR[st]
-                    phaserStateR[st] = pr + coef * tmpR
-                    pr = tmpR
+                    val nextStateR = pr + coef * tmpR
+                    phaserStateR[st] = if (nextStateR.isFinite()) nextStateR else 0f
+                    pr = if (tmpR.isFinite()) tmpR else 0f
                 }
+                lastPhaserOutL = tanh(pl.toDouble()).toFloat()
+                lastPhaserOutR = tanh(pr.toDouble()).toFloat()
                 val wet = phFx.wetMix.coerceIn(0f, 1f)
                 l = l * (1f - wet * 0.5f) + pl * wet
                 r = r * (1f - wet * 0.5f) + pr * wet

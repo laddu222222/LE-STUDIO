@@ -131,7 +131,7 @@ object SrtCaptionEngine {
         val m = (safe % 3_600_000L) / 60_000L
         val s = (safe % 60_000L) / 1_000L
         val milli = safe % 1_000L
-        return "%02d:%02d:%02d,%03d".format(h, m, s, milli)
+        return String.format(java.util.Locale.US, "%02d:%02d:%02d,%03d", h, m, s, milli)
     }
 
     private fun parseTimestampMs(h: Long, m: Long, s: Long, millisRaw: String): Long {

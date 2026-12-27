@@ -581,6 +581,7 @@ class VoiceCharacterEngine(private val context: Context) {
     }
 
     private fun resampleLinear(input: FloatArray, pitchFactor: Float): FloatArray {
+        if (input.isEmpty()) return input
         val ratio = pitchFactor.coerceIn(0.45f, 2.2f)
         val outLen = (input.size / ratio).toInt().coerceAtLeast(1)
         val out = FloatArray(outLen)

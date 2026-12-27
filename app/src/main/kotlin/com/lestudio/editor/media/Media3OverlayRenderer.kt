@@ -221,7 +221,11 @@ object Media3OverlayRenderer {
                 }
 
                 lastKey = key
+                val oldBitmap = cachedBitmap
                 cachedBitmap = frameBmp
+                if (oldBitmap != null && oldBitmap !== frameBmp && !oldBitmap.isRecycled) {
+                    oldBitmap.recycle()
+                }
                 return frameBmp
             }
         }

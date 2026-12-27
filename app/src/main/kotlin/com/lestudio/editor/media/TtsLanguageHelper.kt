@@ -158,7 +158,8 @@ object TtsLanguageHelper {
             val snippet = cleaned.substring(phraseStartChar, prevEndChar.coerceIn(phraseStartChar, cleaned.length))
             val endsSentence = snippet.endsWith('.') || snippet.endsWith('!') || snippet.endsWith('?') || snippet.endsWith('।')
             if (candidateLen > 34 || endsSentence) {
-                val endOffset = (wt.offsetMs * scale).toLong().coerceIn(phraseStartOffsetMs + 250L, totalDurationMs)
+                val minEnd = (phraseStartOffsetMs + 250L).coerceAtMost(totalDurationMs)
+                val endOffset = (wt.offsetMs * scale).toLong().coerceIn(minEnd, totalDurationMs)
                 val chunkText = cleaned.substring(phraseStartChar, prevEndChar.coerceIn(phraseStartChar, cleaned.length)).trim()
                 if (chunkText.isNotEmpty()) {
                     val label = if (!speakerPrefix.isNullOrBlank()) "$speakerPrefix: $chunkText" else chunkText

@@ -185,6 +185,7 @@ object OfflineMusicEngine {
         title: String
     ): Result<File> = withContext(Dispatchers.IO) {
         runCatching {
+            require(src.frameCount > 0) { "Input audio is empty." }
             val sliceCount = 8
             val sliceLen = (src.frameCount / sliceCount).coerceAtLeast(256)
             val pattern = intArrayOf(0, 1, 1, 2, 4, 3, 5, 7)
