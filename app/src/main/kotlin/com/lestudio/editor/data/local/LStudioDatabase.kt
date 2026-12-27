@@ -41,8 +41,7 @@ abstract class LStudioDatabase : RoomDatabase() {
                     context.applicationContext,
                     LStudioDatabase::class.java,
                     "lstudio_projects.db"
-                ).fallbackToDestructiveMigration(dropAllTables = true)
-                    .build()
+                ).build()
                     .also { instance = it }
             }
         }
