@@ -342,10 +342,11 @@ fun ProAudioWorkstation(
             ) {
                 if (needsTrack && activeTrack == null) {
                     AudioEmptyTrackPrompt(onImportAudio = onImportAudio, onExtractAudio = onExtractAudio, onGoSfx = { onSelectTab(AudioWorkstationTab.SFX) }, onGoMusic = { onSelectTab(AudioWorkstationTab.MUSIC) })
-                } else {
+                } else if (activeTrack != null) {
+                    val track = activeTrack
                     when (uiState.audioTab) {
                         AudioWorkstationTab.EDIT -> AudioEditTab(
-                            track = activeTrack!!,
+                            track = track,
                             playheadMs = uiState.playheadMs,
                             hasClipboard = uiState.hasCopiedAudioTrack,
                             savedPresets = uiState.savedAudioPresets,
@@ -363,7 +364,7 @@ fun ProAudioWorkstation(
                             onSeekTimeline = onSeekTimeline
                         )
                         AudioWorkstationTab.FX -> AudioFxTab(
-                            track = activeTrack!!,
+                            track = track,
                             savedPresets = uiState.savedAudioPresets,
                             onUpdateProfile = { p, undo -> onUpdateTrackProfile(p, undo) },
                             onAddKeyframe = { param, value -> onAddKeyframe(param, value, AudioEaseType.BEZIER) },
@@ -381,7 +382,7 @@ fun ProAudioWorkstation(
                             onAddKeyframe = { param, value -> onAddKeyframe(param, value, AudioEaseType.BEZIER) }
                         )
                         AudioWorkstationTab.MIXER -> AudioMixerTab(
-                            track = activeTrack!!,
+                            track = track,
                             meter = uiState.liveMeterData,
                             meterVisible = uiState.loudnessMeterVisible,
                             savedPresets = uiState.savedAudioPresets,

@@ -132,12 +132,12 @@ object ProFontRegistry {
         typefaceCache[cacheKey]?.let { return it }
 
         val custom = customFonts.firstOrNull { it.id == fontId && !it.filePath.isNullOrBlank() }
-        val base = if (custom != null) {
+        val base = custom?.filePath?.let { path ->
             runCatching {
-                val f = File(custom.filePath!!)
+                val f = File(path)
                 if (f.exists()) Typeface.createFromFile(f) else null
             }.getOrNull()
-        } else null
+        }
 
         val family = builtInFonts.firstOrNull { it.id == fontId }?.systemFamily ?: "sans-serif"
         val resolved = if (base != null) {
