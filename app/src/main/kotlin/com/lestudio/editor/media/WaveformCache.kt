@@ -1,6 +1,7 @@
 package com.lestudio.editor.media
 
 import android.content.Context
+import android.media.AudioFormat
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
@@ -44,11 +45,17 @@ object WaveformCache {
     private const val MAX_DISK_CACHE_BYTES = 24L * 1024L * 1024L
     private const val CACHE_FORMAT_VERSION = 1
     private val cache = object : LruCache<String, CachedAudioEnvelope>(32) {}
+    private val latestKeyByUri = ConcurrentHashMap<String, String>()
     private val inFlight = ConcurrentHashMap<String, CompletableDeferred<CachedAudioEnvelope?>>()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     fun trimMemory(aggressive: Boolean = false) {
-        if (aggressive) cache.evictAll() else cache.trimToSize(12)
+        if (aggressive) {
+            cache.evictAll()
+            latestKeyByUri.clear()
+        } else {
+            cache.trimToSize(12)
+        }
     }
 
     fun getCacheSizeBytes(context: Context): Long {
@@ -59,17 +66,22 @@ object WaveformCache {
 
     fun clearDiskCache(context: Context) {
         cache.evictAll()
+        latestKeyByUri.clear()
         val dir = File(context.cacheDir, DISK_CACHE_DIR)
         if (dir.exists()) {
             dir.listFiles()?.forEach { runCatching { it.delete() } }
         }
     }
 
-    fun getCached(uri: Uri): CachedAudioEnvelope? = cache.get(uri.toString())
+    fun getCached(uri: Uri): CachedAudioEnvelope? {
+        val fastKey = fastMemoryKey(uri)
+        cache.get(fastKey)?.let { return it }
+        val mapped = latestKeyByUri[uri.toString()] ?: return null
+        return cache.get(mapped)
+    }
 
     fun prefetch(context: Context, uri: Uri, knownDurationMs: Long = 0L, onReady: (CachedAudioEnvelope?) -> Unit = {}) {
-        val key = uri.toString()
-        val existing = cache.get(key)
+        val existing = getCached(uri)
         if (existing != null) {
             onReady(existing)
             return
@@ -87,41 +99,53 @@ object WaveformCache {
         uri: Uri,
         knownDurationMs: Long = 0L
     ): CachedAudioEnvelope? {
-        val key = uri.toString()
-        cache.get(key)?.let { return it }
+        val uriStr = uri.toString()
+        val memKey = withContext(Dispatchers.IO) { buildDiskKey(context, uri) }
+        cache.get(memKey)?.let {
+            latestKeyByUri[uriStr] = memKey
+            return it
+        }
 
         val newDeferred = CompletableDeferred<CachedAudioEnvelope?>()
-        val existingDeferred = inFlight.putIfAbsent(key, newDeferred)
+        val existingDeferred = inFlight.putIfAbsent(memKey, newDeferred)
         if (existingDeferred != null) {
             return existingDeferred.await()
         }
 
-        return try {
-            val decoded = withContext(Dispatchers.IO) {
-                val diskKey = buildDiskKey(context, uri)
-                readDiskEnvelope(context, diskKey)?.let { cached ->
-                    return@withContext cached
+        scope.launch {
+            try {
+                val decoded = readDiskEnvelope(context, memKey) ?: run {
+                    val fresh = decodeEnvelope(context, uri, knownDurationMs)
+                    if (fresh != null && fresh.peaks.isNotEmpty()) {
+                        writeDiskEnvelope(context, memKey, fresh)
+                    }
+                    fresh
                 }
-                val fresh = decodeEnvelope(context, uri, knownDurationMs)
-                if (fresh != null && fresh.peaks.isNotEmpty()) {
-                    writeDiskEnvelope(context, diskKey, fresh)
+                if (decoded != null && decoded.peaks.isNotEmpty()) {
+                    cache.put(memKey, decoded)
+                    latestKeyByUri[uriStr] = memKey
                 }
-                fresh
+                newDeferred.complete(decoded)
+            } catch (_: Throwable) {
+                newDeferred.complete(null)
+            } finally {
+                inFlight.remove(memKey, newDeferred)
             }
-            if (decoded != null && decoded.peaks.isNotEmpty()) {
-                cache.put(key, decoded)
-            }
-            newDeferred.complete(decoded)
-            decoded
-        } catch (ce: kotlinx.coroutines.CancellationException) {
-            newDeferred.complete(null)
-            throw ce
-        } catch (_: Throwable) {
-            newDeferred.complete(null)
-            null
-        } finally {
-            inFlight.remove(key, newDeferred)
         }
+        return newDeferred.await()
+    }
+
+    private fun fastMemoryKey(uri: Uri): String {
+        val filePath = uri.path
+        if (uri.scheme == "file" && !filePath.isNullOrBlank()) {
+            val f = File(filePath)
+            if (f.exists()) {
+                val fp = "${uri}|${f.length()}|${f.lastModified()}"
+                return MessageDigest.getInstance("SHA-256").digest(fp.toByteArray(Charsets.UTF_8))
+                    .joinToString("") { "%02x".format(it) }.take(32)
+            }
+        }
+        return latestKeyByUri[uri.toString()] ?: uri.toString()
     }
 
     /**
@@ -247,32 +271,34 @@ object WaveformCache {
     private fun decodeWavEnvelope(file: File): CachedAudioEnvelope? {
         return try {
             RandomAccessFile(file, "r").use { raf ->
-                if (raf.length() < 44L) return null
-                val header = ByteArray(128.coerceAtMost(raf.length().toInt()))
-                raf.readFully(header)
-                val channels = ByteBuffer.wrap(header, 22, 2).order(ByteOrder.LITTLE_ENDIAN).short.toInt().coerceAtLeast(1)
-                val sampleRate = ByteBuffer.wrap(header, 24, 4).order(ByteOrder.LITTLE_ENDIAN).int.coerceAtLeast(8000)
-                val dataOffset = findWavDataOffset(raf)
-                raf.seek(dataOffset)
-                val dataBytes = (raf.length() - dataOffset).coerceAtLeast(2L)
-                val totalDurationMs = ((dataBytes / (2L * channels)) * 1000L / sampleRate).coerceAtLeast(200L)
+                val wav = parseWavHeader(raf) ?: return null
+                val channels = wav.channels.coerceAtLeast(1)
+                val sampleRate = wav.sampleRate.coerceAtLeast(8000)
+                val encoding = wav.pcmEncoding
+                val sampleBytes = AudioPcmIo.bytesPerPcmSample(encoding)
+                val frameBytes = sampleBytes * channels
+                raf.seek(wav.dataOffset)
+                var remainingBytes = wav.dataSize.coerceAtLeast(0L)
+                val totalDurationMs = ((remainingBytes / frameBytes.coerceAtLeast(1)) * 1000L / sampleRate).coerceAtLeast(200L)
 
-                var framesPerWindow = ((sampleRate * WINDOW_MS) / 1000).coerceAtLeast(128)
-                val bytesPerWindow = framesPerWindow * 2 * channels
+                val framesPerWindow = ((sampleRate * WINDOW_MS) / 1000).coerceAtLeast(128)
+                val bytesPerWindow = framesPerWindow * frameBytes
                 val maxWindows = (600 * 1000) / WINDOW_MS
                 val buf = ByteArray(bytesPerWindow)
                 val rawList = ArrayList<Float>(512)
 
-                while (rawList.size < maxWindows) {
-                    val read = raf.read(buf)
-                    if (read < 2 * channels) break
+                while (rawList.size < maxWindows && remainingBytes >= frameBytes) {
+                    val toRead = minOf(buf.size.toLong(), remainingBytes).toInt()
+                    val read = raf.read(buf, 0, toRead)
+                    if (read < frameBytes) break
+                    remainingBytes -= read
                     val bb = ByteBuffer.wrap(buf, 0, read).order(ByteOrder.LITTLE_ENDIAN)
                     var peak = 0f
                     var sumSq = 0.0
                     var count = 0
-                    while (bb.remaining() >= 2 * channels) {
+                    while (bb.remaining() >= frameBytes) {
                         var mono = 0.0
-                        for (c in 0 until channels) mono += bb.short / 32768.0
+                        for (c in 0 until channels) mono += AudioPcmIo.readPcmSampleNormalized(bb, encoding)
                         mono /= channels
                         val absVal = abs(mono).toFloat()
                         if (absVal > peak) peak = absVal
@@ -325,6 +351,9 @@ object WaveformCache {
             var channels = if (format.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
                 format.getInteger(MediaFormat.KEY_CHANNEL_COUNT).coerceAtLeast(1)
             } else 1
+            var pcmEncoding = if (format.containsKey(MediaFormat.KEY_PCM_ENCODING)) {
+                format.getInteger(MediaFormat.KEY_PCM_ENCODING)
+            } else AudioFormat.ENCODING_PCM_16BIT
             val durUs = if (format.containsKey(MediaFormat.KEY_DURATION)) {
                 format.getLong(MediaFormat.KEY_DURATION)
             } else 0L
@@ -343,19 +372,25 @@ object WaveformCache {
             val info = MediaCodec.BufferInfo()
             var inputDone = false
             var outputDone = false
+            var idleIterations = 0
+            val maxIdleIterations = 150
 
-            while (!outputDone && rawList.size < maxWindows) {
+            while (!outputDone && rawList.size < maxWindows && idleIterations < maxIdleIterations) {
+                var progressed = false
                 if (!inputDone) {
                     val inIdx = codec.dequeueInputBuffer(6_000)
                     if (inIdx >= 0) {
-                        val inBuf = codec.getInputBuffer(inIdx) ?: continue
-                        val read = extractor.readSampleData(inBuf, 0)
-                        if (read < 0) {
-                            codec.queueInputBuffer(inIdx, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
-                            inputDone = true
-                        } else {
-                            codec.queueInputBuffer(inIdx, 0, read, extractor.sampleTime, 0)
-                            extractor.advance()
+                        val inBuf = codec.getInputBuffer(inIdx)
+                        if (inBuf != null) {
+                            val read = extractor.readSampleData(inBuf, 0)
+                            if (read < 0) {
+                                codec.queueInputBuffer(inIdx, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                                inputDone = true
+                            } else {
+                                codec.queueInputBuffer(inIdx, 0, read, extractor.sampleTime, 0)
+                                extractor.advance()
+                            }
+                            progressed = true
                         }
                     }
                 }
@@ -369,16 +404,23 @@ object WaveformCache {
                     if (outFmt.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
                         channels = outFmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT).coerceAtLeast(1)
                     }
+                    if (outFmt.containsKey(MediaFormat.KEY_PCM_ENCODING)) {
+                        pcmEncoding = outFmt.getInteger(MediaFormat.KEY_PCM_ENCODING)
+                    }
+                    progressed = true
                 } else if (outIdx >= 0) {
+                    progressed = true
                     val outBuf = codec.getOutputBuffer(outIdx)
                     if (outBuf != null && info.size > 0) {
                         outBuf.position(info.offset)
                         outBuf.limit(info.offset + info.size)
                         val slice = outBuf.slice().order(ByteOrder.LITTLE_ENDIAN)
-                        while (slice.remaining() >= 2 * channels) {
+                        val sampleBytes = AudioPcmIo.bytesPerPcmSample(pcmEncoding)
+                        val frameBytes = sampleBytes * channels
+                        while (slice.remaining() >= frameBytes) {
                             var mono = 0.0
                             for (c in 0 until channels) {
-                                mono += slice.short / 32768.0
+                                mono += AudioPcmIo.readPcmSampleNormalized(slice, pcmEncoding)
                             }
                             mono /= channels
                             val absVal = abs(mono).toFloat()
@@ -400,6 +442,7 @@ object WaveformCache {
                         outputDone = true
                     }
                 }
+                idleIterations = if (progressed) 0 else idleIterations + 1
             }
             if (accFrames > 0 && rawList.size < maxWindows) {
                 val rms = sqrt(accSq / accFrames).toFloat()
@@ -425,23 +468,59 @@ object WaveformCache {
         }
     }
 
-    private fun findWavDataOffset(raf: RandomAccessFile): Long {
+    private data class WavHeaderInfo(
+        val channels: Int,
+        val sampleRate: Int,
+        val pcmEncoding: Int,
+        val dataOffset: Long,
+        val dataSize: Long
+    )
+
+    private fun parseWavHeader(raf: RandomAccessFile): WavHeaderInfo? {
         val fileLen = raf.length()
-        if (fileLen < 44L) return 44L
+        if (fileLen < 44L) return null
         var pos = 12L
         val chunkHeader = ByteArray(8)
+        var channels = 1
+        var sampleRate = 44100
+        var audioFormat = 1
+        var bitsPerSample = 16
+        var dataOffset = -1L
+        var dataSize = 0L
         var iterations = 0
-        while (pos + 8L <= fileLen && iterations < 64) {
+        while (pos + 8L <= fileLen && iterations < 128) {
             iterations++
             raf.seek(pos)
             raf.readFully(chunkHeader)
             val tag = String(chunkHeader, 0, 4, Charsets.US_ASCII)
             val size = ByteBuffer.wrap(chunkHeader, 4, 4).order(ByteOrder.LITTLE_ENDIAN).int.toLong() and 0xFFFFFFFFL
-            if (tag == "data") return pos + 8L
+            if (tag == "fmt " && size >= 16L && pos + 8L + 16L <= fileLen) {
+                val fmt = ByteArray(16)
+                raf.readFully(fmt)
+                val bb = ByteBuffer.wrap(fmt).order(ByteOrder.LITTLE_ENDIAN)
+                audioFormat = bb.short.toInt() and 0xFFFF
+                channels = (bb.short.toInt() and 0xFFFF).coerceAtLeast(1)
+                sampleRate = bb.int.coerceAtLeast(8000)
+                bb.int // byteRate
+                bb.short // blockAlign
+                bitsPerSample = bb.short.toInt() and 0xFFFF
+            } else if (tag == "data") {
+                dataOffset = pos + 8L
+                dataSize = size.coerceAtMost((fileLen - dataOffset).coerceAtLeast(0L))
+                break
+            }
             val paddedSize = size + (size and 1L)
             pos += 8L + paddedSize
         }
-        return 44L
+        if (dataOffset < 0L) return null
+        val encoding = when {
+            audioFormat == 3 && bitsPerSample == 32 -> AudioFormat.ENCODING_PCM_FLOAT
+            bitsPerSample == 8 -> AudioFormat.ENCODING_PCM_8BIT
+            bitsPerSample == 24 -> 21
+            bitsPerSample == 32 -> 22
+            else -> AudioFormat.ENCODING_PCM_16BIT
+        }
+        return WavHeaderInfo(channels, sampleRate, encoding, dataOffset, dataSize)
     }
 
     private fun buildDiskKey(context: Context, uri: Uri): String {

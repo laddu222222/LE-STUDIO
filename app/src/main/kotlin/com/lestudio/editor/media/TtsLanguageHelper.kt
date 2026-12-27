@@ -83,6 +83,11 @@ object TtsLanguageHelper {
         return loc.getDisplayName(Locale.ENGLISH).ifBlank { tag }
     }
 
+    private val itWordRegex = Regex("""\b(ciao|grazie)\b""")
+    private val esWordRegex = Regex("""\b(hola|gracias)\b""")
+    private val frWordRegex = Regex("""\b(bonjour|merci)\b""")
+    private val deWordRegex = Regex("""\b(hallo|danke)\b""")
+
     /**
      * Lightweight offline Unicode script detection for instant zero-latency language matching.
      */
@@ -112,10 +117,10 @@ object TtsLanguageHelper {
             lower.any { it in "çœ" } -> "fr-FR"
             lower.any { it in "ßäöü" } -> "de-DE"
             lower.any { it in "ãõ" } -> "pt-BR"
-            lower.contains("ciao") || lower.contains("grazie") -> "it-IT"
-            lower.contains("hola") || lower.contains("gracias") -> "es-ES"
-            lower.contains("bonjour") || lower.contains("merci") -> "fr-FR"
-            lower.contains("hallo") || lower.contains("danke") -> "de-DE"
+            itWordRegex.containsMatchIn(lower) -> "it-IT"
+            esWordRegex.containsMatchIn(lower) -> "es-ES"
+            frWordRegex.containsMatchIn(lower) -> "fr-FR"
+            deWordRegex.containsMatchIn(lower) -> "de-DE"
             else -> "en-US"
         }
     }
@@ -180,15 +185,16 @@ object TtsLanguageHelper {
             prevEndChar = wt.endChar.coerceIn(phraseStartChar, cleaned.length)
         }
 
-        if (phraseStartChar < cleaned.length) {
+        if (phraseStartChar < cleaned.length && phraseStartOffsetMs < totalDurationMs) {
             val tail = cleaned.substring(phraseStartChar).trim()
             if (tail.isNotEmpty()) {
                 val label = if (!speakerPrefix.isNullOrBlank()) "$speakerPrefix: $tail" else tail
+                val tailStart = phraseStartOffsetMs.coerceAtMost((totalDurationMs - 250L).coerceAtLeast(0L))
                 result.add(
                     TextOverlayItem(
                         id = "cap_${UUID.randomUUID().toString().take(6)}",
                         text = label,
-                        startMs = startMs + phraseStartOffsetMs.coerceAtMost((totalDurationMs - 250L).coerceAtLeast(0L)),
+                        startMs = startMs + tailStart,
                         endMs = startMs + totalDurationMs,
                         style = TextStyleOption.DARK_BOX,
                         verticalBias = 0.84f
@@ -237,17 +243,25 @@ object TtsLanguageHelper {
         if (chunks.isEmpty()) chunks.add(cleaned.take(36))
 
         val totalWeight = chunks.sumOf { it.length.coerceAtLeast(1) }.toFloat()
+        val endLimit = startMs + totalDurationMs
+        val minChunkMs = (totalDurationMs / chunks.size.coerceAtLeast(1)).coerceIn(1L, 300L)
         var cursor = startMs
         return chunks.mapIndexed { idx, chunk ->
+            val remainingChunks = (chunks.size - 1 - idx).toLong()
+            val maxEnd = (endLimit - remainingChunks * minChunkMs).coerceAtLeast(cursor)
             val share = (chunk.length.coerceAtLeast(1) / totalWeight) * totalDurationMs
-            val end = if (idx == chunks.lastIndex) startMs + totalDurationMs
-            else (cursor + share.toLong()).coerceAtLeast(cursor + 300L).coerceAtMost(startMs + totalDurationMs)
+            val end = if (idx == chunks.lastIndex) {
+                endLimit
+            } else {
+                val lowerBound = (cursor + minChunkMs).coerceAtMost(maxEnd)
+                (cursor + share.toLong()).coerceIn(lowerBound, maxEnd)
+            }
             val label = if (!speakerPrefix.isNullOrBlank()) "$speakerPrefix: $chunk" else chunk
             val item = TextOverlayItem(
                 id = "cap_${UUID.randomUUID().toString().take(6)}",
                 text = label,
                 startMs = cursor,
-                endMs = end.coerceAtLeast(cursor + 250L),
+                endMs = end.coerceAtLeast(cursor),
                 style = TextStyleOption.DARK_BOX,
                 verticalBias = 0.84f
             )

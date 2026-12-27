@@ -31,7 +31,7 @@ object AudioSyncEngine {
         startOffsetMs: Long = 0L,
         sensitivity: Float = 0.6f
     ): BeatAnalysisResult = withContext(Dispatchers.Default) {
-        val sr = pcm.sampleRate
+        val sr = pcm.sampleRate.coerceAtLeast(8000)
         val hop = (sr * 0.02f).toInt().coerceAtLeast(128) // 20ms hop
         val windows = pcm.frameCount / hop
         if (windows < 12) return@withContext BeatAnalysisResult(120f, emptyList())
@@ -77,7 +77,7 @@ object AudioSyncEngine {
         startOffsetMs: Long = 0L,
         thresholdDb: Float = -34f
     ): List<SpeechSegment> = withContext(Dispatchers.Default) {
-        val sr = pcm.sampleRate
+        val sr = pcm.sampleRate.coerceAtLeast(8000)
         val hop = (sr * 0.04f).toInt().coerceAtLeast(256) // 40ms frame
         val windows = pcm.frameCount / hop
         val thrLin = AudioPcmIo.dbToLinear(thresholdDb)
@@ -123,7 +123,8 @@ object AudioSyncEngine {
     ): Long = withContext(Dispatchers.Default) {
         val envHopMs = 10L
         fun envelope(pcm: DecodedPcmAudio): FloatArray {
-            val hop = max(1, (pcm.sampleRate * envHopMs / 1000L).toInt())
+            val sr = pcm.sampleRate.coerceAtLeast(8000)
+            val hop = max(1, (sr * envHopMs / 1000L).toInt())
             val len = pcm.frameCount / hop
             return FloatArray(len) { idx ->
                 val base = idx * hop
@@ -154,8 +155,9 @@ object AudioSyncEngine {
                     dB += refEnv[j] * refEnv[j]
                 }
             }
-            val score = num / sqrt((dA * dB).coerceAtLeast(1e-8f))
-            if (score > bestScore) {
+            if (dA <= 1e-8f || dB <= 1e-8f) continue
+            val score = num / sqrt(dA * dB)
+            if (score > bestScore && score > 1e-4f) {
                 bestScore = score
                 bestLag = lag
             }
@@ -172,10 +174,20 @@ object AudioSyncEngine {
     ): List<TextOverlayItem> {
         if (overlays.isEmpty() || segments.isEmpty()) return overlays
         val sorted = overlays.sortedBy { it.startMs }
+        var overflowCursorMs = segments.last().endMs
         return sorted.mapIndexed { idx, item ->
-            val seg = segments.getOrNull(idx) ?: segments.last()
-            val end = max(seg.startMs + 500L, seg.endMs)
-            item.copy(startMs = seg.startMs, endMs = end)
+            val seg = segments.getOrNull(idx)
+            if (seg != null) {
+                val end = max(seg.startMs + 500L, seg.endMs)
+                overflowCursorMs = end
+                item.copy(startMs = seg.startMs, endMs = end)
+            } else {
+                val itemDur = (item.endMs - item.startMs).coerceAtLeast(500L)
+                val start = overflowCursorMs
+                val end = start + itemDur
+                overflowCursorMs = end
+                item.copy(startMs = start, endMs = end)
+            }
         }
     }
 }

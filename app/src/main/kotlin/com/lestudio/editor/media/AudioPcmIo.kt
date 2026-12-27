@@ -1,13 +1,13 @@
 package com.lestudio.editor.media
 
 import android.content.Context
+import android.media.AudioFormat
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.net.Uri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.ByteBuffer
@@ -34,6 +34,33 @@ data class DecodedPcmAudio(
  * Shared offline PCM decoding, resampling, waveform extraction, loudness math, and WAV writer.
  */
 object AudioPcmIo {
+
+    private const val PCM_24BIT_PACKED = 21
+    private const val PCM_32BIT = 22
+    private const val MAX_CODEC_IDLE_ITERATIONS = 150
+
+    internal fun bytesPerPcmSample(encoding: Int): Int = when (encoding) {
+        AudioFormat.ENCODING_PCM_8BIT -> 1
+        PCM_24BIT_PACKED -> 3
+        AudioFormat.ENCODING_PCM_FLOAT, PCM_32BIT -> 4
+        else -> 2
+    }
+
+    internal fun readPcmSampleNormalized(buf: ByteBuffer, encoding: Int): Float {
+        val raw = when (encoding) {
+            AudioFormat.ENCODING_PCM_8BIT -> ((buf.get().toInt() and 0xFF) - 128) / 128f
+            PCM_24BIT_PACKED -> {
+                val b0 = buf.get().toInt() and 0xFF
+                val b1 = buf.get().toInt() and 0xFF
+                val b2 = buf.get().toInt()
+                (b0 or (b1 shl 8) or (b2 shl 16)) / 8388608f
+            }
+            PCM_32BIT -> (buf.int / 2147483648.0).toFloat()
+            AudioFormat.ENCODING_PCM_FLOAT -> buf.float
+            else -> buf.short / 32768f
+        }
+        return if (raw.isFinite()) raw.coerceIn(-1f, 1f) else 0f
+    }
 
     suspend fun decodeUriToStereoPcm(
         context: Context,
@@ -66,8 +93,14 @@ object AudioPcmIo {
             var srcChannels = if (format.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
                 format.getInteger(MediaFormat.KEY_CHANNEL_COUNT).coerceAtLeast(1)
             } else 1
+            var pcmEncoding = if (format.containsKey(MediaFormat.KEY_PCM_ENCODING)) {
+                format.getInteger(MediaFormat.KEY_PCM_ENCODING)
+            } else AudioFormat.ENCODING_PCM_16BIT
 
-            val rawOut = ByteArrayOutputStream(256 * 1024)
+            val leftChunks = ArrayList<FloatArray>()
+            val rightChunks = ArrayList<FloatArray>()
+            var totalDecodedFrames = 0
+
             codec = MediaCodec.createDecoderByType(mime)
             codec.configure(format, null, null, 0)
             codec.start()
@@ -75,21 +108,26 @@ object AudioPcmIo {
             val info = MediaCodec.BufferInfo()
             var inputEos = false
             var outputEos = false
-            val maxBytes = ((maxDurationMs / 1000.0) * srcRate * srcChannels * 2).toInt()
-                .coerceAtLeast(srcRate * srcChannels * 2)
+            var idleIterations = 0
+            val safeMaxDurMs = maxDurationMs.coerceAtLeast(500L)
+            var maxFrames = ((safeMaxDurMs / 1000.0) * srcRate).toInt().coerceAtLeast(srcRate)
 
-            while (!outputEos && rawOut.size() < maxBytes) {
+            while (!outputEos && totalDecodedFrames < maxFrames && idleIterations < MAX_CODEC_IDLE_ITERATIONS) {
+                var progressed = false
                 if (!inputEos) {
                     val inIdx = codec.dequeueInputBuffer(8_000L)
                     if (inIdx >= 0) {
-                        val buf = codec.getInputBuffer(inIdx) ?: continue
-                        val read = extractor.readSampleData(buf, 0)
-                        if (read < 0) {
-                            codec.queueInputBuffer(inIdx, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
-                            inputEos = true
-                        } else {
-                            codec.queueInputBuffer(inIdx, 0, read, extractor.sampleTime, 0)
-                            extractor.advance()
+                        val buf = codec.getInputBuffer(inIdx)
+                        if (buf != null) {
+                            val read = extractor.readSampleData(buf, 0)
+                            if (read < 0) {
+                                codec.queueInputBuffer(inIdx, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                                inputEos = true
+                            } else {
+                                codec.queueInputBuffer(inIdx, 0, read, extractor.sampleTime, 0)
+                                extractor.advance()
+                            }
+                            progressed = true
                         }
                     }
                 }
@@ -98,19 +136,42 @@ object AudioPcmIo {
                     val outFmt = codec.outputFormat
                     if (outFmt.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
                         srcRate = outFmt.getInteger(MediaFormat.KEY_SAMPLE_RATE).coerceAtLeast(8000)
+                        maxFrames = ((safeMaxDurMs / 1000.0) * srcRate).toInt().coerceAtLeast(srcRate)
                     }
                     if (outFmt.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
                         srcChannels = outFmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT).coerceAtLeast(1)
                     }
+                    if (outFmt.containsKey(MediaFormat.KEY_PCM_ENCODING)) {
+                        pcmEncoding = outFmt.getInteger(MediaFormat.KEY_PCM_ENCODING)
+                    }
+                    progressed = true
                 } else if (outIdx >= 0) {
+                    progressed = true
                     val outBuf = codec.getOutputBuffer(outIdx)
                     if (outBuf != null && info.size > 0) {
-                        val chunk = ByteArray(info.size)
                         outBuf.position(info.offset)
-                        outBuf.get(chunk)
-                        val allowed = (maxBytes - rawOut.size()).coerceAtLeast(0)
-                        if (allowed > 0) {
-                            rawOut.write(chunk, 0, min(chunk.size, allowed))
+                        outBuf.limit(info.offset + info.size)
+                        val slice = outBuf.slice().order(ByteOrder.LITTLE_ENDIAN)
+                        val sampleBytes = bytesPerPcmSample(pcmEncoding)
+                        val frameBytes = sampleBytes * srcChannels
+                        val availableFrames = slice.remaining() / frameBytes
+                        val allowedFrames = (maxFrames - totalDecodedFrames).coerceAtLeast(0)
+                        val takeFrames = min(availableFrames, allowedFrames)
+                        if (takeFrames > 0) {
+                            val lArr = FloatArray(takeFrames)
+                            val rArr = FloatArray(takeFrames)
+                            for (i in 0 until takeFrames) {
+                                val l = readPcmSampleNormalized(slice, pcmEncoding)
+                                val r = if (srcChannels >= 2) readPcmSampleNormalized(slice, pcmEncoding) else l
+                                for (c in 2 until srcChannels) {
+                                    if (slice.remaining() >= sampleBytes) readPcmSampleNormalized(slice, pcmEncoding)
+                                }
+                                lArr[i] = l
+                                rArr[i] = r
+                            }
+                            leftChunks.add(lArr)
+                            rightChunks.add(rArr)
+                            totalDecodedFrames += takeFrames
                         }
                     }
                     codec.releaseOutputBuffer(outIdx, false)
@@ -118,24 +179,19 @@ object AudioPcmIo {
                         outputEos = true
                     }
                 }
+                idleIterations = if (progressed) 0 else idleIterations + 1
             }
 
-            val bytes = rawOut.toByteArray()
-            val shortCount = bytes.size / 2
-            val frameCount = shortCount / srcChannels
-            if (frameCount <= 0) return@withContext null
-
-            val bb = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
-            val left = FloatArray(frameCount)
-            val right = FloatArray(frameCount)
-            for (i in 0 until frameCount) {
-                val l = bb.short / 32768f
-                val r = if (srcChannels >= 2) bb.short / 32768f else l
-                for (c in 2 until srcChannels) {
-                    if (bb.remaining() >= 2) bb.short
-                }
-                left[i] = l
-                right[i] = r
+            if (totalDecodedFrames <= 0) return@withContext null
+            val left = FloatArray(totalDecodedFrames)
+            val right = FloatArray(totalDecodedFrames)
+            var cursor = 0
+            for (i in leftChunks.indices) {
+                val lArr = leftChunks[i]
+                val rArr = rightChunks[i]
+                System.arraycopy(lArr, 0, left, cursor, lArr.size)
+                System.arraycopy(rArr, 0, right, cursor, rArr.size)
+                cursor += lArr.size
             }
             val stereo = DecodedPcmAudio(left, right, srcRate)
             if (srcRate != targetSampleRate) resampleStereo(stereo, targetSampleRate) else stereo
@@ -230,7 +286,10 @@ object AudioPcmIo {
         val rawGainDb = (targetLufs - cur).coerceIn(-18f, 18f)
         var maxPeak = 0.0001f
         for (i in 0 until pcm.frameCount) {
-            maxPeak = max(maxPeak, max(abs(pcm.left[i]), abs(pcm.right[i])))
+            val l = abs(pcm.left[i])
+            val r = abs(pcm.right[i])
+            if (l.isFinite()) maxPeak = max(maxPeak, l)
+            if (r.isFinite()) maxPeak = max(maxPeak, r)
         }
         val peakHeadroomDb = -0.3f - (20f * log10(maxPeak))
         return min(rawGainDb, peakHeadroomDb).coerceIn(-18f, 18f)
@@ -241,8 +300,8 @@ object AudioPcmIo {
 
     fun writeWavStereo(file: File, pcm: DecodedPcmAudio, stereo: Boolean = true) {
         val channels = if (stereo) 2 else 1
-        val sr = pcm.sampleRate
-        val numFrames = pcm.frameCount
+        val sr = pcm.sampleRate.coerceAtLeast(8000)
+        val numFrames = pcm.frameCount.coerceAtLeast(0)
         val bytesPerSample = 2
         val dataSize = numFrames * channels * bytesPerSample
         val header = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN).apply {
@@ -285,7 +344,8 @@ object AudioPcmIo {
     }
 
     fun buildLowPassCoeff(cutoffHz: Float, sampleRate: Int): Float {
-        val omega = 2.0 * PI * cutoffHz.coerceIn(20f, sampleRate * 0.45f) / sampleRate
+        val sr = sampleRate.coerceAtLeast(8000)
+        val omega = 2.0 * PI * cutoffHz.coerceIn(20f, sr * 0.45f) / sr
         return (1.0 - kotlin.math.exp(-omega)).toFloat()
     }
 }

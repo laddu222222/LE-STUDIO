@@ -90,7 +90,8 @@ object ProAudioDspEngine {
 
         fun configurePeaking(sr: Float, freqHz: Float, q: Float, gainDb: Float) {
             val f = freqHz.coerceIn(25f, sr * 0.45f)
-            val a = 10.0.pow(gainDb / 40.0).toFloat()
+            val safeGain = gainDb.coerceIn(-24f, 24f)
+            val a = 10.0.pow(safeGain / 40.0).toFloat()
             val w0 = (2.0 * PI * f / sr).toFloat()
             val alpha = sin(w0) / (2f * q.coerceIn(0.25f, 8f))
             val cosW = cos(w0)
@@ -104,7 +105,8 @@ object ProAudioDspEngine {
 
         fun configureLowShelf(sr: Float, freqHz: Float, gainDb: Float, shelfQ: Float = 0.707f) {
             val f = freqHz.coerceIn(30f, 400f)
-            val a = 10.0.pow(gainDb / 40.0).toFloat()
+            val safeGain = gainDb.coerceIn(-24f, 24f)
+            val a = 10.0.pow(safeGain / 40.0).toFloat()
             val w0 = (2.0 * PI * f / sr).toFloat()
             val cosW = cos(w0)
             val sinW = sin(w0)
@@ -242,15 +244,13 @@ object ProAudioDspEngine {
         private var revHpPrevInR = 0f; private var revHpPrevOutR = 0f
         private var revLpStateL = 0f; private var revLpStateR = 0f
 
-        // Roll / Roll Filter / Double Beat / Steel / Live Reverse buffers
+        // Roll / Roll Filter / Double Beat / Steel / Live Reverse double-buffered ping-pong grains
         private val rollBufSize = ((sampleRate * 1.25f).toInt()).coerceAtLeast(4096)
         private val rollBufL = FloatArray(rollBufSize)
         private val rollBufR = FloatArray(rollBufSize)
-        private var rollFramePos = 0
 
         private val rollFilterBufL = FloatArray(rollBufSize)
         private val rollFilterBufR = FloatArray(rollBufSize)
-        private var rollFilterFramePos = 0
 
         private val doubleBeatBufL = FloatArray(maxDelaySamples)
         private val doubleBeatBufR = FloatArray(maxDelaySamples)
@@ -264,9 +264,55 @@ object ProAudioDspEngine {
         private var steelLpR = 0f
 
         private val revGrainSize = ((sampleRate * 0.16f).toInt()).coerceAtLeast(512)
-        private val revGrainBufL = FloatArray(revGrainSize)
-        private val revGrainBufR = FloatArray(revGrainSize)
+        private val revGrainBufL0 = FloatArray(revGrainSize)
+        private val revGrainBufR0 = FloatArray(revGrainSize)
+        private val revGrainBufL1 = FloatArray(revGrainSize)
+        private val revGrainBufR1 = FloatArray(revGrainSize)
         private var revGrainPos = 0
+        private var revActiveWriteBank = 0
+        private var revGrainReady = false
+
+        // Pre-grouped, pre-sorted automation keyframes (zero per-sample allocation/sorting)
+        private val sortedKeyframesByParam = java.util.EnumMap<AudioAutomationParam, List<AudioKeyframe>>(AudioAutomationParam::class.java).apply {
+            profile.keyframes.groupBy { it.param }.forEach { (param, list) ->
+                put(param, list.sortedBy { it.timeMs })
+            }
+        }
+        private val kfVol = sortedKeyframesByParam[AudioAutomationParam.VOLUME]
+        private val kfGainDb = sortedKeyframesByParam[AudioAutomationParam.GAIN_DB]
+        private val kfPan = sortedKeyframesByParam[AudioAutomationParam.PAN]
+        private val kfReverbWet = sortedKeyframesByParam[AudioAutomationParam.REVERB_WET]
+        private val kfEchoWet = sortedKeyframesByParam[AudioAutomationParam.ECHO_WET]
+        private val kfDistort = sortedKeyframesByParam[AudioAutomationParam.DISTORTION]
+        private val kfWidth = sortedKeyframesByParam[AudioAutomationParam.STEREO_WIDTH]
+        private val kfPitch = sortedKeyframesByParam[AudioAutomationParam.PITCH]
+        private val kfCutoff = sortedKeyframesByParam[AudioAutomationParam.FILTER_CUTOFF]
+
+        private fun evalSorted(list: List<AudioKeyframe>?, param: AudioAutomationParam, timeMs: Long, fallback: Float): Float {
+            if (list.isNullOrEmpty()) return fallback
+            if (timeMs <= list.first().timeMs) return list.first().value
+            if (timeMs >= list.last().timeMs) return list.last().value
+            // Binary search for largest index with kf.timeMs <= timeMs
+            var lo = 0
+            var hi = list.lastIndex
+            while (lo < hi) {
+                val mid = (lo + hi + 1) ushr 1
+                if (list[mid].timeMs <= timeMs) lo = mid else hi = mid - 1
+            }
+            val idx = lo.coerceIn(0, list.lastIndex - 1)
+            val a = list[idx]
+            val b = list[idx + 1]
+            val span = (b.timeMs - a.timeMs).coerceAtLeast(1L).toFloat()
+            val rawT = ((timeMs - a.timeMs) / span).coerceIn(0f, 1f)
+            val easedT = when (a.ease) {
+                AudioEaseType.LINEAR -> rawT
+                AudioEaseType.EASE_IN -> rawT * rawT
+                AudioEaseType.EASE_OUT -> 1f - (1f - rawT) * (1f - rawT)
+                AudioEaseType.BEZIER -> rawT * rawT * (3f - 2f * rawT)
+                AudioEaseType.STEP -> 0f
+            }
+            return (a.value + (b.value - a.value) * easedT).coerceIn(param.minVal, param.maxVal)
+        }
 
         // Pitch-shift granular circular buffer
         private val pitchBufSize = ((sampleRate * 0.08f).toInt()).coerceAtLeast(1024)
@@ -395,11 +441,13 @@ object ProAudioDspEngine {
             diffBufL.fill(0f); diffBufR.fill(0f); diffIdx = 0
             revHpPrevInL = 0f; revHpPrevOutL = 0f; revHpPrevInR = 0f; revHpPrevOutR = 0f
             revLpStateL = 0f; revLpStateR = 0f
-            rollBufL.fill(0f); rollBufR.fill(0f); rollFramePos = 0
-            rollFilterBufL.fill(0f); rollFilterBufR.fill(0f); rollFilterFramePos = 0
+            rollBufL.fill(0f); rollBufR.fill(0f)
+            rollFilterBufL.fill(0f); rollFilterBufR.fill(0f)
             doubleBeatBufL.fill(0f); doubleBeatBufR.fill(0f); doubleBeatIdx = 0
             steelBufL.fill(0f); steelBufR.fill(0f); steelIdx = 0; steelLpL = 0f; steelLpR = 0f
-            revGrainBufL.fill(0f); revGrainBufR.fill(0f); revGrainPos = 0
+            revGrainBufL0.fill(0f); revGrainBufR0.fill(0f)
+            revGrainBufL1.fill(0f); revGrainBufR1.fill(0f)
+            revGrainPos = 0; revActiveWriteBank = 0; revGrainReady = false
             pitchBufL.fill(0f); pitchBufR.fill(0f); pitchWrite = 0; pitchRead = 0.0
             phaserStateL.fill(0f); phaserStateR.fill(0f)
             lastPhaserOutL = 0f; lastPhaserOutR = 0f
@@ -430,14 +478,6 @@ object ProAudioDspEngine {
             }
 
             val timeMs = (frameIndex * 1000L) / sampleRate.coerceAtLeast(1)
-            val kfs = profile.keyframes
-
-            val hasReverbKf = kfs.any { it.param == AudioAutomationParam.REVERB_WET }
-            val hasEchoKf = kfs.any { it.param == AudioAutomationParam.ECHO_WET }
-            val hasDistortKf = kfs.any { it.param == AudioAutomationParam.DISTORTION }
-            val hasWidthKf = kfs.any { it.param == AudioAutomationParam.STEREO_WIDTH }
-            val hasPitchKf = kfs.any { it.param == AudioAutomationParam.PITCH }
-            val hasCutoffKf = kfs.any { it.param == AudioAutomationParam.FILTER_CUTOFF }
 
             val baseReverbWet = if (profile.fx.reverb.enabled) profile.fx.reverb.wetMix else 0f
             val baseEchoWet = if (profile.fx.echo.enabled) profile.fx.echo.wetMix else 0f
@@ -445,15 +485,15 @@ object ProAudioDspEngine {
             val baseWidth = if (profile.fx.stereoWidth.enabled) profile.fx.stereoWidth.width else 1f
             val basePitchSt = (if (profile.fx.pitchShift.enabled) profile.fx.pitchShift.semitones else 0f) + profile.voice.pitchShift
 
-            val autoVol = if (kfs.isNotEmpty()) evaluateAutomation(kfs, AudioAutomationParam.VOLUME, timeMs, volume) else volume
-            val autoGainDb = if (kfs.isNotEmpty()) evaluateAutomation(kfs, AudioAutomationParam.GAIN_DB, timeMs, profile.mixer.gainDb) else profile.mixer.gainDb
-            val autoPan = if (kfs.isNotEmpty()) evaluateAutomation(kfs, AudioAutomationParam.PAN, timeMs, profile.mixer.pan) else profile.mixer.pan
-            val autoReverbWet = if (hasReverbKf) evaluateAutomation(kfs, AudioAutomationParam.REVERB_WET, timeMs, baseReverbWet) else baseReverbWet
-            val autoEchoWet = if (hasEchoKf) evaluateAutomation(kfs, AudioAutomationParam.ECHO_WET, timeMs, baseEchoWet) else baseEchoWet
-            val autoDistort = if (hasDistortKf) evaluateAutomation(kfs, AudioAutomationParam.DISTORTION, timeMs, baseDistortWet) else baseDistortWet
-            val autoWidth = if (hasWidthKf) evaluateAutomation(kfs, AudioAutomationParam.STEREO_WIDTH, timeMs, baseWidth) else baseWidth
-            val autoPitchSt = if (hasPitchKf) evaluateAutomation(kfs, AudioAutomationParam.PITCH, timeMs, basePitchSt) else basePitchSt
-            val autoCutoff = if (hasCutoffKf) evaluateAutomation(kfs, AudioAutomationParam.FILTER_CUTOFF, timeMs, 16000f) else 16000f
+            val autoVol = evalSorted(kfVol, AudioAutomationParam.VOLUME, timeMs, volume)
+            val autoGainDb = evalSorted(kfGainDb, AudioAutomationParam.GAIN_DB, timeMs, profile.mixer.gainDb)
+            val autoPan = evalSorted(kfPan, AudioAutomationParam.PAN, timeMs, profile.mixer.pan)
+            val autoReverbWet = evalSorted(kfReverbWet, AudioAutomationParam.REVERB_WET, timeMs, baseReverbWet)
+            val autoEchoWet = evalSorted(kfEchoWet, AudioAutomationParam.ECHO_WET, timeMs, baseEchoWet)
+            val autoDistort = evalSorted(kfDistort, AudioAutomationParam.DISTORTION, timeMs, baseDistortWet)
+            val autoWidth = evalSorted(kfWidth, AudioAutomationParam.STEREO_WIDTH, timeMs, baseWidth)
+            val autoPitchSt = evalSorted(kfPitch, AudioAutomationParam.PITCH, timeMs, basePitchSt)
+            val autoCutoff = evalSorted(kfCutoff, AudioAutomationParam.FILTER_CUTOFF, timeMs, 16000f)
 
             // Voice isolation & M/S processing
             val isoMode = voiceIsolation
@@ -505,7 +545,7 @@ object ProAudioDspEngine {
                 }
             }
 
-            // Live Reverse grain window (when Reverse FX enabled during live playback; offline handles full/range reversal)
+            // Live Reverse double-buffered ping-pong grain window (offline handles full/range reversal)
             if (profile.fx.reverse.enabled) {
                 val rev = profile.fx.reverse
                 val fadeInFrac = (rev.fadeInMs / 2000f).coerceIn(0f, 0.25f)
@@ -514,21 +554,35 @@ object ProAudioDspEngine {
                     val normPos = (timeMs.toFloat() / totalDurationMs.toFloat()).coerceIn(0f, 1f)
                     normPos in rev.startFraction.coerceIn(0f, 0.99f)..rev.endFraction.coerceIn(0.01f, 1f)
                 } else true
-                revGrainBufL[revGrainPos] = l
-                revGrainBufR[revGrainPos] = r
-                if (inBounds) {
-                    val revReadIdx = (revGrainSize - 1 - revGrainPos)
+
+                if (revActiveWriteBank == 0) {
+                    revGrainBufL0[revGrainPos] = l
+                    revGrainBufR0[revGrainPos] = r
+                } else {
+                    revGrainBufL1[revGrainPos] = l
+                    revGrainBufR1[revGrainPos] = r
+                }
+
+                if (inBounds && revGrainReady) {
+                    val revReadIdx = revGrainSize - 1 - revGrainPos
                     val grainPhase = revGrainPos.toFloat() / revGrainSize.toFloat()
-                    val edgeWin = sin(grainPhase * PI).toFloat().coerceIn(0.15f, 1f)
+                    val edgeWin = sin(grainPhase * PI).toFloat()
                     val envWin = if (grainPhase < fadeInFrac && fadeInFrac > 0.001f) {
                         grainPhase / fadeInFrac
                     } else if (grainPhase > 1f - fadeOutFrac && fadeOutFrac > 0.001f) {
                         (1f - grainPhase) / fadeOutFrac
                     } else 1f
-                    l = revGrainBufL[revReadIdx] * edgeWin * envWin
-                    r = revGrainBufR[revReadIdx] * edgeWin * envWin
+                    val readL = if (revActiveWriteBank == 0) revGrainBufL1[revReadIdx] else revGrainBufL0[revReadIdx]
+                    val readR = if (revActiveWriteBank == 0) revGrainBufR1[revReadIdx] else revGrainBufR0[revReadIdx]
+                    l = readL * edgeWin * envWin
+                    r = readR * edgeWin * envWin
                 }
-                revGrainPos = (revGrainPos + 1) % revGrainSize
+                revGrainPos++
+                if (revGrainPos >= revGrainSize) {
+                    revGrainPos = 0
+                    revActiveWriteBank = 1 - revActiveWriteBank
+                    revGrainReady = true
+                }
             }
 
             // Adaptive noise removal / Denoise gate
@@ -741,6 +795,7 @@ object ProAudioDspEngine {
                 val lfoL = sin(lfoPhaseChorus).toFloat()
                 val lfoR = sin(lfoPhaseChorus + ch.stereoSpread.coerceIn(0f, 1f) * PI * 0.75).toFloat()
                 lfoPhaseChorus += 2.0 * PI * ch.rateHz.coerceIn(0.1f, 8f) / sr
+                if (lfoPhaseChorus >= 2.0 * PI) lfoPhaseChorus %= (2.0 * PI)
                 val baseMs = ch.delayMs.coerceIn(2f, 25f)
                 val dSampL = ((baseMs + (lfoL * 0.5f + 0.5f) * ch.depthMs) * sr * 0.001f).toInt().coerceIn(1, modBufSize - 2)
                 val dSampR = ((baseMs + (lfoR * 0.5f + 0.5f) * ch.depthMs) * sr * 0.001f).toInt().coerceIn(1, modBufSize - 2)
@@ -757,6 +812,7 @@ object ProAudioDspEngine {
                 val lfoL = sin(lfoPhaseFlanger).toFloat() * 0.5f + 0.5f
                 val lfoR = sin(lfoPhaseFlanger + phaseRad).toFloat() * 0.5f + 0.5f
                 lfoPhaseFlanger += 2.0 * PI * flFx.rateHz.coerceIn(0.05f, 5f) / sr
+                if (lfoPhaseFlanger >= 2.0 * PI) lfoPhaseFlanger %= (2.0 * PI)
                 val dSampL = ((flFx.delayMs.coerceIn(0.5f, 12f) + lfoL * flFx.depthMs) * sr * 0.001f).toInt().coerceIn(1, modBufSize - 2)
                 val dSampR = ((flFx.delayMs.coerceIn(0.5f, 12f) + lfoR * flFx.depthMs) * sr * 0.001f).toInt().coerceIn(1, modBufSize - 2)
                 val fl = flangerBufL[(flangerIdx - dSampL + modBufSize) % modBufSize]
@@ -775,6 +831,7 @@ object ProAudioDspEngine {
                 val phFx = profile.fx.phaser
                 val lfo = (sin(lfoPhasePhaser).toFloat() * 0.5f + 0.5f)
                 lfoPhasePhaser += 2.0 * PI * phFx.rateHz.coerceIn(0.05f, 6f) / sr
+                if (lfoPhasePhaser >= 2.0 * PI) lfoPhasePhaser %= (2.0 * PI)
                 val centerNorm = ((phFx.frequencyHz - 200f) / 3800f).coerceIn(0.05f, 0.75f)
                 val coef = (0.1f + centerNorm * 0.35f + lfo * 0.55f * phFx.depth.coerceIn(0f, 1f)).coerceIn(0.05f, 0.92f)
                 val stageCount = phFx.stages.coerceIn(2, 8)
@@ -859,7 +916,6 @@ object ProAudioDspEngine {
                     l = l * (1f - mix) + rollBufL[inSlice] * decayMul * mix
                     r = r * (1f - mix) + rollBufR[inSlice] * decayMul * mix
                 }
-                rollFramePos = (rollFramePos + 1) % rollBufSize
             }
 
             // Roll Filter FX (Stutter Loop + Resonant Swept Filter)
@@ -884,7 +940,6 @@ object ProAudioDspEngine {
                     l = l * (1f - mix) + fltL * mix
                     r = r * (1f - mix) + fltR * mix
                 }
-                rollFilterFramePos = (rollFilterFramePos + 1) % rollBufSize
             }
 
             // Beatgrid transient grid pulse when Beatgrid FX is enabled
@@ -1135,7 +1190,7 @@ object ProAudioDspEngine {
             if (meterCount >= window) {
                 val rmsL = sqrt((sumSqL / meterCount).coerceAtLeast(1e-10)).toFloat()
                 val rmsR = sqrt((sumSqR / meterCount).coerceAtLeast(1e-10)).toFloat()
-                val monoRms = (rmsL + rmsR) * 0.5f
+                val monoRms = sqrt(((sumSqL + sumSqR) * 0.5 / meterCount).coerceAtLeast(1e-10)).toFloat()
                 val momLufs = (AudioPcmIo.linearToDb(monoRms) - 0.691f).coerceIn(-60f, 0f)
                 integratedSum += (sumSqL + sumSqR) * 0.5
                 integratedN += meterCount
@@ -1193,8 +1248,9 @@ object ProAudioDspEngine {
             cur = DecodedPcmAudio(rl, rr, cur.sampleRate)
         }
 
-        // Offline non-destructive Reverse FX (full or selected range with speed & fade in/out)
-        if (profile.fx.reverse.enabled && cur.frameCount > 4) {
+        // Offline non-destructive Reverse FX (avoid double-reversing when edit.isReversed already flipped the full clip)
+        val fullFxReverse = profile.fx.reverse.enabled && profile.fx.reverse.mode != AudioReverseMode.SELECTED_RANGE
+        if (profile.fx.reverse.enabled && !(profile.edit.isReversed && fullFxReverse) && cur.frameCount > 4) {
             val rev = profile.fx.reverse
             val startIdx = if (rev.mode == AudioReverseMode.SELECTED_RANGE) {
                 (rev.startFraction.coerceIn(0f, 0.95f) * cur.frameCount).toInt().coerceIn(0, cur.frameCount - 2)
@@ -1243,44 +1299,95 @@ object ProAudioDspEngine {
             cur = DecodedPcmAudio(outL, outR, cur.sampleRate)
         }
 
-        // Time Stretch / Time Remap (supporting ease curve)
+        // Time Stretch / Time Remap (supporting ease curve with dynamic length integration)
         val stretchRate = profile.edit.timeStretchRate.coerceIn(0.25f, 4.0f)
         if (abs(stretchRate - 1f) > 0.02f || profile.fx.timeRemap.enabled) {
-            val outFrames = (cur.frameCount / stretchRate).toInt().coerceAtLeast(128)
-            val outL = FloatArray(outFrames)
-            val outR = FloatArray(outFrames)
-            var srcPos = 0.0
             val lastIdx = (cur.frameCount - 1).coerceAtLeast(0)
-            for (i in 0 until outFrames) {
-                val p = i.toFloat() / outFrames.coerceAtLeast(1)
-                val localSpeed = if (profile.fx.timeRemap.enabled) {
-                    val tr = profile.fx.timeRemap
-                    val eased: (Float) -> Float = { raw ->
-                        val r = raw.coerceIn(0f, 1f)
-                        when (tr.curve) {
-                            AudioEaseType.LINEAR -> r
-                            AudioEaseType.EASE_IN -> r * r
-                            AudioEaseType.EASE_OUT -> 1f - (1f - r) * (1f - r)
-                            AudioEaseType.BEZIER -> r * r * (3f - 2f * r)
-                            AudioEaseType.STEP -> if (r >= 1f) 1f else 0f
-                        }
+            if (profile.fx.timeRemap.enabled && cur.frameCount > 1) {
+                val tr = profile.fx.timeRemap
+                val eased: (Float) -> Float = { raw ->
+                    val r = raw.coerceIn(0f, 1f)
+                    when (tr.curve) {
+                        AudioEaseType.LINEAR -> r
+                        AudioEaseType.EASE_IN -> r * r
+                        AudioEaseType.EASE_OUT -> 1f - (1f - r) * (1f - r)
+                        AudioEaseType.BEZIER -> r * r * (3f - 2f * r)
+                        AudioEaseType.STEP -> if (r >= 1f) 1f else 0f
                     }
-                    if (p < 0.5f) {
+                }
+                fun speedAt(srcFrac: Float): Float {
+                    val p = srcFrac.coerceIn(0f, 1f)
+                    val s = if (p < 0.5f) {
                         tr.startSpeed + (tr.midSpeed - tr.startSpeed) * eased(p * 2f)
                     } else {
                         tr.midSpeed + (tr.endSpeed - tr.midSpeed) * eased((p - 0.5f) * 2f)
                     }
-                } else stretchRate
-                val i0 = srcPos.toInt().coerceIn(0, lastIdx)
-                val i1 = (i0 + 1).coerceIn(0, lastIdx)
-                val frac = (srcPos - i0).toFloat()
-                outL[i] = cur.left[i0] + (cur.left[i1] - cur.left[i0]) * frac
-                outR[i] = cur.right[i0] + (cur.right[i1] - cur.right[i0]) * frac
-                srcPos += localSpeed.coerceIn(0.25f, 4.0f)
-                if (srcPos >= cur.frameCount - 1) srcPos = (cur.frameCount - 1).toDouble()
+                    return (s * stretchRate).coerceIn(0.25f, 4.0f)
+                }
+                val maxOutFrames = (cur.frameCount * 4).coerceAtLeast(128)
+                val outLList = ArrayList<FloatArray>()
+                val outRList = ArrayList<FloatArray>()
+                val blockSize = 4096
+                var blkL = FloatArray(blockSize)
+                var blkR = FloatArray(blockSize)
+                var blkPos = 0
+                var totalOut = 0
+                var srcPos = 0.0
+                val srcLenF = lastIdx.coerceAtLeast(1).toFloat()
+                while (srcPos < lastIdx && totalOut < maxOutFrames) {
+                    val i0 = srcPos.toInt().coerceIn(0, lastIdx)
+                    val i1 = (i0 + 1).coerceIn(0, lastIdx)
+                    val frac = (srcPos - i0).toFloat()
+                    blkL[blkPos] = cur.left[i0] + (cur.left[i1] - cur.left[i0]) * frac
+                    blkR[blkPos] = cur.right[i0] + (cur.right[i1] - cur.right[i0]) * frac
+                    blkPos++
+                    totalOut++
+                    if (blkPos >= blockSize) {
+                        outLList.add(blkL)
+                        outRList.add(blkR)
+                        blkL = FloatArray(blockSize)
+                        blkR = FloatArray(blockSize)
+                        blkPos = 0
+                    }
+                    srcPos += speedAt(srcPos.toFloat() / srcLenF)
+                }
+                if (blkPos > 0) {
+                    outLList.add(blkL.copyOf(blkPos))
+                    outRList.add(blkR.copyOf(blkPos))
+                }
+                val outL = FloatArray(totalOut.coerceAtLeast(1))
+                val outR = FloatArray(totalOut.coerceAtLeast(1))
+                var cursor = 0
+                for (b in outLList.indices) {
+                    val lArr = outLList[b]
+                    val rArr = outRList[b]
+                    System.arraycopy(lArr, 0, outL, cursor, lArr.size)
+                    System.arraycopy(rArr, 0, outR, cursor, rArr.size)
+                    cursor += lArr.size
+                }
+                cur = DecodedPcmAudio(outL, outR, cur.sampleRate)
+            } else {
+                val outFrames = (cur.frameCount / stretchRate).toInt().coerceAtLeast(128)
+                val outL = FloatArray(outFrames)
+                val outR = FloatArray(outFrames)
+                var srcPos = 0.0
+                for (i in 0 until outFrames) {
+                    val i0 = srcPos.toInt().coerceIn(0, lastIdx)
+                    val i1 = (i0 + 1).coerceIn(0, lastIdx)
+                    val frac = (srcPos - i0).toFloat()
+                    outL[i] = cur.left[i0] + (cur.left[i1] - cur.left[i0]) * frac
+                    outR[i] = cur.right[i0] + (cur.right[i1] - cur.right[i0]) * frac
+                    srcPos += stretchRate
+                    if (srcPos >= cur.frameCount - 1) srcPos = (cur.frameCount - 1).toDouble()
+                }
+                cur = DecodedPcmAudio(outL, outR, cur.sampleRate)
             }
-            cur = DecodedPcmAudio(outL, outR, cur.sampleRate)
         }
+
+        val sessionProfile = if (profile.fx.reverse.enabled) {
+            // Offline pass already applied exact reversal above; disable live reverse grain window to prevent double-reversal.
+            profile.copy(fx = profile.fx.copy(reverse = profile.fx.reverse.copy(enabled = false)))
+        } else profile
 
         val session = DspSession(
             sampleRate = cur.sampleRate,
@@ -1293,7 +1400,7 @@ object ProAudioDspEngine {
             voiceIsolation = voiceIsolation,
             denoiseStrength = denoiseStrength,
             normalizeLoudness = normalizeLoudness,
-            profile = profile,
+            profile = sessionProfile,
             voiceProfile = voiceProfile,
             bypass = bypass,
             publishMeter = false

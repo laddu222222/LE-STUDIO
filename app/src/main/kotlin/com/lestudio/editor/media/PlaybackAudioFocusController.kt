@@ -11,6 +11,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import androidx.core.content.ContextCompat
+import java.util.concurrent.atomic.AtomicReference
 
 enum class AudioFocusState {
     RELEASED,
@@ -32,7 +33,18 @@ class PlaybackAudioFocusController(
     private val mainHandler: Handler by lazy { Handler(Looper.getMainLooper()) }
     private var focusRequest: AudioFocusRequest? = null
     private var noisyReceiverRegistered = false
-    @Volatile private var currentState: AudioFocusState = AudioFocusState.RELEASED
+    private val stateRef = AtomicReference(AudioFocusState.RELEASED)
+
+    private fun transitionTo(next: AudioFocusState) {
+        val prev = stateRef.getAndSet(next)
+        if (prev != next) {
+            dispatchOnMain {
+                if (stateRef.get() == next) {
+                    onStateChanged(next)
+                }
+            }
+        }
+    }
 
     private val focusChangeListener = AudioManager.OnAudioFocusChangeListener { change ->
         val next = when (change) {
@@ -42,12 +54,9 @@ class PlaybackAudioFocusController(
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> AudioFocusState.DUCKED
             AudioManager.AUDIOFOCUS_LOSS,
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> AudioFocusState.LOST
-            else -> currentState
+            else -> return@OnAudioFocusChangeListener
         }
-        if (next != currentState) {
-            currentState = next
-            dispatchOnMain { onStateChanged(next) }
-        }
+        transitionTo(next)
     }
 
     private val becomingNoisyReceiver = object : BroadcastReceiver() {
@@ -68,7 +77,7 @@ class PlaybackAudioFocusController(
 
     fun requestFocus(): Boolean {
         val manager = audioManager ?: run {
-            currentState = AudioFocusState.GAINED
+            transitionTo(AudioFocusState.GAINED)
             return true
         }
         val granted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -94,10 +103,9 @@ class PlaybackAudioFocusController(
         }
         if (granted) {
             registerNoisyReceiver()
-            currentState = AudioFocusState.GAINED
-            dispatchOnMain { onStateChanged(AudioFocusState.GAINED) }
+            transitionTo(AudioFocusState.GAINED)
         } else {
-            currentState = AudioFocusState.RELEASED
+            stateRef.set(AudioFocusState.RELEASED)
         }
         return granted
     }
@@ -116,8 +124,7 @@ class PlaybackAudioFocusController(
             } catch (_: Throwable) {
             }
         }
-        currentState = AudioFocusState.RELEASED
-        dispatchOnMain { onStateChanged(AudioFocusState.RELEASED) }
+        transitionTo(AudioFocusState.RELEASED)
     }
 
     fun release() {

@@ -70,8 +70,10 @@ object OfflineSmartTextEngine {
             val words = line.split(' ').size
             val dur = (1400L + words * 320L).coerceIn(1600L, 5000L)
             val keywords = extractKeywords(line, 2)
-            val baseProfile = baseTemplate?.proText ?: CinematicTitlePresets.all
-                .first { it.id == "preset_cinematic_sub" }.profile
+            val baseProfile = baseTemplate?.proText
+                ?: CinematicTitlePresets.all.firstOrNull { it.id == "preset_cinematic_sub" }?.profile
+                ?: CinematicTitlePresets.all.firstOrNull()?.profile
+                ?: com.lestudio.editor.model.ProTextProfile()
             val item = TextOverlayItem(
                 id = "txt_${UUID.randomUUID().toString().take(8)}",
                 text = line,

@@ -108,18 +108,20 @@ object SrtCaptionEngine {
     fun distributeWordTimings(text: String, durationMs: Long): List<SrtWordTiming> {
         val tokens = text.split(Regex("""\s+""")).filter { it.isNotBlank() }
         if (tokens.isEmpty()) return emptyList()
-        val safeDur = durationMs.coerceAtLeast(tokens.size * 60L)
+        val safeDur = durationMs.coerceAtLeast(1L)
         val totalWeight = tokens.sumOf { it.length.coerceAtLeast(1) }.toDouble()
         var cursor = 0L
         return tokens.mapIndexed { idx, word ->
-            val weight = word.length.coerceAtLeast(1)
-            val seg = if (idx == tokens.lastIndex) {
-                (safeDur - cursor).coerceAtLeast(40L)
+            val remainingTokens = (tokens.size - 1 - idx).toLong()
+            val maxEndForCurrent = (safeDur - remainingTokens).coerceAtLeast(cursor)
+            val start = cursor.coerceAtMost(safeDur)
+            val end = if (idx == tokens.lastIndex) {
+                safeDur
             } else {
-                ((weight / totalWeight) * safeDur).toLong().coerceAtLeast(40L)
+                val weight = word.length.coerceAtLeast(1)
+                val seg = ((weight / totalWeight) * safeDur).toLong().coerceAtLeast(1L)
+                (start + seg).coerceIn(start, maxEndForCurrent)
             }
-            val start = cursor
-            val end = (start + seg).coerceAtMost(safeDur).coerceAtLeast(start + 1L)
             cursor = end
             SrtWordTiming(word = word, startOffsetMs = start, endOffsetMs = end)
         }

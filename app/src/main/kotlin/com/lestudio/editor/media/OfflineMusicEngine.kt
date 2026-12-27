@@ -61,13 +61,16 @@ object OfflineMusicEngine {
 
             var padLpL = 0f
             var padLpR = 0f
+            var kickPhase = 0.0
+            var lastKickStepIndex = -1
 
             for (i in 0 until frames) {
                 val t = i.toDouble() / SAMPLE_RATE
                 val beatPos = t / beatDurSec
                 val barIdx = (beatPos / beatsPerBar).toInt()
                 val beatInBar = beatPos % beatsPerBar
-                val step16 = ((beatPos * 4.0).toInt()) % 16
+                val globalStep16 = (beatPos * 4.0).toInt()
+                val step16 = globalStep16 % 16
                 val stepFrac = (beatPos * 4.0) % 1.0
                 val chordRootSemi = chordRoots[barIdx % chordRoots.size]
 
@@ -82,10 +85,16 @@ object OfflineMusicEngine {
                         else -> step16 == 0 || step16 == 8
                     }
                     if (isKick) {
+                        if (globalStep16 != lastKickStepIndex) {
+                            kickPhase = 0.0
+                            lastKickStepIndex = globalStep16
+                        }
                         val kp = stepFrac
                         val kEnv = exp(-kp * 8.5).toFloat()
                         val kFreq = 48.0 + 115.0 * exp(-kp * 16.0)
-                        val kick = sin(2.0 * PI * kFreq * (kp * beatDurSec * 0.25)).toFloat() * kEnv * 0.65f
+                        kickPhase += 2.0 * PI * kFreq / SAMPLE_RATE
+                        if (kickPhase >= 2.0 * PI) kickPhase -= 2.0 * PI
+                        val kick = sin(kickPhase).toFloat() * kEnv * 0.65f
                         sL += kick; sR += kick
                     }
                     val isSnare = (step16 == 4 || step16 == 12) && config.genre != MusicGenre.AMBIENT
@@ -218,6 +227,7 @@ object OfflineMusicEngine {
         multiplier: Int = 2
     ): Result<File> = withContext(Dispatchers.IO) {
         runCatching {
+            require(src.frameCount > 0) { "Input audio is empty." }
             val count = multiplier.coerceIn(2, 4)
             val xf = min(src.sampleRate / 2, src.frameCount / 6).coerceAtLeast(128)
             val stride = (src.frameCount - xf).coerceAtLeast(1)

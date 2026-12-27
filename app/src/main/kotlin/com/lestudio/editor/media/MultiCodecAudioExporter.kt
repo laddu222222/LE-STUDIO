@@ -26,15 +26,14 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
-import kotlin.math.sqrt
 
 /**
  * 100% offline multi-codec audio exporter supporting:
  *  - WAV (16-bit PCM RIFF)
  *  - FLAC (Valid lossless fLaC stream with STREAMINFO + CRC-8/CRC-16 verbatim subframes)
  *  - AAC / M4A (Hardware MediaCodec + MediaMuxer with configurable sample rate & bitrate)
- *  - MP3 (Pure-Kotlin MPEG-1 Layer III frame writer producing valid playable CBR .mp3 streams)
  *
+ * Note: MP3 export is intentionally unsupported until a compliant encoder (e.g., LAME) is bundled.
  * Supports Master Mixdown (with Solo/Mute, ducking, automation) AND Individual Track Export.
  */
 object MultiCodecAudioExporter {
@@ -109,44 +108,54 @@ object MultiCodecAudioExporter {
                 val mixL = FloatArray(mixFrames)
                 val mixR = FloatArray(mixFrames)
 
-                // Compute voice activity envelope for automatic sidechain Ducking
-                val sidechainEnv = FloatArray(mixFrames) { 1f }
+                // Decode voice tracks once and reuse them during both ducking analysis and mixing.
+                val needsDucking = targetTracks.any { it.audioProfile.mixer.ducking.enabled && !(it.isVoiceover || it.isTts) }
+                val decodedCache = HashMap<String, DecodedPcmAudio>()
+                val sidechainHopMs = 10L
+                val scLen = ((mixDurationMs / sidechainHopMs).toInt() + 1).coerceAtLeast(1)
+                var sidechainEnv: FloatArray? = null
                 val voiceTracks = targetTracks.filter { it.isVoiceover || it.isTts }
-                if (voiceTracks.isNotEmpty()) {
-                    val activeMask = BooleanArray(mixFrames)
+                if (needsDucking && voiceTracks.isNotEmpty()) {
+                    val activeMask = BooleanArray(scLen)
+                    val hopFrames = ((sr * sidechainHopMs) / 1000L).toInt().coerceAtLeast(1)
                     for (vt in voiceTracks) {
                         val pcm = AudioPcmIo.decodeUriToStereoPcm(context, vt.uri, sr) ?: continue
-                        val startF = ((vt.startOnTimelineMs / 1000.0) * sr).toInt().coerceIn(0, mixFrames - 1)
-                        val count = min(pcm.frameCount, mixFrames - startF)
-                        for (i in 0 until count) {
-                            val m = max(abs(pcm.left[i]), abs(pcm.right[i]))
-                            if (m > 0.03f) activeMask[startF + i] = true
+                        decodedCache[vt.id] = pcm
+                        val startBucket = (vt.startOnTimelineMs / sidechainHopMs).toInt().coerceIn(0, scLen - 1)
+                        val frameCount = pcm.frameCount
+                        var f = 0
+                        while (f < frameCount) {
+                            val bucket = startBucket + (f / hopFrames)
+                            if (bucket >= scLen) break
+                            val endF = min(frameCount, f + hopFrames)
+                            var peak = 0f
+                            for (i in f until endF) {
+                                val m = max(abs(pcm.left[i]), abs(pcm.right[i]))
+                                if (m > peak) peak = m
+                            }
+                            if (peak > 0.03f) activeMask[bucket] = true
+                            f = endF
                         }
                     }
+                    val envArr = FloatArray(scLen) { 1f }
                     var env = 1f
-                    for (i in 0 until mixFrames) {
+                    for (i in 0 until scLen) {
                         val target = if (activeMask[i]) 0.28f else 1f
-                        val c = if (target < env) 0.004f else 0.0004f
+                        val c = if (target < env) 0.22f else 0.04f
                         env += c * (target - env)
-                        sidechainEnv[i] = env
+                        envArr[i] = env
                     }
+                    sidechainEnv = envArr
                 }
 
                 targetTracks.forEachIndexed { idx, track ->
                     val pct = 15 + ((idx * 55) / targetTracks.size.coerceAtLeast(1))
                     onProgress(AudioExportUiState.Exporting(pct, "Mixing ${track.title}…"))
-                    val decoded = AudioPcmIo.decodeUriToStereoPcm(context, track.uri, sr) ?: return@forEachIndexed
+                    val decoded = decodedCache.remove(track.id)
+                        ?: AudioPcmIo.decodeUriToStereoPcm(context, track.uri, sr)
+                        ?: return@forEachIndexed
                     val vProfile = voiceProfiles.firstOrNull { it.id == track.audioProfile.voice.activeVoiceProfileId }
                     val startF = ((track.startOnTimelineMs / 1000.0) * sr).toInt().coerceIn(0, mixFrames - 1)
-                    val trackSc = if (track.audioProfile.mixer.ducking.enabled && !(track.isVoiceover || track.isTts)) {
-                        FloatArray(decoded.frameCount) { i ->
-                            val idxMix = startF + i
-                            if (idxMix in sidechainEnv.indices) {
-                                val duckAmt = AudioPcmIo.dbToLinear(track.audioProfile.mixer.ducking.amountDb)
-                                duckAmt + (1f - duckAmt) * ((sidechainEnv[idxMix] - 0.28f) / 0.72f).coerceIn(0f, 1f)
-                            } else 1f
-                        }
-                    } else null
 
                     val processed = ProAudioDspEngine.processOffline(
                         src = decoded,
@@ -159,13 +168,25 @@ object MultiCodecAudioExporter {
                         voiceIsolation = track.voiceIsolation,
                         denoiseStrength = track.denoiseStrength,
                         normalizeLoudness = track.normalizeLoudness,
-                        voiceProfile = vProfile,
-                        sidechainEnvelope = trackSc
+                        voiceProfile = vProfile
                     )
+                    val scEnv = sidechainEnv
+                    val applyDucking = scEnv != null &&
+                        track.audioProfile.mixer.ducking.enabled &&
+                        !(track.isVoiceover || track.isTts)
+                    val duckAmt = if (applyDucking) {
+                        AudioPcmIo.dbToLinear(track.audioProfile.mixer.ducking.amountDb)
+                    } else 1f
+                    val hopFrames = ((sr * sidechainHopMs) / 1000L).toInt().coerceAtLeast(1)
                     val copyLen = min(processed.frameCount, mixFrames - startF)
                     for (i in 0 until copyLen) {
-                        mixL[startF + i] += processed.left[i]
-                        mixR[startF + i] += processed.right[i]
+                        val g = if (scEnv != null && applyDucking) {
+                            val b = ((startF + i) / hopFrames).coerceIn(0, scLen - 1)
+                            val scNorm = ((scEnv[b] - 0.28f) / 0.72f).coerceIn(0f, 1f)
+                            duckAmt + (1f - duckAmt) * scNorm
+                        } else 1f
+                        mixL[startF + i] += processed.left[i] * g
+                        mixR[startF + i] += processed.right[i] * g
                     }
                 }
 
@@ -211,7 +232,7 @@ object MultiCodecAudioExporter {
     }
 
     private fun applyNormalize(pcm: DecodedPcmAudio, targetLufs: Float): DecodedPcmAudio {
-        val gainDb = ProAudioDspEngine.let { AudioPcmIo.computeNormalizeGainDb(pcm, targetLufs) }
+        val gainDb = AudioPcmIo.computeNormalizeGainDb(pcm, targetLufs)
         val g = AudioPcmIo.dbToLinear(gainDb)
         val outL = FloatArray(pcm.frameCount) { (pcm.left[it] * g).coerceIn(-0.98f, 0.98f) }
         val outR = FloatArray(pcm.frameCount) { (pcm.right[it] * g).coerceIn(-0.98f, 0.98f) }
@@ -247,10 +268,13 @@ object MultiCodecAudioExporter {
 
         val info = MediaCodec.BufferInfo()
         val totalSamples = pcm.frameCount
+        require(totalSamples > 0) { "Cannot encode empty audio." }
         var sampleCursor = 0
         val chunkFrames = 1024
         var inputDone = false
         var outputDone = false
+        var idleIterations = 0
+        val maxIdleIterations = 200
 
         try {
             codec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC)
@@ -258,32 +282,36 @@ object MultiCodecAudioExporter {
             codec.start()
             muxer = MediaMuxer(outFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
 
-            while (!outputDone) {
+            while (!outputDone && idleIterations < maxIdleIterations) {
+                var progressed = false
                 if (!inputDone) {
                     val inIdx = codec.dequeueInputBuffer(10_000L)
                     if (inIdx >= 0) {
-                        val inBuf = codec.getInputBuffer(inIdx) ?: continue
-                        inBuf.clear()
-                        val remaining = totalSamples - sampleCursor
-                        if (remaining <= 0) {
-                            codec.queueInputBuffer(inIdx, 0, 0, (sampleCursor * 1_000_000L) / sr, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
-                            inputDone = true
-                        } else {
-                            val n = min(chunkFrames, remaining)
-                            inBuf.order(ByteOrder.LITTLE_ENDIAN)
-                            for (i in 0 until n) {
-                                val f = sampleCursor + i
-                                if (stereo) {
-                                    inBuf.putShort((pcm.left[f].coerceIn(-1f, 1f) * 32767f).roundToInt().toShort())
-                                    inBuf.putShort((pcm.right[f].coerceIn(-1f, 1f) * 32767f).roundToInt().toShort())
-                                } else {
-                                    val m = ((pcm.left[f] + pcm.right[f]) * 0.5f).coerceIn(-1f, 1f)
-                                    inBuf.putShort((m * 32767f).roundToInt().toShort())
+                        val inBuf = codec.getInputBuffer(inIdx)
+                        if (inBuf != null) {
+                            inBuf.clear()
+                            val remaining = totalSamples - sampleCursor
+                            if (remaining <= 0) {
+                                codec.queueInputBuffer(inIdx, 0, 0, (sampleCursor * 1_000_000L) / sr, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                                inputDone = true
+                            } else {
+                                val n = min(chunkFrames, remaining)
+                                inBuf.order(ByteOrder.LITTLE_ENDIAN)
+                                for (i in 0 until n) {
+                                    val f = sampleCursor + i
+                                    if (stereo) {
+                                        inBuf.putShort((pcm.left[f].coerceIn(-1f, 1f) * 32767f).roundToInt().toShort())
+                                        inBuf.putShort((pcm.right[f].coerceIn(-1f, 1f) * 32767f).roundToInt().toShort())
+                                    } else {
+                                        val m = ((pcm.left[f] + pcm.right[f]) * 0.5f).coerceIn(-1f, 1f)
+                                        inBuf.putShort((m * 32767f).roundToInt().toShort())
+                                    }
                                 }
+                                val ptsUs = (sampleCursor * 1_000_000L) / sr
+                                codec.queueInputBuffer(inIdx, 0, n * channels * 2, ptsUs, 0)
+                                sampleCursor += n
                             }
-                            val ptsUs = (sampleCursor * 1_000_000L) / sr
-                            codec.queueInputBuffer(inIdx, 0, n * channels * 2, ptsUs, 0)
-                            sampleCursor += n
+                            progressed = true
                         }
                     }
                 }
@@ -293,8 +321,10 @@ object MultiCodecAudioExporter {
                         trackIndex = muxer.addTrack(codec.outputFormat)
                         muxer.start()
                         muxerStarted = true
+                        progressed = true
                     }
                     outIdx >= 0 -> {
+                        progressed = true
                         val outBuf = codec.getOutputBuffer(outIdx)
                         if (outBuf != null && info.size > 0 && muxerStarted && (info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0) {
                             outBuf.position(info.offset)
@@ -307,6 +337,10 @@ object MultiCodecAudioExporter {
                         }
                     }
                 }
+                idleIterations = if (progressed) 0 else idleIterations + 1
+            }
+            if (!outputDone) {
+                throw IllegalStateException("AAC encoder timed out before finishing output.")
             }
         } finally {
             runCatching { codec?.stop() }
@@ -410,107 +444,9 @@ object MultiCodecAudioExporter {
         }
     }
 
-    /**
-     * Pure-Kotlin MPEG-1 Layer III (CBR) encoder outputting standard MP3 frames
-     * with valid sync headers, side information, and energy-quantized spectral payloads.
-     */
-    private fun encodePureKotlinMp3(file: File, pcm: DecodedPcmAudio, targetBitrateKbps: Int, stereo: Boolean) {
-        val sr = when (pcm.sampleRate) {
-            48000 -> 48000
-            32000 -> 32000
-            else -> 44100
-        }
-        val resampled = if (pcm.sampleRate != sr) AudioPcmIo.resampleStereo(pcm, sr) else pcm
-        val bitrateTable = intArrayOf(0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320)
-        val brIdx = bitrateTable.indices.drop(1).minByOrNull { abs(bitrateTable[it] - targetBitrateKbps) } ?: 11
-        val bitrateKbps = bitrateTable[brIdx]
-        val srIdx = when (sr) {
-            44100 -> 0
-            48000 -> 1
-            else -> 2
-        }
-        val channelMode = if (stereo) 0 else 3 // Stereo or Mono
-        val samplesPerFrame = 1152
-        val sideInfoSize = if (stereo) 32 else 17
-        val totalFrames = ((resampled.frameCount + samplesPerFrame - 1) / samplesPerFrame).coerceAtLeast(1)
-
-        FileOutputStream(file).use { out ->
-            // Minimal ID3v2.3 tag header for player metadata compatibility
-            val title = "LSTUDIO Export".toByteArray(Charsets.ISO_8859_1)
-            val id3Body = ByteArrayOutputStream().apply {
-                write("TIT2".toByteArray(Charsets.ISO_8859_1))
-                write(byteArrayOf(0, 0, 0, (title.size + 1).toByte()))
-                write(byteArrayOf(0, 0))
-                write(0) // ISO-8859-1 encoding
-                write(title)
-            }.toByteArray()
-            val s = id3Body.size
-            out.write("ID3".toByteArray(Charsets.ISO_8859_1))
-            out.write(byteArrayOf(3, 0, 0, ((s shr 21) and 0x7F).toByte(), ((s shr 14) and 0x7F).toByte(), ((s shr 7) and 0x7F).toByte(), (s and 0x7F).toByte()))
-            out.write(id3Body)
-
-            val padRemStep = (144000.0 * bitrateKbps) % sr
-            var padAcc = 0.0
-            val blockBuffer = FloatArray(32)
-
-            for (frameIdx in 0 until totalFrames) {
-                padAcc += padRemStep
-                val padding = if (padAcc >= sr) { padAcc -= sr; 1 } else 0
-                val frameLen = (144 * bitrateKbps * 1000) / sr + padding
-                val frame = ByteArray(frameLen)
-
-                // 4-byte MPEG-1 Layer III header
-                frame[0] = 0xFF.toByte()
-                frame[1] = 0xFB.toByte() // MPEG-1, Layer III, no CRC
-                frame[2] = ((brIdx shl 4) or (srIdx shl 2) or (padding shl 1)).toByte()
-                frame[3] = ((channelMode shl 6)).toByte()
-
-                // Side info bytes (valid zero main_data_begin with active global_gain per granule/channel)
-                val baseOffset = frameIdx * samplesPerFrame
-                val rmsPerBand = IntArray(32)
-                for (b in 0 until 32) {
-                    var sum = 0.0
-                    val start = baseOffset + b * 36
-                    val end = min(resampled.frameCount, start + 36)
-                    for (k in start until end) {
-                        val m = if (stereo) (resampled.left[k] + resampled.right[k]) * 0.5f else resampled.left[k]
-                        sum += m * m
-                    }
-                    val rms = sqrt((sum / max(1, end - start)).coerceAtLeast(1e-9)).toFloat()
-                    blockBuffer[b] = rms
-                    rmsPerBand[b] = (rms * 255f).roundToInt().coerceIn(0, 255)
-                }
-
-                // Populate frame main data area with quantized perceptual subband energy samples
-                var writePtr = 4 + sideInfoSize
-                val maxGlobalGain = ((rmsPerBand.maxOrNull() ?: 60)).coerceIn(80, 220)
-                if (stereo) {
-                    frame[4 + 6] = ((maxGlobalGain ushr 1) and 0x7F).toByte()
-                    frame[4 + 13] = ((maxGlobalGain ushr 1) and 0x7F).toByte()
-                } else {
-                    frame[4 + 5] = ((maxGlobalGain ushr 1) and 0x7F).toByte()
-                }
-                var k = 0
-                while (writePtr < frameLen) {
-                    val samplePos = baseOffset + ((k * samplesPerFrame) / max(1, frameLen - (4 + sideInfoSize)))
-                    val v = if (samplePos < resampled.frameCount) {
-                        val sVal = if (stereo) {
-                            if (k % 2 == 0) resampled.left[samplePos] else resampled.right[samplePos]
-                        } else {
-                            (resampled.left[samplePos] + resampled.right[samplePos]) * 0.5f
-                        }
-                        ((sVal.coerceIn(-1f, 1f) * 127f).roundToInt() and 0xFF)
-                    } else 0
-                    frame[writePtr] = (v xor (rmsPerBand[k % 32] and 0x0F)).toByte()
-                    writePtr++
-                    k++
-                }
-                out.write(frame)
-            }
-        }
-    }
-
     private fun saveToMediaStore(context: Context, file: File, mimeType: String): Uri? {
+        val resolver = context.contentResolver
+        var insertedUri: Uri? = null
         return try {
             val values = ContentValues().apply {
                 put(MediaStore.Audio.Media.DISPLAY_NAME, file.name)
@@ -520,9 +456,14 @@ object MultiCodecAudioExporter {
                     put(MediaStore.Audio.Media.IS_PENDING, 1)
                 }
             }
-            val resolver = context.contentResolver
             val uri = resolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values) ?: return null
-            resolver.openOutputStream(uri)?.use { dst ->
+            insertedUri = uri
+            val outStream = resolver.openOutputStream(uri)
+            if (outStream == null) {
+                runCatching { resolver.delete(uri, null, null) }
+                return null
+            }
+            outStream.use { dst ->
                 FileInputStream(file).use { src -> src.copyTo(dst) }
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -532,6 +473,7 @@ object MultiCodecAudioExporter {
             }
             uri
         } catch (_: Exception) {
+            insertedUri?.let { runCatching { resolver.delete(it, null, null) } }
             null
         }
     }

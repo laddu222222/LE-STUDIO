@@ -1,7 +1,9 @@
 package com.lestudio.editor.media
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.pm.PackageManager
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaCodec
@@ -13,6 +15,8 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.speech.tts.Voice
+import androidx.core.content.ContextCompat
 import com.lestudio.editor.model.TeluguVoicePreset
 import com.lestudio.editor.model.TtsLanguageOption
 import com.lestudio.editor.model.TtsVoiceOption
@@ -25,7 +29,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.RandomAccessFile
@@ -58,6 +61,7 @@ data class TtsSynthesisResult(
 class VoiceCharacterEngine(private val context: Context) {
 
     private var tts: TextToSpeech? = null
+    private var defaultTtsVoice: Voice? = null
     private val ttsMutex = Mutex()
     @Volatile private var isTtsReady: Boolean = false
     private var audioRecord: AudioRecord? = null
@@ -67,6 +71,12 @@ class VoiceCharacterEngine(private val context: Context) {
 
     private val audioDir: File
         get() = File(context.filesDir, "audio").apply { mkdirs() }
+
+    private fun pruneOldPreviews(prefix: String) {
+        val previews = audioDir.listFiles { f -> f.isFile && f.name.startsWith(prefix) } ?: return
+        if (previews.size <= 2) return
+        previews.sortedByDescending { it.lastModified() }.drop(2).forEach { runCatching { it.delete() } }
+    }
 
     fun initializeTts(onStatusChanged: (Boolean) -> Unit) {
         if (tts != null) {
@@ -78,6 +88,7 @@ class VoiceCharacterEngine(private val context: Context) {
                 val ok = status == TextToSpeech.SUCCESS
                 if (ok) {
                     val res = tts?.setLanguage(Locale.US)
+                    defaultTtsVoice = runCatching { tts?.defaultVoice ?: tts?.voice }.getOrNull()
                     isTtsReady = res != TextToSpeech.LANG_MISSING_DATA &&
                         res != TextToSpeech.LANG_NOT_SUPPORTED
                 } else {
@@ -221,37 +232,60 @@ class VoiceCharacterEngine(private val context: Context) {
             TtsLanguageHelper.detectLanguageTag(cleanText)
         } else localeTag
         val targetLocale = Locale.forLanguageTag(resolvedTag)
-        val langRes = try { engine.setLanguage(targetLocale) } catch (_: Exception) { TextToSpeech.LANG_NOT_SUPPORTED }
-        if (langRes == TextToSpeech.LANG_MISSING_DATA || langRes == TextToSpeech.LANG_NOT_SUPPORTED) {
-            if (resolvedTag.startsWith("en", ignoreCase = true)) {
-                engine.setLanguage(Locale.US)
-            } else {
-                return@withContext Result.failure(
-                    IllegalStateException("Language pack for ${TtsLanguageHelper.labelForTag(resolvedTag)} isn't installed yet. Tap Install Pack.")
-                )
-            }
-        }
-        if (!voiceName.isNullOrBlank()) {
-            try {
-                engine.voices?.firstOrNull { it.name == voiceName }?.let { engine.voice = it }
-            } catch (_: Exception) {
-            }
-        }
 
         val targetPitch = (tune?.pitch ?: defaultPitch).coerceIn(0.4f, 2.0f)
         val targetRate = (tune?.speed ?: defaultRate).coerceIn(0.5f, 2.0f)
         val targetEcho = (tune?.echo ?: defaultEcho).coerceIn(0f, 0.85f)
 
-        val fileName = if (isPreview) "preview_tts.wav"
-        else "tts_${slug}_${UUID.randomUUID().toString().take(8)}.wav"
+        val fileName = if (isPreview) {
+            pruneOldPreviews("preview_tts_")
+            "preview_tts_${System.nanoTime()}.wav"
+        } else {
+            "tts_${slug}_${UUID.randomUUID().toString().take(8)}.wav"
+        }
         val rawFile = File(audioDir, fileName)
-        if (isPreview && rawFile.exists()) rawFile.delete()
         val utteranceId = "lstudio_${UUID.randomUUID()}"
         val capturedRanges = mutableListOf<TtsLanguageHelper.TtsWordTiming>()
         var synthStartMs = 0L
         var synthTotalMs = 0L
 
         val synthesisOk = ttsMutex.withLock {
+            // Configure language and voice under the mutex so concurrent calls cannot clobber each other.
+            val langRes = try { engine.setLanguage(targetLocale) } catch (_: Exception) { TextToSpeech.LANG_NOT_SUPPORTED }
+            val effectiveLocale = if (langRes == TextToSpeech.LANG_MISSING_DATA || langRes == TextToSpeech.LANG_NOT_SUPPORTED) {
+                if (resolvedTag.startsWith("en", ignoreCase = true)) {
+                    engine.setLanguage(Locale.US)
+                    Locale.US
+                } else {
+                    return@withContext Result.failure(
+                        IllegalStateException("Language pack for ${TtsLanguageHelper.labelForTag(resolvedTag)} isn't installed yet. Tap Install Pack.")
+                    )
+                }
+            } else {
+                targetLocale
+            }
+            if (!voiceName.isNullOrBlank()) {
+                try {
+                    engine.voices?.firstOrNull { it.name == voiceName }?.let { engine.voice = it }
+                } catch (_: Exception) {
+                }
+            } else {
+                // Reset voice to locale default so previous explicit voiceName selections don't leak.
+                try {
+                    val localeDefault = engine.voices
+                        ?.firstOrNull {
+                            !it.isNetworkConnectionRequired &&
+                                it.locale.language.equals(effectiveLocale.language, ignoreCase = true)
+                        }
+                        ?: defaultTtsVoice
+                    if (localeDefault != null) {
+                        engine.voice = localeDefault
+                    }
+                    engine.setLanguage(effectiveLocale)
+                } catch (_: Exception) {
+                }
+            }
+
             withTimeoutOrNull(30_000L) {
                 suspendCancellableCoroutine<Boolean> { cont ->
                     engine.setPitch(targetPitch)
@@ -355,6 +389,9 @@ class VoiceCharacterEngine(private val context: Context) {
         if (recordingActive) {
             return Result.failure(IllegalStateException("Recording is already active."))
         }
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            return Result.failure(SecurityException("Microphone permission is required to record voice."))
+        }
         val sampleRate = 22050
         val minBuf = AudioRecord.getMinBufferSize(
             sampleRate,
@@ -362,8 +399,9 @@ class VoiceCharacterEngine(private val context: Context) {
             AudioFormat.ENCODING_PCM_16BIT
         ).coerceAtLeast(4096)
 
+        var recorder: AudioRecord? = null
         return try {
-            val recorder = AudioRecord(
+            recorder = AudioRecord(
                 MediaRecorder.AudioSource.MIC,
                 sampleRate,
                 AudioFormat.CHANNEL_IN_MONO,
@@ -380,49 +418,65 @@ class VoiceCharacterEngine(private val context: Context) {
             recordingActive = true
             recorder.startRecording()
 
+            val activeRec = recorder
             recordingThread = Thread {
-                val pcmFile = File(audioDir, "${outFile.nameWithoutExtension}.pcm")
-                FileOutputStream(pcmFile).use { fos ->
-                    val buffer = ByteArray(minBuf)
-                    while (recordingActive) {
-                        val read = recorder.read(buffer, 0, buffer.size)
-                        if (read > 0) {
-                            fos.write(buffer, 0, read)
+                var dataBytes = 0L
+                try {
+                    FileOutputStream(outFile).use { fos ->
+                        // Write 44-byte placeholder WAV header; patched after recording stops.
+                        fos.write(ByteArray(44))
+                        val buffer = ByteArray(minBuf)
+                        while (recordingActive) {
+                            val read = activeRec.read(buffer, 0, buffer.size)
+                            if (read > 0) {
+                                fos.write(buffer, 0, read)
+                                dataBytes += read
+                            } else if (read < 0) {
+                                break
+                            }
                         }
+                        fos.flush()
                     }
+                    if (dataBytes > 0L) {
+                        val header = buildWavHeaderBytes(dataBytes, sampleRate, 1)
+                        RandomAccessFile(outFile, "rw").use { raf ->
+                            raf.seek(0L)
+                            raf.write(header)
+                        }
+                    } else {
+                        outFile.delete()
+                    }
+                } catch (_: Exception) {
+                    runCatching { outFile.delete() }
+                } finally {
+                    recordingActive = false
                 }
-                if (pcmFile.exists() && pcmFile.length() > 0L) {
-                    val bytes = pcmFile.readBytes()
-                    writeWavFromPcmBytes(outFile, bytes, sampleRate, 1)
-                }
-                pcmFile.delete()
             }.apply { start() }
 
             Result.success(outFile)
         } catch (e: Exception) {
             recordingActive = false
+            runCatching { recorder?.release() }
+            audioRecord = null
+            activeRecordingFile = null
             Result.failure(e)
         }
     }
 
     suspend fun stopRecording(): File? = withContext(Dispatchers.IO) {
-        if (!recordingActive) return@withContext activeRecordingFile
+        val rec = audioRecord
+        val thread = recordingThread
+        val file = activeRecordingFile
+        if (!recordingActive && rec == null && thread == null) {
+            return@withContext null
+        }
         recordingActive = false
-        try {
-            audioRecord?.stop()
-        } catch (_: Exception) {
-        }
-        try {
-            recordingThread?.join(1500)
-        } catch (_: Exception) {
-        }
-        try {
-            audioRecord?.release()
-        } catch (_: Exception) {
-        }
+        runCatching { rec?.stop() }
+        runCatching { thread?.join(1500) }
+        runCatching { rec?.release() }
         audioRecord = null
         recordingThread = null
-        val file = activeRecordingFile
+        activeRecordingFile = null
         if (file != null && file.exists() && file.length() > 44L) file else null
     }
 
@@ -589,10 +643,13 @@ class VoiceCharacterEngine(private val context: Context) {
                 }
             }
 
-            val fileName = if (isPreview) "preview_fx.wav"
-            else "fx_${filter.name.lowercase()}_${UUID.randomUUID().toString().take(8)}.wav"
+            val fileName = if (isPreview) {
+                pruneOldPreviews("preview_fx_")
+                "preview_fx_${System.nanoTime()}.wav"
+            } else {
+                "fx_${filter.name.lowercase()}_${UUID.randomUUID().toString().take(8)}.wav"
+            }
             val outFile = File(audioDir, fileName)
-            if (isPreview && outFile.exists()) outFile.delete()
             writeWavFromFloats(outFile, processed, sampleRate)
             Result.success(outFile)
         } catch (e: Exception) {
@@ -649,36 +706,46 @@ class VoiceCharacterEngine(private val context: Context) {
             extractor.selectTrack(trackIdx)
             val mime = format.getString(MediaFormat.KEY_MIME) ?: return null
             var sampleRate = if (format.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
-                format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                format.getInteger(MediaFormat.KEY_SAMPLE_RATE).coerceAtLeast(8000)
             } else 44100
             var channels = if (format.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
-                format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+                format.getInteger(MediaFormat.KEY_CHANNEL_COUNT).coerceAtLeast(1)
             } else 1
+            var pcmEncoding = if (format.containsKey(MediaFormat.KEY_PCM_ENCODING)) {
+                format.getInteger(MediaFormat.KEY_PCM_ENCODING)
+            } else AudioFormat.ENCODING_PCM_16BIT
 
             codec = MediaCodec.createDecoderByType(mime)
             codec.configure(format, null, null, 0)
             codec.start()
 
-            val pcmOut = ByteArrayOutputStream()
+            val chunks = ArrayList<FloatArray>()
+            var totalDecodedFrames = 0
             val info = MediaCodec.BufferInfo()
             var inputDone = false
             var outputDone = false
-            val maxBytes = sampleRate * 2 * channels * maxDurationSec
+            var maxFrames = (sampleRate * maxDurationSec.coerceAtLeast(1)).coerceAtLeast(sampleRate)
+            var idleIterations = 0
+            val maxIdleIterations = 150
 
-            while (!outputDone && pcmOut.size() < maxBytes) {
+            while (!outputDone && totalDecodedFrames < maxFrames && idleIterations < maxIdleIterations) {
+                var progressed = false
                 if (!inputDone) {
                     val inIdx = codec.dequeueInputBuffer(10_000)
                     if (inIdx >= 0) {
-                        val inBuf = codec.getInputBuffer(inIdx) ?: continue
-                        val read = extractor.readSampleData(inBuf, 0)
-                        if (read < 0) {
-                            codec.queueInputBuffer(
-                                inIdx, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM
-                            )
-                            inputDone = true
-                        } else {
-                            codec.queueInputBuffer(inIdx, 0, read, extractor.sampleTime, 0)
-                            extractor.advance()
+                        val inBuf = codec.getInputBuffer(inIdx)
+                        if (inBuf != null) {
+                            val read = extractor.readSampleData(inBuf, 0)
+                            if (read < 0) {
+                                codec.queueInputBuffer(
+                                    inIdx, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM
+                                )
+                                inputDone = true
+                            } else {
+                                codec.queueInputBuffer(inIdx, 0, read, extractor.sampleTime, 0)
+                                extractor.advance()
+                            }
+                            progressed = true
                         }
                     }
                 }
@@ -687,37 +754,54 @@ class VoiceCharacterEngine(private val context: Context) {
                     val outFmt = codec.outputFormat
                     if (outFmt.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
                         sampleRate = outFmt.getInteger(MediaFormat.KEY_SAMPLE_RATE).coerceAtLeast(8000)
+                        maxFrames = (sampleRate * maxDurationSec.coerceAtLeast(1)).coerceAtLeast(sampleRate)
                     }
                     if (outFmt.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
                         channels = outFmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT).coerceAtLeast(1)
                     }
+                    if (outFmt.containsKey(MediaFormat.KEY_PCM_ENCODING)) {
+                        pcmEncoding = outFmt.getInteger(MediaFormat.KEY_PCM_ENCODING)
+                    }
+                    progressed = true
                 } else if (outIdx >= 0) {
+                    progressed = true
                     val outBuf = codec.getOutputBuffer(outIdx)
                     if (outBuf != null && info.size > 0) {
-                        val chunk = ByteArray(info.size)
                         outBuf.position(info.offset)
-                        outBuf.get(chunk)
-                        pcmOut.write(chunk)
+                        outBuf.limit(info.offset + info.size)
+                        val slice = outBuf.slice().order(ByteOrder.LITTLE_ENDIAN)
+                        val sampleBytes = AudioPcmIo.bytesPerPcmSample(pcmEncoding)
+                        val frameBytes = sampleBytes * channels
+                        val availableFrames = slice.remaining() / frameBytes
+                        val allowedFrames = (maxFrames - totalDecodedFrames).coerceAtLeast(0)
+                        val takeFrames = minOf(availableFrames, allowedFrames)
+                        if (takeFrames > 0) {
+                            val monoChunk = FloatArray(takeFrames)
+                            for (i in 0 until takeFrames) {
+                                var sum = 0f
+                                for (c in 0 until channels) {
+                                    sum += AudioPcmIo.readPcmSampleNormalized(slice, pcmEncoding)
+                                }
+                                monoChunk[i] = (sum / channels).coerceIn(-1f, 1f)
+                            }
+                            chunks.add(monoChunk)
+                            totalDecodedFrames += takeFrames
+                        }
                     }
                     codec.releaseOutputBuffer(outIdx, false)
                     if ((info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
                         outputDone = true
                     }
                 }
+                idleIterations = if (progressed) 0 else idleIterations + 1
             }
 
-            val rawBytes = pcmOut.toByteArray()
-            val bb = ByteBuffer.wrap(rawBytes).order(ByteOrder.LITTLE_ENDIAN)
-            val totalFrames = rawBytes.size / (2 * channels.coerceAtLeast(1))
-            val mono = FloatArray(totalFrames)
-            for (i in 0 until totalFrames) {
-                var sum = 0f
-                for (c in 0 until channels) {
-                    if (bb.remaining() >= 2) {
-                        sum += bb.short / 32768f
-                    }
-                }
-                mono[i] = (sum / channels.coerceAtLeast(1)).coerceIn(-1f, 1f)
+            if (totalDecodedFrames <= 0) return null
+            val mono = FloatArray(totalDecodedFrames)
+            var cursor = 0
+            for (c in chunks) {
+                System.arraycopy(c, 0, mono, cursor, c.size)
+                cursor += c.size
             }
             PcmData(mono, sampleRate)
         } catch (_: Exception) {
@@ -731,40 +815,88 @@ class VoiceCharacterEngine(private val context: Context) {
 
     private fun readWavToFloats(file: File): PcmData? {
         RandomAccessFile(file, "r").use { raf ->
-            if (raf.length() < 44) return null
-            val header = ByteArray(128.coerceAtMost(raf.length().toInt()))
-            raf.readFully(header)
-            val channels = ByteBuffer.wrap(header, 22, 2).order(ByteOrder.LITTLE_ENDIAN).short.toInt().coerceAtLeast(1)
-            val sampleRate = ByteBuffer.wrap(header, 24, 4).order(ByteOrder.LITTLE_ENDIAN).int.coerceAtLeast(8000)
-
-            var pos = 12
-            var dataOffset = 44L
-            var dataSize = (raf.length() - 44L).toInt()
-            while (pos + 8 <= header.size) {
-                val tag = String(header, pos, 4)
-                val size = ByteBuffer.wrap(header, pos + 4, 4).order(ByteOrder.LITTLE_ENDIAN).int
-                if (tag == "data") {
-                    dataOffset = (pos + 8).toLong()
-                    dataSize = size.coerceAtMost((raf.length() - dataOffset).toInt())
+            val fileLen = raf.length()
+            if (fileLen < 44L) return null
+            var pos = 12L
+            val chunkHeader = ByteArray(8)
+            var channels = 1
+            var sampleRate = 44100
+            var audioFormat = 1
+            var bitsPerSample = 16
+            var dataOffset = -1L
+            var dataSize = 0L
+            var iterations = 0
+            while (pos + 8L <= fileLen && iterations < 128) {
+                iterations++
+                raf.seek(pos)
+                raf.readFully(chunkHeader)
+                val tag = String(chunkHeader, 0, 4, Charsets.US_ASCII)
+                val size = ByteBuffer.wrap(chunkHeader, 4, 4).order(ByteOrder.LITTLE_ENDIAN).int.toLong() and 0xFFFFFFFFL
+                if (tag == "fmt " && size >= 16L && pos + 8L + 16L <= fileLen) {
+                    val fmt = ByteArray(16)
+                    raf.readFully(fmt)
+                    val bb = ByteBuffer.wrap(fmt).order(ByteOrder.LITTLE_ENDIAN)
+                    audioFormat = bb.short.toInt() and 0xFFFF
+                    channels = (bb.short.toInt() and 0xFFFF).coerceAtLeast(1)
+                    sampleRate = bb.int.coerceAtLeast(8000)
+                    bb.int
+                    bb.short
+                    bitsPerSample = bb.short.toInt() and 0xFFFF
+                } else if (tag == "data") {
+                    dataOffset = pos + 8L
+                    dataSize = size.coerceAtMost((fileLen - dataOffset).coerceAtLeast(0L))
                     break
                 }
-                pos += 8 + size.coerceAtLeast(0)
+                pos += 8L + size + (size and 1L)
             }
-            val bytes = ByteArray(dataSize.coerceAtLeast(0))
+            if (dataOffset < 0L || dataSize <= 0L) return null
+            val encoding = when {
+                audioFormat == 3 && bitsPerSample == 32 -> AudioFormat.ENCODING_PCM_FLOAT
+                bitsPerSample == 8 -> AudioFormat.ENCODING_PCM_8BIT
+                bitsPerSample == 24 -> 21
+                bitsPerSample == 32 -> 22
+                else -> AudioFormat.ENCODING_PCM_16BIT
+            }
+            val sampleBytes = AudioPcmIo.bytesPerPcmSample(encoding)
+            val frameBytes = sampleBytes * channels
+            // Guard against excessive single-read allocation (cap to 32 MB).
+            val cappedSize = dataSize.coerceAtMost(32L * 1024L * 1024L).toInt()
+            val bytes = ByteArray(cappedSize)
             raf.seek(dataOffset)
             raf.readFully(bytes)
             val bb = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
-            val frames = bytes.size / (2 * channels)
+            val frames = bytes.size / frameBytes
+            if (frames <= 0) return null
             val out = FloatArray(frames)
             for (i in 0 until frames) {
                 var sum = 0f
                 for (c in 0 until channels) {
-                    if (bb.remaining() >= 2) sum += bb.short / 32768f
+                    sum += AudioPcmIo.readPcmSampleNormalized(bb, encoding)
                 }
                 out[i] = (sum / channels).coerceIn(-1f, 1f)
             }
             return PcmData(out, sampleRate)
         }
+    }
+
+    private fun buildWavHeaderBytes(dataSize: Long, sampleRate: Int, channels: Int): ByteArray {
+        val safeDataSize = dataSize.coerceAtLeast(0L).coerceAtMost(0xFFFFFFFFL - 36L).toInt()
+        val byteRate = sampleRate * channels * 2
+        return ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN).apply {
+            put("RIFF".toByteArray(Charsets.US_ASCII))
+            putInt(36 + safeDataSize)
+            put("WAVE".toByteArray(Charsets.US_ASCII))
+            put("fmt ".toByteArray(Charsets.US_ASCII))
+            putInt(16)
+            putShort(1)
+            putShort(channels.toShort())
+            putInt(sampleRate)
+            putInt(byteRate)
+            putShort((channels * 2).toShort())
+            putShort(16)
+            put("data".toByteArray(Charsets.US_ASCII))
+            putInt(safeDataSize)
+        }.array()
     }
 
     private fun writeWavFromFloats(file: File, samples: FloatArray, sampleRate: Int) {
@@ -778,23 +910,7 @@ class VoiceCharacterEngine(private val context: Context) {
     }
 
     private fun writeWavFromPcmBytes(file: File, pcmBytes: ByteArray, sampleRate: Int, channels: Int) {
-        val byteRate = sampleRate * channels * 2
-        val header = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN).apply {
-            put("RIFF".toByteArray())
-            putInt(36 + pcmBytes.size)
-            put("WAVE".toByteArray())
-            put("fmt ".toByteArray())
-            putInt(16) // PCM chunk size
-            putShort(1) // AudioFormat PCM
-            putShort(channels.toShort())
-            putInt(sampleRate)
-            putInt(byteRate)
-            putShort((channels * 2).toShort()) // BlockAlign
-            putShort(16) // BitsPerSample
-            put("data".toByteArray())
-            putInt(pcmBytes.size)
-        }.array()
-
+        val header = buildWavHeaderBytes(pcmBytes.size.toLong(), sampleRate, channels)
         FileOutputStream(file).use { fos ->
             fos.write(header)
             fos.write(pcmBytes)
@@ -803,15 +919,16 @@ class VoiceCharacterEngine(private val context: Context) {
 
     fun release() {
         recordingActive = false
-        try {
-            audioRecord?.release()
-        } catch (_: Exception) {
-        }
-        try {
-            tts?.stop()
-            tts?.shutdown()
-        } catch (_: Exception) {
-        }
+        val rec = audioRecord
+        val thread = recordingThread
+        audioRecord = null
+        recordingThread = null
+        activeRecordingFile = null
+        runCatching { rec?.stop() }
+        runCatching { thread?.join(1500) }
+        runCatching { rec?.release() }
+        runCatching { tts?.stop() }
+        runCatching { tts?.shutdown() }
         tts = null
     }
 }

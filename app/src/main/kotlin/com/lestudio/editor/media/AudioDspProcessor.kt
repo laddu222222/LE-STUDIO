@@ -62,9 +62,9 @@ class AudioDspProcessor(
         val channels = inputAudioFormat.channelCount.coerceAtLeast(1)
         val sampleRate = inputAudioFormat.sampleRate.coerceAtLeast(8000)
 
-        val fadeInFrames = (fadeInMs * sampleRate) / 1000L
-        val fadeOutFrames = (fadeOutMs * sampleRate) / 1000L
-        val totalFrames = (totalDurationMs * sampleRate) / 1000L
+        val fadeInFrames = (fadeInMs.coerceAtLeast(0L) * sampleRate) / 1000L
+        val fadeOutFrames = (fadeOutMs.coerceAtLeast(0L) * sampleRate) / 1000L
+        val totalFrames = (totalDurationMs.coerceAtLeast(0L) * sampleRate) / 1000L
 
         val lpAlpha = (1.0 - exp(-2.0 * PI * 320.0 / sampleRate)).toFloat()
         val hpAlpha = (1.0 - exp(-2.0 * PI * 2200.0 / sampleRate)).toFloat()

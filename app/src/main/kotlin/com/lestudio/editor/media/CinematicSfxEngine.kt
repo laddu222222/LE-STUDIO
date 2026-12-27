@@ -82,6 +82,21 @@ object CinematicSfxEngine {
         val fadeOutSamples = ((fadeOutMs.coerceIn(0f, 2000f) / 1000.0) * SAMPLE_RATE).toInt().coerceIn(0, n / 2)
         val widthMul = stereoWidth.coerceIn(0f, 2f)
         val driveGain = 1f + drive.coerceIn(0f, 1f) * 2.2f
+        val twoPi = 2.0 * PI
+        var phase1 = 0.0
+        var phase2 = 0.0
+
+        fun stepPhase1(freqHz: Double): Double {
+            phase1 += (twoPi * freqHz) / SAMPLE_RATE
+            if (phase1 >= twoPi || phase1 <= -twoPi) phase1 %= twoPi
+            return phase1
+        }
+
+        fun stepPhase2(freqHz: Double): Double {
+            phase2 += (twoPi * freqHz) / SAMPLE_RATE
+            if (phase2 >= twoPi || phase2 <= -twoPi) phase2 %= twoPi
+            return phase2
+        }
 
         for (i in 0 until n) {
             val t = i.toDouble() / SAMPLE_RATE
@@ -95,7 +110,7 @@ object CinematicSfxEngine {
                 CinematicSfxCategory.WHOOSH -> {
                     val env = sin(p * PI).toFloat().let { it * it }
                     val f = (160.0 + 1100.0 * p) * pitch
-                    val tone = sin(2.0 * PI * f * t).toFloat() * 0.25f
+                    val tone = sin(stepPhase1(f)).toFloat() * 0.25f
                     val pan = (p * 1.4 - 0.7).toFloat()
                     sL = (noiseL * 0.75f + tone) * env * (1f - pan * 0.45f)
                     sR = (noiseR * 0.75f + tone) * env * (1f + pan * 0.45f)
@@ -103,9 +118,9 @@ object CinematicSfxEngine {
                 CinematicSfxCategory.IMPACT -> {
                     val env = exp(-p * 3.4).toFloat()
                     val freq = (42.0 + 140.0 * exp(-p * 8.5)) * pitch
-                    val sub = sin(2.0 * PI * freq * t).toFloat() * 0.85f
+                    val sub = sin(stepPhase1(freq)).toFloat() * 0.85f
                     val clang = if (recipe.id.contains("metal")) {
-                        (sin(2.0 * PI * 420.0 * pitch * t) + sin(2.0 * PI * 689.0 * pitch * t)).toFloat() * 0.28f * exp(-p * 4.5).toFloat()
+                        (sin(twoPi * 420.0 * pitch * t) + sin(twoPi * 689.0 * pitch * t)).toFloat() * 0.28f * exp(-p * 4.5).toFloat()
                     } else 0f
                     sL = (sub + noiseL * 0.45f * exp(-p * 12.0).toFloat() + clang) * env
                     sR = (sub + noiseR * 0.45f * exp(-p * 12.0).toFloat() + clang * 0.9f) * env
@@ -114,7 +129,7 @@ object CinematicSfxEngine {
                     val env = (p * p * if (p > 0.94) (1.0 - (p - 0.94) / 0.06) else 1.0).toFloat()
                     val f1 = (95.0 + 950.0 * p * p) * pitch
                     val f2 = f1 * 1.5
-                    val sw = (sin(2.0 * PI * f1 * t) * 0.5 + sin(2.0 * PI * f2 * t) * 0.3).toFloat()
+                    val sw = (sin(stepPhase1(f1)) * 0.5 + sin(stepPhase2(f2)) * 0.3).toFloat()
                     sL = (sw + noiseL * 0.35f) * env
                     sR = (sw + noiseR * 0.35f) * env
                 }
@@ -124,16 +139,16 @@ object CinematicSfxEngine {
                         val step = ((i / 1400) % 6)
                         val freqs = doubleArrayOf(180.0, 960.0, 320.0, 1480.0, 240.0, 680.0)
                         val f = freqs[step] * pitch
-                        val sq = if (sin(2.0 * PI * f * t) > 0) 0.6f else -0.6f
+                        val sq = if (sin(stepPhase1(f)) > 0) 0.6f else -0.6f
                         sL = (sq + noiseL * 0.2f) * env
                         sR = (sq * 0.85f + noiseR * 0.2f) * env
                     } else if (recipe.id.contains("sn")) {
                         val snapEnv = exp(-p * 32.0).toFloat()
-                        sL = (noiseL * 0.8f + sin(2.0 * PI * 1900.0 * pitch * t).toFloat() * 0.45f) * snapEnv
-                        sR = (noiseR * 0.8f + sin(2.0 * PI * 1900.0 * pitch * t).toFloat() * 0.45f) * snapEnv
+                        sL = (noiseL * 0.8f + sin(twoPi * 1900.0 * pitch * t).toFloat() * 0.45f) * snapEnv
+                        sR = (noiseR * 0.8f + sin(twoPi * 1900.0 * pitch * t).toFloat() * 0.45f) * snapEnv
                     } else {
-                        val shim = (sin(2.0 * PI * (660.0 + 480.0 * p) * pitch * t) * 0.45 +
-                            sin(2.0 * PI * (990.0 + 720.0 * p) * pitch * t) * 0.3).toFloat()
+                        val shim = (sin(stepPhase1((660.0 + 480.0 * p) * pitch)) * 0.45 +
+                            sin(stepPhase2((990.0 + 720.0 * p) * pitch)) * 0.3).toFloat()
                         sL = (shim + noiseL * 0.2f) * env
                         sR = (shim + noiseR * 0.2f) * env
                     }
@@ -141,7 +156,7 @@ object CinematicSfxEngine {
                 CinematicSfxCategory.BASS_DROP -> {
                     val env = exp(-p * 1.9).toFloat() * (if (p < 0.02) (p / 0.02).toFloat() else 1f)
                     val freq = (145.0 * exp(-p * 2.9) + 30.0) * pitch
-                    val sub = tanh((sin(2.0 * PI * freq * t) * 1.6)).toFloat()
+                    val sub = tanh((sin(stepPhase1(freq)) * 1.6)).toFloat()
                     sL = sub * env * 0.92f
                     sR = sub * env * 0.92f
                 }
@@ -230,7 +245,12 @@ object CinematicSfxEngine {
     ): Result<File> = withContext(Dispatchers.IO) {
         runCatching {
             val dir = File(context.cacheDir, "sfx").apply { mkdirs() }
-            val name = if (isPreview) "csfx_preview.wav" else "csfx_${recipe.id}_${System.currentTimeMillis()}.wav"
+            val name = if (isPreview) {
+                pruneOldPreviews(dir, "csfx_preview_")
+                "csfx_preview_${System.nanoTime()}.wav"
+            } else {
+                "csfx_${recipe.id}_${System.currentTimeMillis()}.wav"
+            }
             val out = File(dir, name)
             val pcm = synthesizeRecipePcm(
                 recipe = recipe,
@@ -268,7 +288,8 @@ object CinematicSfxEngine {
                     stereoWidth = layer.stereoWidth,
                     drive = layer.drive
                 )
-                Triple(layer, pcm, ((layer.offsetMs / 1000.0) * SAMPLE_RATE).toInt().coerceAtLeast(0))
+                val safeOffsetMs = layer.offsetMs.coerceIn(0L, 60_000L)
+                Triple(layer, pcm, ((safeOffsetMs / 1000.0) * SAMPLE_RATE).toInt().coerceAtLeast(0))
             }
             val totalFrames = rendered.maxOf { (_, pcm, off) -> off + pcm.frameCount }.coerceAtLeast(SAMPLE_RATE / 2)
             val mixL = FloatArray(totalFrames)
@@ -289,7 +310,8 @@ object CinematicSfxEngine {
             val resultPcm = DecodedPcmAudio(mixL, mixR, SAMPLE_RATE)
             val dir = File(context.cacheDir, "sfx").apply { mkdirs() }
             val name = if (isPreview) {
-                "csfx_layer_preview.wav"
+                pruneOldPreviews(dir, "csfx_layer_preview_")
+                "csfx_layer_preview_${System.nanoTime()}.wav"
             } else {
                 val safe = title.replace(Regex("[^a-zA-Z0-9._-]"), "_").take(20).ifBlank { "layer" }
                 "layer_${safe}_${System.currentTimeMillis()}.wav"
@@ -298,5 +320,11 @@ object CinematicSfxEngine {
             AudioPcmIo.writeWavStereo(file, resultPcm, stereo = true)
             file to resultPcm
         }
+    }
+
+    private fun pruneOldPreviews(dir: File, prefix: String) {
+        val previews = dir.listFiles { f -> f.isFile && f.name.startsWith(prefix) } ?: return
+        if (previews.size <= 2) return
+        previews.sortedByDescending { it.lastModified() }.drop(2).forEach { runCatching { it.delete() } }
     }
 }

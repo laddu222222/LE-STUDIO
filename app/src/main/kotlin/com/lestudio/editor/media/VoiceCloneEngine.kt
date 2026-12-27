@@ -30,7 +30,7 @@ object VoiceCloneEngine {
             require(n > 2000) { "Voice sample is too short. Record at least 1 second." }
 
             val mono = FloatArray(n) { (pcm.left[it] + pcm.right[it]) * 0.5f }
-            val sr = pcm.sampleRate
+            val sr = pcm.sampleRate.coerceAtLeast(8000)
 
             // Energy band ratios (Warmth <350Hz vs Brightness >2200Hz)
             val lpLowA = AudioPcmIo.buildLowPassCoeff(350f, sr)
@@ -49,13 +49,13 @@ object VoiceCloneEngine {
             val warmth = (eLow / safeTotal).toFloat().coerceIn(0.05f, 0.95f)
             val brightness = (eHigh / safeTotal).toFloat().coerceIn(0.05f, 0.95f)
 
-            // Autocorrelation F0 estimation across voiced windows
+            // Normalized autocorrelation F0 estimation across voiced windows
             val winSize = min(1024, n / 2)
             val minLag = (sr / 340).coerceAtLeast(20)
             val maxLag = (sr / 75).coerceAtMost(winSize - 1)
             val f0Candidates = mutableListOf<Float>()
             var offset = 0
-            while (offset + winSize < n && f0Candidates.size < 28) {
+            while (minLag < maxLag && offset + winSize < n && f0Candidates.size < 28) {
                 var energy = 0f
                 for (i in 0 until winSize) energy += abs(mono[offset + i])
                 if (energy / winSize > 0.02f) {
@@ -63,13 +63,16 @@ object VoiceCloneEngine {
                     var bestCorr = -1f
                     for (lag in minLag..maxLag) {
                         var sum = 0f
+                        var count = 0
                         var i = 0
                         while (i < winSize - lag) {
                             sum += mono[offset + i] * mono[offset + i + lag]
+                            count++
                             i += 2
                         }
-                        if (sum > bestCorr) {
-                            bestCorr = sum
+                        val normCorr = if (count > 0) sum / count else -1f
+                        if (normCorr > bestCorr) {
+                            bestCorr = normCorr
                             bestLag = lag
                         }
                     }

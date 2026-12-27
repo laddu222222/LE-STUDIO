@@ -27,13 +27,15 @@ object VocalStemSeparator {
     ): Result<SeparatedStemsResult> = withContext(Dispatchers.IO) {
         runCatching {
             val n = src.frameCount
+            require(n > 0) { "Input audio is empty." }
+            val sr = src.sampleRate.coerceAtLeast(8000)
             val vocL = FloatArray(n)
             val vocR = FloatArray(n)
             val instL = FloatArray(n)
             val instR = FloatArray(n)
 
-            val lpLowA = AudioPcmIo.buildLowPassCoeff(210f, src.sampleRate)
-            val lpHighA = AudioPcmIo.buildLowPassCoeff(4200f, src.sampleRate)
+            val lpLowA = AudioPcmIo.buildLowPassCoeff(210f, sr)
+            val lpHighA = AudioPcmIo.buildLowPassCoeff(4200f, sr)
             var lowMid = 0f
             var highMid = 0f
 
@@ -61,8 +63,8 @@ object VocalStemSeparator {
             val ts = System.currentTimeMillis()
             val vocFile = File(dir, "${safe}_vocals_$ts.wav")
             val instFile = File(dir, "${safe}_instrumental_$ts.wav")
-            val vocPcm = DecodedPcmAudio(vocL, vocR, src.sampleRate)
-            val instPcm = DecodedPcmAudio(instL, instR, src.sampleRate)
+            val vocPcm = DecodedPcmAudio(vocL, vocR, sr)
+            val instPcm = DecodedPcmAudio(instL, instR, sr)
             AudioPcmIo.writeWavStereo(vocFile, vocPcm, stereo = true)
             AudioPcmIo.writeWavStereo(instFile, instPcm, stereo = true)
 

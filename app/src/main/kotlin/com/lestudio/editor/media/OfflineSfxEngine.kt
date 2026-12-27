@@ -29,6 +29,14 @@ object OfflineSfxEngine {
                 val numSamples = ((preset.durationMs / 1000.0) * SAMPLE_RATE).toInt().coerceAtLeast(1000)
                 val samples = ShortArray(numSamples)
                 val rng = Random(preset.ordinal * 31 + 7)
+                var phase = 0.0
+                val twoPi = 2.0 * PI
+
+                fun advancePhase(freqHz: Double): Double {
+                    phase += (twoPi * freqHz) / SAMPLE_RATE
+                    if (phase >= twoPi || phase <= -twoPi) phase %= twoPi
+                    return phase
+                }
 
                 for (i in 0 until numSamples) {
                     val t = i.toDouble() / SAMPLE_RATE
@@ -37,40 +45,40 @@ object OfflineSfxEngine {
                         SfxPreset.WHOOSH -> {
                             val env = sin(p * PI)
                             val noise = rng.nextDouble(-1.0, 1.0)
-                            val sweep = sin(2.0 * PI * (180.0 + 900.0 * p) * t) * 0.25
+                            val sweep = sin(advancePhase(180.0 + 900.0 * p)) * 0.25
                             (noise * 0.65 + sweep) * env
                         }
                         SfxPreset.FAST_SWOOP -> {
                             val env = sin(p * PI) * sin(p * PI)
                             val noise = rng.nextDouble(-1.0, 1.0) * 0.55
-                            val tone = sin(2.0 * PI * (350.0 + 1800.0 * p) * t) * 0.45
+                            val tone = sin(advancePhase(350.0 + 1800.0 * p)) * 0.45
                             (noise + tone) * env
                         }
                         SfxPreset.RISE -> {
                             val freq = 140.0 + 1600.0 * p * p
                             val env = p * (1.0 - if (p > 0.92) (p - 0.92) / 0.08 else 0.0)
-                            sin(2.0 * PI * freq * t) * env * 0.85
+                            sin(advancePhase(freq)) * env * 0.85
                         }
                         SfxPreset.REVERSE_SUCK -> {
                             val env = p * p * (1.0 - if (p > 0.94) (p - 0.94) / 0.06 else 0.0)
                             val noise = rng.nextDouble(-0.7, 0.7)
-                            val tone = sin(2.0 * PI * (900.0 - 650.0 * p) * t) * 0.35
+                            val tone = sin(advancePhase(900.0 - 650.0 * p)) * 0.35
                             (noise + tone) * env
                         }
                         SfxPreset.BOOM -> {
                             val env = exp(-p * 3.8)
-                            val sub = sin(2.0 * PI * (55.0 + 65.0 * exp(-p * 7.0)) * t)
+                            val sub = sin(advancePhase(55.0 + 65.0 * exp(-p * 7.0)))
                             val rumble = rng.nextDouble(-0.25, 0.25) * exp(-p * 5.0)
                             (sub * 0.9 + rumble) * env
                         }
                         SfxPreset.SUB_DROP -> {
                             val env = exp(-p * 2.1)
                             val freq = 130.0 * exp(-p * 2.8) + 32.0
-                            sin(2.0 * PI * freq * t) * 0.92 * env
+                            sin(advancePhase(freq)) * 0.92 * env
                         }
                         SfxPreset.PUNCH -> {
                             val env = exp(-p * 14.0)
-                            val thud = sin(2.0 * PI * (160.0 * exp(-p * 9.0) + 45.0) * t) * 0.8
+                            val thud = sin(advancePhase(160.0 * exp(-p * 9.0) + 45.0)) * 0.8
                             val slap = rng.nextDouble(-0.5, 0.5) * exp(-p * 28.0)
                             (thud + slap) * env
                         }
@@ -81,11 +89,11 @@ object OfflineSfxEngine {
                         }
                         SfxPreset.POP -> {
                             val env = exp(-p * 18.0)
-                            sin(2.0 * PI * (190.0 + 380.0 * exp(-p * 10.0)) * t) * env
+                            sin(advancePhase(190.0 + 380.0 * exp(-p * 10.0))) * env
                         }
                         SfxPreset.BLIP -> {
                             val env = exp(-p * 12.0)
-                            sin(2.0 * PI * (480.0 + 620.0 * p) * t) * 0.8 * env
+                            sin(advancePhase(480.0 + 620.0 * p)) * 0.8 * env
                         }
                         SfxPreset.DING -> {
                             val env = exp(-p * 4.5)
@@ -104,18 +112,18 @@ object OfflineSfxEngine {
                         SfxPreset.GLITCH -> {
                             val step = ((i / 1800) % 5)
                             val freq = listOf(140.0, 880.0, 320.0, 1450.0, 210.0)[step]
-                            val sq = if (sin(2.0 * PI * freq * t) > 0) 0.55 else -0.55
+                            val sq = if (sin(advancePhase(freq)) > 0) 0.55 else -0.55
                             val noise = rng.nextDouble(-0.3, 0.3)
                             (sq + noise) * (1.0 - p * 0.35)
                         }
                         SfxPreset.LASER -> {
                             val freq = 2200.0 * exp(-p * 4.2) + 120.0
-                            sin(2.0 * PI * freq * t) * (1.0 - p) * 0.8
+                            sin(advancePhase(freq)) * (1.0 - p) * 0.8
                         }
                         SfxPreset.WARP -> {
                             val mod = sin(2.0 * PI * 9.0 * t) * 260.0
-                            val freq = 420.0 + 700.0 * p + mod
-                            sin(2.0 * PI * freq * t) * sin(p * PI) * 0.8
+                            val freq = (420.0 + 700.0 * p + mod).coerceAtLeast(40.0)
+                            sin(advancePhase(freq)) * sin(p * PI) * 0.8
                         }
                         SfxPreset.BEEP -> {
                             val env = if (p < 0.85) 0.7 else (1.0 - p) / 0.15 * 0.7

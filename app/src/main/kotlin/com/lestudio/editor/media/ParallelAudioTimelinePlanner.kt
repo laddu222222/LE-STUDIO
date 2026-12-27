@@ -39,7 +39,7 @@ object ParallelAudioTimelinePlanner {
         if (tracks.isEmpty()) return emptyList()
         val anySolo = tracks.any { it.isSolo }
         val audible = tracks
-            .filter { !it.isMuted && it.volume > 0.01f && it.durationMs > 0L && (!anySolo || it.isSolo) }
+            .filter { !it.isMuted && it.volume.isFinite() && it.volume > 0.01f && it.durationMs > 0L && (!anySolo || it.isSolo) }
             .sortedWith(compareBy<AudioTimingSpec> { it.startOnTimelineMs }.thenBy { it.id })
 
         if (audible.isEmpty()) return emptyList()
@@ -84,8 +84,9 @@ object ParallelAudioTimelinePlanner {
      * Generates a valid 44.1kHz mono 16-bit PCM silent WAV file for gap alignment in Media3 sequences.
      */
     fun writeSilentWav(targetFile: File, durationMs: Long, sampleRate: Int = 44100): File {
+        val sr = sampleRate.coerceAtLeast(8000)
         val safeDurationMs = durationMs.coerceIn(20L, 600_000L)
-        val numSamples = ((safeDurationMs * sampleRate) / 1000L).toInt().coerceAtLeast(1)
+        val numSamples = ((safeDurationMs * sr) / 1000L).toInt().coerceAtLeast(1)
         val dataBytes = numSamples * 2
         val header = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN).apply {
             put("RIFF".toByteArray(Charsets.US_ASCII))
@@ -95,8 +96,8 @@ object ParallelAudioTimelinePlanner {
             putInt(16) // PCM chunk size
             putShort(1) // PCM format
             putShort(1) // Mono
-            putInt(sampleRate)
-            putInt(sampleRate * 2) // Byte rate
+            putInt(sr)
+            putInt(sr * 2) // Byte rate
             putShort(2) // Block align
             putShort(16) // Bits per sample
             put("data".toByteArray(Charsets.US_ASCII))
