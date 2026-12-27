@@ -572,8 +572,9 @@ fun UniversalNestedSection(
                 Column(modifier = Modifier.fillMaxWidth()) {
                     HorizontalDivider(color = StitchHairline, thickness = 0.7.dp)
                     val bodyMod = if (maxBodyHeightDp != null) {
-                        val heightMod = if (customHeightDp != null) {
-                            Modifier.height(customHeightDp.dp)
+                        val customH = customHeightDp
+                        val heightMod = if (customH != null) {
+                            Modifier.height(customH.dp)
                         } else {
                             Modifier.heightIn(max = maxBodyHeightDp)
                         }
