@@ -317,7 +317,7 @@ internal fun AudioExportTab(
             }
         ) {
             Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                AudioExportCodec.entries.forEach { codec ->
+                AudioExportCodec.entries.filterNot { it == AudioExportCodec.MP3 }.forEach { codec ->
                     AudioPresetChip(codec.label, cfg.codec == codec, StitchPrimary) {
                         onUpdateExportConfig(cfg.copy(codec = codec))
                     }
