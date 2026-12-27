@@ -648,10 +648,10 @@ class VoiceCharacterEngine(private val context: Context) {
             if (trackIdx < 0 || format == null) return null
             extractor.selectTrack(trackIdx)
             val mime = format.getString(MediaFormat.KEY_MIME) ?: return null
-            val sampleRate = if (format.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
+            var sampleRate = if (format.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
                 format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
             } else 44100
-            val channels = if (format.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
+            var channels = if (format.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
                 format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
             } else 1
 
@@ -683,7 +683,15 @@ class VoiceCharacterEngine(private val context: Context) {
                     }
                 }
                 val outIdx = codec.dequeueOutputBuffer(info, 10_000)
-                if (outIdx >= 0) {
+                if (outIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                    val outFmt = codec.outputFormat
+                    if (outFmt.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
+                        sampleRate = outFmt.getInteger(MediaFormat.KEY_SAMPLE_RATE).coerceAtLeast(8000)
+                    }
+                    if (outFmt.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
+                        channels = outFmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT).coerceAtLeast(1)
+                    }
+                } else if (outIdx >= 0) {
                     val outBuf = codec.getOutputBuffer(outIdx)
                     if (outBuf != null && info.size > 0) {
                         val chunk = ByteArray(info.size)

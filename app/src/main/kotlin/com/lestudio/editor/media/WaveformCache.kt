@@ -257,7 +257,7 @@ object WaveformCache {
                 val dataBytes = (raf.length() - dataOffset).coerceAtLeast(2L)
                 val totalDurationMs = ((dataBytes / (2L * channels)) * 1000L / sampleRate).coerceAtLeast(200L)
 
-                val framesPerWindow = ((sampleRate * WINDOW_MS) / 1000).coerceAtLeast(128)
+                var framesPerWindow = ((sampleRate * WINDOW_MS) / 1000).coerceAtLeast(128)
                 val bytesPerWindow = framesPerWindow * 2 * channels
                 val maxWindows = (600 * 1000) / WINDOW_MS
                 val buf = ByteArray(bytesPerWindow)
@@ -319,10 +319,10 @@ object WaveformCache {
             if (trackIdx < 0 || format == null) return null
             extractor.selectTrack(trackIdx)
             val mime = format.getString(MediaFormat.KEY_MIME) ?: return null
-            val sampleRate = if (format.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
+            var sampleRate = if (format.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
                 format.getInteger(MediaFormat.KEY_SAMPLE_RATE).coerceAtLeast(8000)
             } else 44100
-            val channels = if (format.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
+            var channels = if (format.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
                 format.getInteger(MediaFormat.KEY_CHANNEL_COUNT).coerceAtLeast(1)
             } else 1
             val durUs = if (format.containsKey(MediaFormat.KEY_DURATION)) {
@@ -333,7 +333,7 @@ object WaveformCache {
             codec.configure(format, null, null, 0)
             codec.start()
 
-            val framesPerWindow = ((sampleRate * WINDOW_MS) / 1000).coerceAtLeast(128)
+            var framesPerWindow = ((sampleRate * WINDOW_MS) / 1000).coerceAtLeast(128)
             val maxWindows = (600 * 1000) / WINDOW_MS
             val rawList = ArrayList<Float>(512)
             var accSq = 0.0
@@ -360,7 +360,16 @@ object WaveformCache {
                     }
                 }
                 val outIdx = codec.dequeueOutputBuffer(info, 6_000)
-                if (outIdx >= 0) {
+                if (outIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                    val outFmt = codec.outputFormat
+                    if (outFmt.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
+                        sampleRate = outFmt.getInteger(MediaFormat.KEY_SAMPLE_RATE).coerceAtLeast(8000)
+                        framesPerWindow = ((sampleRate * WINDOW_MS) / 1000).coerceAtLeast(128)
+                    }
+                    if (outFmt.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
+                        channels = outFmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT).coerceAtLeast(1)
+                    }
+                } else if (outIdx >= 0) {
                     val outBuf = codec.getOutputBuffer(outIdx)
                     if (outBuf != null && info.size > 0) {
                         outBuf.position(info.offset)
