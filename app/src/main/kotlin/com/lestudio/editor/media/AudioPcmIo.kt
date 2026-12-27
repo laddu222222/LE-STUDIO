@@ -130,7 +130,8 @@ object AudioPcmIo {
         } catch (_: Exception) {
             null
         } finally {
-            runCatching { codec?.stop(); codec?.release() }
+            runCatching { codec?.stop() }
+            runCatching { codec?.release() }
             runCatching { extractor.release() }
         }
     }

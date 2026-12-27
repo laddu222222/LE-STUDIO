@@ -695,15 +695,9 @@ class VoiceCharacterEngine(private val context: Context) {
         } catch (_: Exception) {
             null
         } finally {
-            try {
-                codec?.stop()
-                codec?.release()
-            } catch (_: Exception) {
-            }
-            try {
-                extractor.release()
-            } catch (_: Exception) {
-            }
+            runCatching { codec?.stop() }
+            runCatching { codec?.release() }
+            runCatching { extractor.release() }
         }
     }
 

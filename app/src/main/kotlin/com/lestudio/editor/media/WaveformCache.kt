@@ -410,29 +410,27 @@ object WaveformCache {
         } catch (_: Exception) {
             null
         } finally {
-            try {
-                codec?.stop()
-                codec?.release()
-            } catch (_: Exception) {
-            }
-            try {
-                extractor.release()
-            } catch (_: Exception) {
-            }
+            runCatching { codec?.stop() }
+            runCatching { codec?.release() }
+            runCatching { extractor.release() }
         }
     }
 
     private fun findWavDataOffset(raf: RandomAccessFile): Long {
-        if (raf.length() < 44) return 44L
-        val header = ByteArray(128.coerceAtMost(raf.length().toInt()))
-        raf.seek(0)
-        raf.readFully(header)
-        var pos = 12
-        while (pos + 8 <= header.size) {
-            val tag = String(header, pos, 4)
-            val size = ByteBuffer.wrap(header, pos + 4, 4).order(ByteOrder.LITTLE_ENDIAN).int
-            if (tag == "data") return (pos + 8).toLong()
-            pos += 8 + size.coerceAtLeast(0)
+        val fileLen = raf.length()
+        if (fileLen < 44L) return 44L
+        var pos = 12L
+        val chunkHeader = ByteArray(8)
+        var iterations = 0
+        while (pos + 8L <= fileLen && iterations < 64) {
+            iterations++
+            raf.seek(pos)
+            raf.readFully(chunkHeader)
+            val tag = String(chunkHeader, 0, 4, Charsets.US_ASCII)
+            val size = ByteBuffer.wrap(chunkHeader, 4, 4).order(ByteOrder.LITTLE_ENDIAN).int.toLong() and 0xFFFFFFFFL
+            if (tag == "data") return pos + 8L
+            val paddedSize = size + (size and 1L)
+            pos += 8L + paddedSize
         }
         return 44L
     }

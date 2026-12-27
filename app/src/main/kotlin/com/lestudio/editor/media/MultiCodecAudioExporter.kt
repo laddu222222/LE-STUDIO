@@ -238,11 +238,8 @@ object MultiCodecAudioExporter {
             setInteger(MediaFormat.KEY_BIT_RATE, bitrateBps.coerceIn(64_000, 320_000))
             setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 16384)
         }
-        val codec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC)
-        codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
-        codec.start()
-
-        val muxer = MediaMuxer(outFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+        var codec: MediaCodec? = null
+        var muxer: MediaMuxer? = null
         var trackIndex = -1
         var muxerStarted = false
 
@@ -254,6 +251,11 @@ object MultiCodecAudioExporter {
         var outputDone = false
 
         try {
+            codec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC)
+            codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+            codec.start()
+            muxer = MediaMuxer(outFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+
             while (!outputDone) {
                 if (!inputDone) {
                     val inIdx = codec.dequeueInputBuffer(10_000L)
@@ -305,8 +307,10 @@ object MultiCodecAudioExporter {
                 }
             }
         } finally {
-            runCatching { codec.stop(); codec.release() }
-            runCatching { if (muxerStarted) muxer.stop(); muxer.release() }
+            runCatching { codec?.stop() }
+            runCatching { codec?.release() }
+            runCatching { if (muxerStarted) muxer?.stop() }
+            runCatching { muxer?.release() }
         }
     }
 
@@ -359,16 +363,23 @@ object MultiCodecAudioExporter {
                 // Sync code 0xFFF8 (fixed blocksize)
                 frameOut.write(0xFF)
                 frameOut.write(0xF8)
-                val bsCode = if (n == 1024) 10 else 6 // 6 = 8-bit (n-1) in header
+                val bsCode = when {
+                    n == 1024 -> 10
+                    n <= 256 -> 6 // 6 = 8-bit (n-1)
+                    else -> 7     // 7 = 16-bit (n-1)
+                }
                 frameOut.write((bsCode shl 4) or srCode)
                 val chAssign = if (channels == 2) 1 else 0
                 frameOut.write((chAssign shl 4) or (4 shl 1)) // 4 = 16-bit
                 writeUtf8FrameNumber(frameOut, frameNumber)
-                if (bsCode == 6) frameOut.write((n - 1) and 0xFF)
-                if (srCode == 0) {
-                    frameOut.write((sr ushr 8) and 0xFF)
-                    frameOut.write(sr and 0xFF)
+                when (bsCode) {
+                    6 -> frameOut.write((n - 1) and 0xFF)
+                    7 -> {
+                        frameOut.write(((n - 1) ushr 8) and 0xFF)
+                        frameOut.write((n - 1) and 0xFF)
+                    }
                 }
+                // Note: srCode == 0 means "get sample rate from STREAMINFO" (0 extra bytes)
                 val headerBytes = frameOut.toByteArray()
                 frameOut.write(crc8(headerBytes))
 
