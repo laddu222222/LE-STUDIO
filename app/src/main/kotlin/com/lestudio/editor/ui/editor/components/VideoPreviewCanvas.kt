@@ -79,6 +79,7 @@ import com.lestudio.editor.media.CubeLutEngine
 import com.lestudio.editor.media.FrameCacheManager
 import com.lestudio.editor.media.MediaMetadataHelper
 import com.lestudio.editor.media.TransitionEvaluator
+import com.lestudio.editor.model.CaptionSafeZonePreset
 import com.lestudio.editor.model.ColorGradeProfile
 import com.lestudio.editor.model.ColorWheelsSettings
 import java.lang.ref.WeakReference
@@ -1206,7 +1207,7 @@ fun VideoPreviewCanvas(
                 activeTexts.forEach { textItem ->
                     val isSelected = uiState.activeCanvasSelection == CanvasSelection.Text(textItem.id) ||
                         uiState.activeTimelineTarget == SelectedTimelineTarget.Text(textItem.id) ||
-                        (uiState.activeSheet == EditorSheet.TEXT_STUDIO && uiState.selectedTextId == textItem.id)
+                        ((uiState.activeSheet == EditorSheet.TEXT_STUDIO || uiState.activeSheet == EditorSheet.TEXT) && uiState.selectedTextId == textItem.id)
                     val latestText by rememberUpdatedState(textItem)
                     val boxW = (canvasWPx * 0.56f * textItem.scale.coerceIn(0.45f, 2.2f)).coerceIn(88f, canvasWPx * 0.92f)
                     val boxH = (canvasHPx * 0.14f * textItem.scale.coerceIn(0.45f, 2.2f)).coerceIn(52f, canvasHPx * 0.45f)
@@ -1523,9 +1524,59 @@ fun VideoPreviewCanvas(
                     }
                 }
 
+                // Live Safe Zone Overlay when Captions Studio is open
+                if (uiState.activeSheet == EditorSheet.TEXT &&
+                    uiState.captions.showLiveSafeZoneOverlay &&
+                    uiState.captions.safeZone.preset != CaptionSafeZonePreset.NONE
+                ) {
+                    val sz = uiState.captions.safeZone
+                    val isPortrait = canvasHPx >= canvasWPx
+                    val bottomMarginFrac = if (isPortrait) sz.portraitMarginBottom else sz.landscapeMarginBottom
+                    val topFrac = sz.topMargin.coerceIn(0.04f, 0.35f)
+                    val sideFrac = sz.sideMargin.coerceIn(0.03f, 0.25f)
+                    val rightReserveFrac = if (sz.preset == CaptionSafeZonePreset.TIKTOK || sz.preset == CaptionSafeZonePreset.INSTAGRAM_REELS || sz.preset == CaptionSafeZonePreset.YOUTUBE_SHORTS) 0.16f else sideFrac
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        val left = size.width * sideFrac
+                        val right = size.width * (1f - rightReserveFrac)
+                        val top = size.height * topFrac
+                        val bottom = size.height * (1f - bottomMarginFrac.coerceIn(0.05f, 0.42f))
+                        drawRect(
+                            color = Color(0xFF22D3EE).copy(alpha = 0.65f),
+                            topLeft = Offset(left, top),
+                            size = Size((right - left).coerceAtLeast(10f), (bottom - top).coerceAtLeast(10f)),
+                            style = Stroke(width = 2.5f)
+                        )
+                        if (sz.faceAvoidance) {
+                            drawLine(
+                                color = Color(0xFFFACC15).copy(alpha = 0.45f),
+                                start = Offset(left, size.height * 0.45f),
+                                end = Offset(right, size.height * 0.45f),
+                                strokeWidth = 1.5f
+                            )
+                        }
+                    }
+                    Surface(
+                        shape = CircleShape,
+                        color = Color.Black.copy(alpha = 0.72f),
+                        border = BorderStroke(1.dp, Color(0xFF22D3EE).copy(alpha = 0.75f)),
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(8.dp)
+                            .testTag("captions_safe_zone_badge")
+                    ) {
+                        Text(
+                            text = "Safe Zone: ${sz.preset.label}",
+                            color = Color(0xFF22D3EE),
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                        )
+                    }
+                }
+
                 // Paused center indicator (hidden in draw mode or any docked Pro Studio to keep canvas clean)
                 AnimatedVisibility(
-                    visible = !uiState.isPlaying && !isDrawMode && uiState.activeSheet != EditorSheet.ADJUST && uiState.activeSheet != EditorSheet.AUDIO_STUDIO && uiState.activeSheet != EditorSheet.TEXT_STUDIO && uiState.activeSheet != EditorSheet.LAYERS_STUDIO && !uiState.textEyedropperActive && !uiState.textTrackPickActive,
+                    visible = !uiState.isPlaying && !isDrawMode && uiState.activeSheet != EditorSheet.ADJUST && uiState.activeSheet != EditorSheet.AUDIO_STUDIO && uiState.activeSheet != EditorSheet.TEXT_STUDIO && uiState.activeSheet != EditorSheet.TEXT && uiState.activeSheet != EditorSheet.LAYERS_STUDIO && !uiState.textEyedropperActive && !uiState.textTrackPickActive,
                     enter = fadeIn(),
                     exit = fadeOut()
                 ) {

@@ -64,6 +64,7 @@ import com.lestudio.editor.model.CanvasBackgroundMode
 import com.lestudio.editor.model.ClipAnimationPreset
 import com.lestudio.editor.model.ClipStylePreset
 import com.lestudio.editor.model.ClipTransition
+import com.lestudio.editor.model.ColorGradeProfile
 import com.lestudio.editor.model.CoverSettings
 import com.lestudio.editor.model.CurveSettings
 import com.lestudio.editor.model.CutoutMode
@@ -96,6 +97,8 @@ import com.lestudio.editor.model.VideoClipItem
 import com.lestudio.editor.model.VideoEffectPreset
 import com.lestudio.editor.model.VideoFilterPreset
 import com.lestudio.editor.model.VoiceIsolationMode
+import com.lestudio.editor.ui.editor.components.filters.FiltersStudioPanel
+import com.lestudio.editor.ui.editor.components.stickers.StickerStudioPanel
 import com.lestudio.editor.ui.theme.KeyframeGold
 import com.lestudio.editor.ui.theme.SplineSansMonoFamily
 import com.lestudio.editor.ui.theme.StatusRose
@@ -220,11 +223,12 @@ fun EditorToolSheetHost(
     onToggleToolPanelMaximize: (String) -> Unit = {},
     onResetToolPanelHeight: (String) -> Unit = {},
     onToggleToolNestedSection: (String, String, Boolean) -> Unit = { _, _, _ -> },
-    onApplySheet: (EditorSheet) -> Unit = { onDismiss() }
+    onApplySheet: (EditorSheet) -> Unit = { onDismiss() },
+    onSetColorGrade: (ColorGradeProfile) -> Unit = {}
 ) {
     val sheet = uiState.activeSheet
     var showExportPreflight by remember(sheet) { mutableStateOf(false) }
-    if (sheet == EditorSheet.NONE || sheet == EditorSheet.VOICE_CHARACTER || sheet == EditorSheet.DRAW || sheet == EditorSheet.ADJUST || sheet == EditorSheet.AUDIO_STUDIO || sheet == EditorSheet.TEXT_STUDIO || sheet == EditorSheet.LAYERS_STUDIO || sheet == EditorSheet.EFFECTS || sheet == EditorSheet.ASSETS) return
+    if (sheet == EditorSheet.NONE || sheet == EditorSheet.VOICE_CHARACTER || sheet == EditorSheet.DRAW || sheet == EditorSheet.ADJUST || sheet == EditorSheet.AUDIO_STUDIO || sheet == EditorSheet.TEXT_STUDIO || sheet == EditorSheet.TEXT || sheet == EditorSheet.LAYERS_STUDIO || sheet == EditorSheet.EFFECTS || sheet == EditorSheet.ASSETS || sheet == EditorSheet.AUTOCUT) return
 
     if (showExportPreflight && sheet == EditorSheet.EXPORT_SETTINGS) {
         ExportPreflightDialog(
@@ -240,8 +244,8 @@ fun EditorToolSheetHost(
         EditorSheet.EDIT_TRANSFORM -> "Edit & Transform"
         EditorSheet.STYLE -> "Style"
         EditorSheet.AUDIO -> "Audio & Sound"
-        EditorSheet.TEXT -> "Text & Captions"
-        EditorSheet.STICKERS -> "Stickers"
+        EditorSheet.TEXT -> "Captions Studio"
+        EditorSheet.STICKERS -> "Sticker Studio"
         EditorSheet.OVERLAY -> "Overlay (PiP)"
         EditorSheet.FILTERS -> "Filters"
         EditorSheet.ADJUST -> "Adjust · HSL · Curves"
@@ -262,12 +266,15 @@ fun EditorToolSheetHost(
         EditorSheet.ENHANCE -> "Enhance & De-Flicker"
         EditorSheet.COVER -> "Cover & Thumbnail"
         EditorSheet.SFX -> "Sound Effects (SFX)"
-        EditorSheet.AUTOCUT -> "AutoCut & Teleprompter"
+        EditorSheet.AUTOCUT -> "Clipper Studio"
         EditorSheet.EXPORT_SETTINGS -> "Export Settings"
     }
 
     val isCompositingSheet = sheet == EditorSheet.MASK || sheet == EditorSheet.OPACITY_BLEND
     val isSpeedSheet = sheet == EditorSheet.SPEED
+    val isFiltersSheet = sheet == EditorSheet.FILTERS
+    val isStickersSheet = sheet == EditorSheet.STICKERS
+    val isCustomStudioSheet = isFiltersSheet || isStickersSheet
     ModalBottomSheet(
         onDismissRequest = {
             when {
@@ -318,12 +325,14 @@ fun EditorToolSheetHost(
                 title = title,
                 state = sheetPanelState,
                 availableHeightDp = availableSheetHeightDp,
-                manageBodyScroll = sheet != EditorSheet.ANIMATION,
+                showHeader = !isCustomStudioSheet,
+                manageBodyScroll = sheet != EditorSheet.ANIMATION && !isCustomStudioSheet,
+                opaqueBackgroundColor = if (isCustomStudioSheet) StitchSurfaceLowOpaque else null,
                 applyImePadding = true,
                 applyNavigationBarsPadding = true,
                 topCornerRadius = 26.dp,
-                bodyHorizontalPadding = 16.dp,
-                bodyBottomPadding = 18.dp,
+                bodyHorizontalPadding = if (isCustomStudioSheet) 0.dp else 16.dp,
+                bodyBottomPadding = if (isCustomStudioSheet) 0.dp else 18.dp,
                 onHeightFractionChange = { f -> onToolPanelHeightChange(sheetToolKey, f) },
                 onToggleCollapse = { onToggleToolPanelCollapse(sheetToolKey) },
                 onToggleMaximize = { onToggleToolPanelMaximize(sheetToolKey) },
@@ -381,10 +390,56 @@ fun EditorToolSheetHost(
                 EditorSheet.EDIT_TRANSFORM -> EditTransformSheetBody(clip, onRotateClip, onMirrorH, onMirrorV, onSetCropZoom, onSetLensCorrection, onReplaceClip, onDuplicateClip, onFreezeClip, onReverseClip, onToggleKeyframe, onSetKeyframeEase, onPrevKeyframe, onNextKeyframe, onReorderLeft, onReorderRight, onSendClipToOverlay, onDeleteSelectedClip)
                 EditorSheet.STYLE -> StyleSheetBody(clip?.stylePreset ?: ClipStylePreset.NONE, onSetStyle)
                 EditorSheet.AUDIO -> AudioSheetBody(uiState, onImportAudio, onExtractAudio, { onOpenSheet(EditorSheet.SFX) }, { onOpenSheet(EditorSheet.VOICE_CHARACTER) }, onSetClipAudio, onSetVoiceIsolation, onSetEnhanceVoice, onSetAudioTrackProps, onSetAudioExtras, onSplitAudio, onDuplicateAudio, onDeleteAudioTrack)
-                EditorSheet.TEXT -> TextSheetBody(uiState, onAddTextFull, onDuplicateText, onRemoveText, onSendTextToTts)
-                EditorSheet.STICKERS -> StickersSheetBody(uiState, onAddSticker, onUpdateSticker, onDuplicateSticker, onRemoveSticker)
+                EditorSheet.TEXT -> Unit
+                EditorSheet.STICKERS -> StickerStudioPanel(
+                    uiState = uiState,
+                    onAddSticker = onAddSticker,
+                    onUpdateSticker = onUpdateSticker,
+                    onDuplicateSticker = onDuplicateSticker,
+                    onRemoveSticker = onRemoveSticker,
+                    onApply = applyAction
+                )
                 EditorSheet.OVERLAY -> OverlaySheetBody(uiState, onAddOverlayVideo, onAddOverlayPhoto, onUpdateOverlayFull, onPromoteOverlayToMain, onRemoveOverlay)
-                EditorSheet.FILTERS -> FiltersSheetBody(clip?.filter ?: VideoFilterPreset.NONE, clip?.filterIntensity ?: 1f, onSetFilter)
+                EditorSheet.FILTERS -> {
+                    val targetedOverlay = (uiState.activeTimelineTarget as? SelectedTimelineTarget.Overlay)
+                        ?.let { t -> uiState.overlays.find { it.id == t.id } }
+                    val activeFilter = targetedOverlay?.filter ?: clip?.filter ?: VideoFilterPreset.NONE
+                    val activeIntensity = targetedOverlay?.filterIntensity ?: clip?.filterIntensity ?: 1f
+                    val activeAdjust = targetedOverlay?.adjust ?: clip?.adjust ?: AdjustSettings()
+                    val activeGrade = targetedOverlay?.colorGrade ?: clip?.colorGrade ?: ColorGradeProfile()
+                    FiltersStudioPanel(
+                        clip = if (targetedOverlay == null) clip else null,
+                        overlay = targetedOverlay,
+                        playheadMs = uiState.playheadMs,
+                        activeFilter = activeFilter,
+                        filterIntensity = activeIntensity,
+                        adjust = activeAdjust,
+                        colorGrade = activeGrade,
+                        onSelectFilter = onSetFilter,
+                        onUpdateAdjust = onSetAdjust,
+                        onUpdateColorGrade = onSetColorGrade,
+                        onResetAll = {
+                            onSetFilter(VideoFilterPreset.NONE, 1f)
+                            onSetAdjust(
+                                activeAdjust.copy(
+                                    brightness = 0f,
+                                    contrast = 0f,
+                                    saturation = 0f,
+                                    temp = 0f,
+                                    highlights = 0f,
+                                    shadows = 0f
+                                )
+                            )
+                            onSetColorGrade(
+                                activeGrade.copy(
+                                    exposure = 0f,
+                                    tint = 0f
+                                )
+                            )
+                        },
+                        onApply = applyAction
+                    )
+                }
                 EditorSheet.ADJUST -> AdjustSheetBody(clip, onSetAdjust, onSetHsl, onSetCurves, onAutoAdjust, onMatchColor, onApplyAdjustAll)
                 EditorSheet.EFFECTS -> EffectsSheetBody(clip?.effect ?: VideoEffectPreset.NONE, clip?.effectIntensity ?: 0.8f, clip?.effectSpeed ?: 1f, clip?.effectTarget ?: LayerObjectTarget.MAIN_VIDEO, onSetEffect, onSetEffectTarget)
                 EditorSheet.CUTOUT_CHROMA -> CutoutAndChromaSheetBody(clip, onSetCutoutAndChroma, onSetCutoutStroke, uiState.cutoutInitialFocus)
@@ -489,7 +544,6 @@ fun EditorToolSheetHost(
                 EditorSheet.ENHANCE -> EnhanceSheetBody(clip?.enhance ?: EnhanceSettings(), onSetEnhance, onAutoAdjust)
                 EditorSheet.COVER -> CoverSheetBody(uiState.coverSettings, uiState.totalDurationMs, onSaveCover)
                 EditorSheet.SFX -> SfxSheetBody(onAddSfx)
-                EditorSheet.AUTOCUT -> AutoCutSheetBody(uiState.beatMarkersMs.size, uiState.teleprompterVisible, uiState.teleprompterScript, onAutoCutToBeats, { onRunBeatSync(0.6f) }, onToggleTeleprompter, onUpdateTeleprompterScript)
                 EditorSheet.EXPORT_SETTINGS -> {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
@@ -710,73 +764,6 @@ private fun SpeedSheetBody(
             }
         }
     }
-}
-
-@Composable
-private fun FiltersSheetBody(active: VideoFilterPreset, intensity: Float, onSelect: (VideoFilterPreset, Float) -> Unit) {
-    val (favs, toggleFav) = rememberPresetFavorites("filters")
-    var query by remember { mutableStateOf("") }
-    val categories = remember { listOf("All") + VideoFilterPreset.entries.map { it.category }.distinct() }
-    var selectedCat by remember { mutableStateOf("All") }
-    var strength by remember(active, intensity) { mutableFloatStateOf(intensity) }
-
-    PresetSearchBar(query = query, onQueryChange = { query = it }, placeholder = "Search 28 filters…")
-    Spacer(modifier = Modifier.height(8.dp))
-    PresetChipStrip(
-        categories = categories,
-        selectedCategory = selectedCat,
-        favCount = favs.size,
-        onSelect = { selectedCat = it }
-    )
-    Spacer(modifier = Modifier.height(10.dp))
-
-    val trimmed = query.trim()
-    val filtered = remember(selectedCat, trimmed, favs) {
-        VideoFilterPreset.entries.filter { f ->
-            val matchesCat = when (selectedCat) {
-                "Favs" -> f.name in favs
-                "All" -> true
-                else -> f.category == selectedCat
-            }
-            val matchesQuery = trimmed.isEmpty() ||
-                f.displayName.contains(trimmed, ignoreCase = true) ||
-                f.category.contains(trimmed, ignoreCase = true)
-            matchesCat && matchesQuery
-        }
-    }
-
-    if (selectedCat == "Favs" && filtered.isEmpty()) {
-        EmptyFavoritesNotice("filter")
-    } else if (filtered.isEmpty()) {
-        Text("No filters match \"$trimmed\".", color = StitchOnSurfaceVariant, fontSize = 11.sp, modifier = Modifier.padding(vertical = 8.dp))
-    } else {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            filtered.chunked(3).forEach { rowItems ->
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    rowItems.forEach { filter ->
-                        val accent = when {
-                            filter == VideoFilterPreset.NONE -> StitchSurfaceContainerOpaque
-                            filter.grayscale -> Color(0xFF52525B)
-                            else -> filter.tintColor
-                        }
-                        PresetSwatchCard(
-                            label = filter.displayName,
-                            accentColor = accent,
-                            isSelected = filter == active,
-                            isFavorite = filter.name in favs,
-                            badge = if (filter == VideoFilterPreset.NONE) "OFF" else filter.displayName.take(2).uppercase(),
-                            onClick = { onSelect(filter, strength) },
-                            onToggleFavorite = { toggleFav(filter.name) },
-                            modifier = Modifier.weight(1f).testTag("filter_${filter.name.lowercase()}")
-                        )
-                    }
-                    repeat(3 - rowItems.size) { Spacer(modifier = Modifier.weight(1f)) }
-                }
-            }
-        }
-    }
-    Spacer(modifier = Modifier.height(8.dp))
-    LabeledSlider("Intensity", "${(strength * 100).toInt()}%", strength, 0f..1f) { strength = it; onSelect(active, it) }
 }
 
 @Composable

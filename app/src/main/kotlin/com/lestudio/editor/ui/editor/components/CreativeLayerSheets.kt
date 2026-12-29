@@ -22,9 +22,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Flip
-import androidx.compose.material.icons.rounded.Undo
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -74,82 +72,9 @@ import com.lestudio.editor.ui.theme.StitchSurfaceContainerOpaque
 import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
 import com.lestudio.editor.ui.theme.StitchSurfaceHighest
 import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
-import com.lestudio.editor.ui.theme.TrackEffect
 import com.lestudio.editor.ui.theme.TrackOverlay
 import com.lestudio.editor.ui.theme.stitchPrimaryButtonColors
 import com.lestudio.editor.ui.theme.stitchSecondaryButtonColors
-
-@Composable
-fun StickersSheetBody(
-    uiState: EditorUiState,
-    onAddSticker: (String, String) -> Unit,
-    onUpdateSticker: (String, Float, Float, Float, Boolean, ClipAnimationPreset) -> Unit,
-    onDuplicateSticker: (String) -> Unit,
-    onRemoveSticker: (String) -> Unit
-) {
-    val categories = mapOf(
-        "Trending" to listOf("🔥", "⚡", "✨", "💜", "🎬", "👑", "💯", "🚀"),
-        "Reactions" to listOf("😍", "😂", "🤯", "🥹", "👏", "🙌", "💪", "🎯"),
-        "Arrows" to listOf("➔", "⬆", "↘", "⤵", "⭐", "▶", "◉", "✦"),
-        "Shapes" to listOf("●", "◆", "▲", "■", "❤", "⬟", "⬢", "✧"),
-        "Vlog" to listOf("☕", "📸", "🎧", "✈", "🌆", "🍕", "🎵", "💡"),
-        "Badges" to listOf("NEW", "HOT", "4K", "PRO", "VIP", "LIVE", "CUT", "HD")
-    )
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        categories.forEach { (cat, items) ->
-            Text(cat, style = MaterialTheme.typography.labelMedium, color = StitchOnSurfaceVariant)
-            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items.forEach { label ->
-                    Surface(
-                        modifier = Modifier.minimumInteractiveComponentSize().clickable { onAddSticker(label, cat) },
-                        shape = RoundedCornerShape(12.dp),
-                        color = StitchSurfaceHighOpaque,
-                        border = BorderStroke(1.dp, StitchBorderSubtle)
-                    ) {
-                        Text(
-                            text = label,
-                            color = if (cat == "Badges" || cat == "Shapes") TrackOverlay else StitchPrimary,
-                            fontSize = if (cat == "Badges") 11.sp else 21.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)
-                        )
-                    }
-                }
-            }
-        }
-        if (uiState.stickers.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(6.dp))
-            Text("Added Stickers", style = MaterialTheme.typography.titleSmall, color = StitchOnSurface)
-            uiState.stickers.forEach { stk ->
-                Surface(shape = RoundedCornerShape(12.dp), color = StitchSurfaceContainerOpaque, border = BorderStroke(1.dp, StitchBorderSubtle), modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(10.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                            Text(stk.label, color = StitchOnSurface, fontSize = 16.sp, modifier = Modifier.weight(1f))
-                            IconButton(onClick = { onUpdateSticker(stk.id, stk.scale, stk.rotationDeg, stk.opacity, !stk.mirrorH, stk.animation) }) {
-                                Icon(Icons.Rounded.Flip, contentDescription = "Mirror sticker", tint = if (stk.mirrorH) TrackOverlay else StitchOnSurfaceVariant, modifier = Modifier.size(18.dp))
-                            }
-                            IconButton(onClick = { onDuplicateSticker(stk.id) }) {
-                                Icon(Icons.Rounded.ContentCopy, contentDescription = "Duplicate sticker", tint = StitchOnSurface, modifier = Modifier.size(18.dp))
-                            }
-                            IconButton(onClick = { onRemoveSticker(stk.id) }) {
-                                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete sticker", tint = StitchDelete, modifier = Modifier.size(18.dp))
-                            }
-                        }
-                        LabeledSlider("Scale", "${String.format("%.1f", stk.scale)}×", stk.scale, 0.5f..2.5f) {
-                            onUpdateSticker(stk.id, it, stk.rotationDeg, stk.opacity, stk.mirrorH, stk.animation)
-                        }
-                        LabeledSlider("Rotate", "${stk.rotationDeg.toInt()}°", stk.rotationDeg, -180f..180f) {
-                            onUpdateSticker(stk.id, stk.scale, it, stk.opacity, stk.mirrorH, stk.animation)
-                        }
-                        LabeledSlider("Opacity", "${(stk.opacity * 100).toInt()}%", stk.opacity, 0.2f..1f) {
-                            onUpdateSticker(stk.id, stk.scale, stk.rotationDeg, it, stk.mirrorH, stk.animation)
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
 
 @Composable
 fun OverlaySheetBody(
@@ -237,87 +162,6 @@ fun OverlaySheetBody(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-fun DrawSheetBody(
-    color: Color,
-    strokeWidth: Float,
-    isNeon: Boolean,
-    strokeCount: Int,
-    onSetBrush: (Color, Float, Boolean) -> Unit,
-    onUndoStroke: () -> Unit,
-    onClear: () -> Unit
-) {
-    val swatches = listOf(Color(0xFFA855F7), Color(0xFFFFFFFF), Color(0xFF38BDF8), Color(0xFFEC4899), Color(0xFFFBBF24), Color(0xFF34D399), Color(0xFFEF4444))
-    Text("Draw directly on the preview canvas above while this panel is open.", color = StitchOnSurfaceVariant, fontSize = 12.sp)
-    Spacer(modifier = Modifier.height(8.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        swatches.forEach { swatch ->
-            Box(
-                modifier = Modifier
-                    .minimumInteractiveComponentSize()
-                    .clip(CircleShape)
-                    .clickable { onSetBrush(swatch, strokeWidth, isNeon) },
-                contentAlignment = Alignment.Center
-            ) {
-                Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(swatch)) {
-                    if (color == swatch) Surface(shape = CircleShape, color = Color.Transparent, border = BorderStroke(2.5.dp, StitchPrimary), modifier = Modifier.matchParentSize()) {}
-                }
-            }
-        }
-    }
-    Spacer(modifier = Modifier.height(6.dp))
-    UniversalNestedSection(
-        sectionKey = "brush_settings",
-        title = "Brush & Glow Settings",
-        subtitle = "${strokeWidth.toInt()}px · Neon ${if (isNeon) "ON" else "OFF"}",
-        badge = "BRUSH",
-        defaultExpanded = true,
-        maxBodyHeightDp = 220.dp
-    ) {
-        LabeledSlider("Brush", "${strokeWidth.toInt()}px", strokeWidth, 3f..28f) { onSetBrush(color, it, isNeon) }
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Neon Glow", color = StitchOnSurface, fontSize = 13.sp)
-            Switch(
-                checked = isNeon,
-                onCheckedChange = { onSetBrush(color, strokeWidth, it) },
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = StitchOnPrimary,
-                    checkedTrackColor = TrackEffect,
-                    uncheckedThumbColor = StitchOnSurfaceVariant,
-                    uncheckedTrackColor = StitchSurfaceHighest,
-                    uncheckedBorderColor = StitchBorderSubtle
-                )
-            )
-        }
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilledTonalButton(
-            onClick = onUndoStroke,
-            enabled = strokeCount > 0,
-            shape = CircleShape,
-            colors = stitchSecondaryButtonColors(),
-            border = BorderStroke(1.dp, StitchBorderSubtle)
-        ) {
-            Icon(Icons.Rounded.Undo, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(modifier = Modifier.width(4.dp))
-            Text("Undo")
-        }
-        FilledTonalButton(
-            onClick = onClear,
-            enabled = strokeCount > 0,
-            shape = CircleShape,
-            colors = ButtonDefaults.filledTonalButtonColors(
-                containerColor = StitchSurfaceHighOpaque,
-                contentColor = StitchDelete,
-                disabledContainerColor = StitchSurfaceLowOpaque,
-                disabledContentColor = StitchMuted
-            )
-        ) {
-            Text("Clear All")
         }
     }
 }

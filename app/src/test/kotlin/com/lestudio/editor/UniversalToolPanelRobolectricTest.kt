@@ -18,12 +18,15 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
@@ -555,8 +558,53 @@ class UniversalToolPanelRobolectricTest {
             }
         }
 
+        // Verify exact 14-item main toolbar order left-to-right
+        val expectedOrder = listOf(
+            "cat_edit" to "Edit ›",
+            "studio_clipper" to "Clipping",
+            "studio_captions" to "Captions",
+            "studio_layers" to "Layers",
+            "studio_color" to "Color Studio",
+            "studio_audio" to "Audio Studio",
+            "studio_text" to "Text Studio",
+            "studio_voice" to "Voice Studio",
+            "cat_effects" to "Effects ›",
+            "overlay" to "Overlay",
+            "stickers" to "Sticker Studio",
+            "draw" to "Draw Studio",
+            "cat_canvas" to "Canvas Studio ›",
+            "studio_assets" to "Assets Studio"
+        )
+        expectedOrder.forEach { (id, label) ->
+            composeRule.onNodeWithTag("toolbar_actions_row").performScrollToNode(hasTestTag("toolbar_btn_$id"))
+            composeRule.waitForIdle()
+            composeRule.onNodeWithText(label).assertIsDisplayed()
+        }
+
+        // Verify Canvas Studio is immediately followed by Assets Studio (no AI prefix on Clipper/Captions)
+        composeRule.onNodeWithTag("toolbar_actions_row").performScrollToNode(hasTestTag("toolbar_btn_studio_assets"))
+        composeRule.waitForIdle()
+        val canvasBounds = composeRule.onNodeWithTag("toolbar_btn_cat_canvas").fetchSemanticsNode().boundsInRoot
+        val assetsBounds = composeRule.onNodeWithTag("toolbar_btn_studio_assets").fetchSemanticsNode().boundsInRoot
+        assertTrue("Assets Studio must appear to the right of Canvas Studio", assetsBounds.left >= canvasBounds.right - 2f)
+        assertTrue(composeRule.onAllNodesWithText("AI Clipper", substring = true).fetchSemanticsNodes().isEmpty())
+        assertTrue(composeRule.onAllNodesWithText("AI Captions", substring = true).fetchSemanticsNodes().isEmpty())
+
+        // Tapping Clipper Studio opens AUTOCUT
+        composeRule.onNodeWithTag("toolbar_actions_row").performScrollToNode(hasTestTag("toolbar_btn_studio_clipper"))
+        composeRule.onNodeWithTag("toolbar_btn_studio_clipper").performClick()
+        composeRule.waitForIdle()
+        assertEquals(EditorSheet.AUTOCUT, currentSheet)
+
+        // Tapping Captions Studio opens TEXT (Text & Captions)
+        composeRule.onNodeWithTag("toolbar_actions_row").performScrollToNode(hasTestTag("toolbar_btn_studio_captions"))
+        composeRule.onNodeWithTag("toolbar_btn_studio_captions").performClick()
+        composeRule.waitForIdle()
+        assertEquals(EditorSheet.TEXT, currentSheet)
+
         // Tapping Color Studio opens ADJUST without adding any border/highlight wrapper
-        composeRule.onNodeWithTag("toolbar_btn_studio_color").performScrollTo().performClick()
+        composeRule.onNodeWithTag("toolbar_actions_row").performScrollToNode(hasTestTag("toolbar_btn_studio_color"))
+        composeRule.onNodeWithTag("toolbar_btn_studio_color").performClick()
         composeRule.waitForIdle()
         assertEquals(EditorSheet.ADJUST, currentSheet)
         val colorNodeModifiers = composeRule.onNodeWithTag("toolbar_btn_studio_color")
@@ -566,8 +614,9 @@ class UniversalToolPanelRobolectricTest {
             colorNodeModifiers.any { it.modifier.toString().contains("Border", ignoreCase = true) }
         )
 
-        // Tapping Assets opens ASSETS cleanly with zero border highlight
-        composeRule.onNodeWithTag("toolbar_btn_studio_assets").performScrollTo().performClick()
+        // Tapping Assets Studio opens ASSETS cleanly with zero border highlight
+        composeRule.onNodeWithTag("toolbar_actions_row").performScrollToNode(hasTestTag("toolbar_btn_studio_assets"))
+        composeRule.onNodeWithTag("toolbar_btn_studio_assets").performClick()
         composeRule.waitForIdle()
         assertEquals(EditorSheet.ASSETS, currentSheet)
         val assetsNodeModifiers = composeRule.onNodeWithTag("toolbar_btn_studio_assets")

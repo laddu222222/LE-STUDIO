@@ -85,6 +85,7 @@ class Media3ExportEngine(private val context: Context) {
         voiceProfiles: List<com.lestudio.editor.model.VoiceProfileItem> = emptyList(),
         customFonts: List<com.lestudio.editor.model.FontCatalogItem> = emptyList(),
         layers: List<LayerNode> = emptyList(),
+        saveToGallery: Boolean = true,
         onState: (ExportUiState) -> Unit
     ) {
         if (clips.isEmpty()) {
@@ -414,7 +415,7 @@ class Media3ExportEngine(private val context: Context) {
                 override fun onCompleted(composition: Composition, exportResult: ExportResult) {
                     stopProgressPolling()
                     cleanupTempGapFiles()
-                    val galleryUri = saveToMediaStore(outputFile)
+                    val galleryUri = if (saveToGallery) saveToMediaStore(outputFile) else null
                     val fileSize = outputFile.length().coerceAtLeast(1L)
                     onState(
                         ExportUiState.Success(

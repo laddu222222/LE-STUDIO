@@ -19,11 +19,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.ContentCut
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
-import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -479,74 +477,6 @@ fun SfxSheetBody(
             }
         }
     }
-}
-
-@Composable
-fun AutoCutSheetBody(
-    beatCount: Int,
-    teleprompterOn: Boolean,
-    script: String,
-    onAutoCutBeats: () -> Unit,
-    onRunAutoBeats: () -> Unit,
-    onToggleTeleprompter: () -> Unit,
-    onUpdateScript: (String) -> Unit
-) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-        Button(
-            onClick = onAutoCutBeats,
-            enabled = beatCount > 0,
-            colors = stitchPrimaryButtonColors(),
-            shape = CircleShape,
-            modifier = Modifier.weight(1f)
-        ) {
-            Icon(Icons.Rounded.ContentCut, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(modifier = Modifier.width(4.dp))
-            Text("Cut to Beats ($beatCount)", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-        }
-        FilledTonalButton(
-            onClick = onRunAutoBeats,
-            colors = ButtonDefaults.filledTonalButtonColors(containerColor = StitchSurfaceHighOpaque, contentColor = KeyframeGold),
-            border = BorderStroke(1.dp, StitchBorderSubtle),
-            shape = CircleShape
-        ) { Text("Detect Beats", fontSize = 11.sp, fontWeight = FontWeight.SemiBold) }
-    }
-    Spacer(modifier = Modifier.height(14.dp))
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(Icons.Rounded.Visibility, contentDescription = null, tint = TrackEffect, modifier = Modifier.size(18.dp))
-            Text("Teleprompter Overlay", color = StitchOnSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-        }
-        Switch(
-            checked = teleprompterOn,
-            onCheckedChange = { onToggleTeleprompter() },
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = StitchOnPrimary,
-                checkedTrackColor = StitchPrimary,
-                uncheckedThumbColor = StitchOnSurfaceVariant,
-                uncheckedTrackColor = StitchSurfaceHighest,
-                uncheckedBorderColor = StitchBorderSubtle
-            )
-        )
-    }
-    Spacer(modifier = Modifier.height(6.dp))
-    OutlinedTextField(
-        value = script,
-        onValueChange = onUpdateScript,
-        minLines = 2,
-        maxLines = 4,
-        placeholder = { Text("Paste script to read while recording…", color = StitchMuted) },
-        shape = RoundedCornerShape(14.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = StitchPrimary,
-            unfocusedBorderColor = StitchBorderSubtle,
-            focusedContainerColor = StitchSurfaceContainerOpaque,
-            unfocusedContainerColor = StitchSurfaceContainerOpaque,
-            focusedTextColor = StitchOnSurface,
-            unfocusedTextColor = StitchOnSurface,
-            cursorColor = StitchPrimary
-        ),
-        modifier = Modifier.fillMaxWidth()
-    )
 }
 
 @Composable

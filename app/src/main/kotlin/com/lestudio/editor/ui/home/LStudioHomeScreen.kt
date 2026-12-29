@@ -47,6 +47,9 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.AudioFile
+import androidx.compose.material.icons.rounded.ClosedCaption
+import androidx.compose.material.icons.rounded.ContentCut
 import androidx.compose.material.icons.rounded.FaceRetouchingNatural
 import androidx.compose.material.icons.rounded.FiberManualRecord
 import androidx.compose.material.icons.rounded.FilterBAndW
@@ -450,9 +453,9 @@ private fun EditHomeTabContent(
         Triple("Voice AI", Icons.Rounded.RecordVoiceOver, EditorSheet.VOICE_CHARACTER.name to TrackAudio),
         Triple("AutoCut", Icons.Rounded.Subtitles, EditorSheet.AUTOCUT.name to TrackText),
         Triple("Cutout", Icons.Rounded.FilterBAndW, EditorSheet.CUTOUT_CHROMA.name to TrackVideo),
-        Triple("Retouch", Icons.Rounded.FaceRetouchingNatural, EditorSheet.RETOUCH.name to TrackEffect),
-        Triple("SFX", Icons.Rounded.GraphicEq, EditorSheet.SFX.name to TrackAudio),
-        Triple("AI Status", Icons.Rounded.AutoAwesome, "ai_status" to TrackText)
+        Triple("Captions", Icons.Rounded.ClosedCaption, EditorSheet.TEXT.name to Color(0xFF22D3EE)),
+        Triple("Clipper", Icons.Rounded.ContentCut, EditorSheet.AUTOCUT.name to TrackAudio),
+        Triple("Audio Studio", Icons.Rounded.AudioFile, EditorSheet.AUDIO_STUDIO.name to TrackAudio)
     )
 
     val drafts = uiState.savedDrafts
@@ -536,15 +539,15 @@ private fun EditHomeTabContent(
             }
         }
 
-        // 2. Templates & Tools Quick Strip (Stitch Home + Templates/Tools access)
-        item {
+        // 2. Templates & Tools Quick Grid (3 cards per row, vertical scrolling only)
+        items(quickStrip.chunked(3)) { rowItems ->
             Row(
-                modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp).horizontalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxWidth().widthIn(max = 640.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                quickStrip.forEach { (label, icon, actionPair) ->
+                rowItems.forEach { (label, icon, actionPair) ->
                     val (actionKey, tintColor) = actionPair
-                    QuickStripTile(
+                    QuickGridCard(
                         label = label,
                         icon = icon,
                         tint = tintColor,
@@ -556,8 +559,12 @@ private fun EditHomeTabContent(
                                 "ai_status" -> onOpenCloudAiInfo()
                                 else -> onOpenTool(EditorSheet.valueOf(actionKey))
                             }
-                        }
+                        },
+                        modifier = Modifier.weight(1f)
                     )
+                }
+                repeat(3 - rowItems.size) {
+                    Spacer(modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -849,32 +856,48 @@ fun ProjectDraftCard(
 }
 
 @Composable
-private fun QuickStripTile(
+private fun QuickGridCard(
     label: String,
     icon: ImageVector,
     tint: Color = StitchPrimary,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .minimumInteractiveComponentSize()
-            .width(62.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 2.dp)
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        color = StitchSurfaceContainerOpaque,
+        border = BorderStroke(1.dp, StitchBorderSubtle),
+        modifier = modifier
+            .height(84.dp)
             .testTag("home_quick_${label.lowercase().replace(" ", "_")}")
     ) {
-        Box(
+        Column(
             modifier = Modifier
-                .size(46.dp)
-                .liquidGlassCard(cornerRadius = 14.dp),
-            contentAlignment = Alignment.Center
+                .fillMaxSize()
+                .padding(vertical = 10.dp, horizontal = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
-            Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(20.dp))
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(tint.copy(alpha = 0.18f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(18.dp))
+            }
+            Spacer(modifier = Modifier.height(5.dp))
+            Text(
+                text = label,
+                color = StitchOnSurface,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
-        Spacer(modifier = Modifier.height(5.dp))
-        Text(label, color = StitchOnSurfaceVariant, fontSize = 11.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }
 

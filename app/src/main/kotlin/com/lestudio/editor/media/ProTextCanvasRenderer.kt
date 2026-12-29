@@ -265,10 +265,24 @@ object ProTextCanvasRenderer {
                     sin(lineIdx * 1.4f + timeMs * 0.005f) * p.transform.distortion * 18f
                 } else 0f
 
+                val relMs = (timeMs - item.startMs).coerceAtLeast(0L)
+                val hasKaraoke = !compareOriginal && item.wordTimings.isNotEmpty() && overrideColorHex == null && targetPaint.style == Paint.Style.FILL
                 if (unitAnimActive) {
                     drawAnimatedLineUnits(canvas, line, lineIdx, lines.size, xBase, yCursor + waveDy, targetPaint, p, pose, rng)
-                } else if (style.highlightWords.isNotEmpty() && overrideColorHex == null && targetPaint.style == Paint.Style.FILL && targetPaint.shader == null) {
-                    drawHighlightedLine(canvas, line, xBase, yCursor + waveDy, targetPaint, style.highlightWords, style.highlightColorHex, item.align)
+                } else if (hasKaraoke || (style.highlightWords.isNotEmpty() && overrideColorHex == null && targetPaint.style == Paint.Style.FILL)) {
+                    drawHighlightedLine(
+                        canvas = canvas,
+                        line = line,
+                        xBase = xBase,
+                        yBase = yCursor + waveDy,
+                        paint = targetPaint,
+                        keywords = style.highlightWords,
+                        highlightHex = style.highlightColorHex,
+                        align = item.align,
+                        wordTimings = if (hasKaraoke) item.wordTimings else emptyList(),
+                        relMs = relMs,
+                        wordPopScale = if (hasKaraoke && p.anim.unit == TextAnimUnit.WORD) 1.09f else 1.0f
+                    )
                 } else {
                     canvas.drawText(line, xBase, yCursor + waveDy, targetPaint)
                 }
@@ -473,7 +487,10 @@ object ProTextCanvasRenderer {
         paint: Paint,
         keywords: List<String>,
         highlightHex: Long,
-        align: TextAlignOption
+        align: TextAlignOption,
+        wordTimings: List<com.lestudio.editor.model.CaptionWordTiming> = emptyList(),
+        relMs: Long = 0L,
+        wordPopScale: Float = 1.0f
     ) {
         val normKeys = keywords.map { it.lowercase().trim() }.filter { it.isNotEmpty() }.toSet()
         val words = line.split(" ")
@@ -485,15 +502,43 @@ object ProTextCanvasRenderer {
         }
         val origColor = paint.color
         val origAlign = paint.textAlign
+        val origShader = paint.shader
+        val origTextSize = paint.textSize
         paint.textAlign = Paint.Align.LEFT
+
+        val activeWord = wordTimings.firstOrNull { relMs in it.startOffsetMs..it.endOffsetMs }
+            ?.word?.lowercase()?.replace(Regex("[^a-z0-9\\u0900-\\u0D7F]"), "")
+
         words.forEachIndexed { i, word ->
             val chunk = if (i < words.lastIndex) "$word " else word
-            val clean = word.lowercase().replace(Regex("[^a-z0-9\\u0C00-\\u0C7F]"), "")
-            paint.color = if (clean in normKeys) argbWithAlpha(highlightHex, Color.alpha(origColor) / 255f) else origColor
-            canvas.drawText(chunk, cursor, yBase, paint)
-            cursor += paint.measureText(chunk)
+            val clean = word.lowercase().replace(Regex("[^a-z0-9\\u0900-\\u0D7F]"), "")
+            val isActiveWord = !activeWord.isNullOrEmpty() && clean == activeWord
+            val isKeyword = clean in normKeys
+            val advance = paint.measureText(chunk)
+
+            if (isActiveWord || isKeyword) {
+                paint.shader = null
+                paint.color = argbWithAlpha(highlightHex, Color.alpha(origColor) / 255f)
+                if (isActiveWord && wordPopScale > 1.01f) {
+                    canvas.save()
+                    val cx = cursor + advance * 0.45f
+                    canvas.scale(wordPopScale, wordPopScale, cx, yBase)
+                    canvas.drawText(chunk, cursor, yBase, paint)
+                    canvas.restore()
+                } else {
+                    canvas.drawText(chunk, cursor, yBase, paint)
+                }
+                paint.shader = origShader
+            } else {
+                paint.shader = origShader
+                paint.color = origColor
+                canvas.drawText(chunk, cursor, yBase, paint)
+            }
+            cursor += advance
         }
+        paint.shader = origShader
         paint.color = origColor
+        paint.textSize = origTextSize
         paint.textAlign = origAlign
     }
 

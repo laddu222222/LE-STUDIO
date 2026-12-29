@@ -40,7 +40,9 @@ object ToolPanelDefaults {
         ToolPanelKeys.AUDIO_STUDIO,
         ToolPanelKeys.TEXT_STUDIO,
         ToolPanelKeys.VOICE_STUDIO,
-        ToolPanelKeys.EFFECTS_STUDIO -> DEFAULT_STUDIO_FRACTION
+        ToolPanelKeys.EFFECTS_STUDIO,
+        ToolPanelKeys.CLIPPER_STUDIO,
+        ToolPanelKeys.CAPTIONS_STUDIO -> DEFAULT_STUDIO_FRACTION
         else -> if (toolKey.startsWith("subpanel_")) DEFAULT_SUBPANEL_FRACTION else DEFAULT_SHEET_FRACTION
     }
 
@@ -65,6 +67,8 @@ object ToolPanelDefaults {
  * and every contextual layer sub-panel.
  */
 object ToolPanelKeys {
+    const val CLIPPER_STUDIO = "sheet_autocut"
+    const val CAPTIONS_STUDIO = "sheet_text"
     const val ASSETS = "sheet_assets"
     const val LAYERS = "sheet_layers_studio"
     const val COLOR_STUDIO = "sheet_adjust"

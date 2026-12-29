@@ -59,6 +59,7 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.RotateRight
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Timeline
@@ -378,7 +379,8 @@ fun BottomActionToolbar(
     val defaultMenuActions = when (activeMenu) {
         ToolbarMenu.MAIN -> listOf(
             ToolbarActionItem("cat_edit", "Edit", Icons.Rounded.ContentCut, nextMenu = ToolbarMenu.EDIT),
-            ToolbarActionItem("studio_assets", "Assets", Icons.Rounded.VideoLibrary, isAccent = true, sheet = EditorSheet.ASSETS),
+            ToolbarActionItem("studio_clipper", "Clipping", Icons.Rounded.Timeline, isAccent = true, sheet = EditorSheet.AUTOCUT),
+            ToolbarActionItem("studio_captions", "Captions", Icons.Rounded.Subtitles, isAccent = true, sheet = EditorSheet.TEXT),
             ToolbarActionItem("studio_layers", "Layers", Icons.Rounded.Layers, isAccent = true, sheet = EditorSheet.LAYERS_STUDIO),
             ToolbarActionItem("studio_color", "Color Studio", Icons.Rounded.Tune, isAccent = true, sheet = EditorSheet.ADJUST),
             ToolbarActionItem("studio_audio", "Audio Studio", Icons.Rounded.GraphicEq, isAccent = true, sheet = EditorSheet.AUDIO_STUDIO),
@@ -386,9 +388,10 @@ fun BottomActionToolbar(
             ToolbarActionItem("studio_voice", "Voice Studio", Icons.Rounded.RecordVoiceOver, isAccent = true, directAction = { onOpenVoiceTab(0) }),
             ToolbarActionItem("cat_effects", "Effects", Icons.Rounded.AutoAwesome, nextMenu = ToolbarMenu.EFFECTS),
             ToolbarActionItem("overlay", "Overlay", Icons.Rounded.Image, sheet = EditorSheet.OVERLAY),
-            ToolbarActionItem("stickers", "Stickers", Icons.Rounded.EmojiEmotions, sheet = EditorSheet.STICKERS),
-            ToolbarActionItem("draw", "Draw", Icons.Rounded.Brush, sheet = EditorSheet.DRAW),
-            ToolbarActionItem("cat_canvas", "Canvas", Icons.Rounded.Wallpaper, nextMenu = ToolbarMenu.CANVAS)
+            ToolbarActionItem("stickers", "Sticker Studio", Icons.Rounded.EmojiEmotions, sheet = EditorSheet.STICKERS),
+            ToolbarActionItem("draw", "Draw Studio", Icons.Rounded.Brush, sheet = EditorSheet.DRAW),
+            ToolbarActionItem("cat_canvas", "Canvas Studio", Icons.Rounded.Wallpaper, nextMenu = ToolbarMenu.CANVAS),
+            ToolbarActionItem("studio_assets", "Assets Studio", Icons.Rounded.VideoLibrary, isAccent = true, sheet = EditorSheet.ASSETS)
         )
         ToolbarMenu.EDIT -> listOf(
             ToolbarActionItem("split", "Split", Icons.Rounded.ContentCut, directAction = onSplit),
@@ -545,7 +548,9 @@ fun BottomActionToolbar(
 
                 LazyRow(
                     state = listState,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("toolbar_actions_row"),
                     contentPadding = PaddingValues(horizontal = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(2.dp)

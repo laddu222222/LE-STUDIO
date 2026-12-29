@@ -710,7 +710,11 @@ data class EditorUiState(
     val effectsInitialCategory: String = "All",
     val bgInitialMode: CanvasBackgroundMode? = null,
     // Dynamic Multi-Track Empty Lanes & Interaction State
-    val dynamicTrackSlots: List<DynamicTrackSlot> = emptyList()
+    val dynamicTrackSlots: List<DynamicTrackSlot> = emptyList(),
+    // Clipper Studio Workstation State
+    val clipper: ClipperWorkspaceState = ClipperWorkspaceState(),
+    // Captions Studio Workstation State
+    val captions: CaptionsWorkspaceState = CaptionsWorkspaceState()
 ) {
     val totalDurationMs: Long
         get() {

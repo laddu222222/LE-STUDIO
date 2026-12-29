@@ -10,6 +10,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.util.Log
+import android.speech.SpeechRecognizer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import com.lestudio.editor.model.PendingTemplateRecipe
@@ -93,9 +94,36 @@ import com.lestudio.editor.model.ProAudioProfile
 import com.lestudio.editor.model.SavedMusicLibraryItem
 import com.lestudio.editor.model.SoundLayerItem
 import com.lestudio.editor.model.VoiceProfileItem
+import com.lestudio.editor.data.local.CaptionsTemplatesCatalog
+import com.lestudio.editor.media.CaptionSubtitleCodec
+import com.lestudio.editor.media.CaptionsSpeechEngine
+import com.lestudio.editor.media.CaptionsTextProcessor
 import com.lestudio.editor.model.BlendModeOption
 import com.lestudio.editor.model.CameraTrackingSettings
+import com.lestudio.editor.model.CaptionAnimConfig
+import com.lestudio.editor.model.CaptionAnimPresetKind
+import com.lestudio.editor.model.CaptionDynamicEffectsConfig
+import com.lestudio.editor.model.CaptionExportMode
+import com.lestudio.editor.model.CaptionExportProgressState
+import com.lestudio.editor.model.CaptionGenerationProgress
+import com.lestudio.editor.model.CaptionOutputMode
+import com.lestudio.editor.model.CaptionSafeZoneConfig
+import com.lestudio.editor.model.CaptionSourceKind
+import com.lestudio.editor.model.CaptionSubtitleFormat
+import com.lestudio.editor.model.CaptionTemplateCategory
+import com.lestudio.editor.model.CaptionTemplateItem
+import com.lestudio.editor.model.CaptionTranscriptWord
 import com.lestudio.editor.model.CaptionWordTiming
+import com.lestudio.editor.model.CaptionsGenerationSettings
+import com.lestudio.editor.model.CaptionsPersistedState
+import com.lestudio.editor.model.CaptionsStudioStore
+import com.lestudio.editor.model.CaptionsTab
+import com.lestudio.editor.model.CaptionsTranscriptEntry
+import com.lestudio.editor.model.CaptionsWorkspaceState
+import com.lestudio.editor.model.TextAnimUnit
+import com.lestudio.editor.model.TextInAnim
+import com.lestudio.editor.model.TextLoopAnim
+import com.lestudio.editor.model.TextOutAnim
 import com.lestudio.editor.model.CanvasBackgroundMode
 import com.lestudio.editor.model.CanvasSelection
 import com.lestudio.editor.model.ClipAnimationPreset
@@ -115,10 +143,27 @@ import com.lestudio.editor.model.EditorSheet
 import com.lestudio.editor.model.EditorSnapshot
 import com.lestudio.editor.model.EditorUiState
 import com.lestudio.editor.model.EffectKeyframe
+import com.lestudio.editor.media.ClipperAnalysisEngine
+import com.lestudio.editor.model.ClipperAnalysisState
+import com.lestudio.editor.model.ClipperBrandingConfig
+import com.lestudio.editor.model.ClipperGenerationSettings
+import com.lestudio.editor.model.ClipperHistoryEntry
+import com.lestudio.editor.model.ClipperPersistedState
+import com.lestudio.editor.model.ClipperReframeConfig
+import com.lestudio.editor.model.ClipperSourceItem
+import com.lestudio.editor.model.ClipperSourceOrigin
+import com.lestudio.editor.model.ClipperStudioStore
+import com.lestudio.editor.model.ClipperTab
+import com.lestudio.editor.model.ClipperTimelineApplyMode
+import com.lestudio.editor.model.ClipperWorkspaceState
 import com.lestudio.editor.model.EnhanceSettings
+import com.lestudio.editor.model.ExportCodeRate
+import com.lestudio.editor.model.ExportFormat
+import com.lestudio.editor.model.ExportFrameRate
 import com.lestudio.editor.model.ExportResolution
 import com.lestudio.editor.model.ExportSettings
 import com.lestudio.editor.model.ExportUiState
+import com.lestudio.editor.model.GeneratedClipItem
 import com.lestudio.editor.model.FullColorClipboardPayload
 import com.lestudio.editor.model.SessionEffectEntry
 import com.lestudio.editor.model.evaluateEffectAtTime
@@ -258,6 +303,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         dao = LStudioDatabase.getInstance(context).workspaceLibraryDao()
     )
     private val initialWorkspaceState = workspaceRepository.loadActiveWorkspace()
+    private val initialClipperPersisted = ClipperStudioStore.load(context)
+    private val initialCaptionsPersisted = CaptionsStudioStore.load(context)
 
     private val _uiState = MutableStateFlow(
         EditorUiState(
@@ -266,7 +313,26 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             savedLayerPresets = layerLibraryRepository.builtInPresets(),
             workspaceLayout = initialWorkspaceState.first,
             timelineZoomDpPerSec = initialWorkspaceState.second,
-            isFullscreen = initialWorkspaceState.first.fullscreenMode != FullscreenPanelMode.NONE
+            isFullscreen = initialWorkspaceState.first.fullscreenMode != FullscreenPanelMode.NONE,
+            clipper = ClipperWorkspaceState(
+                settings = initialClipperPersisted.settings,
+                recentSources = initialClipperPersisted.recentSources,
+                generatedClips = initialClipperPersisted.clips,
+                selectedClipId = initialClipperPersisted.clips.firstOrNull()?.id,
+                brandingConfig = initialClipperPersisted.brandPresets.firstOrNull()
+                    ?: ClipperPersistedState.defaultBrandPresets().first(),
+                brandPresets = initialClipperPersisted.brandPresets,
+                history = initialClipperPersisted.history
+            ),
+            captions = CaptionsWorkspaceState(
+                settings = initialCaptionsPersisted.settings,
+                templates = CaptionsTemplatesCatalog.builtInTemplates + initialCaptionsPersisted.customTemplates,
+                selectedTemplateId = CaptionsTemplatesCatalog.builtInTemplates.firstOrNull()?.id,
+                favoriteTemplateIds = initialCaptionsPersisted.favoriteTemplateIds,
+                animConfig = initialCaptionsPersisted.animConfig,
+                dynamicEffects = initialCaptionsPersisted.dynamicEffects,
+                safeZone = initialCaptionsPersisted.safeZone
+            )
         )
     )
     val uiState: StateFlow<EditorUiState> = _uiState.asStateFlow()
@@ -351,6 +417,11 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     private var scopeJob: Job? = null
     private var meterJob: Job? = null
     private var cutoutJob: Job? = null
+    private var clipperAnalysisJob: Job? = null
+    private var clipperBatchExportJob: Job? = null
+    private var captionsJob: Job? = null
+    private var captionsExportJob: Job? = null
+    private var activeCaptionsSpeechRecognizer: SpeechRecognizer? = null
     private var lastEffectSignature: String = ""
     private var previewAudioPlayer: ExoPlayer? = null
     private val liveShaderHolder = Media3VideoEffects.LiveShaderHolder()
@@ -1888,7 +1959,16 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         } else if (nextSheet != EditorSheet.SPEED && speedSnapshot != null) {
             finalizePendingSpeedSnapshot()
         }
+        val prevSheet = _uiState.value.activeSheet
+        if (prevSheet == EditorSheet.TEXT && nextSheet != EditorSheet.TEXT) {
+            stopCaptionsLiveMic()
+        }
         _uiState.update { it.copy(activeSheet = nextSheet) }
+        if (nextSheet == EditorSheet.AUTOCUT) {
+            prepareClipperStudioOnOpen()
+        } else if (nextSheet == EditorSheet.TEXT) {
+            prepareCaptionsStudioOnOpen()
+        }
         scheduleScopeRefresh(immediate = true)
         syncLiveAudioDsp()
         refreshMeterLoop()
@@ -3527,7 +3607,26 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { it.copy(textOverlays = it.textOverlays + item, selectedTextId = item.id, toastMessage = "Text added") }
     }
 
-    fun removeTextOverlay(id: String) { pushSnapshot(); _uiState.update { it.copy(textOverlays = it.textOverlays.filterNot { t -> t.id == id }) } }
+    fun removeTextOverlay(id: String) {
+        pushSnapshot()
+        _uiState.update { s ->
+            val remaining = s.textOverlays.filterNot { t -> t.id == id }
+            val nextSpeakers = s.captions.captionSpeakersById - id
+            val nextSelected = s.captions.selectedCaptionIds - id
+            val nextLayers = s.layers.filterNot { it.linkedEntityId == id }
+            s.copy(
+                textOverlays = remaining,
+                layers = nextLayers,
+                selectedTextId = if (s.selectedTextId == id) remaining.lastOrNull()?.id else s.selectedTextId,
+                captions = s.captions.copy(
+                    captionSpeakersById = nextSpeakers,
+                    selectedCaptionIds = nextSelected,
+                    transcriptEntries = buildTranscriptEntriesFromCaptions(remaining, nextSpeakers)
+                )
+            )
+        }
+        scheduleAutoSave()
+    }
 
     fun addSticker(label: String, category: String) {
         pushSnapshot()
@@ -9233,9 +9332,2636 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    // ---- Clipper Studio Integration ----
+
+    private fun updateClipperState(
+        persist: Boolean = false,
+        transform: (ClipperWorkspaceState) -> ClipperWorkspaceState
+    ) {
+        _uiState.update { state ->
+            val next = transform(state.clipper)
+            state.copy(clipper = next)
+        }
+        if (persist) {
+            val c = _uiState.value.clipper
+            ClipperStudioStore.save(
+                context,
+                ClipperPersistedState(
+                    settings = c.settings,
+                    recentSources = c.recentSources,
+                    clips = c.generatedClips,
+                    brandPresets = c.brandPresets,
+                    history = c.history
+                )
+            )
+        }
+    }
+
+    fun prepareClipperStudioOnOpen() {
+        val current = _uiState.value
+        val existingSources = current.clipper.sources
+        if (existingSources.isEmpty() && current.clips.isNotEmpty()) {
+            val timelineSources = current.clips.map { clip ->
+                ClipperSourceItem(
+                    id = "csrc_clip_${clip.id}",
+                    uriString = clip.uri.toString(),
+                    title = clip.displayName,
+                    durationMs = clip.sourceDurationMs.coerceAtLeast(clip.effectiveDurationMs),
+                    width = clip.width,
+                    height = clip.height,
+                    fps = _uiState.value.exportSettings.frameRate.fps,
+                    origin = ClipperSourceOrigin.PROJECT_CLIP,
+                    validated = true,
+                    hasAudio = !clip.isPhoto,
+                    isSelected = true
+                )
+            }
+            updateClipperState(persist = true) { cs ->
+                cs.copy(
+                    sources = timelineSources,
+                    recentSources = (timelineSources + cs.recentSources).distinctBy { it.uriString }
+                )
+            }
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            val drafts = _uiState.value.savedDrafts
+            val probedDrafts = drafts.mapNotNull { summary ->
+                val loaded = draftRepository.loadDraft(summary.id) ?: return@mapNotNull null
+                val firstClip = loaded.second.clips.firstOrNull() ?: return@mapNotNull null
+                ClipperSourceItem(
+                    id = "csrc_draft_${summary.id}",
+                    uriString = firstClip.uriString,
+                    title = "${summary.name} (${firstClip.displayName})",
+                    durationMs = summary.durationMs.coerceAtLeast(firstClip.sourceDurationMs),
+                    width = firstClip.width,
+                    height = firstClip.height,
+                    origin = ClipperSourceOrigin.DRAFT_PROJECT,
+                    validated = true,
+                    isSelected = true
+                )
+            }
+            updateClipperState { it.copy(draftProjectSources = probedDrafts) }
+        }
+    }
+
+    fun selectClipperTab(tab: ClipperTab) {
+        updateClipperState { it.copy(activeTab = tab) }
+    }
+
+    fun updateClipperSettings(settings: ClipperGenerationSettings) {
+        updateClipperState(persist = true) { it.copy(settings = settings) }
+    }
+
+    fun importClipperGalleryVideos(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        viewModelScope.launch {
+            val probed = uris.map { rawUri ->
+                val durable = draftRepository.persistMediaUri(rawUri, "clipper")
+                ClipperAnalysisEngine.probeSource(context, durable.toString(), ClipperSourceOrigin.GALLERY)
+            }
+            updateClipperState(persist = true) { cs ->
+                val merged = (probed + cs.sources).distinctBy { it.uriString }
+                val recents = (probed.filter { it.validated } + cs.recentSources).distinctBy { it.uriString }
+                cs.copy(sources = merged, recentSources = recents, activeTab = ClipperTab.SOURCES)
+            }
+            val validCount = probed.count { it.validated }
+            showToast(
+                if (validCount > 0) "Added $validCount validated source${if (validCount == 1) "" else "s"}"
+                else (probed.firstOrNull()?.validationError ?: "Source validation failed")
+            )
+        }
+    }
+
+    fun importClipperProjectSources() {
+        val clips = _uiState.value.clips
+        if (clips.isEmpty()) {
+            showToast("Active timeline has no video clips yet")
+            return
+        }
+        val mapped = clips.map { clip ->
+            ClipperSourceItem(
+                id = "csrc_clip_${clip.id}",
+                uriString = clip.uri.toString(),
+                title = clip.displayName,
+                durationMs = clip.sourceDurationMs.coerceAtLeast(clip.effectiveDurationMs),
+                width = clip.width,
+                height = clip.height,
+                fps = _uiState.value.exportSettings.frameRate.fps,
+                origin = ClipperSourceOrigin.PROJECT_CLIP,
+                validated = true,
+                hasAudio = !clip.isPhoto,
+                isSelected = true
+            )
+        }
+        updateClipperState(persist = true) { cs ->
+            val merged = (mapped + cs.sources).distinctBy { it.uriString }
+            cs.copy(sources = merged, activeTab = ClipperTab.SOURCES)
+        }
+        showToast("Imported ${mapped.size} timeline clip${if (mapped.size == 1) "" else "s"} to Clipper Studio")
+    }
+
+    fun addClipperDraftSource(draftSource: ClipperSourceItem) {
+        viewModelScope.launch {
+            val probed = ClipperAnalysisEngine.probeSource(
+                context = context,
+                uriString = draftSource.uriString,
+                origin = ClipperSourceOrigin.DRAFT_PROJECT,
+                titleHint = draftSource.title
+            )
+            updateClipperState(persist = true) { cs ->
+                cs.copy(
+                    sources = (listOf(probed) + cs.sources).distinctBy { it.uriString },
+                    activeTab = ClipperTab.SOURCES
+                )
+            }
+            showToast(if (probed.validated) "Added project source" else (probed.validationError ?: "Project source unreadable"))
+        }
+    }
+
+    fun submitClipperVideoLink(rawUrl: String) {
+        viewModelScope.launch {
+            val probed = ClipperAnalysisEngine.probeSource(
+                context = context,
+                uriString = rawUrl,
+                origin = ClipperSourceOrigin.LINK
+            )
+            updateClipperState(persist = true) { cs ->
+                val merged = (listOf(probed) + cs.sources).distinctBy { it.uriString }
+                val recents = if (probed.validated) {
+                    (listOf(probed) + cs.recentSources).distinctBy { it.uriString }
+                } else cs.recentSources
+                cs.copy(sources = merged, recentSources = recents, activeTab = ClipperTab.SOURCES)
+            }
+            showToast(if (probed.validated) "Link validated and added" else (probed.validationError ?: "Invalid video link"))
+        }
+    }
+
+    fun toggleClipperSourceSelected(sourceId: String) {
+        updateClipperState { cs ->
+            cs.copy(sources = cs.sources.map { if (it.id == sourceId) it.copy(isSelected = !it.isSelected) else it })
+        }
+    }
+
+    fun removeClipperSource(sourceId: String) {
+        updateClipperState(persist = true) { cs ->
+            cs.copy(sources = cs.sources.filterNot { it.id == sourceId })
+        }
+    }
+
+    fun revalidateClipperSource(sourceId: String) {
+        val target = _uiState.value.clipper.sources.find { it.id == sourceId } ?: return
+        viewModelScope.launch {
+            val reprobed = ClipperAnalysisEngine.probeSource(context, target.uriString, target.origin, target.title)
+                .copy(id = target.id)
+            updateClipperState(persist = true) { cs ->
+                cs.copy(sources = cs.sources.map { if (it.id == sourceId) reprobed else it })
+            }
+        }
+    }
+
+    fun useClipperRecentSource(recent: ClipperSourceItem) {
+        updateClipperState(persist = true) { cs ->
+            val exists = cs.sources.any { it.uriString == recent.uriString }
+            val next = if (exists) {
+                cs.sources.map { if (it.uriString == recent.uriString) it.copy(isSelected = true) else it }
+            } else {
+                listOf(recent.copy(isSelected = true)) + cs.sources
+            }
+            cs.copy(sources = next)
+        }
+        showToast("Added ${recent.title}")
+    }
+
+    fun previewClipperSource(source: ClipperSourceItem) {
+        val matchClip = _uiState.value.clips.firstOrNull { it.uri.toString() == source.uriString }
+        if (matchClip != null) {
+            selectClip(matchClip.id)
+            seekTimeline(timelineStartOfClip(matchClip.id))
+            togglePlayPause()
+        } else {
+            importVideoUri(Uri.parse(source.uriString), projectNameOverride = source.title)
+        }
+    }
+
+    fun runClipperQuickClip() {
+        val quick = _uiState.value.clipper.settings.copy(
+            durationPreset = com.lestudio.editor.model.ClipperDurationPreset.S30,
+            minDurationSec = 18,
+            maxDurationSec = 35,
+            clipCount = 3,
+            hookDetection = true,
+            highlightDetection = true,
+            silenceRemoval = true,
+            autoCaptions = true,
+            smartReframe = true
+        )
+        updateClipperSettings(quick)
+        runClipperAnalysis()
+    }
+
+    fun runClipperAnalysis() {
+        val state = _uiState.value
+        val clipperState = state.clipper
+        val selectedSources = clipperState.sources.filter { it.isSelected }
+        if (selectedSources.isEmpty()) {
+            val err = "No video source selected. Import a gallery video, active project clip, or valid media link."
+            updateClipperState { cs ->
+                cs.copy(
+                    activeTab = ClipperTab.ANALYSIS,
+                    analysisState = cs.analysisState.copy(
+                        isRunning = false,
+                        overallProgress = 0f,
+                        currentStage = "Analysis blocked · No source",
+                        errorMessage = err
+                    )
+                )
+            }
+            showToast(err)
+            return
+        }
+
+        clipperAnalysisJob?.cancel()
+        updateClipperState { cs ->
+            cs.copy(
+                activeTab = ClipperTab.ANALYSIS,
+                analysisState = ClipperAnalysisState(
+                    isRunning = true,
+                    overallProgress = 0.02f,
+                    currentStage = "Starting on-device analysis…"
+                )
+            )
+        }
+
+        clipperAnalysisJob = viewModelScope.launch {
+            try {
+                val output = ClipperAnalysisEngine.analyzeAndGenerateClips(
+                    context = context,
+                    sources = clipperState.sources,
+                    settings = clipperState.settings,
+                    existingCaptions = state.textOverlays,
+                    activeBranding = clipperState.brandingConfig
+                ) { nextAnalysis ->
+                    updateClipperState { cs -> cs.copy(analysisState = nextAnalysis) }
+                }
+
+                val historyEntry = ClipperHistoryEntry(
+                    title = selectedSources.firstOrNull()?.title ?: "Clipper Session",
+                    sourceCount = selectedSources.size,
+                    clipCount = output.clips.size,
+                    platform = clipperState.settings.platform.label
+                )
+                val firstClip = output.clips.firstOrNull()
+                updateClipperState(persist = true) { cs ->
+                    cs.copy(
+                        activeTab = ClipperTab.CLIPS,
+                        generatedClips = output.clips,
+                        selectedClipId = firstClip?.id,
+                        multiSelectedClipIds = firstClip?.let { setOf(it.id) } ?: emptySet(),
+                        transcript = output.transcript,
+                        reframeConfig = firstClip?.reframe ?: cs.reframeConfig.copy(
+                            posX = output.suggestedSubjectX,
+                            posY = output.suggestedSubjectY
+                        ),
+                        history = listOf(historyEntry) + cs.history
+                    )
+                }
+                showToast("Generated ${output.clips.size} clips")
+            } catch (_: kotlinx.coroutines.CancellationException) {
+                updateClipperState { cs ->
+                    cs.copy(
+                        analysisState = cs.analysisState.copy(
+                            isRunning = false,
+                            cancelled = true,
+                            currentStage = "Analysis cancelled",
+                            errorMessage = null
+                        )
+                    )
+                }
+            } catch (t: Throwable) {
+                val err = t.localizedMessage ?: "Analysis failed on selected media source."
+                updateClipperState { cs ->
+                    cs.copy(
+                        analysisState = cs.analysisState.copy(
+                            isRunning = false,
+                            currentStage = "Analysis failed",
+                            errorMessage = err
+                        )
+                    )
+                }
+                showToast(err)
+            }
+        }
+    }
+
+    fun cancelClipperAnalysis() {
+        clipperAnalysisJob?.cancel()
+        clipperAnalysisJob = null
+    }
+
+    fun retryClipperAnalysis() = runClipperAnalysis()
+
+    fun selectClipperGeneratedClip(clipId: String) {
+        val target = _uiState.value.clipper.generatedClips.find { it.id == clipId }
+        updateClipperState { cs ->
+            cs.copy(
+                selectedClipId = clipId,
+                reframeConfig = target?.reframe ?: cs.reframeConfig
+            )
+        }
+    }
+
+    fun toggleClipperMultiSelectClip(clipId: String) {
+        updateClipperState { cs ->
+            val next = if (clipId in cs.multiSelectedClipIds) {
+                cs.multiSelectedClipIds - clipId
+            } else {
+                cs.multiSelectedClipIds + clipId
+            }
+            cs.copy(multiSelectedClipIds = next)
+        }
+    }
+
+    fun toggleClipperFavoriteClip(clipId: String) {
+        updateClipperState(persist = true) { cs ->
+            cs.copy(generatedClips = cs.generatedClips.map {
+                if (it.id == clipId) it.copy(isFavorite = !it.isFavorite) else it
+            })
+        }
+    }
+
+    fun previewClipperGeneratedClip(clip: GeneratedClipItem) {
+        selectClipperGeneratedClip(clip.id)
+        syncClipperReframeToPreview(clip.reframe)
+        val matchClip = _uiState.value.clips.firstOrNull {
+            it.id == clip.appliedTimelineClipId || it.uri.toString() == clip.sourceUriString
+        }
+        if (matchClip != null) {
+            selectClip(matchClip.id)
+            val baseStart = timelineStartOfClip(matchClip.id)
+            val offsetInsideClip = (clip.startMs - matchClip.trimStartMs).coerceAtLeast(0L)
+            seekTimeline(baseStart + offsetInsideClip)
+            if (!_uiState.value.isPlaying) togglePlayPause()
+        } else {
+            showToast("Previewing frame & framing for ${clip.title}")
+        }
+    }
+
+    fun updateClipperGeneratedClip(updated: GeneratedClipItem) {
+        updateClipperState(persist = true) { cs ->
+            cs.copy(
+                generatedClips = cs.generatedClips.map { if (it.id == updated.id) updated else it },
+                reframeConfig = if (cs.selectedClipId == updated.id) updated.reframe else cs.reframeConfig
+            )
+        }
+    }
+
+    fun splitClipperGeneratedClip(clip: GeneratedClipItem) {
+        val mid = ((clip.startMs + clip.endMs) / 2L).coerceIn(clip.startMs + 500L, clip.endMs - 500L)
+        if (mid <= clip.startMs + 300L || mid >= clip.endMs - 300L) {
+            showToast("Clip too short to split")
+            return
+        }
+        val first = clip.copy(endMs = mid, title = "${clip.title} (Part 1)")
+        val second = clip.copy(
+            id = "gclip_${UUID.randomUUID().toString().take(8)}",
+            startMs = mid,
+            thumbnailTimeMs = (mid + clip.endMs) / 2L,
+            title = "${clip.title} (Part 2)",
+            appliedTimelineClipId = null
+        )
+        updateClipperState(persist = true) { cs ->
+            val next = cs.generatedClips.flatMap { if (it.id == clip.id) listOf(first, second) else listOf(it) }
+            cs.copy(generatedClips = next, selectedClipId = first.id)
+        }
+        showToast("Split into 2 clips")
+    }
+
+    fun renameClipperGeneratedClip(clip: GeneratedClipItem, newTitle: String) {
+        updateClipperGeneratedClip(clip.copy(title = newTitle, socialKit = clip.socialKit.copy(title = newTitle)))
+    }
+
+    fun duplicateClipperGeneratedClip(clip: GeneratedClipItem) {
+        val copy = clip.copy(
+            id = "gclip_${UUID.randomUUID().toString().take(8)}",
+            title = "${clip.title} Copy",
+            appliedTimelineClipId = null,
+            appliedLayerIds = emptyList(),
+            createdAtMs = System.currentTimeMillis()
+        )
+        updateClipperState(persist = true) { cs ->
+            cs.copy(generatedClips = cs.generatedClips + copy, selectedClipId = copy.id)
+        }
+        showToast("Duplicated clip")
+    }
+
+    fun regenerateClipperGeneratedClip(clip: GeneratedClipItem) {
+        val src = _uiState.value.clipper.sources.firstOrNull { it.uriString == clip.sourceUriString } ?: return
+        val maxDur = src.durationMs.coerceAtLeast(clip.endMs)
+        val span = (clip.endMs - clip.startMs).coerceIn(5_000L, maxDur)
+        val shiftedStart = if (clip.endMs + 4_000L <= maxDur) clip.startMs + 4_000L else (clip.startMs - 4_000L).coerceAtLeast(0L)
+        val shiftedEnd = (shiftedStart + span).coerceAtMost(maxDur)
+        val regenerated = clip.copy(
+            startMs = shiftedStart,
+            endMs = shiftedEnd,
+            thumbnailTimeMs = (shiftedStart + shiftedEnd) / 2L,
+            engagementScore = (clip.engagementScore + 2).coerceAtMost(99)
+        )
+        updateClipperGeneratedClip(regenerated)
+        showToast("Regenerated clip window")
+    }
+
+    fun deleteClipperGeneratedClip(clipId: String) {
+        updateClipperState(persist = true) { cs ->
+            val remaining = cs.generatedClips.filterNot { it.id == clipId }
+            cs.copy(
+                generatedClips = remaining,
+                selectedClipId = if (cs.selectedClipId == clipId) remaining.firstOrNull()?.id else cs.selectedClipId,
+                multiSelectedClipIds = cs.multiSelectedClipIds - clipId
+            )
+        }
+    }
+
+    fun toggleClipperTranscriptWord(lineId: String, wordId: String) {
+        updateClipperState { cs ->
+            val nextLines = cs.transcript.map { line ->
+                if (line.id != lineId) line
+                else line.copy(words = line.words.map { w ->
+                    if (w.id == wordId) w.copy(selected = !w.selected) else w
+                })
+            }
+            cs.copy(transcript = nextLines)
+        }
+    }
+
+    fun toggleClipperTranscriptLineRange(lineId: String) {
+        updateClipperState { cs ->
+            val next = if (lineId in cs.selectedTranscriptLineIds) {
+                cs.selectedTranscriptLineIds - lineId
+            } else {
+                cs.selectedTranscriptLineIds + lineId
+            }
+            cs.copy(selectedTranscriptLineIds = next)
+        }
+    }
+
+    fun createClipperClipFromTranscriptSelection() {
+        val cs = _uiState.value.clipper
+        val source = cs.sources.firstOrNull { it.isSelected && it.validated } ?: cs.sources.firstOrNull()
+        if (source == null) {
+            showToast("Add a video source first")
+            return
+        }
+        val selLines = cs.transcript.filter { it.id in cs.selectedTranscriptLineIds }
+        val selWords = cs.transcript.flatMap { it.words }.filter { it.selected }
+        val created = ClipperAnalysisEngine.createClipFromTranscriptRange(
+            source = source,
+            selectedLines = selLines,
+            selectedWords = selWords,
+            settings = cs.settings,
+            branding = cs.brandingConfig
+        )
+        if (created == null) {
+            showToast("Select words or transcript lines first")
+            return
+        }
+        val clearedTranscript = cs.transcript.map { l ->
+            l.copy(words = l.words.map { w -> w.copy(selected = false) })
+        }
+        updateClipperState(persist = true) { cur ->
+            cur.copy(
+                generatedClips = listOf(created) + cur.generatedClips,
+                selectedClipId = created.id,
+                transcript = clearedTranscript,
+                selectedTranscriptLineIds = emptySet(),
+                activeTab = ClipperTab.CLIPS
+            )
+        }
+        showToast("Created clip '${created.title}'")
+    }
+
+    fun removeClipperFillerWords() {
+        updateClipperState { cs ->
+            cs.copy(transcript = ClipperAnalysisEngine.removeFillerWordsFromTranscript(cs.transcript))
+        }
+        showToast("Removed filler words from transcript")
+    }
+
+    fun removeClipperSilence() {
+        updateClipperState { cs ->
+            cs.copy(transcript = ClipperAnalysisEngine.removeSilenceFromTranscript(cs.transcript))
+        }
+        showToast("Removed silence intervals from transcript")
+    }
+
+    fun editClipperTranscriptLine(lineId: String, newText: String, newSpeaker: String) {
+        updateClipperState { cs ->
+            cs.copy(transcript = cs.transcript.map { line ->
+                if (line.id != lineId) line
+                else ClipperAnalysisEngine.rebuildWordTimings(line.copy(speaker = newSpeaker), newText)
+            })
+        }
+    }
+
+    fun syncClipperTranscriptWithVideo() {
+        val cs = _uiState.value.clipper
+        val lines = cs.transcript.filterNot { it.isSilenceGap }
+        if (lines.isEmpty()) {
+            showToast("No transcript cues to sync")
+            return
+        }
+        val clip = _uiState.value.selectedClip ?: _uiState.value.clips.firstOrNull()
+        val speechWindows = lines.map { com.lestudio.editor.media.SpeechSegment(it.startMs, it.endMs) }
+        val existing = _uiState.value.textOverlays
+        if (existing.isNotEmpty()) {
+            pushSnapshot()
+            val aligned = AudioSyncEngine.alignSubtitlesToSpeech(existing, speechWindows)
+            _uiState.update { it.copy(textOverlays = aligned, toastMessage = "Synced captions to transcript speech cues") }
+            scheduleAutoSave()
+            return
+        }
+        // Create editable timed captions from transcript on timeline if none exist
+        pushSnapshot()
+        val baseOffset = clip?.let { timelineStartOfClip(it.id) } ?: 0L
+        val newOverlays = lines.map { line ->
+            TextOverlayItem(
+                id = "txt_${UUID.randomUUID().toString().take(8)}",
+                text = line.text,
+                startMs = baseOffset + line.startMs,
+                endMs = baseOffset + line.endMs.coerceAtLeast(line.startMs + 400L),
+                wordTimings = line.words.map { w ->
+                    CaptionWordTiming(w.text, (w.startMs - line.startMs).coerceAtLeast(0L), (w.endMs - line.startMs).coerceAtLeast(50L))
+                },
+                captionSource = "clipper_transcript"
+            )
+        }
+        _uiState.update {
+            it.copy(
+                textOverlays = it.textOverlays + newOverlays,
+                toastMessage = "Synced ${newOverlays.size} transcript captions to video"
+            )
+        }
+        scheduleAutoSave()
+    }
+
+    fun updateClipperReframe(reframe: ClipperReframeConfig) {
+        updateClipperState { cs ->
+            val selId = cs.selectedClipId
+            cs.copy(
+                reframeConfig = reframe,
+                generatedClips = if (selId != null) {
+                    cs.generatedClips.map { if (it.id == selId) it.copy(reframe = reframe) else it }
+                } else cs.generatedClips
+            )
+        }
+        syncClipperReframeToPreview(reframe)
+    }
+
+    fun resetClipperReframe() {
+        val defaultReframe = ClipperReframeConfig()
+        updateClipperReframe(defaultReframe)
+        showToast("Reframe reset")
+    }
+
+    fun applyClipperReframeToSelectedClip() {
+        val reframe = _uiState.value.clipper.reframeConfig
+        syncClipperReframeToPreview(reframe, recordUndo = true)
+        val selId = _uiState.value.clipper.selectedClipId
+        if (selId != null) {
+            updateClipperState(persist = true) { cs ->
+                cs.copy(generatedClips = cs.generatedClips.map {
+                    if (it.id == selId) it.copy(reframe = reframe) else it
+                })
+            }
+        }
+        showToast("Reframe saved")
+    }
+
+    private fun syncClipperReframeToPreview(reframe: ClipperReframeConfig, recordUndo: Boolean = false) {
+        if (recordUndo) pushSnapshot()
+        val ratioOption = reframe.toAspectRatioOption()
+        val targetClip = _uiState.value.selectedClip
+        val tracking = CameraTrackingSettings(
+            enabled = reframe.trackingTarget != com.lestudio.editor.model.ClipperTrackingTarget.OFF,
+            target = reframe.trackingTarget.cameraTarget,
+            smooth = 0.65f,
+            fitCanvas = true,
+            lockDistance = false
+        )
+        _uiState.update { state ->
+            val nextBgMode = if (reframe.bgBlurLevel > 0) CanvasBackgroundMode.BLUR else CanvasBackgroundMode.NONE
+            state.copy(
+                aspectRatio = ratioOption,
+                bgMode = nextBgMode,
+                bgBlurLevel = reframe.bgBlurLevel.coerceIn(1, 4),
+                clips = if (targetClip != null) {
+                    state.clips.map { c ->
+                        if (c.id == targetClip.id) {
+                            c.copy(
+                                panXBias = reframe.posX.coerceIn(-0.45f, 0.45f),
+                                panYBias = reframe.posY.coerceIn(-0.45f, 0.45f),
+                                cropZoom = (reframe.cropZoom * reframe.scale).coerceIn(1f, 2.5f),
+                                rotationDegrees = reframe.rotationDeg,
+                                cameraTracking = tracking
+                            )
+                        } else c
+                    }
+                } else state.clips
+            )
+        }
+        scheduleLiveEffectsSync()
+    }
+
+    fun updateClipperBranding(branding: ClipperBrandingConfig) {
+        updateClipperState(persist = true) { cs ->
+            val selId = cs.selectedClipId
+            cs.copy(
+                brandingConfig = branding,
+                generatedClips = if (selId != null) {
+                    cs.generatedClips.map { if (it.id == selId) it.copy(branding = branding) else it }
+                } else cs.generatedClips
+            )
+        }
+    }
+
+    fun setClipperLogoImage(uri: Uri) {
+        viewModelScope.launch {
+            val durable = draftRepository.persistMediaUri(uri, "logo")
+            val cur = _uiState.value.clipper.brandingConfig
+            updateClipperBranding(cur.copy(logoUriString = durable.toString()))
+            showToast("Brand logo image updated")
+        }
+    }
+
+    fun saveClipperBrandPreset(name: String) {
+        val cur = _uiState.value.clipper.brandingConfig
+        val saved = cur.copy(
+            presetId = "brand_${UUID.randomUUID().toString().take(6)}",
+            presetName = name
+        )
+        updateClipperState(persist = true) { cs ->
+            cs.copy(
+                brandingConfig = saved,
+                brandPresets = listOf(saved) + cs.brandPresets.filterNot { it.presetName.equals(name, ignoreCase = true) }
+            )
+        }
+        showToast("Saved brand preset '$name'")
+    }
+
+    fun selectClipperBrandPreset(preset: ClipperBrandingConfig) {
+        updateClipperBranding(preset)
+        showToast("Loaded brand preset '${preset.presetName}'")
+    }
+
+    fun applyClipperBrandingToProject() {
+        val cs = _uiState.value.clipper
+        val branding = cs.brandingConfig
+        val activeClip = cs.generatedClips.firstOrNull { it.id == cs.selectedClipId } ?: cs.generatedClips.firstOrNull()
+        if (activeClip != null) {
+            applyClipperClipToTimeline(
+                clip = activeClip.copy(branding = branding),
+                mode = if (activeClip.appliedTimelineClipId != null) ClipperTimelineApplyMode.UPDATE_EXISTING else ClipperTimelineApplyMode.INSERT_AT_PLAYHEAD
+            )
+            return
+        }
+        val state = _uiState.value
+        val dur = state.totalDurationMs.coerceAtLeast(3_000L)
+        val wm = branding.watermarkText.ifBlank { branding.logoText }.trim()
+        if (wm.isBlank() && branding.logoUriString == null && branding.introText.isBlank() && branding.outroText.isBlank()) {
+            showToast("Enter watermark, logo, or intro/outro text first")
+            return
+        }
+        pushSnapshot()
+        val synthetic = GeneratedClipItem(
+            sourceId = "brand_only",
+            sourceUriString = state.clips.firstOrNull()?.uri?.toString().orEmpty(),
+            title = "Brand Overlay",
+            startMs = 0L,
+            endMs = dur,
+            branding = branding,
+            captionsEnabled = false
+        )
+        val payload = ClipperTimelineBridge.buildPayload(
+            generated = synthetic,
+            sourceWidth = 1080,
+            sourceHeight = 1920,
+            sourceDurationMs = dur,
+            timelineStartMs = 0L,
+            compId = state.activeCompId,
+            baseMaxZ = state.activeCompLayers.maxOfOrNull { it.zOrder } ?: 0,
+            baseMaxLane = state.activeCompLayers.maxOfOrNull { it.laneIndex } ?: 0
+        )
+        _uiState.update { s ->
+            s.copy(
+                textOverlays = s.textOverlays + payload.captionsAndBrandTexts,
+                overlays = payload.brandLogoOverlay?.let { s.overlays + it } ?: s.overlays,
+                layers = s.layers + payload.layers,
+                toastMessage = "Applied branding layers to timeline"
+            )
+        }
+        scheduleAutoSave()
+    }
+
+    fun applyClipperClipToTimeline(clip: GeneratedClipItem, mode: ClipperTimelineApplyMode) {
+        val state = _uiState.value
+        val src = state.clipper.sources.firstOrNull { it.uriString == clip.sourceUriString || it.id == clip.sourceId }
+        val srcW = src?.width?.takeIf { it > 0 } ?: state.selectedClip?.width ?: 1080
+        val srcH = src?.height?.takeIf { it > 0 } ?: state.selectedClip?.height ?: 1920
+        val srcDur = src?.durationMs?.takeIf { it > 0L } ?: clip.endMs
+
+        pushSnapshot()
+        val maxZ = state.activeCompLayers.maxOfOrNull { it.zOrder } ?: 0
+        val maxLane = state.activeCompLayers.maxOfOrNull { it.laneIndex } ?: 0
+
+        when (mode) {
+            ClipperTimelineApplyMode.ADD_AS_OVERLAY -> {
+                val startMs = state.playheadMs.coerceAtLeast(0L)
+                val dur = clip.durationMs.coerceAtLeast(1_000L)
+                val ov = OverlayMediaItem(
+                    id = "ov_${UUID.randomUUID().toString().take(6)}",
+                    uri = Uri.parse(clip.sourceUriString),
+                    displayName = clip.title,
+                    isVideo = true,
+                    scale = 0.55f,
+                    xBias = 0.5f,
+                    yBias = 0.5f,
+                    startMs = startMs,
+                    endMs = startMs + dur,
+                    sourceTrimStartMs = clip.startMs,
+                    sourceDurationMs = dur,
+                    zIndex = (state.overlays.maxOfOrNull { it.zIndex } ?: 0) + 1
+                )
+                val payload = ClipperTimelineBridge.buildPayload(
+                    generated = clip,
+                    sourceWidth = srcW,
+                    sourceHeight = srcH,
+                    sourceDurationMs = srcDur,
+                    timelineStartMs = startMs,
+                    compId = state.activeCompId,
+                    baseMaxZ = maxZ,
+                    baseMaxLane = maxLane
+                )
+                _uiState.update { s ->
+                    s.copy(
+                        overlays = s.overlays + ov + listOfNotNull(payload.brandLogoOverlay),
+                        selectedOverlayId = ov.id,
+                        textOverlays = s.textOverlays + payload.captionsAndBrandTexts,
+                        layers = s.layers + payload.layers,
+                        activeSheet = EditorSheet.NONE,
+                        toastMessage = "Added '${clip.title}' as editable overlay"
+                    )
+                }
+            }
+            ClipperTimelineApplyMode.REPLACE_SELECTED, ClipperTimelineApplyMode.UPDATE_EXISTING -> {
+                val targetId = if (mode == ClipperTimelineApplyMode.UPDATE_EXISTING) {
+                    clip.appliedTimelineClipId ?: state.selectedClipId
+                } else {
+                    state.selectedClipId
+                }
+                val startPos = if (targetId != null) timelineStartOfClip(targetId) else state.playheadMs
+                val payload = ClipperTimelineBridge.buildPayload(
+                    generated = clip,
+                    sourceWidth = srcW,
+                    sourceHeight = srcH,
+                    sourceDurationMs = srcDur,
+                    timelineStartMs = startPos,
+                    compId = state.activeCompId,
+                    existingClipId = targetId,
+                    baseMaxZ = maxZ,
+                    baseMaxLane = maxLane
+                )
+                val nextClips = if (targetId != null && state.clips.any { it.id == targetId }) {
+                    state.clips.map { if (it.id == targetId) payload.videoClip else it }
+                } else {
+                    state.clips + payload.videoClip
+                }
+                val staleLayerIds = clip.appliedLayerIds.toSet()
+                val cleanedLayers = state.layers.filterNot { it.id in staleLayerIds }
+                val cleanedLinkedTextIds = state.layers.filter { it.id in staleLayerIds }.mapNotNull { it.linkedEntityId }.toSet()
+                val cleanedTexts = state.textOverlays.filterNot { it.id in cleanedLinkedTextIds }
+                val updatedGen = clip.copy(
+                    appliedTimelineClipId = payload.videoClip.id,
+                    appliedLayerIds = payload.layers.map { it.id }
+                )
+                _uiState.update { s ->
+                    s.copy(
+                        clips = nextClips,
+                        selectedClipId = payload.videoClip.id,
+                        aspectRatio = clip.reframe.toAspectRatioOption(),
+                        textOverlays = cleanedTexts + payload.captionsAndBrandTexts,
+                        overlays = s.overlays + listOfNotNull(payload.brandLogoOverlay),
+                        layers = cleanedLayers + payload.layers,
+                        clipper = s.clipper.copy(
+                            generatedClips = s.clipper.generatedClips.map { if (it.id == clip.id) updatedGen else it }
+                        ),
+                        activeSheet = EditorSheet.NONE,
+                        toastMessage = "Updated '${clip.title}' layers on timeline"
+                    )
+                }
+                rebuildExoPlayerPlaylist(startPos)
+            }
+            ClipperTimelineApplyMode.INSERT_AT_PLAYHEAD -> {
+                val playhead = state.playheadMs.coerceAtLeast(0L)
+                var insertIdx = state.clips.size
+                var acc = 0L
+                for (i in state.clips.indices) {
+                    val dur = state.clips[i].effectiveDurationMs
+                    if (playhead <= acc + dur / 2L) {
+                        insertIdx = i
+                        break
+                    }
+                    acc += dur
+                }
+                val insertStartMs = if (insertIdx < state.clips.size) acc else state.clips.sumOf { it.effectiveDurationMs }
+                val payload = ClipperTimelineBridge.buildPayload(
+                    generated = clip,
+                    sourceWidth = srcW,
+                    sourceHeight = srcH,
+                    sourceDurationMs = srcDur,
+                    timelineStartMs = insertStartMs,
+                    compId = state.activeCompId,
+                    baseMaxZ = maxZ,
+                    baseMaxLane = maxLane
+                )
+                val nextClips = state.clips.toMutableList().apply { add(insertIdx, payload.videoClip) }
+                val updatedGen = clip.copy(
+                    appliedTimelineClipId = payload.videoClip.id,
+                    appliedLayerIds = payload.layers.map { it.id }
+                )
+                _uiState.update { s ->
+                    s.copy(
+                        clips = nextClips,
+                        selectedClipId = payload.videoClip.id,
+                        aspectRatio = clip.reframe.toAspectRatioOption(),
+                        textOverlays = s.textOverlays + payload.captionsAndBrandTexts,
+                        overlays = s.overlays + listOfNotNull(payload.brandLogoOverlay),
+                        layers = s.layers + payload.layers,
+                        clipper = s.clipper.copy(
+                            generatedClips = s.clipper.generatedClips.map { if (it.id == clip.id) updatedGen else it }
+                        ),
+                        activeSheet = EditorSheet.NONE,
+                        toastMessage = "Inserted '${clip.title}' at playhead"
+                    )
+                }
+                rebuildExoPlayerPlaylist(insertStartMs)
+            }
+        }
+        scheduleLiveEffectsSync(immediate = true)
+        scheduleAutoSave()
+    }
+
+    fun applyClipperMultipleClipsToTimeline(clipsToApply: List<GeneratedClipItem>) {
+        if (clipsToApply.isEmpty()) return
+        val state = _uiState.value
+        pushSnapshot()
+        var cursorMs = state.clips.sumOf { it.effectiveDurationMs }
+        var maxZ = state.activeCompLayers.maxOfOrNull { it.zOrder } ?: 0
+        var maxLane = state.activeCompLayers.maxOfOrNull { it.laneIndex } ?: 0
+
+        val newClips = mutableListOf<VideoClipItem>()
+        val newTexts = mutableListOf<TextOverlayItem>()
+        val newOverlays = mutableListOf<OverlayMediaItem>()
+        val newLayers = mutableListOf<LayerNode>()
+        val appliedMap = mutableMapOf<String, Pair<String, List<String>>>()
+
+        clipsToApply.forEach { gen ->
+            val src = state.clipper.sources.firstOrNull { it.uriString == gen.sourceUriString || it.id == gen.sourceId }
+            val payload = ClipperTimelineBridge.buildPayload(
+                generated = gen,
+                sourceWidth = src?.width?.takeIf { it > 0 } ?: 1080,
+                sourceHeight = src?.height?.takeIf { it > 0 } ?: 1920,
+                sourceDurationMs = src?.durationMs?.takeIf { it > 0L } ?: gen.endMs,
+                timelineStartMs = cursorMs,
+                compId = state.activeCompId,
+                baseMaxZ = maxZ,
+                baseMaxLane = maxLane
+            )
+            newClips.add(payload.videoClip)
+            newTexts.addAll(payload.captionsAndBrandTexts)
+            payload.brandLogoOverlay?.let { newOverlays.add(it) }
+            newLayers.addAll(payload.layers)
+            appliedMap[gen.id] = payload.videoClip.id to payload.layers.map { it.id }
+            cursorMs += payload.videoClip.effectiveDurationMs
+            maxZ += payload.layers.size + 1
+            maxLane += payload.layers.size + 1
+        }
+
+        _uiState.update { s ->
+            s.copy(
+                clips = s.clips + newClips,
+                selectedClipId = newClips.firstOrNull()?.id ?: s.selectedClipId,
+                aspectRatio = clipsToApply.first().reframe.toAspectRatioOption(),
+                textOverlays = s.textOverlays + newTexts,
+                overlays = s.overlays + newOverlays,
+                layers = s.layers + newLayers,
+                clipper = s.clipper.copy(
+                    generatedClips = s.clipper.generatedClips.map { g ->
+                        val pair = appliedMap[g.id]
+                        if (pair != null) g.copy(appliedTimelineClipId = pair.first, appliedLayerIds = pair.second) else g
+                    }
+                ),
+                activeSheet = EditorSheet.NONE,
+                toastMessage = "Applied ${newClips.size} editable clips to timeline"
+            )
+        }
+        rebuildExoPlayerPlaylist(0L)
+        scheduleLiveEffectsSync(immediate = true)
+        scheduleAutoSave()
+    }
+
+    fun createNewProjectFromClipperClip(clip: GeneratedClipItem) {
+        val currentClipper = _uiState.value.clipper
+        val src = currentClipper.sources.firstOrNull { it.uriString == clip.sourceUriString || it.id == clip.sourceId }
+        resetProject(keepDraftId = false)
+        val payload = ClipperTimelineBridge.buildPayload(
+            generated = clip,
+            sourceWidth = src?.width?.takeIf { it > 0 } ?: 1080,
+            sourceHeight = src?.height?.takeIf { it > 0 } ?: 1920,
+            sourceDurationMs = src?.durationMs?.takeIf { it > 0L } ?: clip.endMs,
+            timelineStartMs = 0L,
+            compId = MAIN_COMP_ID
+        )
+        _uiState.update { s ->
+            s.copy(
+                projectName = clip.title,
+                aspectRatio = clip.reframe.toAspectRatioOption(),
+                clips = listOf(payload.videoClip),
+                selectedClipId = payload.videoClip.id,
+                textOverlays = payload.captionsAndBrandTexts,
+                overlays = listOfNotNull(payload.brandLogoOverlay),
+                layers = payload.layers,
+                clipper = currentClipper.copy(
+                    generatedClips = currentClipper.generatedClips.map {
+                        if (it.id == clip.id) it.copy(
+                            appliedTimelineClipId = payload.videoClip.id,
+                            appliedLayerIds = payload.layers.map { l -> l.id }
+                        ) else it
+                    }
+                ),
+                activeSheet = EditorSheet.NONE,
+                toastMessage = "Created project '${clip.title}'"
+            )
+        }
+        rebuildExoPlayerPlaylist(0L)
+        scheduleLiveEffectsSync(immediate = true)
+        scheduleAutoSave()
+    }
+
+    fun exportClipperSingleClip(
+        clip: GeneratedClipItem,
+        resolution: ExportResolution,
+        fps: ExportFrameRate,
+        codeRate: ExportCodeRate,
+        format: ExportFormat,
+        saveToGallery: Boolean
+    ) {
+        clipperBatchExportJob?.cancel()
+        updateClipperState { it.copy(batchExportLabel = null) }
+        launchClipperExport(clip, resolution, fps, codeRate, format, saveToGallery)
+    }
+
+    fun exportClipperBatchClips(
+        clipsToExport: List<GeneratedClipItem>,
+        resolution: ExportResolution,
+        fps: ExportFrameRate,
+        codeRate: ExportCodeRate,
+        format: ExportFormat,
+        saveToGallery: Boolean
+    ) {
+        if (clipsToExport.isEmpty()) return
+        if (clipsToExport.size == 1) {
+            exportClipperSingleClip(clipsToExport.first(), resolution, fps, codeRate, format, saveToGallery)
+            return
+        }
+        clipperBatchExportJob?.cancel()
+        clipperBatchExportJob = viewModelScope.launch {
+            for (idx in clipsToExport.indices) {
+                val clip = clipsToExport[idx]
+                updateClipperState {
+                    it.copy(batchExportLabel = "Batch ${idx + 1}/${clipsToExport.size}: ${clip.title}")
+                }
+                val done = kotlinx.coroutines.CompletableDeferred<ExportUiState>()
+                launchClipperExport(clip, resolution, fps, codeRate, format, saveToGallery) { terminal ->
+                    if (!done.isCompleted && (terminal is ExportUiState.Success || terminal is ExportUiState.Error)) {
+                        done.complete(terminal)
+                    }
+                }
+                val res = done.await()
+                if (res is ExportUiState.Error) break
+            }
+            updateClipperState { it.copy(batchExportLabel = null) }
+        }
+    }
+
+    private fun launchClipperExport(
+        clip: GeneratedClipItem,
+        resolution: ExportResolution,
+        fps: ExportFrameRate,
+        codeRate: ExportCodeRate,
+        format: ExportFormat,
+        saveToGallery: Boolean,
+        onTerminal: ((ExportUiState) -> Unit)? = null
+    ) {
+        videoPlayer.pause()
+        audioPlayer.pause()
+        val s = _uiState.value
+        val src = s.clipper.sources.firstOrNull { it.uriString == clip.sourceUriString || it.id == clip.sourceId }
+        val payload = ClipperTimelineBridge.buildPayload(
+            generated = clip,
+            sourceWidth = src?.width?.takeIf { it > 0 } ?: 1080,
+            sourceHeight = src?.height?.takeIf { it > 0 } ?: 1920,
+            sourceDurationMs = src?.durationMs?.takeIf { it > 0L } ?: clip.endMs,
+            timelineStartMs = 0L,
+            compId = s.activeCompId
+        )
+        val scopedSettings = s.exportSettings.copy(
+            frameRate = fps,
+            codeRate = codeRate,
+            format = format,
+            ultraHd = resolution == ExportResolution.RES_4K
+        )
+        exportEngine.exportProject(
+            clips = listOf(payload.videoClip),
+            audioTracks = emptyList(),
+            textOverlays = payload.captionsAndBrandTexts,
+            stickers = emptyList(),
+            overlays = listOfNotNull(payload.brandLogoOverlay),
+            drawStrokes = emptyList(),
+            bgColorHex = s.bgColorHex,
+            resolution = resolution,
+            exportSettings = scopedSettings,
+            aspectRatio = clip.reframe.toAspectRatioOption(),
+            totalDurationMs = payload.videoClip.effectiveDurationMs,
+            lutLibrary = s.lutLibrary,
+            voiceProfiles = s.voiceProfiles,
+            customFonts = s.customFonts,
+            layers = payload.layers,
+            saveToGallery = saveToGallery
+        ) { state ->
+            _uiState.update { it.copy(exportState = state) }
+            onTerminal?.invoke(state)
+        }
+    }
+
+    // ---- Captions Studio Integration ----
+
+    private fun updateCaptionsState(
+        persist: Boolean = false,
+        transform: (CaptionsWorkspaceState) -> CaptionsWorkspaceState
+    ) {
+        _uiState.update { state ->
+            state.copy(captions = transform(state.captions))
+        }
+        if (persist) {
+            val c = _uiState.value.captions
+            val customTemplates = c.templates.filter { it.isCustom }
+            CaptionsStudioStore.save(
+                context,
+                CaptionsPersistedState(
+                    settings = c.settings,
+                    customTemplates = customTemplates,
+                    favoriteTemplateIds = c.favoriteTemplateIds,
+                    animConfig = c.animConfig,
+                    dynamicEffects = c.dynamicEffects,
+                    safeZone = c.safeZone
+                )
+            )
+        }
+    }
+
+    fun prepareCaptionsStudioOnOpen() {
+        val state = _uiState.value
+        val activeOverlay = state.selectedText ?: state.textOverlays.lastOrNull()
+        val firstSelectedId = activeOverlay?.id
+        val rebuiltTranscript = if (state.captions.transcriptEntries.isEmpty() && state.textOverlays.isNotEmpty()) {
+            buildTranscriptEntriesFromCaptions(state.textOverlays, state.captions.captionSpeakersById)
+        } else {
+            state.captions.transcriptEntries
+        }
+        val firstTrackPeaks = state.audioTracks.firstOrNull { it.waveform.isNotEmpty() }?.waveform
+            ?: state.captions.audioWaveformPeaks
+
+        updateCaptionsState { c ->
+            c.copy(
+                transcriptEntries = rebuiltTranscript,
+                selectedCaptionIds = if (c.selectedCaptionIds.isEmpty() && firstSelectedId != null) setOf(firstSelectedId) else c.selectedCaptionIds,
+                audioWaveformPeaks = firstTrackPeaks
+            )
+        }
+        if (firstSelectedId != null && state.selectedTextId == null) {
+            _uiState.update { it.copy(selectedTextId = firstSelectedId) }
+        }
+
+        viewModelScope.launch {
+            val ttsTags = _uiState.value.ttsLanguages
+                .filter { it.isInstalled }
+                .map { it.tag }
+                .toSet()
+            val (speechAvailable, languages) = CaptionsSpeechEngine.querySupportedLanguages(context, ttsTags)
+            updateCaptionsState { c ->
+                c.copy(
+                    speechRecognitionAvailable = speechAvailable,
+                    supportedLanguages = languages,
+                    generationProgress = c.generationProgress.copy(engineValidated = true)
+                )
+            }
+        }
+    }
+
+    fun selectCaptionsTab(tab: CaptionsTab) {
+        updateCaptionsState { it.copy(activeTab = tab) }
+    }
+
+    fun updateCaptionsSettings(settings: CaptionsGenerationSettings) {
+        updateCaptionsState(persist = true) { it.copy(settings = settings) }
+    }
+
+    fun selectCaptionItem(captionId: String) {
+        _uiState.update { state ->
+            state.copy(
+                selectedTextId = captionId,
+                activeTimelineTarget = SelectedTimelineTarget.Text(captionId),
+                activeCanvasSelection = CanvasSelection.Text(captionId),
+                captions = state.captions.copy(
+                    selectedCaptionIds = setOf(captionId)
+                )
+            )
+        }
+    }
+
+    fun startCaptionsLiveMic() {
+        stopCaptionsLiveMic()
+        if (!CaptionsSpeechEngine.hasRecordAudioPermission(context)) {
+            updateCaptionsState { c ->
+                c.copy(
+                    generationProgress = c.generationProgress.copy(
+                        isListeningMic = false,
+                        errorMessage = "Microphone permission is required for live speech recognition."
+                    )
+                )
+            }
+            return
+        }
+        updateCaptionsState { c ->
+            c.copy(
+                generationProgress = c.generationProgress.copy(
+                    isListeningMic = true,
+                    livePartialText = "",
+                    stage = "Listening on microphone…",
+                    errorMessage = null
+                )
+            )
+        }
+        val langTag = _uiState.value.captions.settings.primaryLanguageTag
+        activeCaptionsSpeechRecognizer = CaptionsSpeechEngine.startLiveMicRecognition(
+            context = context,
+            languageTag = langTag,
+            onPartial = { partial ->
+                updateCaptionsState { c ->
+                    c.copy(generationProgress = c.generationProgress.copy(livePartialText = partial))
+                }
+            },
+            onFinalResult = { recognizedText ->
+                activeCaptionsSpeechRecognizer = null
+                val startMs = _uiState.value.playheadMs.coerceAtLeast(0L)
+                val settings = _uiState.value.captions.settings
+                val endMs = startMs + (settings.captionDurationSec * 1000f).toLong().coerceIn(1200L, 6500L)
+                val processed = processTextWithCaptionsSettings(recognizedText, settings)
+                appendCaptionsBatchToTimeline(
+                    items = listOf(
+                        Triple(processed, startMs, endMs) to "Speaker 1"
+                    ),
+                    sourceTag = "mic_speech"
+                )
+                updateCaptionsState { c ->
+                    c.copy(
+                        generationProgress = c.generationProgress.copy(
+                            isListeningMic = false,
+                            livePartialText = "",
+                            stage = "Dictated caption added",
+                            detectedLanguageTag = TtsLanguageHelper.detectLanguageTag(recognizedText),
+                            errorMessage = null
+                        )
+                    )
+                }
+            },
+            onError = { err ->
+                activeCaptionsSpeechRecognizer = null
+                updateCaptionsState { c ->
+                    c.copy(
+                        generationProgress = c.generationProgress.copy(
+                            isListeningMic = false,
+                            livePartialText = "",
+                            stage = "Mic recognition stopped",
+                            errorMessage = err,
+                            canRetry = true
+                        )
+                    )
+                }
+            }
+        )
+    }
+
+    fun stopCaptionsLiveMic() {
+        runCatching {
+            activeCaptionsSpeechRecognizer?.stopListening()
+            activeCaptionsSpeechRecognizer?.destroy()
+        }
+        activeCaptionsSpeechRecognizer = null
+        updateCaptionsState { c ->
+            c.copy(generationProgress = c.generationProgress.copy(isListeningMic = false))
+        }
+    }
+
+    fun generateAutoCaptions() {
+        val state = _uiState.value
+        val cState = state.captions
+        val settings = cState.settings
+
+        if (settings.sourceKind == CaptionSourceKind.MICROPHONE) {
+            startCaptionsLiveMic()
+            return
+        }
+
+        val sourcesToAnalyze: List<Pair<Uri, Long>> = resolveAudioUrisForCaptions(state, settings)
+        if (sourcesToAnalyze.isEmpty()) {
+            val msg = when (settings.sourceKind) {
+                CaptionSourceKind.SUBTITLE_FILE -> "Pick a subtitle file (.srt, .vtt, .ass, .txt) using Import Subtitle."
+                CaptionSourceKind.VOICE_OVER -> "No voice-over audio track found on the timeline."
+                CaptionSourceKind.IMPORTED_AUDIO,
+                CaptionSourceKind.SELECTED_AUDIO_TRACK -> "Import or select an audio track first."
+                CaptionSourceKind.VIDEO_AUDIO,
+                CaptionSourceKind.MICROPHONE -> "No video or audio source found on the timeline."
+            }
+            updateCaptionsState { c ->
+                c.copy(
+                    generationProgress = c.generationProgress.copy(
+                        isRunning = false,
+                        progress = 0f,
+                        stage = "Source required",
+                        errorMessage = msg,
+                        canRetry = false
+                    )
+                )
+            }
+            showToast(msg)
+            return
+        }
+
+        captionsJob?.cancel()
+        updateCaptionsState { c ->
+            c.copy(
+                generationProgress = CaptionGenerationProgress(
+                    isRunning = true,
+                    progress = 0.05f,
+                    stage = "Validating speech engine & audio…"
+                )
+            )
+        }
+
+        captionsJob = viewModelScope.launch {
+            val outcome = CaptionsSpeechEngine.transcribeMediaUris(
+                context = context,
+                audioUrisWithOffsets = sourcesToAnalyze,
+                settings = settings,
+                supportedLanguages = _uiState.value.captions.supportedLanguages
+            ) { pct, stage ->
+                updateCaptionsState { c ->
+                    c.copy(generationProgress = c.generationProgress.copy(progress = pct, stage = stage))
+                }
+            }
+
+            if (outcome.waveformPeaks.isNotEmpty()) {
+                updateCaptionsState { c -> c.copy(audioWaveformPeaks = outcome.waveformPeaks) }
+            }
+
+            if (outcome.cues.isEmpty()) {
+                val err = outcome.errorMessage ?: "Speech recognition returned no text."
+                updateCaptionsState { c ->
+                    c.copy(
+                        generationProgress = c.generationProgress.copy(
+                            isRunning = false,
+                            progress = 0f,
+                            stage = "Generation incomplete",
+                            errorMessage = err,
+                            canRetry = true
+                        )
+                    )
+                }
+                showToast(err)
+                return@launch
+            }
+
+            val itemsWithSpeakers = outcome.cues.mapIndexed { idx, cue ->
+                val speaker = if (settings.speakerDetection) {
+                    "Speaker ${(idx % 2) + 1}"
+                } else {
+                    "Speaker 1"
+                }
+                val speakerSettings = if (settings.languageMode == com.lestudio.editor.model.CaptionLanguageMode.SPEAKER_WISE) {
+                    settings.copy(primaryLanguageTag = settings.speakerLanguages[speaker] ?: settings.primaryLanguageTag)
+                } else {
+                    settings
+                }
+                val formatted = processTextWithCaptionsSettings(cue.text, speakerSettings)
+                Triple(formatted, cue.startMs, cue.endMs) to speaker
+            }
+
+            appendCaptionsBatchToTimeline(itemsWithSpeakers, sourceTag = "auto_speech")
+            val detected = outcome.cues.firstOrNull()?.detectedLangTag
+            updateCaptionsState { c ->
+                c.copy(
+                    generationProgress = CaptionGenerationProgress(
+                        isRunning = false,
+                        progress = 1f,
+                        stage = "Generated ${itemsWithSpeakers.size} captions",
+                        detectedLanguageTag = detected,
+                        engineValidated = true,
+                        errorMessage = null
+                    )
+                )
+            }
+            showToast("Generated ${itemsWithSpeakers.size} editable captions")
+        }
+    }
+
+    fun cancelCaptionsGeneration() {
+        captionsJob?.cancel()
+        captionsJob = null
+        updateCaptionsState { c ->
+            c.copy(
+                generationProgress = c.generationProgress.copy(
+                    isRunning = false,
+                    progress = 0f,
+                    stage = "Cancelled",
+                    errorMessage = null
+                )
+            )
+        }
+    }
+
+    fun importCaptionsAudioUri(uri: Uri) {
+        viewModelScope.launch {
+            val durableUri = draftRepository.persistMediaUri(uri, "aud")
+            val duration = MediaMetadataHelper.extractAudioDurationMs(context, durableUri)
+            val name = MediaMetadataHelper.queryDisplayName(context, durableUri)?.substringBeforeLast('.') ?: "Caption Audio"
+            val waveform = MediaMetadataHelper.extractWaveform(context, durableUri, bars = 64)
+            addAudioTrackItem(durableUri, name, duration, isVoiceover = false, isTts = false, characterName = null, filter = null, waveform = waveform)
+            val addedId = _uiState.value.selectedAudioId
+            updateCaptionsState(persist = true) { c ->
+                c.copy(
+                    settings = c.settings.copy(
+                        sourceKind = CaptionSourceKind.IMPORTED_AUDIO,
+                        selectedTrackIds = addedId?.let { setOf(it) } ?: c.settings.selectedTrackIds
+                    ),
+                    audioWaveformPeaks = waveform.ifEmpty { c.audioWaveformPeaks }
+                )
+            }
+            showToast("Audio track imported for captions")
+        }
+    }
+
+    fun importCaptionsSubtitleUri(uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val raw = runCatching {
+                context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }.orEmpty()
+            }.getOrDefault("")
+            val name = MediaMetadataHelper.queryDisplayName(context, uri)?.lowercase()
+            val fmt = when {
+                name?.endsWith(".vtt") == true -> CaptionSubtitleFormat.VTT
+                name?.endsWith(".ass") == true -> CaptionSubtitleFormat.ASS
+                name?.endsWith(".txt") == true -> CaptionSubtitleFormat.TXT
+                else -> CaptionSubtitleFormat.SRT
+            }
+            withContext(Dispatchers.Main) {
+                importCaptionsSubtitleText(raw, fmt)
+            }
+        }
+    }
+
+    fun importCaptionsSubtitleText(rawText: String, formatHint: CaptionSubtitleFormat? = null) {
+        val cues = CaptionSubtitleCodec.parse(rawText, formatHint)
+        if (cues.isEmpty()) {
+            showToast("No valid subtitle entries found in input")
+            return
+        }
+        val settings = _uiState.value.captions.settings
+        val mapped = cues.map { cue ->
+            val formatted = processTextWithCaptionsSettings(cue.text, settings)
+            Triple(formatted, cue.startMs, cue.endMs) to "Speaker 1"
+        }
+        appendCaptionsBatchToTimeline(mapped, sourceTag = "subtitle_import")
+        showToast("Imported ${mapped.size} captions")
+    }
+
+    fun regenerateVoiceOverCaptions() {
+        val voTrack = _uiState.value.audioTracks.lastOrNull { it.isVoiceover || it.isTts }
+        if (voTrack == null) {
+            showToast("No voice-over or TTS audio track found on timeline")
+            return
+        }
+        updateCaptionsState(persist = true) { c ->
+            c.copy(
+                settings = c.settings.copy(
+                    sourceKind = CaptionSourceKind.VOICE_OVER,
+                    selectedTrackIds = setOf(voTrack.id)
+                )
+            )
+        }
+        generateAutoCaptions()
+    }
+
+    fun speakCaptionsToVoiceOver() {
+        val state = _uiState.value
+        val fullText = if (state.captions.selectedTranscriptLineIds.isNotEmpty()) {
+            state.captions.transcriptEntries
+                .filter { it.id in state.captions.selectedTranscriptLineIds }
+                .joinToString(". ") { it.text }
+        } else {
+            state.textOverlays.sortedBy { it.startMs }.joinToString(". ") { it.text }
+        }.trim()
+
+        if (fullText.isBlank()) {
+            showToast("Add captions or transcript text before synthesizing voice-over")
+            return
+        }
+        val settings = state.captions.settings
+        val preset = VoiceCharacterPreset.NARRATOR
+        val tune = VoiceTuneParams(speed = settings.voiceOverSpeed.coerceIn(0.65f, 1.45f))
+        val targetTag = if (settings.primaryLanguageTag == "auto") "en-US" else settings.primaryLanguageTag
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isGeneratingVoice = true) }
+            voiceEngine.synthesizeCharacter(
+                text = fullText,
+                character = preset,
+                tune = tune,
+                localeTag = targetTag,
+                voiceName = state.selectedTtsVoiceName,
+                isPreview = false
+            ).onSuccess { synth ->
+                val uri = Uri.fromFile(synth.file)
+                val duration = MediaMetadataHelper.extractAudioDurationMs(context, uri).coerceAtLeast(400L)
+                val waveform = MediaMetadataHelper.extractWaveform(context, uri, bars = 56)
+                val startMs = _uiState.value.textOverlays.minOfOrNull { it.startMs }
+                    ?: _uiState.value.playheadMs.coerceAtLeast(0L)
+                previewVoiceFilterUri(uri)
+                addAudioTrackItem(
+                    uri = uri,
+                    title = "Caption VO · ${fullText.take(14)}",
+                    durationMs = duration,
+                    isVoiceover = true,
+                    isTts = true,
+                    characterName = preset.displayName,
+                    filter = preset.postFilter,
+                    waveform = waveform,
+                    startOnTimelineMs = startMs
+                )
+                _uiState.update { it.copy(isGeneratingVoice = false, toastMessage = "Voice-over track generated from captions") }
+            }.onFailure { err ->
+                _uiState.update { it.copy(isGeneratingVoice = false, toastMessage = err.message ?: "Offline voice synthesis failed") }
+            }
+        }
+    }
+
+    fun convertExistingCaptionsToTenglish() {
+        val state = _uiState.value
+        if (state.textOverlays.isEmpty()) {
+            showToast("No captions to convert to Tenglish")
+            return
+        }
+        pushSnapshot()
+        val settings = state.captions.settings
+        val updatedOverlays = state.textOverlays.map { item ->
+            val tenglish = CaptionsTextProcessor.toTenglish(
+                input = item.text,
+                preserveEnglish = settings.preserveEnglishInRoman,
+                customSpelling = settings.customSpellingDict,
+                customPronunciation = settings.customPronunciationDict,
+                regionalSlang = settings.naturalTransliteration && settings.regionalSlangSupport
+            )
+            val (capWords, _) = CaptionsTextProcessor.extractWordTimings(tenglish, item.startMs, item.endMs)
+            item.copy(text = tenglish, wordTimings = capWords)
+        }
+        _uiState.update { s ->
+            val entries = buildTranscriptEntriesFromCaptions(updatedOverlays, s.captions.captionSpeakersById)
+            s.copy(
+                textOverlays = updatedOverlays,
+                captions = s.captions.copy(
+                    transcriptEntries = entries,
+                    settings = s.captions.settings.copy(outputMode = CaptionOutputMode.TENGLISH)
+                ),
+                toastMessage = "Converted ${updatedOverlays.size} captions to Tenglish"
+            )
+        }
+        syncSceneEntitiesToLayers()
+        scheduleAutoSave()
+    }
+
+    fun translateExistingCaptions(targetLangTag: String) {
+        val state = _uiState.value
+        if (state.textOverlays.isEmpty()) {
+            showToast("No captions to translate")
+            return
+        }
+        pushSnapshot()
+        val updatedOverlays = state.textOverlays.map { item ->
+            val translated = CaptionsTextProcessor.translateText(item.text, targetLangTag)
+            val (capWords, _) = CaptionsTextProcessor.extractWordTimings(translated, item.startMs, item.endMs)
+            item.copy(text = translated, wordTimings = capWords)
+        }
+        _uiState.update { s ->
+            val entries = buildTranscriptEntriesFromCaptions(updatedOverlays, s.captions.captionSpeakersById)
+            s.copy(
+                textOverlays = updatedOverlays,
+                captions = s.captions.copy(transcriptEntries = entries),
+                toastMessage = "Translated ${updatedOverlays.size} captions"
+            )
+        }
+        syncSceneEntitiesToLayers()
+        scheduleAutoSave()
+    }
+
+    // ---- Manual Caption CRUD ----
+
+    fun addManualCaption(text: String, speaker: String, startMs: Long, endMs: Long) {
+        val clean = text.trim()
+        if (clean.isEmpty()) return
+        val safeStart = startMs.coerceAtLeast(0L)
+        val safeEnd = endMs.coerceAtLeast(safeStart + 400L)
+        appendCaptionsBatchToTimeline(listOf(Triple(clean, safeStart, safeEnd) to speaker.ifBlank { "Speaker 1" }), sourceTag = "manual_caption")
+    }
+
+    fun addBatchCaptions(linesBlock: String, speaker: String) {
+        val lines = linesBlock.split('\n').map { it.trim() }.filter { it.isNotBlank() }
+        if (lines.isEmpty()) return
+        val settings = _uiState.value.captions.settings
+        val perLineMs = (settings.captionDurationSec * 1000f).toLong().coerceIn(900L, 6000L)
+        var cursor = _uiState.value.playheadMs.coerceAtLeast(0L)
+        val batch = lines.map { line ->
+            val processed = processTextWithCaptionsSettings(line, settings)
+            val item = Triple(processed, cursor, cursor + perLineMs) to speaker.ifBlank { "Speaker 1" }
+            cursor += perLineMs + 100L
+            item
+        }
+        appendCaptionsBatchToTimeline(batch, sourceTag = "manual_batch")
+        showToast("Added ${batch.size} batch captions")
+    }
+
+    fun updateCaptionTextAndSpeaker(captionId: String, newText: String, speaker: String) {
+        val clean = newText
+        pushSnapshot()
+        _uiState.update { state ->
+            val updated = state.textOverlays.map { item ->
+                if (item.id == captionId) {
+                    val (capWords, _) = CaptionsTextProcessor.extractWordTimings(clean, item.startMs, item.endMs)
+                    item.copy(text = clean, wordTimings = capWords)
+                } else {
+                    item
+                }
+            }
+            val nextSpeakers = state.captions.captionSpeakersById + (captionId to speaker.ifBlank { "Speaker 1" })
+            state.copy(
+                textOverlays = updated,
+                captions = state.captions.copy(
+                    captionSpeakersById = nextSpeakers,
+                    transcriptEntries = buildTranscriptEntriesFromCaptions(updated, nextSpeakers)
+                )
+            )
+        }
+        syncSceneEntitiesToLayers()
+        scheduleAutoSave()
+    }
+
+    fun updateCaptionTiming(captionId: String, startMs: Long, endMs: Long) {
+        val safeStart = startMs.coerceAtLeast(0L)
+        val safeEnd = endMs.coerceAtLeast(safeStart + 250L)
+        _uiState.update { state ->
+            val updated = state.textOverlays.map { item ->
+                if (item.id == captionId) {
+                    val (capWords, _) = CaptionsTextProcessor.extractWordTimings(item.text, safeStart, safeEnd)
+                    item.copy(startMs = safeStart, endMs = safeEnd, wordTimings = capWords)
+                } else {
+                    item
+                }
+            }
+            state.copy(
+                textOverlays = updated,
+                captions = state.captions.copy(
+                    transcriptEntries = buildTranscriptEntriesFromCaptions(updated, state.captions.captionSpeakersById)
+                )
+            )
+        }
+        syncSceneEntitiesToLayers()
+        scheduleAutoSave()
+    }
+
+    fun duplicateCaptionItem(captionId: String) {
+        val target = _uiState.value.textOverlays.firstOrNull { it.id == captionId } ?: return
+        pushSnapshot()
+        val copyId = "cap_${UUID.randomUUID().toString().take(7)}"
+        val dur = (target.endMs - target.startMs).coerceAtLeast(600L)
+        val clone = target.copy(
+            id = copyId,
+            startMs = target.endMs + 80L,
+            endMs = target.endMs + 80L + dur
+        )
+        _uiState.update { state ->
+            val nextList = state.textOverlays + clone
+            val spk = state.captions.captionSpeakersById[captionId] ?: "Speaker 1"
+            val nextSpeakers = state.captions.captionSpeakersById + (copyId to spk)
+            state.copy(
+                textOverlays = nextList,
+                selectedTextId = copyId,
+                captions = state.captions.copy(
+                    captionSpeakersById = nextSpeakers,
+                    selectedCaptionIds = setOf(copyId),
+                    transcriptEntries = buildTranscriptEntriesFromCaptions(nextList, nextSpeakers)
+                ),
+                toastMessage = "Caption duplicated"
+            )
+        }
+        syncSceneEntitiesToLayers()
+        scheduleAutoSave()
+    }
+
+    fun splitCaption(captionId: String) {
+        val target = _uiState.value.textOverlays.firstOrNull { it.id == captionId } ?: return
+        val words = target.text.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
+        val dur = (target.endMs - target.startMs).coerceAtLeast(500L)
+        val midMs = target.startMs + dur / 2L
+        val (firstText, secondText) = if (words.size >= 2) {
+            val midIdx = (words.size / 2).coerceAtLeast(1)
+            words.take(midIdx).joinToString(" ") to words.drop(midIdx).joinToString(" ")
+        } else {
+            target.text to target.text
+        }
+        pushSnapshot()
+        val secondId = "cap_${UUID.randomUUID().toString().take(7)}"
+        val (w1, _) = CaptionsTextProcessor.extractWordTimings(firstText, target.startMs, midMs)
+        val (w2, _) = CaptionsTextProcessor.extractWordTimings(secondText, midMs, target.endMs)
+        val firstPart = target.copy(text = firstText, endMs = midMs, wordTimings = w1)
+        val secondPart = target.copy(id = secondId, text = secondText, startMs = midMs, wordTimings = w2)
+        _uiState.update { state ->
+            val nextList = state.textOverlays.flatMap {
+                if (it.id == captionId) listOf(firstPart, secondPart) else listOf(it)
+            }.sortedBy { it.startMs }
+            val spk = state.captions.captionSpeakersById[captionId] ?: "Speaker 1"
+            val nextSpeakers = state.captions.captionSpeakersById + (secondId to spk)
+            state.copy(
+                textOverlays = nextList,
+                captions = state.captions.copy(
+                    captionSpeakersById = nextSpeakers,
+                    transcriptEntries = buildTranscriptEntriesFromCaptions(nextList, nextSpeakers)
+                ),
+                toastMessage = "Caption split"
+            )
+        }
+        syncSceneEntitiesToLayers()
+        scheduleAutoSave()
+    }
+
+    fun mergeCaptionWithNext(captionId: String) {
+        val sorted = _uiState.value.textOverlays.sortedBy { it.startMs }
+        val idx = sorted.indexOfFirst { it.id == captionId }
+        if (idx < 0 || idx + 1 >= sorted.size) {
+            showToast("No following caption to merge with")
+            return
+        }
+        val first = sorted[idx]
+        val second = sorted[idx + 1]
+        val mergedText = "${first.text.trim()} ${second.text.trim()}".trim()
+        val mergedEnd = maxOf(first.endMs, second.endMs)
+        val (wMerged, _) = CaptionsTextProcessor.extractWordTimings(mergedText, first.startMs, mergedEnd)
+        val mergedItem = first.copy(text = mergedText, endMs = mergedEnd, wordTimings = wMerged)
+
+        pushSnapshot()
+        _uiState.update { state ->
+            val nextList = state.textOverlays.mapNotNull {
+                when (it.id) {
+                    first.id -> mergedItem
+                    second.id -> null
+                    else -> it
+                }
+            }
+            val nextSpeakers = state.captions.captionSpeakersById - second.id
+            state.copy(
+                textOverlays = nextList,
+                selectedTextId = first.id,
+                captions = state.captions.copy(
+                    captionSpeakersById = nextSpeakers,
+                    selectedCaptionIds = setOf(first.id),
+                    transcriptEntries = buildTranscriptEntriesFromCaptions(nextList, nextSpeakers)
+                ),
+                toastMessage = "Merged 2 captions"
+            )
+        }
+        syncSceneEntitiesToLayers()
+        scheduleAutoSave()
+    }
+
+    // ---- Templates ----
+
+    fun selectCaptionTemplateCategory(category: CaptionTemplateCategory) {
+        updateCaptionsState { it.copy(activeTemplateCategory = category) }
+    }
+
+    fun selectCaptionTemplate(template: CaptionTemplateItem) {
+        updateCaptionsState { it.copy(selectedTemplateId = template.id) }
+    }
+
+    fun toggleFavoriteCaptionTemplate(templateId: String) {
+        updateCaptionsState(persist = true) { c ->
+            val next = if (templateId in c.favoriteTemplateIds) c.favoriteTemplateIds - templateId else c.favoriteTemplateIds + templateId
+            c.copy(favoriteTemplateIds = next)
+        }
+    }
+
+    fun applyCaptionTemplate(template: CaptionTemplateItem, applyAll: Boolean) {
+        val state = _uiState.value
+        if (state.textOverlays.isEmpty()) {
+            showToast("Add a caption first to apply template")
+            return
+        }
+        val targetId = state.selectedTextId ?: state.textOverlays.lastOrNull()?.id
+        pushSnapshot()
+        val mappedAnim = mapCaptionAnimToClipPreset(template.animPreset)
+        _uiState.update { s ->
+            val nextOverlays = s.textOverlays.map { item ->
+                if (applyAll || item.id == targetId) {
+                    val words = if (item.wordTimings.isEmpty()) {
+                        CaptionsTextProcessor.extractWordTimings(item.text, item.startMs, item.endMs).first
+                    } else item.wordTimings
+                    item.copy(
+                        style = template.styleOption,
+                        animation = mappedAnim,
+                        proText = template.proText.copy(isVisible = true),
+                        wordTimings = words
+                    )
+                } else item
+            }
+            s.copy(
+                textOverlays = nextOverlays,
+                captions = s.captions.copy(
+                    selectedTemplateId = template.id,
+                    dynamicEffects = s.captions.dynamicEffects.copy(
+                        karaokeSync = template.karaokeEnabled,
+                        activeWordHighlight = template.karaokeEnabled
+                    )
+                ),
+                toastMessage = if (applyAll) "Applied '${template.name}' to all captions" else "Applied '${template.name}'"
+            )
+        }
+        scheduleAutoSave()
+    }
+
+    fun saveCustomCaptionTemplate(name: String) {
+        val selected = _uiState.value.selectedText ?: _uiState.value.textOverlays.lastOrNull()
+        val custom = CaptionTemplateItem(
+            id = "ctpl_custom_${UUID.randomUUID().toString().take(7)}",
+            name = name.trim().ifBlank { "Custom Caption" },
+            category = CaptionTemplateCategory.CUSTOM,
+            sampleText = selected?.text?.take(22)?.ifBlank { "Custom Style" } ?: "Custom Style",
+            accentHex = selected?.proText?.style?.highlightColorHex ?: 0xFF22D3EEL,
+            isCustom = true,
+            styleOption = selected?.style ?: TextStyleOption.CLASSIC,
+            animPreset = _uiState.value.captions.animConfig.preset,
+            karaokeEnabled = _uiState.value.captions.dynamicEffects.karaokeSync,
+            proText = selected?.proText ?: ProTextProfile(isVisible = true)
+        )
+        updateCaptionsState(persist = true) { c ->
+            c.copy(
+                templates = c.templates + custom,
+                selectedTemplateId = custom.id,
+                activeTemplateCategory = CaptionTemplateCategory.CUSTOM
+            )
+        }
+        showToast("Saved template '${custom.name}'")
+    }
+
+    fun duplicateCaptionTemplate(template: CaptionTemplateItem) {
+        val copy = template.copy(
+            id = "ctpl_custom_${UUID.randomUUID().toString().take(7)}",
+            name = "${template.name} Copy",
+            category = CaptionTemplateCategory.CUSTOM,
+            isCustom = true
+        )
+        updateCaptionsState(persist = true) { c ->
+            c.copy(templates = c.templates + copy, selectedTemplateId = copy.id)
+        }
+        showToast("Duplicated template")
+    }
+
+    fun deleteCustomCaptionTemplate(templateId: String) {
+        updateCaptionsState(persist = true) { c ->
+            c.copy(
+                templates = c.templates.filterNot { it.id == templateId && it.isCustom },
+                favoriteTemplateIds = c.favoriteTemplateIds - templateId
+            )
+        }
+    }
+
+    // ---- Style & Safe Zone ----
+
+    fun updateCaptionStyleItem(updatedItem: TextOverlayItem) {
+        _uiState.update { s ->
+            val nextOverlays = s.textOverlays.map { if (it.id == updatedItem.id) updatedItem else it }
+            s.copy(textOverlays = nextOverlays)
+        }
+        scheduleAutoSave()
+    }
+
+    fun applyCaptionStyleToAll(sourceItem: TextOverlayItem) {
+        pushSnapshot()
+        _uiState.update { s ->
+            val nextOverlays = s.textOverlays.map { item ->
+                item.copy(
+                    style = sourceItem.style,
+                    font = sourceItem.font,
+                    align = sourceItem.align,
+                    xBias = sourceItem.xBias,
+                    verticalBias = sourceItem.verticalBias,
+                    scale = sourceItem.scale,
+                    rotationDeg = sourceItem.rotationDeg,
+                    opacity = sourceItem.opacity,
+                    isBold = sourceItem.isBold,
+                    isItalic = sourceItem.isItalic,
+                    strokeEnabled = sourceItem.strokeEnabled,
+                    shadowEnabled = sourceItem.shadowEnabled,
+                    glowEnabled = sourceItem.glowEnabled,
+                    letterSpacingSp = sourceItem.letterSpacingSp,
+                    lineSpacingScale = sourceItem.lineSpacingScale,
+                    proText = sourceItem.proText.copy(isVisible = true)
+                )
+            }
+            s.copy(textOverlays = nextOverlays, toastMessage = "Style applied to all ${nextOverlays.size} captions")
+        }
+        scheduleAutoSave()
+    }
+
+    fun resetCaptionStyle() {
+        val selected = _uiState.value.selectedText ?: _uiState.value.textOverlays.lastOrNull() ?: return
+        pushSnapshot()
+        updateCaptionStyleItem(
+            selected.copy(
+                style = TextStyleOption.CLASSIC,
+                xBias = 0.5f,
+                verticalBias = 0.78f,
+                scale = 1.0f,
+                rotationDeg = 0f,
+                opacity = 1.0f,
+                letterSpacingSp = 0f,
+                lineSpacingScale = 1.15f,
+                proText = ProTextProfile(isVisible = true)
+            )
+        )
+        showToast("Caption style reset")
+    }
+
+    fun saveCaptionStylePreset(name: String) {
+        saveCustomCaptionTemplate(name)
+    }
+
+    fun updateCaptionSafeZone(safeZone: CaptionSafeZoneConfig) {
+        updateCaptionsState(persist = true) { it.copy(safeZone = safeZone) }
+    }
+
+    fun toggleCaptionSafeZoneOverlay(enabled: Boolean) {
+        updateCaptionsState { it.copy(showLiveSafeZoneOverlay = enabled) }
+    }
+
+    // ---- Animation & Dynamic Effects ----
+
+    fun updateCaptionAnim(config: CaptionAnimConfig) {
+        updateCaptionsState(persist = true) { it.copy(animConfig = config) }
+    }
+
+    fun applyCaptionAnim(config: CaptionAnimConfig, applyAll: Boolean) {
+        val state = _uiState.value
+        val targetId = state.selectedTextId ?: state.textOverlays.lastOrNull()?.id
+        if (targetId == null) {
+            showToast("Select a caption to animate")
+            return
+        }
+        pushSnapshot()
+        val mappedPreset = mapCaptionAnimToClipPreset(config.preset)
+        val proUnit = when (config.category) {
+            com.lestudio.editor.model.CaptionAnimCategory.CHARACTER -> TextAnimUnit.CHARACTER
+            com.lestudio.editor.model.CaptionAnimCategory.WORD -> TextAnimUnit.WORD
+            else -> TextAnimUnit.BLOCK
+        }
+        val inAnim = when (config.preset) {
+            CaptionAnimPresetKind.POP -> TextInAnim.POP_IN
+            CaptionAnimPresetKind.BOUNCE -> TextInAnim.BOUNCE_IN
+            CaptionAnimPresetKind.FADE -> TextInAnim.FADE_IN
+            CaptionAnimPresetKind.SLIDE -> TextInAnim.SLIDE_IN
+            CaptionAnimPresetKind.TYPEWRITER -> TextInAnim.TYPEWRITER
+            CaptionAnimPresetKind.GLITCH -> TextInAnim.GLITCH_IN
+            CaptionAnimPresetKind.SCALE -> TextInAnim.ZOOM_IN
+            CaptionAnimPresetKind.CINEMATIC_REVEAL -> TextInAnim.REVEAL
+            else -> TextInAnim.POP_IN
+        }
+        val loopAnim = when (config.preset) {
+            CaptionAnimPresetKind.SOUND_REACTIVE -> TextLoopAnim.PULSE
+            CaptionAnimPresetKind.GLOW -> TextLoopAnim.BREATHING
+            CaptionAnimPresetKind.GLITCH -> TextLoopAnim.GLITCH_LOOP
+            else -> TextLoopAnim.NONE
+        }
+
+        _uiState.update { s ->
+            val nextOverlays = s.textOverlays.map { item ->
+                if (applyAll || item.id == targetId) {
+                    val words = if (item.wordTimings.isEmpty()) {
+                        CaptionsTextProcessor.extractWordTimings(item.text, item.startMs, item.endMs).first
+                    } else item.wordTimings
+                    item.copy(
+                        animation = mappedPreset,
+                        wordTimings = words,
+                        proText = item.proText.copy(
+                            isVisible = true,
+                            anim = item.proText.anim.copy(
+                                inAnim = if (config.category == com.lestudio.editor.model.CaptionAnimCategory.OUT) TextInAnim.NONE else inAnim,
+                                outAnim = if (config.category == com.lestudio.editor.model.CaptionAnimCategory.OUT) TextOutAnim.FADE_OUT else TextOutAnim.NONE,
+                                loopAnim = if (config.category == com.lestudio.editor.model.CaptionAnimCategory.LOOP) loopAnim else TextLoopAnim.NONE,
+                                durationMs = config.durationMs,
+                                startDelayMs = config.delayMs,
+                                speed = config.speed,
+                                easing = config.easing,
+                                unit = proUnit
+                            )
+                        )
+                    )
+                } else item
+            }
+            s.copy(
+                textOverlays = nextOverlays,
+                captions = s.captions.copy(animConfig = config),
+                toastMessage = if (applyAll) "Animation '${config.preset.label}' applied to all" else "Animation applied"
+            )
+        }
+        scheduleAutoSave()
+    }
+
+    fun resetCaptionAnim() {
+        val def = CaptionAnimConfig()
+        updateCaptionsState(persist = true) { it.copy(animConfig = def) }
+        showToast("Animation reset")
+    }
+
+    fun previewCaptionAnim() {
+        val target = _uiState.value.selectedText ?: _uiState.value.textOverlays.firstOrNull() ?: return
+        applyCaptionAnim(_uiState.value.captions.animConfig, applyAll = false)
+        seekTimeline(target.startMs)
+        if (!_uiState.value.isPlaying) {
+            togglePlayPause()
+        }
+    }
+
+    fun updateCaptionDynamicEffects(fx: CaptionDynamicEffectsConfig) {
+        updateCaptionsState(persist = true) { it.copy(dynamicEffects = fx) }
+        val target = _uiState.value.selectedText ?: return
+        val nextFillMode = if (fx.gradientText) TextFillMode.LINEAR_GRADIENT else TextFillMode.SOLID
+        updateCaptionStyleItem(
+            target.copy(
+                glowEnabled = fx.glowText,
+                proText = target.proText.copy(
+                    style = target.proText.style.copy(
+                        fillMode = nextFillMode,
+                        outerGlow = target.proText.style.outerGlow.copy(enabled = fx.glowText)
+                    ),
+                    transform = target.proText.transform.copy(
+                        rot3dX = if (fx.mode3d) 14f else 0f,
+                        perspective = if (fx.mode3d) 0.45f else 0f
+                    )
+                )
+            )
+        )
+    }
+
+    fun applyCaptionEmojiSuggestion() {
+        val target = _uiState.value.selectedText ?: _uiState.value.textOverlays.lastOrNull() ?: return
+        val suggested = CaptionsTextProcessor.suggestEmojisForText(target.text)
+        if (suggested != target.text) {
+            updateCaptionTextAndSpeaker(
+                captionId = target.id,
+                newText = suggested,
+                speaker = _uiState.value.captions.captionSpeakersById[target.id] ?: "Speaker 1"
+            )
+            showToast("Added suggested emoji")
+        } else {
+            showToast("No contextual emoji suggestion for this line")
+        }
+    }
+
+    fun toggleCaptionKeywordHighlight(word: String) {
+        val target = _uiState.value.selectedText ?: _uiState.value.textOverlays.lastOrNull() ?: return
+        val clean = word.trim()
+        if (clean.isEmpty()) return
+        val currentWords = target.proText.style.highlightWords
+        val nextWords = if (currentWords.any { it.equals(clean, ignoreCase = true) }) {
+            currentWords.filterNot { it.equals(clean, ignoreCase = true) }
+        } else {
+            currentWords + clean
+        }
+        pushSnapshot()
+        updateCaptionStyleItem(
+            target.copy(
+                proText = target.proText.copy(
+                    style = target.proText.style.copy(highlightWords = nextWords)
+                )
+            )
+        )
+    }
+
+    // ---- Timing & Bulk Edits ----
+
+    fun snapCaptionToPlayhead(captionId: String, snapStart: Boolean) {
+        val item = _uiState.value.textOverlays.firstOrNull { it.id == captionId } ?: return
+        val playhead = _uiState.value.playheadMs.coerceAtLeast(0L)
+        val dur = (item.endMs - item.startMs).coerceAtLeast(400L)
+        pushSnapshot()
+        if (snapStart) {
+            updateCaptionTiming(captionId, playhead, playhead + dur)
+        } else {
+            val end = playhead.coerceAtLeast(item.startMs + 250L)
+            updateCaptionTiming(captionId, item.startMs, end)
+        }
+        showToast("Snapped caption to playhead")
+    }
+
+    fun syncCaptionsToWaveform() {
+        val sorted = _uiState.value.textOverlays.sortedBy { it.startMs }
+        if (sorted.isEmpty()) return
+        val audioTracks = _uiState.value.audioTracks
+        if (audioTracks.isEmpty()) {
+            val first = sorted.first()
+            updateCaptionTiming(first.id, first.startMs, first.endMs)
+            showToast("Re-distributed word timings")
+            return
+        }
+        viewModelScope.launch {
+            val uris = audioTracks.map { it.uri to it.startOnTimelineMs }
+            val segments = withContext(Dispatchers.IO) {
+                val collected = mutableListOf<com.lestudio.editor.media.SpeechSegment>()
+                for ((uri, offset) in uris) {
+                    val pcm = AudioPcmIo.decodeUriToStereoPcm(context, uri, targetSampleRate = 16000)
+                    if (pcm != null) {
+                        collected.addAll(AudioSyncEngine.detectSpeechSegments(pcm, startOffsetMs = offset))
+                    }
+                }
+                collected.sortedBy { it.startMs }
+            }
+            if (segments.isEmpty()) {
+                showToast("No distinct speech bursts detected; kept current timing")
+                return@launch
+            }
+            pushSnapshot()
+            val updated = sorted.mapIndexed { idx, cap ->
+                val seg = segments.getOrNull(idx)
+                if (seg != null) {
+                    val (words, _) = CaptionsTextProcessor.extractWordTimings(cap.text, seg.startMs, seg.endMs)
+                    cap.copy(startMs = seg.startMs, endMs = seg.endMs, wordTimings = words)
+                } else cap
+            }
+            _uiState.update { s ->
+                s.copy(
+                    textOverlays = updated,
+                    captions = s.captions.copy(
+                        transcriptEntries = buildTranscriptEntriesFromCaptions(updated, s.captions.captionSpeakersById)
+                    ),
+                    toastMessage = "Synced ${minOf(sorted.size, segments.size)} captions to speech waveform"
+                )
+            }
+            syncSceneEntitiesToLayers()
+            scheduleAutoSave()
+        }
+    }
+
+    fun searchReplaceAllCaptions(find: String, replace: String) {
+        if (find.isBlank()) return
+        pushSnapshot()
+        var replacements = 0
+        _uiState.update { s ->
+            val next = s.textOverlays.map { item ->
+                if (item.text.contains(find, ignoreCase = true)) {
+                    replacements++
+                    val nextTxt = item.text.replace(find, replace, ignoreCase = true)
+                    val (words, _) = CaptionsTextProcessor.extractWordTimings(nextTxt, item.startMs, item.endMs)
+                    item.copy(text = nextTxt, wordTimings = words)
+                } else item
+            }
+            s.copy(
+                textOverlays = next,
+                captions = s.captions.copy(
+                    transcriptEntries = buildTranscriptEntriesFromCaptions(next, s.captions.captionSpeakersById)
+                ),
+                toastMessage = "Updated $replacements caption(s)"
+            )
+        }
+        syncSceneEntitiesToLayers()
+        scheduleAutoSave()
+    }
+
+    fun batchShiftCaptionTiming(deltaMs: Long) {
+        if (_uiState.value.textOverlays.isEmpty() || deltaMs == 0L) return
+        pushSnapshot()
+        _uiState.update { s ->
+            val next = s.textOverlays.map { item ->
+                val dur = (item.endMs - item.startMs).coerceAtLeast(300L)
+                val ns = (item.startMs + deltaMs).coerceAtLeast(0L)
+                item.copy(startMs = ns, endMs = ns + dur)
+            }
+            s.copy(
+                textOverlays = next,
+                captions = s.captions.copy(
+                    transcriptEntries = buildTranscriptEntriesFromCaptions(next, s.captions.captionSpeakersById)
+                ),
+                toastMessage = "Shifted all captions by ${deltaMs}ms"
+            )
+        }
+        syncSceneEntitiesToLayers()
+        scheduleAutoSave()
+    }
+
+    // ---- Transcript Operations ----
+
+    fun toggleCaptionTranscriptWord(entryId: String, wordId: String) {
+        updateCaptionsState { c ->
+            c.copy(
+                transcriptEntries = c.transcriptEntries.map { entry ->
+                    if (entry.id == entryId) {
+                        entry.copy(
+                            words = entry.words.map { w ->
+                                if (w.id == wordId) w.copy(selected = !w.selected) else w
+                            }
+                        )
+                    } else entry
+                }
+            )
+        }
+    }
+
+    fun toggleCaptionTranscriptLine(entryId: String) {
+        updateCaptionsState { c ->
+            val next = if (entryId in c.selectedTranscriptLineIds) {
+                c.selectedTranscriptLineIds - entryId
+            } else {
+                c.selectedTranscriptLineIds + entryId
+            }
+            c.copy(selectedTranscriptLineIds = next)
+        }
+    }
+
+    fun selectAllCaptionTranscriptLines() {
+        updateCaptionsState { c ->
+            c.copy(selectedTranscriptLineIds = c.transcriptEntries.map { it.id }.toSet())
+        }
+    }
+
+    fun clearCaptionTranscriptSelection() {
+        updateCaptionsState { c -> c.copy(selectedTranscriptLineIds = emptySet()) }
+    }
+
+    fun convertCaptionTranscriptToTenglish() {
+        val settings = _uiState.value.captions.settings
+        updateCaptionsState { c ->
+            c.copy(
+                transcriptEntries = c.transcriptEntries.map { entry ->
+                    val tenglish = CaptionsTextProcessor.toTenglish(
+                        input = entry.text,
+                        preserveEnglish = settings.preserveEnglishInRoman,
+                        customSpelling = settings.customSpellingDict,
+                        customPronunciation = settings.customPronunciationDict,
+                        regionalSlang = settings.naturalTransliteration && settings.regionalSlangSupport
+                    )
+                    val words = CaptionsTextProcessor.extractWordTimings(tenglish, entry.startMs, entry.endMs).second
+                    entry.copy(text = tenglish, tenglishText = tenglish, words = words)
+                }
+            )
+        }
+        showToast("Transcript converted to Tenglish")
+    }
+
+    fun translateCaptionTranscript(targetTag: String) {
+        updateCaptionsState { c ->
+            c.copy(
+                transcriptEntries = c.transcriptEntries.map { entry ->
+                    val tr = CaptionsTextProcessor.translateText(entry.text, targetTag)
+                    entry.copy(translatedText = tr, text = tr)
+                }
+            )
+        }
+        showToast("Transcript translated")
+    }
+
+    fun fixCaptionTranscriptSpelling() {
+        val settings = _uiState.value.captions.settings.copy(spellingCorrection = true, removeFillerWords = false)
+        updateCaptionsState { c ->
+            c.copy(
+                transcriptEntries = c.transcriptEntries.map { entry ->
+                    val fixed = CaptionsTextProcessor.cleanCaptionText(entry.text, settings)
+                    val words = CaptionsTextProcessor.extractWordTimings(fixed, entry.startMs, entry.endMs).second
+                    entry.copy(text = fixed, words = words)
+                }
+            )
+        }
+        showToast("Transcript spelling cleaned")
+    }
+
+    fun removeCaptionTranscriptFillers() {
+        val settings = _uiState.value.captions.settings.copy(removeFillerWords = true)
+        updateCaptionsState { c ->
+            c.copy(
+                transcriptEntries = c.transcriptEntries.map { entry ->
+                    val cleaned = CaptionsTextProcessor.cleanCaptionText(entry.text, settings)
+                    val words = CaptionsTextProcessor.extractWordTimings(cleaned, entry.startMs, entry.endMs).second
+                    entry.copy(text = cleaned, words = words)
+                }
+            )
+        }
+        showToast("Removed filler words from transcript")
+    }
+
+    fun findReplaceCaptionTranscript(find: String, replace: String) {
+        if (find.isBlank()) return
+        updateCaptionsState { c ->
+            c.copy(
+                transcriptEntries = c.transcriptEntries.map { entry ->
+                    val next = entry.text.replace(find, replace, ignoreCase = true)
+                    val words = CaptionsTextProcessor.extractWordTimings(next, entry.startMs, entry.endMs).second
+                    entry.copy(text = next, words = words)
+                }
+            )
+        }
+        showToast("Replaced matches in transcript")
+    }
+
+    fun convertSelectedTranscriptToCaptions() {
+        val cState = _uiState.value.captions
+        val entries = cState.transcriptEntries
+        if (entries.isEmpty()) {
+            showToast("Transcript is empty")
+            return
+        }
+        val selectedEntries = if (cState.selectedTranscriptLineIds.isNotEmpty()) {
+            entries.filter { it.id in cState.selectedTranscriptLineIds }
+        } else {
+            entries
+        }
+        val batch = selectedEntries.map { entry ->
+            Triple(entry.text, entry.startMs, entry.endMs) to entry.speaker
+        }
+        appendCaptionsBatchToTimeline(batch, sourceTag = "transcript_convert")
+        showToast("Created ${batch.size} captions from transcript")
+    }
+
+    // ---- Export & Reset ----
+
+    fun exportCaptions(mode: CaptionExportMode, exportAll: Boolean) {
+        val state = _uiState.value
+        val items = if (exportAll || state.selectedTextId == null) {
+            state.textOverlays.sortedBy { it.startMs }
+        } else {
+            listOfNotNull(state.textOverlays.firstOrNull { it.id == state.selectedTextId })
+        }
+        if (items.isEmpty()) {
+            showToast("No captions available to export")
+            return
+        }
+
+        captionsExportJob?.cancel()
+        captionsExportJob = viewModelScope.launch {
+            updateCaptionsState { c ->
+                c.copy(
+                    exportState = CaptionExportProgressState(
+                        isExporting = true,
+                        progressPercent = 10,
+                        stage = "Preparing ${mode.label}…"
+                    )
+                )
+            }
+
+            when (mode) {
+                CaptionExportMode.SUBTITLE_SRT,
+                CaptionExportMode.SUBTITLE_VTT,
+                CaptionExportMode.SUBTITLE_ASS,
+                CaptionExportMode.SUBTITLE_TXT -> {
+                    val fmt = when (mode) {
+                        CaptionExportMode.SUBTITLE_SRT -> CaptionSubtitleFormat.SRT
+                        CaptionExportMode.SUBTITLE_VTT -> CaptionSubtitleFormat.VTT
+                        CaptionExportMode.SUBTITLE_ASS -> CaptionSubtitleFormat.ASS
+                        CaptionExportMode.SUBTITLE_TXT -> CaptionSubtitleFormat.TXT
+                        else -> CaptionSubtitleFormat.SRT
+                    }
+                    CaptionsSpeechEngine.exportSubtitleFile(
+                        context = context,
+                        captions = items,
+                        format = fmt,
+                        projectName = state.projectName
+                    ).onSuccess { path ->
+                        updateCaptionsState { c ->
+                            c.copy(
+                                exportState = CaptionExportProgressState(
+                                    isExporting = false,
+                                    progressPercent = 100,
+                                    stage = "${fmt.label} file exported",
+                                    outputPath = path
+                                )
+                            )
+                        }
+                        showToast("Saved ${fmt.label} to Downloads/LSTUDIO")
+                    }.onFailure { err ->
+                        updateCaptionsState { c ->
+                            c.copy(
+                                exportState = CaptionExportProgressState(
+                                    isExporting = false,
+                                    errorMessage = err.message ?: "Export failed"
+                                )
+                            )
+                        }
+                    }
+                }
+                CaptionExportMode.TRANSPARENT_LAYER -> {
+                    CaptionsSpeechEngine.exportTransparentCaptionLayerPack(
+                        context = context,
+                        captions = items,
+                        aspectRatio = state.aspectRatio,
+                        resolution = state.resolution,
+                        customFonts = state.customFonts
+                    ) { pct, stage ->
+                        updateCaptionsState { c ->
+                            c.copy(exportState = c.exportState.copy(progressPercent = pct, stage = stage))
+                        }
+                    }.onSuccess { path ->
+                        updateCaptionsState { c ->
+                            c.copy(
+                                exportState = CaptionExportProgressState(
+                                    isExporting = false,
+                                    progressPercent = 100,
+                                    stage = "Transparent caption layer pack exported",
+                                    outputPath = path
+                                )
+                            )
+                        }
+                        showToast("Exported transparent PNG + SRT pack")
+                    }.onFailure { err ->
+                        updateCaptionsState { c ->
+                            c.copy(
+                                exportState = CaptionExportProgressState(
+                                    isExporting = false,
+                                    errorMessage = err.message ?: "Transparent export failed"
+                                )
+                            )
+                        }
+                    }
+                }
+                CaptionExportMode.BURNED_VIDEO -> {
+                    if (state.clips.isEmpty()) {
+                        updateCaptionsState { c ->
+                            c.copy(
+                                exportState = CaptionExportProgressState(
+                                    isExporting = false,
+                                    errorMessage = "Add a video or image clip to timeline before exporting burned video."
+                                )
+                            )
+                        }
+                        return@launch
+                    }
+                    videoPlayer.pause()
+                    audioPlayer.pause()
+                    exportEngine.exportProject(
+                        clips = state.clips,
+                        audioTracks = state.audioTracks,
+                        textOverlays = items,
+                        stickers = state.stickers,
+                        overlays = state.overlays,
+                        drawStrokes = state.drawStrokes,
+                        bgColorHex = state.bgColorHex,
+                        resolution = state.resolution,
+                        exportSettings = state.exportSettings,
+                        aspectRatio = state.aspectRatio,
+                        totalDurationMs = state.totalDurationMs,
+                        lutLibrary = state.lutLibrary,
+                        voiceProfiles = state.voiceProfiles,
+                        customFonts = state.customFonts,
+                        layers = state.layers,
+                        saveToGallery = true
+                    ) { uiExport ->
+                        when (uiExport) {
+                            is ExportUiState.Exporting -> updateCaptionsState { c ->
+                                c.copy(exportState = CaptionExportProgressState(isExporting = true, progressPercent = uiExport.progressPercent, stage = uiExport.stage))
+                            }
+                            is ExportUiState.Success -> updateCaptionsState { c ->
+                                c.copy(exportState = CaptionExportProgressState(isExporting = false, progressPercent = 100, stage = "Video exported with burned captions", outputPath = uiExport.outputPath))
+                            }
+                            is ExportUiState.Error -> updateCaptionsState { c ->
+                                c.copy(exportState = CaptionExportProgressState(isExporting = false, errorMessage = uiExport.message))
+                            }
+                            ExportUiState.Idle -> Unit
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    fun cancelCaptionsExport() {
+        captionsExportJob?.cancel()
+        captionsExportJob = null
+        exportEngine.cancelExport()
+        updateCaptionsState { c ->
+            c.copy(exportState = CaptionExportProgressState(isExporting = false, stage = "Cancelled"))
+        }
+    }
+
+    fun resetCaptionsActiveTab() {
+        when (_uiState.value.captions.activeTab) {
+            CaptionsTab.AUTO -> {
+                updateCaptionsSettings(CaptionsGenerationSettings())
+                showToast("Auto caption settings reset")
+            }
+            CaptionsTab.STYLE -> resetCaptionStyle()
+            CaptionsTab.ANIMATION -> resetCaptionAnim()
+            CaptionsTab.TEMPLATES -> {
+                val first = CaptionsTemplatesCatalog.builtInTemplates.firstOrNull()
+                updateCaptionsState { it.copy(selectedTemplateId = first?.id, activeTemplateCategory = CaptionTemplateCategory.ALL) }
+            }
+            CaptionsTab.TRANSCRIPT -> clearCaptionTranscriptSelection()
+            else -> showToast("Nothing to reset on this tab")
+        }
+    }
+
+    // ---- Internal Captions Studio Helpers ----
+
+    private fun resolveAudioUrisForCaptions(
+        state: EditorUiState,
+        settings: CaptionsGenerationSettings
+    ): List<Pair<Uri, Long>> {
+        if (settings.selectedTrackIds.isNotEmpty()) {
+            val out = mutableListOf<Pair<Uri, Long>>()
+            if ("main_video" in settings.selectedTrackIds) {
+                var offset = 0L
+                state.clips.forEach { clip ->
+                    if (!clip.isPhoto && !clip.isMuted) out.add(clip.uri to offset)
+                    offset += clip.effectiveDurationMs
+                }
+            }
+            state.audioTracks.filter { it.id in settings.selectedTrackIds && !it.isMuted }.forEach { tr ->
+                out.add(tr.uri to tr.startOnTimelineMs)
+            }
+            if (out.isNotEmpty()) return out
+        }
+
+        return when (settings.sourceKind) {
+            CaptionSourceKind.VIDEO_AUDIO -> {
+                var offset = 0L
+                val list = mutableListOf<Pair<Uri, Long>>()
+                state.clips.forEach { clip ->
+                    if (!clip.isPhoto && !clip.isMuted) list.add(clip.uri to offset)
+                    offset += clip.effectiveDurationMs
+                }
+                if (list.isEmpty()) {
+                    state.audioTracks.filterNot { it.isMuted }.map { it.uri to it.startOnTimelineMs }
+                } else list
+            }
+            CaptionSourceKind.IMPORTED_AUDIO -> state.audioTracks
+                .filter { !it.isVoiceover && !it.isMuted }
+                .map { it.uri to it.startOnTimelineMs }
+            CaptionSourceKind.VOICE_OVER -> state.audioTracks
+                .filter { (it.isVoiceover || it.isTts) && !it.isMuted }
+                .map { it.uri to it.startOnTimelineMs }
+            CaptionSourceKind.SELECTED_AUDIO_TRACK -> {
+                val sel = state.selectedAudio ?: state.audioTracks.firstOrNull()
+                if (sel != null) listOf(sel.uri to sel.startOnTimelineMs) else emptyList()
+            }
+            CaptionSourceKind.SUBTITLE_FILE,
+            CaptionSourceKind.MICROPHONE -> emptyList()
+        }
+    }
+
+    private fun processTextWithCaptionsSettings(
+        raw: String,
+        settings: CaptionsGenerationSettings
+    ): String {
+        val cleaned = CaptionsTextProcessor.cleanCaptionText(raw, settings)
+        val formatted = CaptionsTextProcessor.formatOutputForMode(cleaned, settings)
+        return if (settings.autoLineBreaking) {
+            CaptionsTextProcessor.wrapByWordsAndLines(formatted, settings.maxWordsPerLine, settings.maxLinesPerCaption)
+        } else {
+            formatted
+        }
+    }
+
+    private fun appendCaptionsBatchToTimeline(
+        items: List<Pair<Triple<String, Long, Long>, String>>,
+        sourceTag: String
+    ) {
+        if (items.isEmpty()) return
+        pushSnapshot()
+        val state = _uiState.value
+        val template = state.captions.templates.firstOrNull { it.id == state.captions.selectedTemplateId }
+        val fx = state.captions.dynamicEffects
+        val sz = state.captions.safeZone
+        val targetY = if (sz.autoPosition && sz.preset != com.lestudio.editor.model.CaptionSafeZonePreset.NONE) {
+            (1f - sz.portraitMarginBottom - 0.05f).coerceIn(0.42f, 0.85f)
+        } else 0.78f
+
+        val createdOverlays = mutableListOf<TextOverlayItem>()
+        val speakerUpdates = mutableMapOf<String, String>()
+
+        items.forEach { (triple, speaker) ->
+            val (txt, start, end) = triple
+            val id = "cap_${UUID.randomUUID().toString().take(7)}"
+            val withEmoji = if (fx.autoEmojiSuggestions) CaptionsTextProcessor.suggestEmojisForText(txt) else txt
+            val (wordTimings, _) = CaptionsTextProcessor.extractWordTimings(withEmoji, start, end)
+            val spColor = if (fx.speakerColors) fx.speakerPaletteHex[speaker] else null
+            val basePro = (template?.proText ?: ProTextProfile(isVisible = true)).let { p ->
+                if (spColor != null) p.copy(style = p.style.copy(solidColorHex = spColor)) else p
+            }
+            createdOverlays.add(
+                TextOverlayItem(
+                    id = id,
+                    text = withEmoji,
+                    startMs = start.coerceAtLeast(0L),
+                    endMs = end.coerceAtLeast(start + 350L),
+                    style = template?.styleOption ?: TextStyleOption.CLASSIC,
+                    verticalBias = targetY,
+                    animation = mapCaptionAnimToClipPreset(template?.animPreset ?: state.captions.animConfig.preset),
+                    proText = basePro.copy(isVisible = true),
+                    wordTimings = wordTimings,
+                    captionSource = sourceTag
+                )
+            )
+            speakerUpdates[id] = speaker
+        }
+
+        _uiState.update { s ->
+            val nextOverlays = (s.textOverlays + createdOverlays).sortedBy { it.startMs }
+            val nextSpeakers = s.captions.captionSpeakersById + speakerUpdates
+            val lastId = createdOverlays.lastOrNull()?.id
+            s.copy(
+                textOverlays = nextOverlays,
+                selectedTextId = lastId ?: s.selectedTextId,
+                captions = s.captions.copy(
+                    captionSpeakersById = nextSpeakers,
+                    selectedCaptionIds = lastId?.let { setOf(it) } ?: s.captions.selectedCaptionIds,
+                    transcriptEntries = buildTranscriptEntriesFromCaptions(nextOverlays, nextSpeakers)
+                )
+            )
+        }
+        syncSceneEntitiesToLayers()
+        scheduleAutoSave()
+    }
+
+    private fun buildTranscriptEntriesFromCaptions(
+        overlays: List<TextOverlayItem>,
+        speakersById: Map<String, String>
+    ): List<CaptionsTranscriptEntry> = overlays.sortedBy { it.startMs }.map { item ->
+        val (_, trWords) = CaptionsTextProcessor.extractWordTimings(item.text, item.startMs, item.endMs)
+        CaptionsTranscriptEntry(
+            id = "cte_${item.id}",
+            speaker = speakersById[item.id] ?: "Speaker 1",
+            startMs = item.startMs,
+            endMs = item.endMs,
+            text = item.text,
+            tenglishText = CaptionsTextProcessor.toTenglish(item.text),
+            languageTag = TtsLanguageHelper.detectLanguageTag(item.text),
+            words = trWords
+        )
+    }
+
+    private fun mapCaptionAnimToClipPreset(preset: CaptionAnimPresetKind): ClipAnimationPreset = when (preset) {
+        CaptionAnimPresetKind.POP -> ClipAnimationPreset.POP_ELASTIC
+        CaptionAnimPresetKind.BOUNCE -> ClipAnimationPreset.BOUNCE
+        CaptionAnimPresetKind.FADE -> ClipAnimationPreset.FADE
+        CaptionAnimPresetKind.SLIDE -> ClipAnimationPreset.SLIDE_UP
+        CaptionAnimPresetKind.SCALE -> ClipAnimationPreset.ZOOM_IN
+        CaptionAnimPresetKind.GLITCH -> ClipAnimationPreset.GLITCH_IN
+        CaptionAnimPresetKind.KARAOKE,
+        CaptionAnimPresetKind.WORD_BY_WORD,
+        CaptionAnimPresetKind.KEYWORD_HIGHLIGHT,
+        CaptionAnimPresetKind.TYPEWRITER,
+        CaptionAnimPresetKind.GLOW,
+        CaptionAnimPresetKind.CINEMATIC_REVEAL,
+        CaptionAnimPresetKind.SOUND_REACTIVE -> ClipAnimationPreset.POP_ELASTIC
+    }
+
+    private fun timelineStartOfClip(clipId: String): Long {
+        var acc = 0L
+        for (c in _uiState.value.clips) {
+            if (c.id == clipId) return acc
+            acc += c.effectiveDurationMs
+        }
+        return 0L
+    }
+
     override fun onCleared() {
         super.onCleared()
         workspaceSaveJob?.cancel()
+        clipperAnalysisJob?.cancel()
+        clipperBatchExportJob?.cancel()
+        captionsJob?.cancel()
+        captionsExportJob?.cancel()
+        runCatching { activeCaptionsSpeechRecognizer?.destroy() }
         tickerJob?.cancel(); recordingTimerJob?.cancel(); autoSaveJob?.cancel(); previewEffectJob?.cancel(); scopeJob?.cancel(); meterJob?.cancel(); cutoutJob?.cancel()
         ProxyAndCacheManager.cancelActiveProxy()
         SelfieCutoutProcessor.release()
