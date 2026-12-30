@@ -33,7 +33,12 @@ data class EvaluatedTextPose(
     val glitchOffset: Float = 0f,
     val typewriterRatio: Float = 1f,
     val inProgress: Float = 1f,
-    val outProgress: Float = 0f
+    val outProgress: Float = 0f,
+    val fontSizeScale: Float = 1f,
+    val colorHexOverride: Long? = null,
+    val strokeWidthOverride: Float? = null,
+    val shadowBlurOverride: Float? = null,
+    val bgOpacityOverride: Float? = null
 )
 
 /**
@@ -63,11 +68,8 @@ object TextAnimationEvaluator {
         }
     }
 
-    private fun cubicBezierY(t: Float, x1: Float, y1: Float, x2: Float, y2: Float): Float {
-        val u = t.coerceIn(0f, 1f)
-        val inv = 1f - u
-        return 3f * inv * inv * u * y1 + 3f * inv * u * u * y2 + u * u * u
-    }
+    private fun cubicBezierY(t: Float, x1: Float, y1: Float, x2: Float, y2: Float): Float =
+        KeyframeCurveEngine.solveCubicBezier(t, x1, y1, x2, y2)
 
     fun evaluatePose(
         item: TextOverlayItem,
@@ -92,29 +94,48 @@ object TextAnimationEvaluator {
         var depth3d = p.studio3d.depth
         var opacity = item.opacity
 
+        var fontSizeScale = 1f
+        var colorHexOverride: Long? = null
+        var strokeWidthOverride: Float? = null
+        var shadowBlurOverride: Float? = null
+        var bgOpacityOverride: Float? = null
+
         if (p.keyframes.isNotEmpty()) {
             val sorted = p.keyframes.sortedBy { it.timeMs }
             when {
-                relMs <= sorted.first().timeMs -> {
+                timeMs <= sorted.first().timeMs -> {
                     val k = sorted.first()
                     xBias = k.xBias; yBias = k.yBias; zDepth = k.zDepth
                     baseScale = k.scale; rotDeg = k.rotationDeg
                     rot3dX = k.rot3dX; rot3dY = k.rot3dY
                     depth3d = k.depth3d; opacity = k.opacity
+                    fontSizeScale = k.fontSizeScale
+                    colorHexOverride = k.colorHex
+                    strokeWidthOverride = k.strokeWidth
+                    shadowBlurOverride = k.shadowBlur
+                    bgOpacityOverride = k.bgOpacity
                 }
-                relMs >= sorted.last().timeMs -> {
+                timeMs >= sorted.last().timeMs -> {
                     val k = sorted.last()
                     xBias = k.xBias; yBias = k.yBias; zDepth = k.zDepth
                     baseScale = k.scale; rotDeg = k.rotationDeg
                     rot3dX = k.rot3dX; rot3dY = k.rot3dY
                     depth3d = k.depth3d; opacity = k.opacity
+                    fontSizeScale = k.fontSizeScale
+                    colorHexOverride = k.colorHex
+                    strokeWidthOverride = k.strokeWidth
+                    shadowBlurOverride = k.shadowBlur
+                    bgOpacityOverride = k.bgOpacity
                 }
                 else -> {
-                    val i = sorted.indexOfLast { it.timeMs <= relMs }.coerceIn(0, sorted.lastIndex - 1)
+                    val i = sorted.indexOfLast { it.timeMs <= timeMs }.coerceIn(0, sorted.lastIndex - 1)
                     val a = sorted[i]
                     val b = sorted[i + 1]
                     val span = (b.timeMs - a.timeMs).coerceAtLeast(1L).toFloat()
-                    val t = evalEase((relMs - a.timeMs) / span, anim)
+                    val rawT = ((timeMs - a.timeMs) / span).coerceIn(0f, 1f)
+                    val t = KeyframeCurveEngine.applyEaseLabel(
+                        rawT, b.ease, b.bezierX1, b.bezierY1, b.bezierX2, b.bezierY2
+                    )
                     xBias = lerp(a.xBias, b.xBias, t)
                     yBias = lerp(a.yBias, b.yBias, t)
                     zDepth = lerp(a.zDepth, b.zDepth, t)
@@ -124,6 +145,23 @@ object TextAnimationEvaluator {
                     rot3dY = lerp(a.rot3dY, b.rot3dY, t)
                     depth3d = lerp(a.depth3d, b.depth3d, t)
                     opacity = lerp(a.opacity, b.opacity, t)
+                    fontSizeScale = lerp(a.fontSizeScale, b.fontSizeScale, t)
+                    colorHexOverride = when {
+                        a.colorHex != null && b.colorHex != null -> KeyframeCurveEngine.lerpColorHex(a.colorHex, b.colorHex, t)
+                        else -> a.colorHex ?: b.colorHex
+                    }
+                    strokeWidthOverride = if (a.strokeWidth != null || b.strokeWidth != null) {
+                        val baseStroke = p.style.strokes.firstOrNull()?.widthPx ?: 0f
+                        lerp(a.strokeWidth ?: baseStroke, b.strokeWidth ?: baseStroke, t)
+                    } else null
+                    shadowBlurOverride = if (a.shadowBlur != null || b.shadowBlur != null) {
+                        val baseShadow = p.style.dropShadow.blurPx
+                        lerp(a.shadowBlur ?: baseShadow, b.shadowBlur ?: baseShadow, t)
+                    } else null
+                    bgOpacityOverride = if (a.bgOpacity != null || b.bgOpacity != null) {
+                        val baseBgOpacity = p.style.background.opacity
+                        lerp(a.bgOpacity ?: baseBgOpacity, b.bgOpacity ?: baseBgOpacity, t)
+                    } else null
                 }
             }
         }
@@ -303,7 +341,12 @@ object TextAnimationEvaluator {
             glitchOffset = glitch.coerceIn(0f, 1f),
             typewriterRatio = typewriter.coerceIn(0f, 1f),
             inProgress = inRaw,
-            outProgress = outRaw
+            outProgress = outRaw,
+            fontSizeScale = fontSizeScale.coerceIn(0.3f, 3.0f),
+            colorHexOverride = colorHexOverride,
+            strokeWidthOverride = strokeWidthOverride,
+            shadowBlurOverride = shadowBlurOverride,
+            bgOpacityOverride = bgOpacityOverride
         )
     }
 

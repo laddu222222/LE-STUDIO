@@ -30,7 +30,9 @@ enum class AudioEaseType(val label: String) {
     EASE_IN("Ease In"),
     EASE_OUT("Ease Out"),
     BEZIER("Smooth"),
-    STEP("Step")
+    STEP("Hold"),
+    CUBIC_BEZIER("Bezier"),
+    CUSTOM_CURVE("Custom")
 }
 
 @Serializable
@@ -45,7 +47,8 @@ enum class AudioAutomationParam(val label: String, val minVal: Float, val maxVal
     DISTORTION("Distortion", 0f, 1f, 0f, "%"),
     STEREO_WIDTH("Stereo Width", 0f, 2f, 1f, "x"),
     EQ_LOW("EQ Low", -12f, 12f, 0f, "dB"),
-    EQ_HIGH("EQ High", -12f, 12f, 0f, "dB")
+    EQ_HIGH("EQ High", -12f, 12f, 0f, "dB"),
+    NOISE_REDUCTION("Denoise", 0f, 1f, 0f, "%")
 }
 
 @Serializable
@@ -54,7 +57,11 @@ data class AudioKeyframe(
     val param: AudioAutomationParam,
     val timeMs: Long,
     val value: Float,
-    val ease: AudioEaseType = AudioEaseType.BEZIER
+    val ease: AudioEaseType = AudioEaseType.BEZIER,
+    val bezierX1: Float = 0.42f,
+    val bezierY1: Float = 0f,
+    val bezierX2: Float = 0.58f,
+    val bezierY2: Float = 1f
 )
 
 // ---- Module 1: Audio Editing ----

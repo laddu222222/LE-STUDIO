@@ -79,6 +79,9 @@ import androidx.compose.ui.unit.sp
 import com.lestudio.editor.model.ClipAnimationPreset
 import com.lestudio.editor.model.EditorUiState
 import com.lestudio.editor.model.StickerItem
+import com.lestudio.editor.ui.editor.KeyframeOperationsHelper
+import com.lestudio.editor.ui.editor.components.CompactKeyframeBar
+import com.lestudio.editor.ui.editor.components.KeyframeDiamondButton
 import com.lestudio.editor.ui.editor.components.LabeledSlider
 import com.lestudio.editor.ui.editor.components.rememberPresetFavorites
 import com.lestudio.editor.ui.theme.KeyframeGold
@@ -111,6 +114,13 @@ fun StickerStudioPanel(
     onUpdateSticker: (String, Float, Float, Float, Boolean, ClipAnimationPreset) -> Unit,
     onDuplicateSticker: (String) -> Unit,
     onRemoveSticker: (String) -> Unit,
+    onToggleStickerKeyframe: (String) -> Unit = {},
+    onJumpStickerKeyframe: (String, Boolean) -> Unit = { _, _ -> },
+    onSetStickerKeyframeCurve: (String, String, Float, Float, Float, Float) -> Unit = { _, _, _, _, _, _ -> },
+    onResetStickerKeyframes: (String) -> Unit = {},
+    onCopyStickerKeyframe: (String) -> Unit = {},
+    onPasteStickerKeyframe: (String) -> Unit = {},
+    onOpenKeyframeGraph: (() -> Unit)? = null,
     onApply: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -284,9 +294,18 @@ fun StickerStudioPanel(
             ) {
                 AddedStickersEditDrawer(
                     stickers = uiState.stickers,
+                    playheadMs = uiState.playheadMs,
+                    hasCopiedKeyframe = uiState.hasCopiedKeyframe,
                     onUpdateSticker = onUpdateSticker,
                     onDuplicateSticker = onDuplicateSticker,
-                    onRemoveSticker = onRemoveSticker
+                    onRemoveSticker = onRemoveSticker,
+                    onToggleKeyframe = onToggleStickerKeyframe,
+                    onJumpKeyframe = onJumpStickerKeyframe,
+                    onApplyCurve = onSetStickerKeyframeCurve,
+                    onResetKeyframes = onResetStickerKeyframes,
+                    onCopyKeyframe = onCopyStickerKeyframe,
+                    onPasteKeyframe = onPasteStickerKeyframe,
+                    onOpenGraph = onOpenKeyframeGraph
                 )
             }
             HorizontalDivider(color = StitchHairline, thickness = 0.8.dp)
@@ -633,21 +652,33 @@ private fun StickerAssetCard(
 @Composable
 private fun AddedStickersEditDrawer(
     stickers: List<StickerItem>,
+    playheadMs: Long,
+    hasCopiedKeyframe: Boolean,
     onUpdateSticker: (String, Float, Float, Float, Boolean, ClipAnimationPreset) -> Unit,
     onDuplicateSticker: (String) -> Unit,
-    onRemoveSticker: (String) -> Unit
+    onRemoveSticker: (String) -> Unit,
+    onToggleKeyframe: (String) -> Unit,
+    onJumpKeyframe: (String, Boolean) -> Unit,
+    onApplyCurve: (String, String, Float, Float, Float, Float) -> Unit,
+    onResetKeyframes: (String) -> Unit,
+    onCopyKeyframe: (String) -> Unit,
+    onPasteKeyframe: (String) -> Unit,
+    onOpenGraph: (() -> Unit)?
 ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(StitchSurfaceContainerOpaque)
-            .heightIn(max = 200.dp)
+            .heightIn(max = 220.dp)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 8.dp, vertical = 6.dp)
             .testTag("sticker_added_drawer"),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         stickers.forEach { stk ->
+            val kfSummary = remember(stk, playheadMs) {
+                KeyframeOperationsHelper.summarizeStickerKeyframes(stk, playheadMs)
+            }
             Surface(
                 shape = RoundedCornerShape(10.dp),
                 color = StitchSurfaceLowOpaque,
@@ -693,14 +724,62 @@ private fun AddedStickersEditDrawer(
                             )
                         }
                     }
-                    LabeledSlider("Scale", "${String.format(Locale.US, "%.1f", stk.scale)}×", stk.scale, 0.5f..2.5f) {
-                        onUpdateSticker(stk.id, it, stk.rotationDeg, stk.opacity, stk.mirrorH, stk.animation)
+                    CompactKeyframeBar(
+                        label = "Sticker Keyframes",
+                        summary = kfSummary,
+                        hasClipboard = hasCopiedKeyframe,
+                        testTagPrefix = "sticker_kf_${stk.id}",
+                        onToggleKeyframe = { onToggleKeyframe(stk.id) },
+                        onPrevKeyframe = { onJumpKeyframe(stk.id, false) },
+                        onNextKeyframe = { onJumpKeyframe(stk.id, true) },
+                        onApplyCurve = { lbl, x1, y1, x2, y2 -> onApplyCurve(stk.id, lbl, x1, y1, x2, y2) },
+                        onCopyKeyframe = { onCopyKeyframe(stk.id) },
+                        onPasteKeyframe = { onPasteKeyframe(stk.id) },
+                        onResetKeyframes = { onResetKeyframes(stk.id) },
+                        onOpenGraph = onOpenGraph
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        Box(modifier = Modifier.weight(1f)) {
+                            LabeledSlider("Scale", "${String.format(Locale.US, "%.1f", stk.scale)}×", stk.scale, 0.5f..2.5f) {
+                                onUpdateSticker(stk.id, it, stk.rotationDeg, stk.opacity, stk.mirrorH, stk.animation)
+                            }
+                        }
+                        KeyframeDiamondButton(
+                            hasKeyframes = kfSummary.hasAny,
+                            isAtPlayhead = kfSummary.isAtPlayhead,
+                            onClick = { onToggleKeyframe(stk.id) },
+                            contentDescription = "Keyframe sticker scale",
+                            testTag = "sticker_scale_kf_${stk.id}"
+                        )
                     }
-                    LabeledSlider("Rotate", "${stk.rotationDeg.toInt()}°", stk.rotationDeg, -180f..180f) {
-                        onUpdateSticker(stk.id, stk.scale, it, stk.opacity, stk.mirrorH, stk.animation)
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        Box(modifier = Modifier.weight(1f)) {
+                            LabeledSlider("Rotate", "${stk.rotationDeg.toInt()}°", stk.rotationDeg, -180f..180f) {
+                                onUpdateSticker(stk.id, stk.scale, it, stk.opacity, stk.mirrorH, stk.animation)
+                            }
+                        }
+                        KeyframeDiamondButton(
+                            hasKeyframes = kfSummary.hasAny,
+                            isAtPlayhead = kfSummary.isAtPlayhead,
+                            onClick = { onToggleKeyframe(stk.id) },
+                            contentDescription = "Keyframe sticker rotation",
+                            testTag = "sticker_rot_kf_${stk.id}"
+                        )
                     }
-                    LabeledSlider("Opacity", "${(stk.opacity * 100).toInt()}%", stk.opacity, 0.2f..1f) {
-                        onUpdateSticker(stk.id, stk.scale, stk.rotationDeg, it, stk.mirrorH, stk.animation)
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        Box(modifier = Modifier.weight(1f)) {
+                            LabeledSlider("Opacity", "${(stk.opacity * 100).toInt()}%", stk.opacity, 0.2f..1f) {
+                                onUpdateSticker(stk.id, stk.scale, stk.rotationDeg, it, stk.mirrorH, stk.animation)
+                            }
+                        }
+                        KeyframeDiamondButton(
+                            hasKeyframes = kfSummary.hasAny,
+                            isAtPlayhead = kfSummary.isAtPlayhead,
+                            onClick = { onToggleKeyframe(stk.id) },
+                            contentDescription = "Keyframe sticker opacity",
+                            testTag = "sticker_opacity_kf_${stk.id}"
+                        )
                     }
                 }
             }

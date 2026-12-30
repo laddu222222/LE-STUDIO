@@ -94,7 +94,7 @@ object LayerGraphEvaluator {
             if (timeMs in a.timeMs..b.timeMs) {
                 val span = (b.timeMs - a.timeMs).coerceAtLeast(1L)
                 val rawT = ((timeMs - a.timeMs).toFloat() / span.toFloat()).coerceIn(0f, 1f)
-                val t = applyEase(rawT, b.ease)
+                val t = applyEase(rawT, b.ease, b.bezierX1, b.bezierY1, b.bezierX2, b.bezierY2)
                 return LayerTransform3D(
                     posX = lerp(a.posX, b.posX, t),
                     posY = lerp(a.posY, b.posY, t),
@@ -105,13 +105,53 @@ object LayerGraphEvaluator {
                     rotXDeg = lerp(a.rotXDeg, b.rotXDeg, t),
                     rotYDeg = lerp(a.rotYDeg, b.rotYDeg, t),
                     rotZDeg = lerp(a.rotZDeg, b.rotZDeg, t),
-                    anchorX = node.transform.anchorX,
-                    anchorY = node.transform.anchorY,
+                    anchorX = lerp(a.anchorX ?: node.transform.anchorX, b.anchorX ?: node.transform.anchorX, t).coerceIn(0f, 1f),
+                    anchorY = lerp(a.anchorY ?: node.transform.anchorY, b.anchorY ?: node.transform.anchorY, t).coerceIn(0f, 1f),
                     opacity = lerp(a.opacity, b.opacity, t).coerceIn(0f, 1f)
                 )
             }
         }
         return node.transform
+    }
+
+    fun resolveLayerMask(
+        node: LayerNode,
+        timeMs: Long
+    ): com.lestudio.editor.model.LayerMaskConfig {
+        val base = node.mask
+        if (base.shape == com.lestudio.editor.model.LayerMaskShape.NONE) return base
+        val kfs = node.keyframes.filter {
+            it.maskScale != null || it.maskOffsetX != null || it.maskOffsetY != null ||
+                it.maskRotationDeg != null || it.maskFeather != null
+        }
+        if (kfs.isEmpty()) return base
+        val sorted = kfs.sortedBy { it.timeMs }
+        fun fromKf(kf: LayerKeyframe) = base.copy(
+            scale = (kf.maskScale ?: base.scale).coerceIn(0.05f, 1.5f),
+            offsetX = (kf.maskOffsetX ?: base.offsetX).coerceIn(-1f, 1f),
+            offsetY = (kf.maskOffsetY ?: base.offsetY).coerceIn(-1f, 1f),
+            rotationDeg = kf.maskRotationDeg ?: base.rotationDeg,
+            feather = (kf.maskFeather ?: base.feather).coerceIn(0f, 0.5f)
+        )
+        if (timeMs <= sorted.first().timeMs) return fromKf(sorted.first())
+        if (timeMs >= sorted.last().timeMs) return fromKf(sorted.last())
+        for (i in 0 until sorted.lastIndex) {
+            val a = sorted[i]
+            val b = sorted[i + 1]
+            if (timeMs in a.timeMs..b.timeMs) {
+                val span = (b.timeMs - a.timeMs).coerceAtLeast(1L)
+                val rawT = ((timeMs - a.timeMs).toFloat() / span.toFloat()).coerceIn(0f, 1f)
+                val t = applyEase(rawT, b.ease, b.bezierX1, b.bezierY1, b.bezierX2, b.bezierY2)
+                return base.copy(
+                    scale = lerp(a.maskScale ?: base.scale, b.maskScale ?: base.scale, t).coerceIn(0.05f, 1.5f),
+                    offsetX = lerp(a.maskOffsetX ?: base.offsetX, b.maskOffsetX ?: base.offsetX, t).coerceIn(-1f, 1f),
+                    offsetY = lerp(a.maskOffsetY ?: base.offsetY, b.maskOffsetY ?: base.offsetY, t).coerceIn(-1f, 1f),
+                    rotationDeg = lerp(a.maskRotationDeg ?: base.rotationDeg, b.maskRotationDeg ?: base.rotationDeg, t),
+                    feather = lerp(a.maskFeather ?: base.feather, b.maskFeather ?: base.feather, t).coerceIn(0f, 0.5f)
+                )
+            }
+        }
+        return base
     }
 
     fun resolveWorldTransform(
@@ -265,19 +305,27 @@ object LayerGraphEvaluator {
             rotXDeg = kf.rotXDeg,
             rotYDeg = kf.rotYDeg,
             rotZDeg = kf.rotZDeg,
+            anchorX = (kf.anchorX ?: base.anchorX).coerceIn(0f, 1f),
+            anchorY = (kf.anchorY ?: base.anchorY).coerceIn(0f, 1f),
             opacity = kf.opacity
         )
 
-    private fun applyEase(t: Float, ease: LayerEaseType): Float = when (ease) {
-        LayerEaseType.LINEAR -> t
-        LayerEaseType.EASE_IN -> t * t
-        LayerEaseType.EASE_OUT -> 1f - (1f - t) * (1f - t)
-        LayerEaseType.EASE_IN_OUT -> if (t < 0.5f) 2f * t * t else 1f - (-2f * t + 2f).pow(2f) / 2f
-        LayerEaseType.OVERSHOOT -> {
-            val c1 = 1.70158f
-            val c3 = c1 + 1f
-            1f + c3 * (t - 1f).pow(3f) + c1 * (t - 1f).pow(2f)
-        }
+    private fun applyEase(
+        t: Float,
+        ease: LayerEaseType,
+        x1: Float = 0.42f,
+        y1: Float = 0f,
+        x2: Float = 0.58f,
+        y2: Float = 1f
+    ): Float = when (ease) {
+        LayerEaseType.LINEAR -> KeyframeCurveEngine.applyEase(t, UniversalEaseMode.LINEAR)
+        LayerEaseType.HOLD -> KeyframeCurveEngine.applyEase(t, UniversalEaseMode.HOLD)
+        LayerEaseType.EASE_IN -> KeyframeCurveEngine.applyEase(t, UniversalEaseMode.EASE_IN)
+        LayerEaseType.EASE_OUT -> KeyframeCurveEngine.applyEase(t, UniversalEaseMode.EASE_OUT)
+        LayerEaseType.EASE_IN_OUT -> KeyframeCurveEngine.applyEase(t, UniversalEaseMode.EASE_IN_OUT)
+        LayerEaseType.CUBIC_BEZIER -> KeyframeCurveEngine.applyEase(t, UniversalEaseMode.CUBIC_BEZIER, x1, y1, x2, y2)
+        LayerEaseType.CUSTOM_CURVE -> KeyframeCurveEngine.applyEase(t, UniversalEaseMode.CUSTOM_CURVE, x1, y1, x2, y2)
+        LayerEaseType.OVERSHOOT -> KeyframeCurveEngine.applyEaseLabel(t, "Overshoot")
     }
 
     private fun lerp(a: Float, b: Float, t: Float): Float = a + (b - a) * t

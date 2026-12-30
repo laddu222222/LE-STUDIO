@@ -104,6 +104,7 @@ import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -160,9 +161,19 @@ import com.lestudio.editor.model.evaluateEffectAtTime
 import com.lestudio.editor.media.LayerSceneCompositor
 import com.lestudio.editor.media.ProTextCanvasRenderer
 import com.lestudio.editor.media.LayerGraphEvaluator
+import com.lestudio.editor.model.GestureMode
+import com.lestudio.editor.model.MediaScalingMode
 import com.lestudio.editor.model.SelectedTimelineTarget
 import com.lestudio.editor.ui.editor.components.adjust.FloatingColorScopesHud
 import com.lestudio.editor.ui.editor.components.audio.FloatingLoudnessMeterHud
+import com.lestudio.editor.ui.editor.components.preview.PreviewBackgroundLayer
+import com.lestudio.editor.ui.editor.components.preview.PreviewFreeResizeOverlay
+import com.lestudio.editor.ui.editor.components.preview.PreviewGridsAndGuidesOverlay
+import com.lestudio.editor.ui.editor.components.preview.PreviewTransformHandlesOverlay
+import com.lestudio.editor.ui.editor.components.preview.PreviewViewHudOverlay
+import com.lestudio.editor.ui.editor.components.preview.contentScaleFor
+import com.lestudio.editor.ui.editor.components.preview.playerResizeModeFor
+import com.lestudio.editor.ui.editor.components.preview.snapNormalizedPosition
 import com.lestudio.editor.ui.theme.AlataFamily
 import com.lestudio.editor.ui.theme.SplineSansMonoFamily
 import com.lestudio.editor.ui.theme.StitchBorderSubtle
@@ -220,6 +231,11 @@ fun VideoPreviewCanvas(
     onEyedropperPick: (xBias: Float, yBias: Float) -> Unit = { _, _ -> },
     onTrackTargetPick: (xBias: Float, yBias: Float) -> Unit = { _, _ -> },
     onUpdateMaskTransform: (centerX: Float, centerY: Float, scale: Float, rotationDeg: Float) -> Unit = { _, _, _, _ -> },
+    onUpdateCanvasCamera: (zoom: Float, panX: Float, panY: Float) -> Unit = { _, _, _ -> },
+    onResetCanvasView: () -> Unit = {},
+    onUpdateCustomGuide: (id: String, position: Float) -> Unit = { _, _ -> },
+    onResizeCanvasDelta: (deltaWidthPx: Int, deltaHeightPx: Int) -> Unit = { _, _ -> },
+    onUpdateClipTransformDelta: (scaleDelta: Float, rotDelta: Float) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -351,17 +367,19 @@ fun VideoPreviewCanvas(
                 MediaMetadataHelper.isImageUri(context, activeClip.uri)
             )
     }
+    val previewSettings = uiState.previewSettings
+    val previewDecodePx = previewSettings.previewQuality.decodeMaxSidePx
     val activeImageBitmap by produceState<Bitmap?>(
         initialValue = null,
         key1 = activeClip?.uri,
         key2 = isActiveClipImage,
-        key3 = if (activeClip?.isFreezeFrame == true) activeClip.trimStartMs else -1L
+        key3 = "${if (activeClip?.isFreezeFrame == true) activeClip.trimStartMs else -1L}_$previewDecodePx"
     ) {
         value = if (isActiveClipImage && activeClip != null) {
             if (activeClip.isFreezeFrame) {
-                FrameCacheManager.getOrLoadVideoFrame(context, activeClip.uri, activeClip.trimStartMs, 1280)
+                FrameCacheManager.getOrLoadVideoFrame(context, activeClip.uri, activeClip.trimStartMs, previewDecodePx)
             } else {
-                FrameCacheManager.getOrLoadImage(context, activeClip.uri, 1280)
+                FrameCacheManager.getOrLoadImage(context, activeClip.uri, previewDecodePx)
             }
         } else null
     }
@@ -445,11 +463,19 @@ fun VideoPreviewCanvas(
             .sortedBy { it.zIndex }
     }
 
-    val frameRatio = remember(uiState.aspectRatio, activeClip?.width, activeClip?.height) {
-        if (uiState.aspectRatio == AspectRatioOption.ORIGINAL && activeClip != null) {
-            (activeClip.width.toFloat() / activeClip.height.coerceAtLeast(1).toFloat()).coerceIn(0.45f, 2.4f)
-        } else {
-            uiState.aspectRatio.ratio
+    val frameRatio = remember(
+        uiState.aspectRatio,
+        previewSettings.useCustomRatio,
+        previewSettings.customWidth,
+        previewSettings.customHeight,
+        activeClip?.width,
+        activeClip?.height
+    ) {
+        when {
+            previewSettings.useCustomRatio -> previewSettings.resolvedCustomRatio()
+            uiState.aspectRatio == AspectRatioOption.ORIGINAL && activeClip != null ->
+                (activeClip.width.toFloat() / activeClip.height.coerceAtLeast(1).toFloat()).coerceIn(0.45f, 2.4f)
+            else -> uiState.aspectRatio.ratio
         }
     }
 
@@ -534,42 +560,52 @@ fun VideoPreviewCanvas(
                 }.toFloat()
                 (1f + combined).coerceIn(1f, 1.35f)
             } else 1f
-            val (kfScale, kfOpacity) = remember(activeClip?.keyframes, uiState.playheadMs) {
-                val kfs = activeClip?.keyframes?.sortedBy { it.timeMs }.orEmpty()
-                if (kfs.isEmpty()) 1f to (activeClip?.opacity ?: 1f)
-                else {
-                    val t = uiState.playheadMs
-                    val prev = kfs.lastOrNull { it.timeMs <= t }
-                    val next = kfs.firstOrNull { it.timeMs >= t }
-                    when {
-                        prev == null -> (next!!.scale / (activeClip?.cropZoom?.coerceAtLeast(0.1f) ?: 1f)) to next.opacity
-                        next == null || next.timeMs == prev.timeMs -> (prev.scale / (activeClip?.cropZoom?.coerceAtLeast(0.1f) ?: 1f)) to prev.opacity
-                        else -> {
-                            val frac = ((t - prev.timeMs).toFloat() / (next.timeMs - prev.timeMs).toFloat()).coerceIn(0f, 1f)
-                            val s = prev.scale + (next.scale - prev.scale) * frac
-                            val o = prev.opacity + (next.opacity - prev.opacity) * frac
-                            (s / (activeClip?.cropZoom?.coerceAtLeast(0.1f) ?: 1f)) to o
-                        }
-                    }
+            val clipTx = remember(activeClip, uiState.playheadMs) {
+                if (activeClip != null) {
+                    com.lestudio.editor.media.CompositingEvaluator.resolveClipTransform(activeClip, uiState.playheadMs)
+                } else {
+                    com.lestudio.editor.media.CompositingEvaluator.ResolvedKeyframeTransform()
                 }
             }
+            val hasClipKfs = !activeClip?.keyframes.isNullOrEmpty()
             val stabilizeZoom = activeClip?.stabilizeLevel?.cropFactor ?: 1f
-            val baseZoom = (activeClip?.cropZoom ?: 1f) * stabilizeZoom * animZoom * effectZoom * kfScale.coerceIn(0.4f, 3.0f)
+            val baseZoomMul = stabilizeZoom * animZoom * effectZoom *
+                (1f + clipTx.posZ * 0.45f).coerceIn(0.35f, 2.2f)
+            val customScaleFactor = if (previewSettings.scalingMode == MediaScalingMode.CUSTOM_SCALE) {
+                previewSettings.customScale.coerceIn(0.1f, 4.0f)
+            } else 1.0f
+            val baseZoomX = (if (hasClipKfs) clipTx.scaleX else (activeClip?.cropZoom ?: 1f)) * baseZoomMul
+            val baseZoomY = (if (hasClipKfs) clipTx.scaleY else (activeClip?.cropZoom ?: 1f)) * baseZoomMul
+            val baseZoom = (baseZoomX + baseZoomY) * 0.5f
+            val effectiveZoomX = baseZoomX.coerceIn(0.2f, 4.0f) * customScaleFactor
+            val effectiveZoomY = baseZoomY.coerceIn(0.2f, 4.0f) * customScaleFactor
             val flipX = if (activeClip?.mirrorHorizontal == true) -1f else 1f
             val flipY = if (activeClip?.mirrorVertical == true) -1f else 1f
-            val rotation = activeClip?.rotationDegrees ?: 0f
+            val rotation = if (hasClipKfs) clipTx.rotZDeg else (activeClip?.rotationDegrees ?: 0f)
+            val kfRotX = if (hasClipKfs) clipTx.rotXDeg else 0f
+            val kfRotY = if (hasClipKfs) clipTx.rotYDeg else 0f
+            val effPanX = if (hasClipKfs) clipTx.posX else (activeClip?.panXBias ?: 0f)
+            val effPanY = if (hasClipKfs) clipTx.posY else (activeClip?.panYBias ?: 0f)
             val isClipVisible = activeClip?.isVisible != false
             val resolvedClipOpacity = if (activeClip != null) {
                 com.lestudio.editor.media.CompositingEvaluator.resolveClipOpacity(activeClip, activeClipLocalMs, uiState.playheadMs)
             } else 1f
             val clipAlpha = if (isClipVisible) (resolvedClipOpacity * animAlpha).coerceIn(0f, 1f) else 0f
 
+            val activeAnchorOrigin = if (hasClipKfs && (clipTx.anchorX != 0.5f || clipTx.anchorY != 0.5f)) {
+                TransformOrigin(clipTx.anchorX, clipTx.anchorY)
+            } else {
+                previewSettings.anchorPoint.toTransformOrigin()
+            }
+            val activeContentScale = contentScaleFor(previewSettings.scalingMode)
+            val activePlayerResizeMode = playerResizeModeFor(previewSettings.scalingMode)
+
             val canvasBgModifier = when (uiState.bgMode) {
                 CanvasBackgroundMode.COLOR -> Modifier.background(Color(uiState.bgColorHex))
                 CanvasBackgroundMode.GRADIENT -> Modifier.background(
-                    Brush.linearGradient(colors = listOf(Color(uiState.bgColorHex), StitchSecondaryContainer, StitchSurfaceHighOpaque))
+                    Brush.linearGradient(colors = listOf(Color(uiState.bgColorHex), Color(previewSettings.bgSecondaryColorHex)))
                 )
-                CanvasBackgroundMode.BLUR -> {
+                CanvasBackgroundMode.BLUR, CanvasBackgroundMode.MIRROR -> {
                     val alpha = (0.18f * uiState.bgBlurLevel).coerceIn(0.15f, 0.72f)
                     Modifier.background(
                         Brush.linearGradient(
@@ -581,6 +617,7 @@ fun VideoPreviewCanvas(
                         )
                     )
                 }
+                CanvasBackgroundMode.IMAGE, CanvasBackgroundMode.VIDEO,
                 CanvasBackgroundMode.NONE -> Modifier.background(StitchSurface)
             }
 
@@ -589,16 +626,28 @@ fun VideoPreviewCanvas(
             var showSnapY by remember { mutableStateOf(false) }
             val latestClip by rememberUpdatedState(activeClip)
             val latestSelection by rememberUpdatedState(uiState.activeCanvasSelection)
+            val latestPreviewSettings by rememberUpdatedState(previewSettings)
+            val combinedCanvasZoom = (previewSettings.canvasZoom * previewSettings.workspaceZoom).coerceIn(0.25f, 5.0f)
 
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxHeight()
                     .aspectRatio(frameRatio, matchHeightConstraintsFirst = true)
+                    .graphicsLayer {
+                        scaleX = combinedCanvasZoom
+                        scaleY = combinedCanvasZoom
+                        translationX = previewSettings.canvasPanX * size.width
+                        translationY = previewSettings.canvasPanY * size.height
+                    }
                     .clip(RoundedCornerShape(if (uiState.isFullscreen) 0.dp else 12.dp))
                     .then(canvasBgModifier)
                     .border(
-                        width = if (uiState.isFullscreen) 0.dp else 1.dp,
-                        color = if (isDrawMode) StitchPrimary else StitchBorderSubtle,
+                        width = if (uiState.isFullscreen || !previewSettings.showCanvasBoundaries) 0.dp else 1.dp,
+                        color = when {
+                            isDrawMode -> StitchPrimary
+                            previewSettings.freeResizeEnabled -> Color(0xFF22D3EE)
+                            else -> StitchBorderSubtle
+                        },
                         shape = RoundedCornerShape(if (uiState.isFullscreen) 0.dp else 12.dp)
                     )
                     .then(
@@ -654,11 +703,21 @@ fun VideoPreviewCanvas(
                 val canvasWPx = with(density) { maxWidth.toPx().coerceAtLeast(1f) }
                 val canvasHPx = with(density) { maxHeight.toPx().coerceAtLeast(1f) }
 
+                // 7-mode Canvas Background Layer (None/Transparent, Color, Gradient, Blur, Mirror, Image, Video)
+                PreviewBackgroundLayer(
+                    mode = uiState.bgMode,
+                    primaryColorHex = uiState.bgColorHex,
+                    blurLevel = uiState.bgBlurLevel,
+                    settings = previewSettings,
+                    activeFrameBitmap = activeImageBitmap,
+                    modifier = Modifier.fillMaxSize()
+                )
+
                 AndroidView(
                     factory = { ctx ->
                         (LayoutInflater.from(ctx).inflate(R.layout.view_texture_player, null, false) as PlayerView).apply {
                             useController = false
-                            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                            resizeMode = activePlayerResizeMode
                             setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
                             PreviewPlayerViewOwner.currentRef = WeakReference(this)
                             this.player = player
@@ -667,6 +726,7 @@ fun VideoPreviewCanvas(
                     update = { view ->
                         PreviewPlayerViewOwner.currentRef = WeakReference(view)
                         if (view.player !== player) view.player = player
+                        if (view.resizeMode != activePlayerResizeMode) view.resizeMode = activePlayerResizeMode
                     },
                     onRelease = { view ->
                         view.player = null
@@ -677,12 +737,14 @@ fun VideoPreviewCanvas(
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {
-                            scaleX = baseZoom * flipX
-                            scaleY = baseZoom * flipY
-                            translationX = (activeClip?.panXBias ?: 0f) * size.width + animTransX
-                            translationY = (activeClip?.panYBias ?: 0f) * size.height + animTransY
+                            transformOrigin = activeAnchorOrigin
+                            scaleX = effectiveZoomX * flipX
+                            scaleY = effectiveZoomY * flipY
+                            translationX = effPanX * size.width + animTransX
+                            translationY = effPanY * size.height + animTransY
+                            rotationX = kfRotX
+                            rotationY = kfRotY + animRotY
                             rotationZ = rotation + animRotZ
-                            rotationY = animRotY
                             alpha = if (isActiveClipImage && activeImageBitmap != null) 0f else clipAlpha
                         }
                 )
@@ -702,7 +764,7 @@ fun VideoPreviewCanvas(
                         Image(
                             bitmap = activeImageBitmap!!.asImageBitmap(),
                             contentDescription = "Original before image",
-                            contentScale = ContentScale.Crop,
+                            contentScale = activeContentScale,
                             modifier = Modifier
                                 .fillMaxSize()
                                 .drawWithContent {
@@ -711,19 +773,21 @@ fun VideoPreviewCanvas(
                                     }
                                 }
                                 .graphicsLayer {
-                                    scaleX = baseZoom * flipX
-                                    scaleY = baseZoom * flipY
-                                    translationX = (activeClip?.panXBias ?: 0f) * size.width + animTransX
-                                    translationY = (activeClip?.panYBias ?: 0f) * size.height + animTransY
+                                    transformOrigin = activeAnchorOrigin
+                                    scaleX = effectiveZoomX * flipX
+                                    scaleY = effectiveZoomY * flipY
+                                    translationX = effPanX * size.width + animTransX
+                                    translationY = effPanY * size.height + animTransY
+                                    rotationX = kfRotX
+                                    rotationY = kfRotY + animRotY
                                     rotationZ = rotation + animRotZ
-                                    rotationY = animRotY
                                     alpha = clipAlpha
                                 }
                         )
                         Image(
                             bitmap = displayBmp.asImageBitmap(),
                             contentDescription = activeClip?.displayName ?: "Graded image preview",
-                            contentScale = ContentScale.Crop,
+                            contentScale = activeContentScale,
                             colorFilter = activeFilterForBmp,
                             modifier = Modifier
                                 .fillMaxSize()
@@ -733,12 +797,14 @@ fun VideoPreviewCanvas(
                                     }
                                 }
                                 .graphicsLayer {
-                                    scaleX = baseZoom * flipX
-                                    scaleY = baseZoom * flipY
-                                    translationX = (activeClip?.panXBias ?: 0f) * size.width + animTransX
-                                    translationY = (activeClip?.panYBias ?: 0f) * size.height + animTransY
+                                    transformOrigin = activeAnchorOrigin
+                                    scaleX = effectiveZoomX * flipX
+                                    scaleY = effectiveZoomY * flipY
+                                    translationX = effPanX * size.width + animTransX
+                                    translationY = effPanY * size.height + animTransY
+                                    rotationX = kfRotX
+                                    rotationY = kfRotY + animRotY
                                     rotationZ = rotation + animRotZ
-                                    rotationY = animRotY
                                     alpha = clipAlpha
                                 }
                         )
@@ -746,17 +812,19 @@ fun VideoPreviewCanvas(
                         Image(
                             bitmap = displayBmp.asImageBitmap(),
                             contentDescription = activeClip?.displayName ?: "Image preview",
-                            contentScale = ContentScale.Crop,
+                            contentScale = activeContentScale,
                             colorFilter = activeFilterForBmp,
                             modifier = Modifier
                                 .fillMaxSize()
                                 .graphicsLayer {
-                                    scaleX = baseZoom * flipX
-                                    scaleY = baseZoom * flipY
-                                    translationX = (activeClip?.panXBias ?: 0f) * size.width + animTransX
-                                    translationY = (activeClip?.panYBias ?: 0f) * size.height + animTransY
+                                    transformOrigin = activeAnchorOrigin
+                                    scaleX = effectiveZoomX * flipX
+                                    scaleY = effectiveZoomY * flipY
+                                    translationX = effPanX * size.width + animTransX
+                                    translationY = effPanY * size.height + animTransY
+                                    rotationX = kfRotX
+                                    rotationY = kfRotY + animRotY
                                     rotationZ = rotation + animRotZ
-                                    rotationY = animRotY
                                     alpha = clipAlpha
                                 }
                         )
@@ -798,10 +866,13 @@ fun VideoPreviewCanvas(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .graphicsLayer {
-                                    scaleX = baseZoom * flipX
-                                    scaleY = baseZoom * flipY
-                                    translationX = (activeClip?.panXBias ?: 0f) * size.width + animTransX
-                                    translationY = (activeClip?.panYBias ?: 0f) * size.height + animTransY
+                                    transformOrigin = activeAnchorOrigin
+                                    scaleX = effectiveZoomX * flipX
+                                    scaleY = effectiveZoomY * flipY
+                                    translationX = effPanX * size.width + animTransX
+                                    translationY = effPanY * size.height + animTransY
+                                    rotationX = kfRotX
+                                    rotationY = kfRotY + animRotY
                                     rotationZ = rotation + animRotZ
                                     alpha = clipAlpha
                                 }
@@ -819,10 +890,13 @@ fun VideoPreviewCanvas(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .graphicsLayer {
-                                    scaleX = baseZoom * flipX
-                                    scaleY = baseZoom * flipY
-                                    translationX = (activeClip.panXBias) * size.width + animTransX
-                                    translationY = (activeClip.panYBias) * size.height + animTransY
+                                    transformOrigin = activeAnchorOrigin
+                                    scaleX = effectiveZoomX * flipX
+                                    scaleY = effectiveZoomY * flipY
+                                    translationX = effPanX * size.width + animTransX
+                                    translationY = effPanY * size.height + animTransY
+                                    rotationX = kfRotX
+                                    rotationY = kfRotY + animRotY
                                     rotationZ = rotation + animRotZ
                                     alpha = clipAlpha
                                 }
@@ -830,12 +904,12 @@ fun VideoPreviewCanvas(
                     }
                 }
 
-                // Canvas tap-to-play/deselect + 2-finger video pinch/pan backdrop
+                // Canvas tap-to-play/deselect + double-tap reset + mode-routed pinch/pan/rotate gestures
                 if (!isDrawMode) {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .pointerInput(Unit) {
+                            .pointerInput(previewSettings.doubleTapResetEnabled, previewSettings.gestureMode) {
                                 detectTapGestures(
                                     onTap = {
                                         if (latestSelection != CanvasSelection.None) {
@@ -843,28 +917,55 @@ fun VideoPreviewCanvas(
                                         } else {
                                             onTogglePlay()
                                         }
+                                    },
+                                    onDoubleTap = {
+                                        if (latestPreviewSettings.doubleTapResetEnabled) {
+                                            onResetCanvasView()
+                                        }
                                     }
                                 )
                             }
-                            .pointerInput(activeClip?.id, canvasWPx, canvasHPx) {
+                            .pointerInput(activeClip?.id, canvasWPx, canvasHPx, previewSettings.gestureMode) {
                                 awaitEachGesture {
                                     awaitFirstDown(requireUnconsumed = false)
                                     var started = false
                                     do {
                                         val event = awaitPointerEvent()
-                                        if (event.changes.count { it.pressed } >= 2) {
-                                            val clipNow = latestClip ?: continue
-                                            val zoomChange = event.calculateZoom()
-                                            val panChange = event.calculatePan()
+                                        val ps = latestPreviewSettings
+                                        val pointerCount = event.changes.count { it.pressed }
+                                        val sens = ps.gestureSensitivity.coerceIn(0.3f, 2.0f)
+
+                                        if (ps.gestureMode == GestureMode.CANVAS_NAVIGATION) {
+                                            val zoomChange = if (ps.pinchZoomEnabled && pointerCount >= 2) event.calculateZoom() else 1f
+                                            val panChange = if (ps.dragToMoveEnabled) event.calculatePan() else Offset.Zero
                                             if (abs(zoomChange - 1f) > 0.004f || panChange.getDistance() > 0.5f) {
+                                                val z = (ps.canvasZoom * (1f + (zoomChange - 1f) * sens)).coerceIn(0.25f, 4.0f)
+                                                val px = (ps.canvasPanX + (panChange.x * sens) / canvasWPx).coerceIn(-1f, 1f)
+                                                val py = (ps.canvasPanY + (panChange.y * sens) / canvasHPx).coerceIn(-1f, 1f)
+                                                onUpdateCanvasCamera(z, px, py)
+                                                event.changes.forEach { it.consume() }
+                                            }
+                                        } else if (ps.gestureMode == GestureMode.GUIDE_EDITING) {
+                                            // Leave drags for custom guide handles
+                                        } else if (pointerCount >= 2) {
+                                            val clipNow = latestClip ?: continue
+                                            val zoomChange = if (ps.pinchZoomEnabled) event.calculateZoom() else 1f
+                                            val panChange = if (ps.dragToMoveEnabled) event.calculatePan() else Offset.Zero
+                                            val rotChange = if (ps.twoFingerRotateEnabled) event.calculateRotation() else 0f
+                                            if (abs(zoomChange - 1f) > 0.004f || panChange.getDistance() > 0.5f || abs(rotChange) > 0.4f) {
                                                 if (!started) {
                                                     onBeginGesture()
                                                     started = true
                                                 }
-                                                val newZoom = (clipNow.cropZoom * zoomChange).coerceIn(1.0f, 3.0f)
-                                                val newPanX = (clipNow.panXBias + panChange.x / canvasWPx).coerceIn(-0.45f, 0.45f)
-                                                val newPanY = (clipNow.panYBias + panChange.y / canvasHPx).coerceIn(-0.45f, 0.45f)
-                                                onUpdateClipPanZoom(newZoom, newPanX, newPanY)
+                                                val newZoom = (clipNow.cropZoom * (1f + (zoomChange - 1f) * sens)).coerceIn(0.25f, 4.0f)
+                                                val rawX = (clipNow.panXBias + (panChange.x * sens) / canvasWPx).coerceIn(-1f, 1f)
+                                                val rawY = (clipNow.panYBias + (panChange.y * sens) / canvasHPx).coerceIn(-1f, 1f)
+                                                val snappedX = snapNormalizedPosition(rawX, ps, isHorizontalAxis = true)
+                                                val snappedY = snapNormalizedPosition(rawY, ps, isHorizontalAxis = false)
+                                                onUpdateClipPanZoom(newZoom, snappedX, snappedY)
+                                                if (abs(rotChange) > 0.4f) {
+                                                    onUpdateClipTransformDelta(0f, rotChange * sens)
+                                                }
                                                 event.changes.forEach { it.consume() }
                                             }
                                         }
@@ -1049,8 +1150,12 @@ fun VideoPreviewCanvas(
                             uiState.activeTimelineTarget == SelectedTimelineTarget.Overlay(ov.id)
                         val latestOv by rememberUpdatedState(ov)
                         var itemSize by remember { mutableStateOf(IntSize.Zero) }
-                        val xPx = (ov.xBias * canvasWPx - itemSize.width / 2f).roundToInt()
-                        val yPx = (ov.yBias * canvasHPx - itemSize.height / 2f).roundToInt()
+                        val ovTx = remember(ov, uiState.playheadMs) {
+                            com.lestudio.editor.media.CompositingEvaluator.resolveOverlayTransform(ov, uiState.playheadMs)
+                        }
+                        val ovZScale = (1f + ovTx.posZ * 0.45f).coerceIn(0.35f, 2.2f)
+                        val xPx = (ovTx.posX * canvasWPx - itemSize.width / 2f).roundToInt()
+                        val yPx = (ovTx.posY * canvasHPx - itemSize.height / 2f).roundToInt()
 
                         Box(
                             modifier = Modifier
@@ -1058,10 +1163,12 @@ fun VideoPreviewCanvas(
                                 .offset { IntOffset(xPx, yPx) }
                                 .onSizeChanged { itemSize = it }
                                 .graphicsLayer {
-                                    val sc = ov.scale.coerceIn(0.4f, 1.8f)
-                                    scaleX = sc
-                                    scaleY = sc
-                                    rotationZ = ov.rotationDeg
+                                    transformOrigin = TransformOrigin(ovTx.anchorX, ovTx.anchorY)
+                                    scaleX = (ovTx.scaleX * ovZScale).coerceIn(0.25f, 2.6f)
+                                    scaleY = (ovTx.scaleY * ovZScale).coerceIn(0.25f, 2.6f)
+                                    rotationX = ovTx.rotXDeg
+                                    rotationY = ovTx.rotYDeg
+                                    rotationZ = ovTx.rotZDeg
                                 }
                                 .interactiveCanvasLayer(
                                     layerKey = ov.id,
@@ -1130,8 +1237,11 @@ fun VideoPreviewCanvas(
                         uiState.activeTimelineTarget == SelectedTimelineTarget.Sticker(sticker.id)
                     val latestSticker by rememberUpdatedState(sticker)
                     var itemSize by remember { mutableStateOf(IntSize.Zero) }
-                    val xPx = (sticker.xBias * canvasWPx - itemSize.width / 2f).roundToInt()
-                    val yPx = (sticker.yBias * canvasHPx - itemSize.height / 2f).roundToInt()
+                    val stickerTx = remember(sticker, uiState.playheadMs) {
+                        com.lestudio.editor.media.CompositingEvaluator.resolveStickerTransform(sticker, uiState.playheadMs)
+                    }
+                    val xPx = (stickerTx.posX * canvasWPx - itemSize.width / 2f).roundToInt()
+                    val yPx = (stickerTx.posY * canvasHPx - itemSize.height / 2f).roundToInt()
 
                     Box(
                         modifier = Modifier
@@ -1139,10 +1249,12 @@ fun VideoPreviewCanvas(
                             .offset { IntOffset(xPx, yPx) }
                             .onSizeChanged { itemSize = it }
                             .graphicsLayer {
-                                scaleX = sticker.scale * (if (sticker.mirrorH) -1f else 1f)
-                                scaleY = sticker.scale
-                                rotationZ = sticker.rotationDeg
-                                alpha = sticker.opacity.coerceIn(0.2f, 1f)
+                                scaleX = stickerTx.scaleX * (if (sticker.mirrorH) -1f else 1f)
+                                scaleY = stickerTx.scaleY
+                                rotationX = stickerTx.rotXDeg
+                                rotationY = stickerTx.rotYDeg
+                                rotationZ = stickerTx.rotZDeg
+                                alpha = stickerTx.opacity.coerceIn(0f, 1f)
                             }
                             .interactiveCanvasLayer(
                                 layerKey = sticker.id,
@@ -1573,6 +1685,44 @@ fun VideoPreviewCanvas(
                         )
                     }
                 }
+
+                // Advanced Preview System: non-destructive grids, guides & safe areas (never exported)
+                PreviewGridsAndGuidesOverlay(
+                    settings = previewSettings,
+                    isPlaying = uiState.isPlaying,
+                    onUpdateCustomGuide = onUpdateCustomGuide,
+                    modifier = Modifier.fillMaxSize()
+                )
+
+                // Transform handles for selected clip when in Transform mode
+                if (activeClip != null && !isDrawMode && previewSettings.gestureMode == GestureMode.MEDIA_TRANSFORM &&
+                    (uiState.activeCanvasSelection is CanvasSelection.None || uiState.activeCanvasSelection is CanvasSelection.Clip)
+                ) {
+                    PreviewTransformHandlesOverlay(
+                        settings = previewSettings,
+                        isPlaying = uiState.isPlaying,
+                        onCornerScaleDelta = { d -> onUpdateClipTransformDelta(d, 0f) },
+                        onSideResizeDelta = { d -> onUpdateClipTransformDelta(d, 0f) },
+                        onRotateDelta = { deg -> onUpdateClipTransformDelta(0f, deg) },
+                        onCommitGesture = onBeginGesture,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+
+                // Free-resize canvas boundary drag handles
+                PreviewFreeResizeOverlay(
+                    settings = previewSettings,
+                    onResizeCanvasByDelta = onResizeCanvasDelta,
+                    modifier = Modifier.fillMaxSize()
+                )
+
+                // Compact zoom % and timecode HUD pills
+                PreviewViewHudOverlay(
+                    settings = previewSettings,
+                    playheadMs = uiState.playheadMs,
+                    isPlaying = uiState.isPlaying,
+                    modifier = Modifier.align(Alignment.TopEnd)
+                )
 
                 // Paused center indicator (hidden in draw mode or any docked Pro Studio to keep canvas clean)
                 AnimatedVisibility(

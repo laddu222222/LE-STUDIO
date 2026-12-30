@@ -55,7 +55,8 @@ object Media3VideoEffects {
         val shadowClip: Boolean = false,
         val skinOverlay: Boolean = false,
         val clipStartMs: Long = 0L,
-        val bitmapGen: Int = 0
+        val bitmapGen: Int = 0,
+        val applyKeyframeTransformInShader: Boolean = false
     )
 
     /**
@@ -132,7 +133,7 @@ object Media3VideoEffects {
                 )
             )
         }
-        val config = buildConfig(clip, bgColorHex, transitionIn, lutLibrary, null, clipStartMs)
+        val config = buildConfig(clip, bgColorHex, transitionIn, lutLibrary, null, clipStartMs, applyKeyframeTransformInShader = true)
         if (!isEffectNoOp(config)) {
             add(LStudioMasterGlEffect(LiveShaderHolder(config)))
         }
@@ -157,7 +158,8 @@ object Media3VideoEffects {
         transitionIn: ClipTransition?,
         lutLibrary: List<LutLibraryItem>,
         analysis: ColorAnalysisState?,
-        clipStartMs: Long = 0L
+        clipStartMs: Long = 0L,
+        applyKeyframeTransformInShader: Boolean = false
     ): ProShaderConfig {
         val activeLut = CubeLutEngine.resolveLut(clip.colorGrade.activeLutId, lutLibrary)
         val curveBmp = CubeLutEngine.buildCurveLookupBitmap(clip)
@@ -182,7 +184,8 @@ object Media3VideoEffects {
             highlightClip = analysis?.highlightClipping == true,
             shadowClip = analysis?.shadowClipping == true,
             skinOverlay = analysis?.skinToneIndicator == true,
-            clipStartMs = clipStartMs
+            clipStartMs = clipStartMs,
+            applyKeyframeTransformInShader = applyKeyframeTransformInShader
         )
     }
 
@@ -272,6 +275,8 @@ object Media3VideoEffects {
         private var uploadedGen: Int = -1
         private val uniformNames = Array(50) { i -> "uP$i" }
         private val vecBuf = FloatArray(4)
+        private val identityMatrix = GlUtil.create4x4IdentityMatrix()
+        private val txMatrix = FloatArray(16)
 
         private fun syncTextures(cfg: ProShaderConfig) {
             if (curveTexId == 0 || lutTexId == 0 || uploadedGen != cfg.bitmapGen) {
@@ -347,6 +352,7 @@ object Media3VideoEffects {
                 }
                 if (cfg == null || isEffectNoOp(cfg)) {
                     ensureFallbackTextures()
+                    glProgram.setFloatsUniform("uTransformationMatrix", identityMatrix)
                     glProgram.setSamplerTexIdUniform("uTexSampler", inputTexId, 0)
                     glProgram.setSamplerTexIdUniform("uCurveTex", curveTexId, 1)
                     glProgram.setSamplerTexIdUniform("uLutTex", lutTexId, 2)
@@ -437,7 +443,7 @@ object Media3VideoEffects {
 
                 setP(0, timeSec * clip.effectSpeed.coerceIn(0.3f, 2.5f), (clip.effectiveDurationMs / 1000f).coerceAtLeast(0.4f), cfg.beforeAfterSplit, resolvedOpacity)
                 setP(1, scalars.exposure, scalars.brightness, scalars.contrast, g.gamma)
-                setP(2, adj.highlights, adj.shadows, g.whites, g.blacks)
+                setP(2, scalars.highlights, scalars.shadows, g.whites, g.blacks)
                 setP(3, scalars.saturation, g.vibrance, scalars.temp, scalars.tint)
                 setP(4, adj.hue, adj.fade, if (g.hdrGradingEnabled) g.hdrBoost else 0f, logCode)
                 setP(5, w.lift.x, w.lift.y, w.lift.luma, w.masterLuminance)
@@ -494,6 +500,27 @@ object Media3VideoEffects {
                 setP(47, tOutType, tOutDur, 0f, 0f)
                 setP(48, resolvedMask.centerX, resolvedMask.centerY, resolvedMask.scale.coerceIn(0.1f, 2.5f), resolvedMask.rotationDeg * PI.toFloat() / 180f)
                 setP(49, CompositingEvaluator.blendShaderCode(clip.blendMode), clip.blendIntensity.coerceIn(0f, 1f), 0f, 0f)
+
+                if (cfg.applyKeyframeTransformInShader && clip.keyframes.isNotEmpty()) {
+                    val tx = CompositingEvaluator.resolveClipTransform(clip, timelineMs)
+                    val zScale = (1f + tx.posZ * 0.45f).coerceIn(0.35f, 2.2f)
+                    val baseZoom = clip.cropZoom.coerceAtLeast(0.1f)
+                    val dScaleX = ((tx.scaleX / baseZoom) * zScale).coerceIn(0.1f, 8f)
+                    val dScaleY = ((tx.scaleY / baseZoom) * zScale).coerceIn(0.1f, 8f)
+                    val dRotZ = tx.rotZDeg - clip.rotationDegrees
+                    val pivX = (tx.anchorX - 0.5f) * 2f
+                    val pivY = (0.5f - tx.anchorY) * 2f
+                    android.opengl.Matrix.setIdentityM(txMatrix, 0)
+                    android.opengl.Matrix.translateM(txMatrix, 0, tx.posX * 2f + pivX, -tx.posY * 2f + pivY, 0f)
+                    if (abs(dRotZ) > 0.05f) {
+                        android.opengl.Matrix.rotateM(txMatrix, 0, -dRotZ, 0f, 0f, 1f)
+                    }
+                    android.opengl.Matrix.scaleM(txMatrix, 0, dScaleX, dScaleY, 1f)
+                    android.opengl.Matrix.translateM(txMatrix, 0, -pivX, -pivY, 0f)
+                    glProgram.setFloatsUniform("uTransformationMatrix", txMatrix)
+                } else {
+                    glProgram.setFloatsUniform("uTransformationMatrix", identityMatrix)
+                }
 
                 glProgram.bindAttributesAndUniforms()
                 GLES20.glClearColor(0f, 0f, 0f, 1f)

@@ -40,7 +40,9 @@ object ColorGradeEvaluator {
         val temp: Float,
         val tint: Float,
         val lutIntensity: Float,
-        val filmLookIntensity: Float
+        val filmLookIntensity: Float,
+        val highlights: Float = 0f,
+        val shadows: Float = 0f
     )
 
     fun interpolateScalars(clip: VideoClipItem, clipLocalTimeMs: Long): InterpolatedGradeScalars {
@@ -56,7 +58,9 @@ object ColorGradeEvaluator {
                 temp = adj.temp + g.whiteBalancePreset.tempShift,
                 tint = g.tint + g.whiteBalancePreset.tintShift,
                 lutIntensity = g.lutIntensity,
-                filmLookIntensity = g.filmLookIntensity
+                filmLookIntensity = g.filmLookIntensity,
+                highlights = adj.highlights,
+                shadows = adj.shadows
             )
         }
         val first = kfs.first()
@@ -69,7 +73,10 @@ object ColorGradeEvaluator {
                 val a = kfs[idx]
                 val b = kfs[idx + 1]
                 val span = (b.timeMs - a.timeMs).coerceAtLeast(1L).toFloat()
-                val t = ((clipLocalTimeMs - a.timeMs) / span).coerceIn(0f, 1f)
+                val rawT = ((clipLocalTimeMs - a.timeMs) / span).coerceIn(0f, 1f)
+                val t = KeyframeCurveEngine.applyEaseLabel(
+                    rawT, b.ease, b.bezierX1, b.bezierY1, b.bezierX2, b.bezierY2
+                )
                 ColorKeyframe(
                     id = "interp",
                     timeMs = clipLocalTimeMs,
@@ -80,7 +87,9 @@ object ColorGradeEvaluator {
                     temperature = a.temperature + (b.temperature - a.temperature) * t,
                     tint = a.tint + (b.tint - a.tint) * t,
                     lutIntensity = a.lutIntensity + (b.lutIntensity - a.lutIntensity) * t,
-                    filmLookIntensity = a.filmLookIntensity + (b.filmLookIntensity - a.filmLookIntensity) * t
+                    filmLookIntensity = a.filmLookIntensity + (b.filmLookIntensity - a.filmLookIntensity) * t,
+                    highlights = a.highlights + (b.highlights - a.highlights) * t,
+                    shadows = a.shadows + (b.shadows - a.shadows) * t
                 )
             }
         }
@@ -92,7 +101,9 @@ object ColorGradeEvaluator {
             temp = kf.temperature + g.whiteBalancePreset.tempShift,
             tint = kf.tint + g.whiteBalancePreset.tintShift,
             lutIntensity = kf.lutIntensity,
-            filmLookIntensity = kf.filmLookIntensity
+            filmLookIntensity = kf.filmLookIntensity,
+            highlights = kf.highlights,
+            shadows = kf.shadows
         )
     }
 
@@ -171,17 +182,17 @@ object ColorGradeEvaluator {
             bb = bb.coerceIn(0f, 1f).pow(invG)
         }
         var luma = (0.299f * rr + 0.587f * gg + 0.114f * bb).coerceIn(0f, 1f)
-        if (abs(adj.shadows) > 0.004f) {
+        if (abs(scalars.shadows) > 0.004f) {
             val m = (1f - luma) * (1f - luma)
-            rr += m * adj.shadows * 0.55f
-            gg += m * adj.shadows * 0.55f
-            bb += m * adj.shadows * 0.55f
+            rr += m * scalars.shadows * 0.55f
+            gg += m * scalars.shadows * 0.55f
+            bb += m * scalars.shadows * 0.55f
         }
-        if (abs(adj.highlights) > 0.004f) {
+        if (abs(scalars.highlights) > 0.004f) {
             val m = luma * luma
-            rr += m * adj.highlights * 0.55f
-            gg += m * adj.highlights * 0.55f
-            bb += m * adj.highlights * 0.55f
+            rr += m * scalars.highlights * 0.55f
+            gg += m * scalars.highlights * 0.55f
+            bb += m * scalars.highlights * 0.55f
         }
         if (abs(grade.blacks) > 0.004f) {
             val m = (1f - luma).pow(3f)

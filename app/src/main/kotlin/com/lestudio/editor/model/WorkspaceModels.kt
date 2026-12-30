@@ -94,10 +94,18 @@ data class WorkspacePresetItem(
 enum class KeyframeGraphParam(val label: String, val unitSuffix: String) {
     POS_X("Pos X", "%"),
     POS_Y("Pos Y", "%"),
-    SCALE("Scale", "x"),
-    ROTATION("Rotate", "°"),
+    POS_Z("Pos Z", ""),
+    SCALE("Scale X", "x"),
+    SCALE_Y("Scale Y", "x"),
+    ROTATION("Rot Z", "°"),
+    ROT_X("Rot X", "°"),
+    ROT_Y("Rot Y", "°"),
     OPACITY("Opacity", "%"),
-    VOLUME("Volume", "%")
+    MASK_SCALE("Mask", "x"),
+    VOLUME("Volume", "%"),
+    PAN("Pan", ""),
+    PITCH("Pitch", "st"),
+    NOISE_REDUCTION("Denoise", "%")
 }
 
 enum class EffectsPanelSection(val label: String) {

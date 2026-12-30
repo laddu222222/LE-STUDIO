@@ -18,17 +18,21 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Redo
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Undo
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -173,6 +177,11 @@ fun ClipperStudioPanel(
     onCancelExport: () -> Unit,
     onShowToast: (String) -> Unit,
     isDockedInWorkspace: Boolean = true,
+    isFullScreen: Boolean = false,
+    canUndo: Boolean = false,
+    canRedo: Boolean = false,
+    onUndo: () -> Unit = {},
+    onRedo: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -345,7 +354,18 @@ fun ClipperStudioPanel(
                 }
             },
             confirmButton = {
-                ClipperPrimaryBarButton(label = "Done", onClick = { showSettingsDialog = false })
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ClipperTonalButton(
+                        label = "History",
+                        icon = Icons.Rounded.History,
+                        onClick = {
+                            showSettingsDialog = false
+                            showHistoryDialog = true
+                        },
+                        tag = "clipper_settings_history_btn"
+                    )
+                    ClipperPrimaryBarButton(label = "Done", onClick = { showSettingsDialog = false })
+                }
             }
         )
     }
@@ -378,51 +398,113 @@ fun ClipperStudioPanel(
     }
 
     Surface(
-        color = if (isDockedInWorkspace) StitchSurfaceLowOpaque else Color.Transparent,
-        shape = if (isDockedInWorkspace) RoundedCornerShape(0.dp) else RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+        color = if (isFullScreen || isDockedInWorkspace) StitchSurfaceLowOpaque else Color.Transparent,
+        shape = if (isFullScreen || isDockedInWorkspace) RoundedCornerShape(0.dp) else RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
         modifier = modifier
             .fillMaxSize()
-            .then(if (isDockedInWorkspace) Modifier else Modifier.liquidGlassSheet(topCornerRadius = 20.dp))
-            .testTag("clipper_studio_panel")
+            .then(if (isFullScreen || isDockedInWorkspace) Modifier else Modifier.liquidGlassSheet(topCornerRadius = 20.dp))
+            .testTag(if (isFullScreen) "clipper_studio_fullscreen" else "clipper_studio_panel")
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .then(if (isDockedInWorkspace) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBars))
+                .then(if (isFullScreen) Modifier.statusBarsPadding().windowInsetsPadding(WindowInsets.navigationBars) else if (isDockedInWorkspace) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBars))
         ) {
-            // Header: Clipper Studio | History | Settings | Close
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Clipper Studio",
-                    color = StitchOnSurface,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f).testTag("clipper_studio_title")
-                )
-                IconButton(
-                    onClick = { showHistoryDialog = true },
-                    modifier = Modifier.size(40.dp).testTag("clipper_header_history")
+            if (isFullScreen) {
+                // Full-Screen Header: Back | Clipper Studio | Undo | Redo | Settings
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 6.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Rounded.History, contentDescription = "History", tint = StitchOnSurfaceVariant)
+                    IconButton(
+                        onClick = onClose,
+                        modifier = Modifier.size(48.dp).testTag("clipper_header_back")
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = "Back to Home",
+                            tint = StitchOnSurface
+                        )
+                    }
+                    Text(
+                        text = "Clipper Studio",
+                        color = StitchOnSurface,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).testTag("clipper_studio_title")
+                    )
+                    IconButton(
+                        onClick = onUndo,
+                        enabled = canUndo,
+                        modifier = Modifier.size(44.dp).testTag("clipper_header_undo")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Undo,
+                            contentDescription = "Undo",
+                            tint = if (canUndo) StitchOnSurface else StitchMuted
+                        )
+                    }
+                    IconButton(
+                        onClick = onRedo,
+                        enabled = canRedo,
+                        modifier = Modifier.size(44.dp).testTag("clipper_header_redo")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Redo,
+                            contentDescription = "Redo",
+                            tint = if (canRedo) StitchOnSurface else StitchMuted
+                        )
+                    }
+                    IconButton(
+                        onClick = { showSettingsDialog = true },
+                        modifier = Modifier.size(44.dp).testTag("clipper_header_settings")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Settings,
+                            contentDescription = "Settings",
+                            tint = StitchOnSurfaceVariant
+                        )
+                    }
                 }
-                IconButton(
-                    onClick = { showSettingsDialog = true },
-                    modifier = Modifier.size(40.dp).testTag("clipper_header_settings")
+            } else {
+                // Docked Header: Clipper Studio | History | Settings | Close
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Rounded.Settings, contentDescription = "Settings", tint = StitchOnSurfaceVariant)
-                }
-                IconButton(
-                    onClick = onClose,
-                    modifier = Modifier.size(40.dp).testTag("clipper_header_close")
-                ) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Close Clipper Studio", tint = StitchOnSurface)
+                    Text(
+                        text = "Clipper Studio",
+                        color = StitchOnSurface,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).testTag("clipper_studio_title")
+                    )
+                    IconButton(
+                        onClick = { showHistoryDialog = true },
+                        modifier = Modifier.size(40.dp).testTag("clipper_header_history")
+                    ) {
+                        Icon(Icons.Rounded.History, contentDescription = "History", tint = StitchOnSurfaceVariant)
+                    }
+                    IconButton(
+                        onClick = { showSettingsDialog = true },
+                        modifier = Modifier.size(40.dp).testTag("clipper_header_settings")
+                    ) {
+                        Icon(Icons.Rounded.Settings, contentDescription = "Settings", tint = StitchOnSurfaceVariant)
+                    }
+                    IconButton(
+                        onClick = onClose,
+                        modifier = Modifier.size(40.dp).testTag("clipper_header_close")
+                    ) {
+                        Icon(Icons.Rounded.Close, contentDescription = "Close Clipper Studio", tint = StitchOnSurface)
+                    }
                 }
             }
 
@@ -633,6 +715,78 @@ fun ClipperStudioPanel(
                         onBatchExport = onBatchExport,
                         onCancelExport = onCancelExport,
                         onOpenSocialKit = { clip -> socialKitClip = clip }
+                    )
+                }
+            }
+
+            if (isFullScreen) {
+                HorizontalDivider(color = StitchHairline)
+                // Contextual bottom action bar for full-screen Clipper Studio
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 10.dp)
+                        .testTag("clipper_bottom_action_bar"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    ClipperTonalButton(
+                        label = "History",
+                        icon = Icons.Rounded.History,
+                        onClick = { showHistoryDialog = true },
+                        tag = "clipper_bottom_history_btn"
+                    )
+                    Spacer(Modifier.weight(1f))
+                    val actionLabel = when (activeTab) {
+                        ClipperTab.OVERVIEW -> "Generate Clips"
+                        ClipperTab.SOURCES -> "Analyze Sources"
+                        ClipperTab.ANALYSIS -> when {
+                            analysisState.isRunning -> "Cancel Analysis"
+                            generatedClips.isNotEmpty() -> "View Clips"
+                            else -> "Run Analysis"
+                        }
+                        ClipperTab.CLIPS -> if (multiSelectedClips.size > 1) "Apply ${multiSelectedClips.size} Clips" else "Apply Clip"
+                        ClipperTab.TRANSCRIPT -> "Create Clip"
+                        ClipperTab.REFRAME -> "Apply Reframe"
+                        ClipperTab.BRANDING -> "Apply Branding"
+                        ClipperTab.EXPORT -> "Export Clip"
+                    }
+                    val actionEnabled = when (activeTab) {
+                        ClipperTab.CLIPS -> multiSelectedClips.isNotEmpty()
+                        ClipperTab.TRANSCRIPT -> selectedTranscriptLineIds.isNotEmpty()
+                        ClipperTab.REFRAME -> selectedClip != null
+                        ClipperTab.EXPORT -> selectedClip != null && exportState !is ExportUiState.Exporting
+                        else -> true
+                    }
+                    ClipperPrimaryBarButton(
+                        label = actionLabel,
+                        icon = if (activeTab == ClipperTab.OVERVIEW || activeTab == ClipperTab.SOURCES) Icons.Rounded.AutoAwesome else null,
+                        enabled = actionEnabled,
+                        onClick = {
+                            when (activeTab) {
+                                ClipperTab.OVERVIEW, ClipperTab.SOURCES -> onRunAnalysis()
+                                ClipperTab.ANALYSIS -> when {
+                                    analysisState.isRunning -> onCancelAnalysis()
+                                    generatedClips.isNotEmpty() -> onSelectTab(ClipperTab.CLIPS)
+                                    else -> onRunAnalysis()
+                                }
+                                ClipperTab.CLIPS -> onApplyMultipleClips(multiSelectedClips)
+                                ClipperTab.TRANSCRIPT -> onCreateClipFromTranscript()
+                                ClipperTab.REFRAME -> onApplyReframeToClip()
+                                ClipperTab.BRANDING -> onApplyBrandingToProject()
+                                ClipperTab.EXPORT -> selectedClip?.let { clip ->
+                                    onExportClip(
+                                        clip,
+                                        ExportResolution.RES_1080P,
+                                        ExportFrameRate.FPS_30,
+                                        ExportCodeRate.RECOMMENDED,
+                                        ExportFormat.MP4,
+                                        true
+                                    )
+                                }
+                            }
+                        },
+                        tag = "clipper_bottom_primary_cta"
                     )
                 }
             }

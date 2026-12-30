@@ -62,6 +62,9 @@ import com.lestudio.editor.model.LayerParticlePreset
 import com.lestudio.editor.model.LayerShapeType
 import com.lestudio.editor.model.LayerType
 import com.lestudio.editor.model.TrackMatteMode
+import com.lestudio.editor.ui.editor.KeyframeOperationsHelper
+import com.lestudio.editor.ui.editor.components.CompactKeyframeBar
+import com.lestudio.editor.ui.editor.components.KeyframeDiamondButton
 import com.lestudio.editor.ui.editor.components.PrecisionSliderRow
 import com.lestudio.editor.ui.theme.KeyframeGold
 import com.lestudio.editor.ui.theme.SplineSansMonoFamily
@@ -113,45 +116,27 @@ fun LayersPropertiesTab(
             .padding(horizontal = 12.dp, vertical = 8.dp)
             .testTag("layers_properties_scroll")
     ) {
-        // Keyframe Bar
-        Surface(
-            shape = RoundedCornerShape(14.dp),
-            color = StitchSurfaceContainerOpaque,
-            border = BorderStroke(1.dp, StitchBorderSubtle),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-            ) {
-                Icon(Icons.Rounded.Diamond, contentDescription = null, tint = KeyframeGold, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = "Keyframes (${layer.keyframes.size})",
-                    color = StitchOnSurface,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f)
-                )
-                IconButton(onClick = { callbacks.onJumpKeyframe(layer.id, false) }) {
-                    Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous keyframe", tint = StitchOnSurface)
-                }
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = StitchPrimary,
-                    onClick = { callbacks.onAddOrUpdateKeyframe(layer.id) },
-                    modifier = Modifier.testTag("layer_kf_add_btn")
-                ) {
-                    Text("+ Key", color = StitchOnPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
-                }
-                IconButton(onClick = { callbacks.onRemoveKeyframeAtPlayhead(layer.id) }) {
-                    Icon(Icons.Rounded.Delete, contentDescription = "Remove keyframe", tint = StitchDelete, modifier = Modifier.size(17.dp))
-                }
-                IconButton(onClick = { callbacks.onJumpKeyframe(layer.id, true) }) {
-                    Icon(Icons.Rounded.ChevronRight, contentDescription = "Next keyframe", tint = StitchOnSurface)
-                }
-            }
+        val kfSummary = remember(layer, uiState.playheadMs) {
+            KeyframeOperationsHelper.summarizeLayerKeyframes(layer, uiState.playheadMs)
         }
+        val onKeyframeAction: () -> Unit = {
+            if (kfSummary.isAtPlayhead) callbacks.onRemoveKeyframeAtPlayhead(layer.id)
+            else callbacks.onAddOrUpdateKeyframe(layer.id)
+        }
+        CompactKeyframeBar(
+            label = "Layer Keyframes",
+            summary = kfSummary,
+            hasClipboard = uiState.hasCopiedKeyframe,
+            testTagPrefix = "layer_kf",
+            onToggleKeyframe = onKeyframeAction,
+            onPrevKeyframe = { callbacks.onJumpKeyframe(layer.id, false) },
+            onNextKeyframe = { callbacks.onJumpKeyframe(layer.id, true) },
+            onApplyCurve = { lbl, x1, y1, x2, y2 -> callbacks.onApplyKeyframeCurve(layer.id, lbl, x1, y1, x2, y2) },
+            onCopyKeyframe = { callbacks.onCopyKeyframe(layer.id) },
+            onPasteKeyframe = { callbacks.onPasteKeyframe(layer.id) },
+            onResetKeyframes = { callbacks.onResetKeyframes(layer.id) },
+            onOpenGraph = callbacks.onOpenKeyframeGraph
+        )
 
         // Layer-specific content controls
         if (layer.type == LayerType.TEXT) {
@@ -325,44 +310,44 @@ fun LayersPropertiesTab(
         // Transform 3D Card
         SectionCard("Transform & 3D") {
             val t = layer.transform
-            LayerSlider("Pos X", t.posX, -1f..1f, "${(t.posX * 100).roundToInt()}") {
+            LayerSlider("Pos X", t.posX, -1f..1f, "${(t.posX * 100).roundToInt()}", kfSummary.hasAny, kfSummary.isAtPlayhead, onKeyframeAction) {
                 callbacks.onUpdateLayer(layer.copy(transform = t.copy(posX = it)))
             }
-            LayerSlider("Pos Y", t.posY, -1f..1f, "${(t.posY * 100).roundToInt()}") {
+            LayerSlider("Pos Y", t.posY, -1f..1f, "${(t.posY * 100).roundToInt()}", kfSummary.hasAny, kfSummary.isAtPlayhead, onKeyframeAction) {
                 callbacks.onUpdateLayer(layer.copy(transform = t.copy(posY = it)))
             }
-            LayerSlider("Pos Z", t.posZ, -1.5f..1.5f, "${(t.posZ * 100).roundToInt()}") {
+            LayerSlider("Pos Z", t.posZ, -1.5f..1.5f, "${(t.posZ * 100).roundToInt()}", kfSummary.hasAny, kfSummary.isAtPlayhead, onKeyframeAction) {
                 callbacks.onUpdateLayer(layer.copy(transform = t.copy(posZ = it)))
             }
             ToggleRow("Uniform Scale", t.uniformScale) {
                 callbacks.onUpdateLayer(layer.copy(transform = t.copy(uniformScale = it)))
             }
-            LayerSlider(if (t.uniformScale) "Scale" else "Scale X", t.scaleX, 0.1f..3f, "${(t.scaleX * 100).roundToInt()}%") {
+            LayerSlider(if (t.uniformScale) "Scale" else "Scale X", t.scaleX, 0.1f..3f, "${(t.scaleX * 100).roundToInt()}%", kfSummary.hasAny, kfSummary.isAtPlayhead, onKeyframeAction) {
                 callbacks.onUpdateLayer(
                     layer.copy(transform = if (t.uniformScale) t.copy(scaleX = it, scaleY = it) else t.copy(scaleX = it))
                 )
             }
             if (!t.uniformScale) {
-                LayerSlider("Scale Y", t.scaleY, 0.1f..3f, "${(t.scaleY * 100).roundToInt()}%") {
+                LayerSlider("Scale Y", t.scaleY, 0.1f..3f, "${(t.scaleY * 100).roundToInt()}%", kfSummary.hasAny, kfSummary.isAtPlayhead, onKeyframeAction) {
                     callbacks.onUpdateLayer(layer.copy(transform = t.copy(scaleY = it)))
                 }
             }
-            LayerSlider("Rot X", t.rotXDeg, -180f..180f, "${t.rotXDeg.roundToInt()}°") {
+            LayerSlider("Rot X", t.rotXDeg, -180f..180f, "${t.rotXDeg.roundToInt()}°", kfSummary.hasAny, kfSummary.isAtPlayhead, onKeyframeAction) {
                 callbacks.onUpdateLayer(layer.copy(transform = t.copy(rotXDeg = it)))
             }
-            LayerSlider("Rot Y", t.rotYDeg, -180f..180f, "${t.rotYDeg.roundToInt()}°") {
+            LayerSlider("Rot Y", t.rotYDeg, -180f..180f, "${t.rotYDeg.roundToInt()}°", kfSummary.hasAny, kfSummary.isAtPlayhead, onKeyframeAction) {
                 callbacks.onUpdateLayer(layer.copy(transform = t.copy(rotYDeg = it)))
             }
-            LayerSlider("Rot Z", t.rotZDeg, -180f..180f, "${t.rotZDeg.roundToInt()}°") {
+            LayerSlider("Rot Z", t.rotZDeg, -180f..180f, "${t.rotZDeg.roundToInt()}°", kfSummary.hasAny, kfSummary.isAtPlayhead, onKeyframeAction) {
                 callbacks.onUpdateLayer(layer.copy(transform = t.copy(rotZDeg = it)))
             }
-            LayerSlider("Anchor X", t.anchorX, 0f..1f, "${(t.anchorX * 100).roundToInt()}%") {
+            LayerSlider("Anchor X", t.anchorX, 0f..1f, "${(t.anchorX * 100).roundToInt()}%", kfSummary.hasAny, kfSummary.isAtPlayhead, onKeyframeAction) {
                 callbacks.onUpdateLayer(layer.copy(transform = t.copy(anchorX = it)))
             }
-            LayerSlider("Anchor Y", t.anchorY, 0f..1f, "${(t.anchorY * 100).roundToInt()}%") {
+            LayerSlider("Anchor Y", t.anchorY, 0f..1f, "${(t.anchorY * 100).roundToInt()}%", kfSummary.hasAny, kfSummary.isAtPlayhead, onKeyframeAction) {
                 callbacks.onUpdateLayer(layer.copy(transform = t.copy(anchorY = it)))
             }
-            LayerSlider("Opacity", t.opacity, 0f..1f, "${(t.opacity * 100).roundToInt()}%") {
+            LayerSlider("Opacity", t.opacity, 0f..1f, "${(t.opacity * 100).roundToInt()}%", kfSummary.hasAny, kfSummary.isAtPlayhead, onKeyframeAction) {
                 callbacks.onUpdateLayer(layer.copy(transform = t.copy(opacity = it)))
             }
             ToggleRow("Enable 3D Perspective", layer.is3DEnabled) {
@@ -390,10 +375,11 @@ fun LayersPropertiesTab(
                 callbacks.onUpdateLayer(layer.copy(mask = layer.mask.copy(shape = it)))
             }
             if (layer.mask.shape != LayerMaskShape.NONE) {
-                LayerSlider("Mask Size", layer.mask.scale, 0.15f..1.4f, "${(layer.mask.scale * 100).roundToInt()}%") {
+                val hasMaskKf = layer.keyframes.any { it.maskScale != null || it.maskFeather != null || it.maskOffsetX != null }
+                LayerSlider("Mask Size", layer.mask.scale, 0.15f..1.4f, "${(layer.mask.scale * 100).roundToInt()}%", hasMaskKf, kfSummary.isAtPlayhead, onKeyframeAction) {
                     callbacks.onUpdateLayer(layer.copy(mask = layer.mask.copy(scale = it)))
                 }
-                LayerSlider("Feather", layer.mask.feather, 0f..0.5f, "${(layer.mask.feather * 100).roundToInt()}%") {
+                LayerSlider("Feather", layer.mask.feather, 0f..0.5f, "${(layer.mask.feather * 100).roundToInt()}%", hasMaskKf, kfSummary.isAtPlayhead, onKeyframeAction) {
                     callbacks.onUpdateLayer(layer.copy(mask = layer.mask.copy(feather = it)))
                 }
                 ToggleRow("Invert Mask", layer.mask.invert) {
@@ -565,15 +551,30 @@ private fun LayerSlider(
     value: Float,
     range: ClosedFloatingPointRange<Float>,
     formatted: String,
+    hasAnyKeyframe: Boolean = false,
+    isAtPlayhead: Boolean = false,
+    onToggleKeyframe: (() -> Unit)? = null,
     onChange: (Float) -> Unit
 ) {
-    PrecisionSliderRow(
-        label = label,
-        value = value,
-        valueRange = range,
-        readout = formatted,
-        onValueChange = onChange
-    )
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Box(modifier = Modifier.weight(1f)) {
+            PrecisionSliderRow(
+                label = label,
+                value = value,
+                valueRange = range,
+                readout = formatted,
+                onValueChange = onChange
+            )
+        }
+        if (onToggleKeyframe != null) {
+            KeyframeDiamondButton(
+                hasKeyframes = hasAnyKeyframe,
+                isAtPlayhead = isAtPlayhead,
+                onClick = onToggleKeyframe,
+                contentDescription = "Keyframe $label"
+            )
+        }
+    }
 }
 
 @Composable

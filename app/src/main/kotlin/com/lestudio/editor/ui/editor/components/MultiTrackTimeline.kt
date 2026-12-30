@@ -147,6 +147,7 @@ fun MultiTrackTimeline(
     onShowLockedToast: () -> Unit = {},
     zoomDpPerSec: Float? = null,
     onZoomDpPerSecChange: ((Float) -> Unit)? = null,
+    onMoveTimelineKeyframe: (SelectedTimelineTarget, String, Long) -> Unit = { _, _, _ -> },
     enforceFixedHeightBounds: Boolean = true,
     modifier: Modifier = Modifier
 ) {
@@ -417,7 +418,9 @@ fun MultiTrackTimeline(
                                 multiKeys = uiState.multiSelectedTimelineKeys,
                                 dpPerSecond = dpPerSecond,
                                 pxPerMs = pxPerMs,
+                                playheadMs = uiState.playheadMs,
                                 projectFps = projectFps,
+                                snapToFrame = uiState.keyframeSnapToFrame,
                                 verticalStepThresholdPx = verticalStepThresholdPx,
                                 onSelectClip = onSelectClip,
                                 onSelectTarget = onSelectTarget,
@@ -428,7 +431,9 @@ fun MultiTrackTimeline(
                                 onPauseForDrag = onPauseForDrag,
                                 onBeginGesture = onBeginGesture,
                                 onTrimClip = onTrimClip,
-                                onMoveClipOrder = onMoveClipOrder
+                                onMoveClipOrder = onMoveClipOrder,
+                                onSeekTimeline = onSeek,
+                                onMoveTimelineKeyframe = onMoveTimelineKeyframe
                             )
                         }
 
@@ -468,7 +473,10 @@ fun MultiTrackTimeline(
                                     snapHaptics = snapHaptics,
                                     onLiveDragStep = onLiveDragStep,
                                     onCommitLaneDrop = { keys, tgt, lDelta -> onCommitBatchMove(keys, 0L, tgt, lDelta) },
-                                    onLockedDragAttempt = onShowLockedToast
+                                    onLockedDragAttempt = onShowLockedToast,
+                                    snapToFrame = uiState.keyframeSnapToFrame,
+                                    onSeekTimeline = onSeek,
+                                    onMoveTimelineKeyframe = onMoveTimelineKeyframe
                                 )
                             }
                         }
@@ -511,7 +519,10 @@ fun MultiTrackTimeline(
                                     snapHaptics = snapHaptics,
                                     onLiveDragStep = onLiveDragStep,
                                     onCommitLaneDrop = { keys, tgt, lDelta -> onCommitBatchMove(keys, 0L, tgt, lDelta) },
-                                    onLockedDragAttempt = onShowLockedToast
+                                    onLockedDragAttempt = onShowLockedToast,
+                                    snapToFrame = uiState.keyframeSnapToFrame,
+                                    onSeekTimeline = onSeek,
+                                    onMoveTimelineKeyframe = onMoveTimelineKeyframe
                                 )
                             }
                         }
@@ -553,7 +564,10 @@ fun MultiTrackTimeline(
                                     snapHaptics = snapHaptics,
                                     onLiveDragStep = onLiveDragStep,
                                     onCommitLaneDrop = { keys, tgt, lDelta -> onCommitBatchMove(keys, 0L, tgt, lDelta) },
-                                    onLockedDragAttempt = onShowLockedToast
+                                    onLockedDragAttempt = onShowLockedToast,
+                                    snapToFrame = uiState.keyframeSnapToFrame,
+                                    onSeekTimeline = onSeek,
+                                    onMoveTimelineKeyframe = onMoveTimelineKeyframe
                                 )
                             }
                         }
@@ -593,7 +607,10 @@ fun MultiTrackTimeline(
                                     snapHaptics = snapHaptics,
                                     onLiveDragStep = onLiveDragStep,
                                     onCommitLaneDrop = { keys, tgt, lDelta -> onCommitBatchMove(keys, 0L, tgt, lDelta) },
-                                    onLockedDragAttempt = onShowLockedToast
+                                    onLockedDragAttempt = onShowLockedToast,
+                                    snapToFrame = uiState.keyframeSnapToFrame,
+                                    onSeekTimeline = onSeek,
+                                    onMoveTimelineKeyframe = onMoveTimelineKeyframe
                                 )
                             }
                         }
@@ -632,7 +649,10 @@ fun MultiTrackTimeline(
                                     snapHaptics = snapHaptics,
                                     onLiveDragStep = onLiveDragStep,
                                     onCommitLaneDrop = { keys, tgt, lDelta -> onCommitBatchMove(keys, 0L, tgt, lDelta) },
-                                    onLockedDragAttempt = onShowLockedToast
+                                    onLockedDragAttempt = onShowLockedToast,
+                                    snapToFrame = uiState.keyframeSnapToFrame,
+                                    onSeekTimeline = onSeek,
+                                    onMoveTimelineKeyframe = onMoveTimelineKeyframe
                                 )
                     }
                 }
@@ -754,7 +774,9 @@ private fun VideoThumbnailTrack(
     multiKeys: Set<String>,
     dpPerSecond: Dp,
     pxPerMs: Float,
+    playheadMs: Long,
     projectFps: Int,
+    snapToFrame: Boolean,
     verticalStepThresholdPx: Float,
     onSelectClip: (String) -> Unit,
     onSelectTarget: (SelectedTimelineTarget) -> Unit,
@@ -765,7 +787,9 @@ private fun VideoThumbnailTrack(
     onPauseForDrag: () -> Unit,
     onBeginGesture: () -> Unit,
     onTrimClip: (String, Long, Long, Boolean) -> Unit,
-    onMoveClipOrder: (String, Int) -> Unit
+    onMoveClipOrder: (String, Int) -> Unit,
+    onSeekTimeline: (Long) -> Unit,
+    onMoveTimelineKeyframe: (SelectedTimelineTarget, String, Long) -> Unit
 ) {
     val clipRowHeight = 40.dp
 
@@ -798,12 +822,17 @@ private fun VideoThumbnailTrack(
         } else {
             Box(modifier = Modifier.fillMaxHeight()) {
                 val clipWidths = clips.map { (dpPerSecond * (it.effectiveDurationMs / 1000f)).coerceAtLeast(52.dp) }
+                val clipStartOffsets = remember(clips) {
+                    var acc = 0L
+                    clips.map { c -> acc.also { acc += c.effectiveDurationMs } }
+                }
                 Row(
                     modifier = Modifier.fillMaxHeight(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     clips.forEachIndexed { idx, clip ->
+                        val clipStartMs = clipStartOffsets.getOrElse(idx) { 0L }
                         val target = SelectedTimelineTarget.Clip(clip.id)
                         val isSelected = activeTarget == target
                         val isMulti = target.selectionKey() in multiKeys
@@ -941,6 +970,38 @@ private fun VideoThumbnailTrack(
                                 onEndTrim = {
                                     onTrimClip(latestClip.id, latestClip.trimStartMs, latestClip.trimEndMs, true)
                                 }
+                            )
+
+                            val clipKfMarkers = remember(clip.keyframes, clip.colorGrade.colorKeyframes, clipStartMs) {
+                                buildList {
+                                    clip.keyframes.forEach { kf ->
+                                        add(TimelineKeyframeMarkerEntry(kf.id, kf.timeMs, isColorKeyframe = false))
+                                    }
+                                    clip.colorGrade.colorKeyframes.forEach { ckf ->
+                                        add(TimelineKeyframeMarkerEntry(ckf.id, clipStartMs + ckf.timeMs, isColorKeyframe = true))
+                                    }
+                                }
+                            }
+                            TimelineKeyframeTrackMarkers(
+                                markers = clipKfMarkers,
+                                barStartMs = clipStartMs,
+                                playheadMs = playheadMs,
+                                pxPerMs = pxPerMs,
+                                projectFps = projectFps,
+                                snapToFrame = snapToFrame,
+                                isLocked = clip.isLocked,
+                                onPauseForDrag = onPauseForDrag,
+                                onBeginGesture = onBeginGesture,
+                                onSelectAndSeek = { ms ->
+                                    onSelectClip(latestClip.id)
+                                    onSelectTarget(SelectedTimelineTarget.Clip(latestClip.id))
+                                    onSeekTimeline(ms)
+                                },
+                                onMoveKeyframe = { keyId, newMs ->
+                                    onMoveTimelineKeyframe(SelectedTimelineTarget.Clip(latestClip.id), keyId, newMs)
+                                },
+                                testTagPrefix = "clip_tl_kf_${clip.id}",
+                                modifier = Modifier.zIndex(5f)
                             )
                         }
                     }

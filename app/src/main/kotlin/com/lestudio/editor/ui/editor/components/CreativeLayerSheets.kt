@@ -202,6 +202,9 @@ fun BackgroundSheetBody(
                 CanvasBackgroundMode.COLOR -> "Solid canvas color"
                 CanvasBackgroundMode.GRADIENT -> "Linear gradient fill"
                 CanvasBackgroundMode.BLUR -> "Blur strength level $blur"
+                CanvasBackgroundMode.MIRROR -> "Mirrored media fill"
+                CanvasBackgroundMode.IMAGE -> "Custom image background"
+                CanvasBackgroundMode.VIDEO -> "Custom video background"
                 CanvasBackgroundMode.NONE -> "None"
             },
             badge = "CFG",

@@ -98,7 +98,10 @@ fun AudioWaveformTrack(
     snapHaptics: TimelineSnapHaptics,
     onLiveDragStep: (Set<String>, Long, SelectedTimelineTarget) -> Unit,
     onCommitLaneDrop: (Set<String>, SelectedTimelineTarget, Int) -> Unit,
-    onLockedDragAttempt: () -> Unit
+    onLockedDragAttempt: () -> Unit,
+    snapToFrame: Boolean = true,
+    onSeekTimeline: (Long) -> Unit = {},
+    onMoveTimelineKeyframe: (SelectedTimelineTarget, String, Long) -> Unit = { _, _, _ -> }
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -450,6 +453,33 @@ fun AudioWaveformTrack(
                                 true
                             )
                         }
+                    )
+
+                    val audioKfMarkers = remember(track.audioProfile.keyframes, track.startOnTimelineMs) {
+                        track.audioProfile.keyframes.map { kf ->
+                            TimelineKeyframeMarkerEntry(kf.id, track.startOnTimelineMs + kf.timeMs)
+                        }
+                    }
+                    TimelineKeyframeTrackMarkers(
+                        markers = audioKfMarkers,
+                        barStartMs = track.startOnTimelineMs,
+                        playheadMs = playheadMs,
+                        pxPerMs = pxPerMs,
+                        projectFps = projectFps,
+                        snapToFrame = snapToFrame,
+                        isLocked = track.isLocked,
+                        onPauseForDrag = onPauseForDrag,
+                        onBeginGesture = onBeginGesture,
+                        onSelectAndSeek = { ms ->
+                            onSelectAudio(latestTrack.id)
+                            onSelectTarget(SelectedTimelineTarget.Audio(latestTrack.id))
+                            onSeekTimeline(ms)
+                        },
+                        onMoveKeyframe = { keyId, newMs ->
+                            onMoveTimelineKeyframe(SelectedTimelineTarget.Audio(latestTrack.id), keyId, newMs)
+                        },
+                        testTagPrefix = "audio_tl_kf_${track.id}",
+                        modifier = Modifier.zIndex(5f)
                     )
                 }
             }

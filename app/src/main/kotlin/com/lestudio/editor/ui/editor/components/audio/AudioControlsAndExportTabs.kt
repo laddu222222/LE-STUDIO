@@ -62,6 +62,8 @@ import com.lestudio.editor.model.AudioExportConfig
 import com.lestudio.editor.model.AudioExportUiState
 import com.lestudio.editor.model.AudioSampleRate
 import com.lestudio.editor.model.EditorUiState
+import com.lestudio.editor.ui.editor.KeyframeOperationsHelper
+import com.lestudio.editor.ui.editor.components.CompactKeyframeBar
 import com.lestudio.editor.ui.theme.KeyframeGold
 import com.lestudio.editor.ui.theme.SplineSansMonoFamily
 import com.lestudio.editor.ui.theme.StitchBorderSubtle
@@ -89,6 +91,12 @@ internal fun AudioControlsTab(
     onAddKeyframe: (AudioAutomationParam, Float, AudioEaseType) -> Unit,
     onDeleteKeyframe: (String) -> Unit,
     onUpdateKeyframePoint: (String, Long, Float, AudioEaseType) -> Unit,
+    onJumpKeyframe: (AudioAutomationParam, Boolean) -> Unit = { _, _ -> },
+    onApplyKeyframeCurve: (String, Float, Float, Float, Float) -> Unit = { _, _, _, _, _ -> },
+    onCopyKeyframe: () -> Unit = {},
+    onPasteKeyframe: () -> Unit = {},
+    onResetKeyframes: () -> Unit = {},
+    onOpenKeyframeGraph: () -> Unit = {},
     onToggleSoloTrack: (String) -> Unit,
     onToggleMuteTrack: (String) -> Unit,
     onToggleLockTrack: (String) -> Unit,
@@ -120,6 +128,32 @@ internal fun AudioControlsTab(
         if (track != null) {
             val kfs = track.audioProfile.keyframes.filter { it.param == param }.sortedBy { it.timeMs }
             val durMs = track.durationMs.coerceAtLeast(1000L)
+            val audioKfSummary = remember(track, param, uiState.playheadMs) {
+                KeyframeOperationsHelper.summarizeAudioKeyframes(track, param, uiState.playheadMs)
+            }
+            CompactKeyframeBar(
+                label = "${param.label} Keyframes",
+                summary = audioKfSummary,
+                hasClipboard = uiState.hasCopiedKeyframe,
+                testTagPrefix = "audio_kf",
+                onToggleKeyframe = {
+                    val activeId = audioKfSummary.activeKeyId
+                    if (audioKfSummary.isAtPlayhead && activeId != null) {
+                        onDeleteKeyframe(activeId)
+                    } else {
+                        val relMs = (uiState.playheadMs - track.startOnTimelineMs).coerceIn(0L, durMs)
+                        val curVal = ProAudioDspEngine.evaluateAutomation(kfs, param, relMs, param.defaultVal)
+                        onAddKeyframe(param, curVal, activeEase)
+                    }
+                },
+                onPrevKeyframe = { onJumpKeyframe(param, false) },
+                onNextKeyframe = { onJumpKeyframe(param, true) },
+                onApplyCurve = onApplyKeyframeCurve,
+                onCopyKeyframe = onCopyKeyframe,
+                onPasteKeyframe = onPasteKeyframe,
+                onResetKeyframes = onResetKeyframes,
+                onOpenGraph = onOpenKeyframeGraph
+            )
 
             AudioSectionCard(
                 title = "Graph Editor · ${param.label} (${kfs.size} pts)",

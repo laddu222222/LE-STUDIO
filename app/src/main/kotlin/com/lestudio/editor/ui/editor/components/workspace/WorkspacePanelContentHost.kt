@@ -112,6 +112,11 @@ data class WorkspacePanelCallbacks(
     val onEyedropperPick: (Float, Float) -> Unit,
     val onTrackTargetPick: (Float, Float) -> Unit,
     val onUpdateMaskTransform: (Float, Float, Float, Float) -> Unit = { _, _, _, _ -> },
+    val onUpdateCanvasCamera: (Float, Float, Float) -> Unit = { _, _, _ -> },
+    val onResetCanvasView: () -> Unit = {},
+    val onUpdateCustomGuide: (String, Float) -> Unit = { _, _ -> },
+    val onResizeCanvasDelta: (Int, Int) -> Unit = { _, _ -> },
+    val onUpdateClipTransformDelta: (Float, Float) -> Unit = { _, _ -> },
     // Timeline callbacks
     val onSelectClip: (String) -> Unit,
     val onSelectAudio: (String) -> Unit,
@@ -176,7 +181,12 @@ data class WorkspacePanelCallbacks(
     val onSelectGraphParam: (KeyframeGraphParam) -> Unit,
     val onUpdateGraphKeyframe: (String, Long, Float) -> Unit,
     val onCycleKeyframeEase: (String) -> Unit,
-    val onDeleteGraphKeyframe: (String) -> Unit
+    val onDeleteGraphKeyframe: (String) -> Unit,
+    val onCopyGraphKeyframe: (String?) -> Unit = {},
+    val onPasteGraphKeyframe: () -> Unit = {},
+    val onApplyGraphKeyframeCurve: (String?, String, Float, Float, Float, Float) -> Unit = { _, _, _, _, _, _ -> },
+    val onResetGraphKeyframes: () -> Unit = {},
+    val onMoveTimelineKeyframe: (SelectedTimelineTarget, String, Long) -> Unit = { _, _, _ -> }
 )
 
 @Composable
@@ -214,6 +224,11 @@ fun WorkspacePanelContentHost(
                 onEyedropperPick = callbacks.onEyedropperPick,
                 onTrackTargetPick = callbacks.onTrackTargetPick,
                 onUpdateMaskTransform = callbacks.onUpdateMaskTransform,
+                onUpdateCanvasCamera = callbacks.onUpdateCanvasCamera,
+                onResetCanvasView = callbacks.onResetCanvasView,
+                onUpdateCustomGuide = callbacks.onUpdateCustomGuide,
+                onResizeCanvasDelta = callbacks.onResizeCanvasDelta,
+                onUpdateClipTransformDelta = callbacks.onUpdateClipTransformDelta,
                 modifier = modifier.fillMaxSize()
             )
         }
@@ -282,6 +297,7 @@ fun WorkspacePanelContentHost(
                     onShowLockedToast = callbacks.onShowLockedToast,
                     zoomDpPerSec = uiState.timelineZoomDpPerSec,
                     onZoomDpPerSecChange = callbacks.onTimelineZoomChange,
+                    onMoveTimelineKeyframe = callbacks.onMoveTimelineKeyframe,
                     enforceFixedHeightBounds = false,
                     modifier = Modifier.fillMaxWidth().weight(1f)
                 )
@@ -323,6 +339,10 @@ fun WorkspacePanelContentHost(
                 onUpdateGraphKeyframe = callbacks.onUpdateGraphKeyframe,
                 onCycleKeyframeEase = callbacks.onCycleKeyframeEase,
                 onDeleteKeyframe = callbacks.onDeleteGraphKeyframe,
+                onCopyKeyframe = callbacks.onCopyGraphKeyframe,
+                onPasteKeyframe = callbacks.onPasteGraphKeyframe,
+                onApplyKeyframeCurve = callbacks.onApplyGraphKeyframeCurve,
+                onResetKeyframes = callbacks.onResetGraphKeyframes,
                 modifier = modifier
             )
         }

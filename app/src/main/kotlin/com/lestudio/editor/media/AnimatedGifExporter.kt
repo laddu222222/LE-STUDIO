@@ -50,6 +50,7 @@ object AnimatedGifExporter {
         totalDurationMs: Long,
         bgColorHex: Long,
         cancelFlag: AtomicBoolean,
+        customOutputRatio: Float? = null,
         onState: (ExportUiState) -> Unit
     ) {
         if (clips.isEmpty()) {
@@ -61,7 +62,7 @@ object AnimatedGifExporter {
         val rawFrameCount = ((safeTotalMs / 1000.0) * fps).roundToInt().coerceIn(2, MAX_FRAMES)
         val frameDelayCs = ((100.0 * (safeTotalMs / 1000.0)) / rawFrameCount).roundToInt().coerceIn(4, 100)
 
-        val (outW, outH) = computeGifSize(aspectRatio, clips.first())
+        val (outW, outH) = computeGifSize(aspectRatio, clips.first(), customOutputRatio)
         val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
         val outputFile = File(exportDir, "LSTUDIO_${System.currentTimeMillis()}.gif")
         if (outputFile.exists()) outputFile.delete()
@@ -199,10 +200,16 @@ object AnimatedGifExporter {
             .map { it.trim() }
             .filter { it.isNotEmpty() }
 
-    private fun computeGifSize(ratio: AspectRatioOption, firstClip: VideoClipItem): Pair<Int, Int> {
-        val r = if (ratio == AspectRatioOption.ORIGINAL) {
-            firstClip.width.toFloat() / firstClip.height.coerceAtLeast(1).toFloat()
-        } else ratio.ratio
+    private fun computeGifSize(
+        ratio: AspectRatioOption,
+        firstClip: VideoClipItem,
+        customOutputRatio: Float? = null
+    ): Pair<Int, Int> {
+        val r = when {
+            customOutputRatio != null && customOutputRatio > 0f -> customOutputRatio.coerceIn(0.25f, 4.0f)
+            ratio == AspectRatioOption.ORIGINAL -> firstClip.width.toFloat() / firstClip.height.coerceAtLeast(1).toFloat()
+            else -> ratio.ratio
+        }
         val (w, h) = if (r >= 1f) {
             val outW = MAX_DIMENSION
             outW to (outW / r).roundToInt()

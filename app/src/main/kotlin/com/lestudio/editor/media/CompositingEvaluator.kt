@@ -34,16 +34,133 @@ data class ResolvedMaskState(
 
 object CompositingEvaluator {
 
-    fun applyEase(rawFraction: Float, easeName: String?): Float {
-        val t = rawFraction.coerceIn(0f, 1f)
-        return when (easeName?.trim()?.lowercase()) {
-            "ease in", "easein" -> t * t
-            "ease out", "easeout" -> 1f - (1f - t) * (1f - t)
-            "ease in-out", "easeinout", "smooth" ->
-                if (t < 0.5f) 2f * t * t else 1f - (-2f * t + 2f) * (-2f * t + 2f) / 2f
-            else -> t
+    data class ResolvedKeyframeTransform(
+        val posX: Float = 0f,
+        val posY: Float = 0f,
+        val posZ: Float = 0f,
+        val scaleX: Float = 1f,
+        val scaleY: Float = 1f,
+        val rotXDeg: Float = 0f,
+        val rotYDeg: Float = 0f,
+        val rotZDeg: Float = 0f,
+        val anchorX: Float = 0.5f,
+        val anchorY: Float = 0.5f,
+        val opacity: Float = 1f,
+        val cropZoom: Float = 1f,
+        val motionBlur: Float = 0f
+    )
+
+    fun applyEase(
+        rawFraction: Float,
+        easeName: String?,
+        x1: Float = 0.42f,
+        y1: Float = 0f,
+        x2: Float = 0.58f,
+        y2: Float = 1f
+    ): Float = KeyframeCurveEngine.applyEaseLabel(rawFraction, easeName, x1, y1, x2, y2)
+
+    fun interpolateKeyframeTransform(
+        keyframes: List<KeyframePoint>,
+        base: ResolvedKeyframeTransform,
+        timelineTimeMs: Long
+    ): ResolvedKeyframeTransform {
+        if (keyframes.isEmpty()) return base
+        val sorted = keyframes.sortedBy { it.timeMs }
+        val prev = sorted.lastOrNull { it.timeMs <= timelineTimeMs }
+        val next = sorted.firstOrNull { it.timeMs >= timelineTimeMs }
+
+        fun single(kf: KeyframePoint): ResolvedKeyframeTransform = ResolvedKeyframeTransform(
+            posX = kf.posX ?: base.posX,
+            posY = kf.posY ?: base.posY,
+            posZ = kf.posZ ?: base.posZ,
+            scaleX = kf.scaleX ?: kf.scale,
+            scaleY = kf.scaleY ?: kf.scale,
+            rotXDeg = kf.rotXDeg ?: base.rotXDeg,
+            rotYDeg = kf.rotYDeg ?: base.rotYDeg,
+            rotZDeg = kf.rotZDeg ?: base.rotZDeg,
+            anchorX = (kf.anchorX ?: base.anchorX).coerceIn(0f, 1f),
+            anchorY = (kf.anchorY ?: base.anchorY).coerceIn(0f, 1f),
+            opacity = kf.opacity.coerceIn(0f, 1f),
+            cropZoom = (kf.cropZoom ?: base.cropZoom).coerceIn(0.25f, 4f),
+            motionBlur = (kf.motionBlur ?: base.motionBlur).coerceIn(0f, 1f)
+        )
+
+        return when {
+            prev == null -> single(next!!)
+            next == null || next.timeMs == prev.timeMs -> single(prev)
+            else -> {
+                val raw = ((timelineTimeMs - prev.timeMs).toFloat() / (next.timeMs - prev.timeMs).toFloat())
+                val f = applyEase(raw, next.ease, next.bezierX1, next.bezierY1, next.bezierX2, next.bezierY2)
+                fun lerpOpt(a: Float?, b: Float?, fallback: Float): Float {
+                    val av = a ?: fallback
+                    val bv = b ?: fallback
+                    return av + (bv - av) * f
+                }
+                ResolvedKeyframeTransform(
+                    posX = lerpOpt(prev.posX, next.posX, base.posX),
+                    posY = lerpOpt(prev.posY, next.posY, base.posY),
+                    posZ = lerpOpt(prev.posZ, next.posZ, base.posZ),
+                    scaleX = lerpOpt(prev.scaleX ?: prev.scale, next.scaleX ?: next.scale, base.scaleX),
+                    scaleY = lerpOpt(prev.scaleY ?: prev.scale, next.scaleY ?: next.scale, base.scaleY),
+                    rotXDeg = lerpOpt(prev.rotXDeg, next.rotXDeg, base.rotXDeg),
+                    rotYDeg = lerpOpt(prev.rotYDeg, next.rotYDeg, base.rotYDeg),
+                    rotZDeg = lerpOpt(prev.rotZDeg, next.rotZDeg, base.rotZDeg),
+                    anchorX = lerpOpt(prev.anchorX, next.anchorX, base.anchorX).coerceIn(0f, 1f),
+                    anchorY = lerpOpt(prev.anchorY, next.anchorY, base.anchorY).coerceIn(0f, 1f),
+                    opacity = (prev.opacity + (next.opacity - prev.opacity) * f).coerceIn(0f, 1f),
+                    cropZoom = lerpOpt(prev.cropZoom, next.cropZoom, base.cropZoom).coerceIn(0.25f, 4f),
+                    motionBlur = lerpOpt(prev.motionBlur, next.motionBlur, base.motionBlur).coerceIn(0f, 1f)
+                )
+            }
         }
     }
+
+    fun resolveClipTransform(clip: VideoClipItem, timelineTimeMs: Long): ResolvedKeyframeTransform =
+        interpolateKeyframeTransform(
+            clip.keyframes,
+            ResolvedKeyframeTransform(
+                posX = clip.panXBias,
+                posY = clip.panYBias,
+                scaleX = clip.cropZoom,
+                scaleY = clip.cropZoom,
+                rotZDeg = clip.rotationDegrees,
+                opacity = clip.opacity,
+                cropZoom = clip.cropZoom,
+                motionBlur = clip.motionBlur.blur
+            ),
+            timelineTimeMs
+        )
+
+    fun resolveOverlayTransform(overlay: OverlayMediaItem, timelineTimeMs: Long): ResolvedKeyframeTransform =
+        interpolateKeyframeTransform(
+            overlay.keyframes,
+            ResolvedKeyframeTransform(
+                posX = overlay.xBias,
+                posY = overlay.yBias,
+                scaleX = overlay.scale,
+                scaleY = overlay.scale,
+                rotZDeg = overlay.rotationDeg,
+                opacity = overlay.opacity
+            ),
+            timelineTimeMs
+        )
+
+    fun resolveStickerTransform(
+        sticker: com.lestudio.editor.model.StickerItem,
+        timelineTimeMs: Long
+    ): ResolvedKeyframeTransform =
+        interpolateKeyframeTransform(
+            sticker.keyframes,
+            ResolvedKeyframeTransform(
+                posX = sticker.xBias,
+                posY = sticker.yBias,
+                scaleX = sticker.scale,
+                scaleY = sticker.scale,
+                rotZDeg = sticker.rotationDeg,
+                opacity = sticker.opacity
+            ),
+            timelineTimeMs
+        )
 
     fun computeFadeFactor(
         localTimeMs: Long,
@@ -74,7 +191,7 @@ object CompositingEvaluator {
             next == null || next.timeMs == prev.timeMs -> prev.opacity.coerceIn(0f, 1f)
             else -> {
                 val raw = ((timelineTimeMs - prev.timeMs).toFloat() / (next.timeMs - prev.timeMs).toFloat())
-                val f = applyEase(raw, next.ease)
+                val f = applyEase(raw, next.ease, next.bezierX1, next.bezierY1, next.bezierX2, next.bezierY2)
                 (prev.opacity + (next.opacity - prev.opacity) * f).coerceIn(0f, 1f)
             }
         }
@@ -145,7 +262,7 @@ object CompositingEvaluator {
             )
             else -> {
                 val raw = ((timelineTimeMs - prev.timeMs).toFloat() / (next.timeMs - prev.timeMs).toFloat())
-                val f = applyEase(raw, next.ease)
+                val f = applyEase(raw, next.ease, next.bezierX1, next.bezierY1, next.bezierX2, next.bezierY2)
                 fun lerp(getter: (KeyframePoint) -> Float?, fallback: Float): Float {
                     val a = getter(prev) ?: fallback
                     val b = getter(next) ?: fallback

@@ -284,7 +284,14 @@ data class ColorKeyframe(
     val temperature: Float = 0f,
     val tint: Float = 0f,
     val lutIntensity: Float = 1f,
-    val filmLookIntensity: Float = 1f
+    val filmLookIntensity: Float = 1f,
+    val highlights: Float = 0f,
+    val shadows: Float = 0f,
+    val ease: String = "Linear",
+    val bezierX1: Float = 0.42f,
+    val bezierY1: Float = 0f,
+    val bezierX2: Float = 0.58f,
+    val bezierY2: Float = 1f
 )
 
 @Serializable

@@ -40,6 +40,8 @@ import com.lestudio.editor.ui.camera.CameraRecorderScreen
 import com.lestudio.editor.ui.editor.EditorViewModel
 import com.lestudio.editor.ui.editor.LStudioEditorScreen
 import com.lestudio.editor.ui.editor.components.CloudAiGateDialog
+import com.lestudio.editor.ui.editor.components.ConnectedCaptionsStudio
+import com.lestudio.editor.ui.editor.components.ConnectedClipperStudio
 import com.lestudio.editor.ui.editor.components.ProxyAndCacheDialog
 import com.lestudio.editor.ui.editor.components.SampleMediaPickerDialog
 import com.lestudio.editor.ui.home.NewProjectConfig
@@ -188,6 +190,13 @@ class MainActivity : ComponentActivity() {
                     BackHandler(enabled = currentRoute == AppRoute.EDITOR && uiState.activeSheet.name == "NONE" && !uiState.isFullscreen) {
                         currentRoute = AppRoute.HOME
                     }
+                    BackHandler(enabled = currentRoute == AppRoute.CLIPPER_STUDIO) {
+                        currentRoute = AppRoute.HOME
+                    }
+                    BackHandler(enabled = currentRoute == AppRoute.CAPTIONS_STUDIO) {
+                        editorViewModel.stopCaptionsLiveMic()
+                        currentRoute = AppRoute.HOME
+                    }
 
                     AnimatedContent(
                         targetState = currentRoute,
@@ -204,6 +213,8 @@ class MainActivity : ComponentActivity() {
                                     currentRoute = AppRoute.EDITOR
                                     editorViewModel.openSheet(sheet)
                                 },
+                                onOpenClipperStudio = { currentRoute = AppRoute.CLIPPER_STUDIO },
+                                onOpenCaptionsStudio = { currentRoute = AppRoute.CAPTIONS_STUDIO },
                                 onApplyRecipe = { recipe ->
                                     editorViewModel.applyTemplateRecipe(
                                         title = recipe.title,
@@ -281,6 +292,20 @@ class MainActivity : ComponentActivity() {
                                     currentRoute = AppRoute.EDITOR
                                 },
                                 onClose = { currentRoute = AppRoute.HOME }
+                            )
+                            AppRoute.CLIPPER_STUDIO -> ConnectedClipperStudio(
+                                viewModel = editorViewModel,
+                                uiState = uiState,
+                                isFullScreen = true,
+                                onClose = { currentRoute = AppRoute.HOME },
+                                modifier = Modifier.fillMaxSize()
+                            )
+                            AppRoute.CAPTIONS_STUDIO -> ConnectedCaptionsStudio(
+                                viewModel = editorViewModel,
+                                uiState = uiState,
+                                isFullScreen = true,
+                                onClose = { currentRoute = AppRoute.HOME },
+                                modifier = Modifier.fillMaxSize()
                             )
                         }
                     }

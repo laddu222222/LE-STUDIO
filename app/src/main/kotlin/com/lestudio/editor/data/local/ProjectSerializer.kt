@@ -225,7 +225,81 @@ data class SavedKeyframe(
     val maskCenterY: Float? = null,
     val maskScale: Float? = null,
     val maskRotationDeg: Float? = null,
-    val maskFeather: Float? = null
+    val maskFeather: Float? = null,
+    val posX: Float? = null,
+    val posY: Float? = null,
+    val posZ: Float? = null,
+    val scaleX: Float? = null,
+    val scaleY: Float? = null,
+    val rotXDeg: Float? = null,
+    val rotYDeg: Float? = null,
+    val rotZDeg: Float? = null,
+    val anchorX: Float? = null,
+    val anchorY: Float? = null,
+    val cropZoom: Float? = null,
+    val motionBlur: Float? = null,
+    val bezierX1: Float = 0.42f,
+    val bezierY1: Float = 0f,
+    val bezierX2: Float = 0.58f,
+    val bezierY2: Float = 1f
+)
+
+private fun KeyframePoint.toSaved(): SavedKeyframe = SavedKeyframe(
+    id = id,
+    timeMs = timeMs,
+    scale = scale,
+    opacity = opacity,
+    ease = ease,
+    maskCenterX = maskCenterX,
+    maskCenterY = maskCenterY,
+    maskScale = maskScale,
+    maskRotationDeg = maskRotationDeg,
+    maskFeather = maskFeather,
+    posX = posX,
+    posY = posY,
+    posZ = posZ,
+    scaleX = scaleX,
+    scaleY = scaleY,
+    rotXDeg = rotXDeg,
+    rotYDeg = rotYDeg,
+    rotZDeg = rotZDeg,
+    anchorX = anchorX,
+    anchorY = anchorY,
+    cropZoom = cropZoom,
+    motionBlur = motionBlur,
+    bezierX1 = bezierX1,
+    bezierY1 = bezierY1,
+    bezierX2 = bezierX2,
+    bezierY2 = bezierY2
+)
+
+private fun SavedKeyframe.toDomain(): KeyframePoint = KeyframePoint(
+    id = id,
+    timeMs = timeMs,
+    scale = scale,
+    opacity = opacity.coerceIn(0f, 1f),
+    ease = ease,
+    maskCenterX = maskCenterX,
+    maskCenterY = maskCenterY,
+    maskScale = maskScale,
+    maskRotationDeg = maskRotationDeg,
+    maskFeather = maskFeather,
+    posX = posX,
+    posY = posY,
+    posZ = posZ,
+    scaleX = scaleX,
+    scaleY = scaleY,
+    rotXDeg = rotXDeg,
+    rotYDeg = rotYDeg,
+    rotZDeg = rotZDeg,
+    anchorX = anchorX,
+    anchorY = anchorY,
+    cropZoom = cropZoom,
+    motionBlur = motionBlur,
+    bezierX1 = bezierX1,
+    bezierY1 = bezierY1,
+    bezierX2 = bezierX2,
+    bezierY2 = bezierY2
 )
 
 @Serializable
@@ -318,7 +392,8 @@ data class SavedSticker(
     val laneIndex: Int = 0,
     val isVisible: Boolean = true,
     val isLocked: Boolean = false,
-    val groupId: String? = null
+    val groupId: String? = null,
+    val keyframes: List<SavedKeyframe> = emptyList()
 )
 
 @Serializable
@@ -506,20 +581,7 @@ object ProjectSerializer {
                 ),
                 motionBlurBlur = c.motionBlur.blur,
                 motionBlurBlend = c.motionBlur.blend,
-                keyframes = c.keyframes.map {
-                    SavedKeyframe(
-                        id = it.id,
-                        timeMs = it.timeMs,
-                        scale = it.scale,
-                        opacity = it.opacity,
-                        ease = it.ease,
-                        maskCenterX = it.maskCenterX,
-                        maskCenterY = it.maskCenterY,
-                        maskScale = it.maskScale,
-                        maskRotationDeg = it.maskRotationDeg,
-                        maskFeather = it.maskFeather
-                    )
-                },
+                keyframes = c.keyframes.map { it.toSaved() },
                 colorGrade = c.colorGrade,
                 isPhoto = c.isPhoto,
                 laneIndex = c.laneIndex,
@@ -613,7 +675,8 @@ object ProjectSerializer {
                 laneIndex = s.laneIndex,
                 isVisible = s.isVisible,
                 isLocked = s.isLocked,
-                groupId = s.groupId
+                groupId = s.groupId,
+                keyframes = s.keyframes.map { it.toSaved() }
             )
         },
         overlays = state.overlays.map { o ->
@@ -667,20 +730,7 @@ object ProjectSerializer {
                 blendIntensity = o.blendIntensity,
                 fadeInMs = o.fadeInMs,
                 fadeOutMs = o.fadeOutMs,
-                keyframes = o.keyframes.map {
-                    SavedKeyframe(
-                        id = it.id,
-                        timeMs = it.timeMs,
-                        scale = it.scale,
-                        opacity = it.opacity,
-                        ease = it.ease,
-                        maskCenterX = it.maskCenterX,
-                        maskCenterY = it.maskCenterY,
-                        maskScale = it.maskScale,
-                        maskRotationDeg = it.maskRotationDeg,
-                        maskFeather = it.maskFeather
-                    )
-                }
+                keyframes = o.keyframes.map { it.toSaved() }
             )
         },
         drawStrokes = state.drawStrokes.map { d ->
@@ -831,20 +881,7 @@ object ProjectSerializer {
                     makeup = MakeupSettings(rtVal(12), rtVal(13), rtVal(14), rtVal(15))
                 ),
                 motionBlur = MotionBlurSettings(c.motionBlurBlur, c.motionBlurBlend),
-                keyframes = c.keyframes.map {
-                    KeyframePoint(
-                        id = it.id,
-                        timeMs = it.timeMs,
-                        scale = it.scale,
-                        opacity = it.opacity.coerceIn(0f, 1f),
-                        ease = it.ease,
-                        maskCenterX = it.maskCenterX,
-                        maskCenterY = it.maskCenterY,
-                        maskScale = it.maskScale,
-                        maskRotationDeg = it.maskRotationDeg,
-                        maskFeather = it.maskFeather
-                    )
-                },
+                keyframes = c.keyframes.map { it.toDomain() },
                 colorGrade = c.colorGrade,
                 isPhoto = c.isPhoto,
                 laneIndex = c.laneIndex,
@@ -943,7 +980,8 @@ object ProjectSerializer {
                 laneIndex = s.laneIndex,
                 isVisible = s.isVisible,
                 isLocked = s.isLocked,
-                groupId = s.groupId
+                groupId = s.groupId,
+                keyframes = s.keyframes.map { it.toDomain() }
             )
         }
 
@@ -998,20 +1036,7 @@ object ProjectSerializer {
                 blendIntensity = o.blendIntensity.coerceIn(0f, 1f),
                 fadeInMs = o.fadeInMs.coerceAtLeast(0L),
                 fadeOutMs = o.fadeOutMs.coerceAtLeast(0L),
-                keyframes = o.keyframes.map {
-                    KeyframePoint(
-                        id = it.id,
-                        timeMs = it.timeMs,
-                        scale = it.scale,
-                        opacity = it.opacity.coerceIn(0f, 1f),
-                        ease = it.ease,
-                        maskCenterX = it.maskCenterX,
-                        maskCenterY = it.maskCenterY,
-                        maskScale = it.maskScale,
-                        maskRotationDeg = it.maskRotationDeg,
-                        maskFeather = it.maskFeather
-                    )
-                }
+                keyframes = o.keyframes.map { it.toDomain() }
             )
         }
 

@@ -184,7 +184,17 @@ data class TextKeyframe(
     val rot3dX: Float = 0f,
     val rot3dY: Float = 0f,
     val depth3d: Float = 0f,
-    val opacity: Float = 1f
+    val opacity: Float = 1f,
+    val fontSizeScale: Float = 1f,
+    val colorHex: Long? = null,
+    val strokeWidth: Float? = null,
+    val shadowBlur: Float? = null,
+    val bgOpacity: Float? = null,
+    val ease: String = "Ease In-Out",
+    val bezierX1: Float = 0.42f,
+    val bezierY1: Float = 0f,
+    val bezierX2: Float = 0.58f,
+    val bezierY2: Float = 1f
 )
 
 // ---- Module 5 & 10: Animations & Timing Controls ----

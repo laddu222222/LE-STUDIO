@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Locale
 import com.lestudio.editor.model.AdjustSettings
+import com.lestudio.editor.ui.editor.KeyframeStatusSummary
 import com.lestudio.editor.model.AnimationCategory
 import com.lestudio.editor.model.BlendModeOption
 import com.lestudio.editor.model.ClipAnimationPreset
@@ -314,7 +315,16 @@ fun EditTransformSheetBody(
     onReorderLeft: () -> Unit,
     onReorderRight: () -> Unit,
     onSendToOverlay: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    keyframeSummary: KeyframeStatusSummary = KeyframeStatusSummary(),
+    hasCopiedKeyframe: Boolean = false,
+    onApplyCurve: (String, Float, Float, Float, Float) -> Unit = { lbl, _, _, _, _ ->
+        KeyframeEase.entries.firstOrNull { it.label.equals(lbl, ignoreCase = true) }?.let(onKeyframeEase)
+    },
+    onCopyKeyframe: (() -> Unit)? = null,
+    onPasteKeyframe: (() -> Unit)? = null,
+    onResetKeyframes: (() -> Unit)? = null,
+    onOpenGraph: (() -> Unit)? = null
 ) {
     val zoom = clip?.cropZoom ?: 1f
     val lens = clip?.lensCorrection ?: 0f
@@ -339,19 +349,20 @@ fun EditTransformSheetBody(
             QuickChipButton("Keyframe (${clip?.keyframes?.size ?: 0})", Icons.Rounded.Key, onKeyframe, Modifier.weight(1f))
             QuickChipButton("Delete", Icons.Rounded.DeleteOutline, onDelete, Modifier.weight(1f), tint = StatusRose)
         }
-        if ((clip?.keyframes?.size ?: 0) > 0) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                FilledTonalButton(onClick = onPrevKeyframe, shape = CircleShape, colors = ButtonDefaults.filledTonalButtonColors(containerColor = StitchSurfaceContainerOpaque, contentColor = StitchPrimary)) { Text("◀ KF", fontSize = 11.sp) }
-                FilledTonalButton(onClick = onNextKeyframe, shape = CircleShape, colors = ButtonDefaults.filledTonalButtonColors(containerColor = StitchSurfaceContainerOpaque, contentColor = StitchPrimary)) { Text("KF ▶", fontSize = 11.sp) }
-                Row(modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    KeyframeEase.entries.forEach { ease ->
-                        Surface(modifier = Modifier.minimumInteractiveComponentSize().clickable { onKeyframeEase(ease) }, shape = CircleShape, color = StitchSurfaceContainerOpaque, border = BorderStroke(1.dp, StitchHairline)) {
-                            Text(ease.label, color = StitchOnSurfaceVariant, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
-                        }
-                    }
-                }
-            }
-        }
+        CompactKeyframeBar(
+            label = "Transform Keyframes",
+            summary = keyframeSummary,
+            hasClipboard = hasCopiedKeyframe,
+            testTagPrefix = "transform_kf",
+            onToggleKeyframe = onKeyframe,
+            onPrevKeyframe = onPrevKeyframe,
+            onNextKeyframe = onNextKeyframe,
+            onApplyCurve = onApplyCurve,
+            onCopyKeyframe = onCopyKeyframe,
+            onPasteKeyframe = onPasteKeyframe,
+            onResetKeyframes = onResetKeyframes,
+            onOpenGraph = onOpenGraph
+        )
         LabeledSlider("Crop / Zoom", "${String.format("%.1f", zoom)}×", zoom, 1f..2.5f, onCropZoom)
         LabeledSlider("Lens Fix", pct(lens), lens, -0.5f..0.5f, onLensCorrection)
     }
@@ -813,10 +824,42 @@ fun OpacityBlendSheetBody(
 }
 
 @Composable
-fun MotionBlurSheetBody(initial: MotionBlurSettings, onUpdate: (MotionBlurSettings) -> Unit) {
+fun MotionBlurSheetBody(
+    initial: MotionBlurSettings,
+    onUpdate: (MotionBlurSettings) -> Unit,
+    keyframeSummary: KeyframeStatusSummary = KeyframeStatusSummary(),
+    onToggleKeyframe: (() -> Unit)? = null,
+    onPrevKeyframe: () -> Unit = {},
+    onNextKeyframe: () -> Unit = {},
+    onApplyCurve: ((String, Float, Float, Float, Float) -> Unit)? = null
+) {
     var mb by remember(initial) { mutableStateOf(initial) }
-    LabeledSlider("Blur", pct(mb.blur), mb.blur, 0f..1f) { mb = mb.copy(blur = it); onUpdate(mb) }
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Box(modifier = Modifier.weight(1f)) {
+            LabeledSlider("Blur", pct(mb.blur), mb.blur, 0f..1f) { mb = mb.copy(blur = it); onUpdate(mb) }
+        }
+        if (onToggleKeyframe != null) {
+            KeyframeDiamondButton(
+                hasKeyframes = keyframeSummary.hasAny,
+                isAtPlayhead = keyframeSummary.isAtPlayhead,
+                onClick = onToggleKeyframe,
+                testTag = "motion_blur_kf_diamond"
+            )
+        }
+    }
     LabeledSlider("Blend", pct(mb.blend), mb.blend, 0f..1f) { mb = mb.copy(blend = it); onUpdate(mb) }
+    if (onToggleKeyframe != null) {
+        Spacer(modifier = Modifier.height(6.dp))
+        CompactKeyframeBar(
+            label = "Motion Blur Keyframes",
+            summary = keyframeSummary,
+            testTagPrefix = "motion_blur_kf",
+            onToggleKeyframe = onToggleKeyframe,
+            onPrevKeyframe = onPrevKeyframe,
+            onNextKeyframe = onNextKeyframe,
+            onApplyCurve = onApplyCurve
+        )
+    }
     Spacer(modifier = Modifier.height(6.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf("Forward", "Backward", "Both").forEach { dir ->

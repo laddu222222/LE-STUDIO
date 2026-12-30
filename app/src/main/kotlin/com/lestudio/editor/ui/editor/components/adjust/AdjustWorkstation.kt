@@ -105,6 +105,9 @@ fun ColorGradingWorkstation(
     onDismiss: () -> Unit,
     onBeginGestureUndo: () -> Unit = {},
     onDismissLutImportError: () -> Unit = {},
+    onJumpColorKeyframe: (Boolean) -> Unit = {},
+    onApplyColorKeyframeCurve: (String, Float, Float, Float, Float) -> Unit = { _, _, _, _, _ -> },
+    onResetColorKeyframes: () -> Unit = {},
     isDockedInWorkspace: Boolean = true,
     modifier: Modifier = Modifier
 ) {
@@ -330,13 +333,28 @@ fun ColorGradingWorkstation(
                             .padding(bottom = 18.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        val colorSummary = com.lestudio.editor.ui.editor.KeyframeOperationsHelper.summarizeColorKeyframes(
+                            clip = clip,
+                            playheadMs = uiState.playheadMs,
+                            clipStartMs = com.lestudio.editor.ui.editor.KeyframeOperationsHelper.clipStartOffsetMs(uiState, clip.id)
+                        )
+                        val onToggleColorKfAction: () -> Unit = {
+                            if (colorSummary.isAtPlayhead) onRemoveColorKeyframeAtPlayhead()
+                            else onAddOrUpdateColorKeyframe()
+                        }
                         when (uiState.adjustTab) {
                             AdjustWorkstationTab.BASIC -> BasicColorCorrectionTab(
                                 clip = clip,
                                 onUpdateAdjust = onUpdateAdjust,
                                 onUpdateProfile = onUpdateProfile,
                                 onAutoAdjust = onAutoAdjust,
-                                onSampleEyedropperWb = onSampleEyedropperWb
+                                onSampleEyedropperWb = onSampleEyedropperWb,
+                                keyframeSummary = colorSummary,
+                                onToggleColorKeyframe = onToggleColorKfAction,
+                                onPrevColorKeyframe = { onJumpColorKeyframe(false) },
+                                onNextColorKeyframe = { onJumpColorKeyframe(true) },
+                                onApplyColorCurve = onApplyColorKeyframeCurve,
+                                onResetColorKeyframes = onResetColorKeyframes
                             )
                             AdjustWorkstationTab.WHEELS -> ColorWheelsTab(
                                 profile = clip.colorGrade,
@@ -374,11 +392,15 @@ fun ColorGradingWorkstation(
                                 onToggleBeforeAfter = onToggleBeforeAfter,
                                 onHoldBeforeOriginal = onHoldBeforeOriginal,
                                 lutImportError = uiState.lutImportError,
-                                onDismissLutImportError = onDismissLutImportError
+                                onDismissLutImportError = onDismissLutImportError,
+                                keyframeSummary = colorSummary,
+                                onToggleColorKeyframe = onToggleColorKfAction
                             )
                             AdjustWorkstationTab.FILM_LOOKS -> CinematicFilmLooksTab(
                                 profile = clip.colorGrade,
-                                onUpdateProfile = onUpdateProfile
+                                onUpdateProfile = onUpdateProfile,
+                                keyframeSummary = colorSummary,
+                                onToggleColorKeyframe = onToggleColorKfAction
                             )
                             AdjustWorkstationTab.FINISHING -> CinematicFinishingTab(
                                 profile = clip.colorGrade,
@@ -409,7 +431,11 @@ fun ColorGradingWorkstation(
                                 onApplyToAllClips = onApplyToAllClips,
                                 onResetAllGrading = onResetAllGrading,
                                 onUndo = onUndo,
-                                onRedo = onRedo
+                                onRedo = onRedo,
+                                keyframeSummary = colorSummary,
+                                onJumpColorKeyframe = onJumpColorKeyframe,
+                                onApplyColorCurve = onApplyColorKeyframeCurve,
+                                onResetColorKeyframes = onResetColorKeyframes
                             )
                         }
                     }

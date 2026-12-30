@@ -68,6 +68,9 @@ import com.lestudio.editor.model.LayerObjectTarget
 import com.lestudio.editor.model.SessionEffectEntry
 import com.lestudio.editor.model.VideoEffectPreset
 import com.lestudio.editor.model.evaluateEffectAtTime
+import com.lestudio.editor.ui.editor.KeyframeOperationsHelper
+import com.lestudio.editor.ui.editor.components.CompactKeyframeBar
+import com.lestudio.editor.ui.editor.components.KeyframeDiamondButton
 import com.lestudio.editor.ui.editor.components.PrecisionCyanSlider
 import com.lestudio.editor.ui.editor.components.rememberPresetFavorites
 import com.lestudio.editor.ui.theme.KeyframeGold
@@ -128,6 +131,8 @@ fun EffectsStudioDockedConsole(
     onSetEntryTarget: (String, LayerObjectTarget) -> Unit,
     onToggleKeyframe: (String) -> Unit,
     onJumpKeyframe: (String, Boolean) -> Unit,
+    onApplyKeyframeCurve: (String, String, Float, Float, Float, Float) -> Unit = { _, _, _, _, _, _ -> },
+    onResetKeyframes: (String) -> Unit = {},
     onToggleBeforeAfterSplit: () -> Unit,
     onHoldBeforeOriginal: (Boolean) -> Unit,
     onCancel: () -> Unit,
@@ -311,6 +316,8 @@ fun EffectsStudioDockedConsole(
                         onSetEntryTarget = onSetEntryTarget,
                         onToggleKeyframe = onToggleKeyframe,
                         onJumpKeyframe = onJumpKeyframe,
+                        onApplyKeyframeCurve = onApplyKeyframeCurve,
+                        onResetKeyframes = onResetKeyframes,
                         onToggleBeforeAfterSplit = onToggleBeforeAfterSplit,
                         onHoldBeforeOriginal = onHoldBeforeOriginal,
                         modifier = Modifier.weight(0.75f)
@@ -403,11 +410,16 @@ private fun EffectsControlsPane(
     onSetEntryTarget: (String, LayerObjectTarget) -> Unit,
     onToggleKeyframe: (String) -> Unit,
     onJumpKeyframe: (String, Boolean) -> Unit,
+    onApplyKeyframeCurve: (String, String, Float, Float, Float, Float) -> Unit,
+    onResetKeyframes: (String) -> Unit,
     onToggleBeforeAfterSplit: () -> Unit,
     onHoldBeforeOriginal: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val controlsScroll = rememberScrollState()
+    val effKfSummary = remember(selectedEntry, playheadMs) {
+        KeyframeOperationsHelper.summarizeSessionEffectKeyframes(selectedEntry, playheadMs)
+    }
     Surface(
         shape = RoundedCornerShape(10.dp),
         color = StitchSurfaceHighOpaque,
@@ -432,24 +444,50 @@ private fun EffectsControlsPane(
                             0.8f to 1.0f
                         }
                     }
-                    CompactEffectSliderRow(
-                        label = "Intensity",
-                        value = liveIntensity.coerceIn(0.05f, 1f),
-                        valueLabel = "${(liveIntensity * 100).toInt()}%",
-                        valueRange = 0.05f..1f,
-                        enabled = hasEntry,
-                        testTag = "effect_intensity_slider",
-                        onValueChange = { v -> selectedEntry?.let { onSetEntryIntensity(it.id, v) } }
-                    )
-                    CompactEffectSliderRow(
-                        label = "Speed",
-                        value = liveSpeed.coerceIn(0.4f, 2.5f),
-                        valueLabel = String.format(Locale.US, "%.1f×", liveSpeed),
-                        valueRange = 0.4f..2.5f,
-                        enabled = hasEntry,
-                        testTag = "effect_speed_slider",
-                        onValueChange = { v -> selectedEntry?.let { onSetEntrySpeed(it.id, v) } }
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        Box(modifier = Modifier.weight(1f)) {
+                            CompactEffectSliderRow(
+                                label = "Intensity",
+                                value = liveIntensity.coerceIn(0.05f, 1f),
+                                valueLabel = "${(liveIntensity * 100).toInt()}%",
+                                valueRange = 0.05f..1f,
+                                enabled = hasEntry,
+                                testTag = "effect_intensity_slider",
+                                onValueChange = { v -> selectedEntry?.let { onSetEntryIntensity(it.id, v) } }
+                            )
+                        }
+                        if (selectedEntry != null) {
+                            KeyframeDiamondButton(
+                                hasKeyframes = effKfSummary.hasAny,
+                                isAtPlayhead = effKfSummary.isAtPlayhead,
+                                onClick = { onToggleKeyframe(selectedEntry.id) },
+                                contentDescription = "Keyframe effect intensity",
+                                testTag = "effect_intensity_kf_diamond"
+                            )
+                        }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        Box(modifier = Modifier.weight(1f)) {
+                            CompactEffectSliderRow(
+                                label = "Speed",
+                                value = liveSpeed.coerceIn(0.4f, 2.5f),
+                                valueLabel = String.format(Locale.US, "%.1f×", liveSpeed),
+                                valueRange = 0.4f..2.5f,
+                                enabled = hasEntry,
+                                testTag = "effect_speed_slider",
+                                onValueChange = { v -> selectedEntry?.let { onSetEntrySpeed(it.id, v) } }
+                            )
+                        }
+                        if (selectedEntry != null) {
+                            KeyframeDiamondButton(
+                                hasKeyframes = effKfSummary.hasAny,
+                                isAtPlayhead = effKfSummary.isAtPlayhead,
+                                onClick = { onToggleKeyframe(selectedEntry.id) },
+                                contentDescription = "Keyframe effect speed",
+                                testTag = "effect_speed_kf_diamond"
+                            )
+                        }
+                    }
                 }
 
                 EffectsControlTab.TARGET -> {
@@ -489,82 +527,26 @@ private fun EffectsControlsPane(
                 }
 
                 EffectsControlTab.KEYFRAME -> {
-                    val isAtKf = selectedEntry != null && selectedEntry.keyframes.any { abs(it.timeMs - playheadMs) <= 200L }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        if (selectedEntry != null && selectedEntry.keyframes.isNotEmpty()) {
-                            Surface(
-                                onClick = { onJumpKeyframe(selectedEntry.id, false) },
-                                shape = CircleShape,
-                                color = StitchSurfaceContainerOpaque,
-                                border = BorderStroke(1.dp, StitchBorderSubtle),
-                                modifier = Modifier
-                                    .minimumInteractiveComponentSize()
-                                    .size(32.dp)
-                                    .testTag("effect_kf_prev")
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous keyframe", tint = StitchOnSurfaceVariant, modifier = Modifier.size(16.dp))
-                                }
-                            }
-                        }
-                        Surface(
-                            onClick = { selectedEntry?.let { onToggleKeyframe(it.id) } },
-                            enabled = selectedEntry != null,
-                            shape = CircleShape,
-                            color = if (isAtKf) StitchPrimary else StitchSurfaceContainerOpaque,
-                            border = BorderStroke(1.dp, if (isAtKf) StitchPrimary else StitchHairline),
-                            modifier = Modifier
-                                .weight(1f)
-                                .minimumInteractiveComponentSize()
-                                .height(32.dp)
-                                .testTag("effect_kf_toggle")
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Diamond,
-                                    contentDescription = if (isAtKf) "Remove keyframe" else "Add keyframe",
-                                    tint = if (isAtKf) StitchOnPrimary else KeyframeGold,
-                                    modifier = Modifier.size(13.dp)
-                                )
-                                Spacer(modifier = Modifier.width(5.dp))
-                                Text(
-                                    text = when {
-                                        selectedEntry == null -> "Select an effect first"
-                                        selectedEntry.keyframes.isEmpty() -> "Add Keyframe"
-                                        isAtKf -> "Remove KF (${selectedEntry.keyframes.size})"
-                                        else -> "Add KF (${selectedEntry.keyframes.size})"
-                                    },
-                                    color = if (isAtKf) StitchOnPrimary else StitchOnSurface,
-                                    fontSize = 10.5.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1
-                                )
-                            }
-                        }
-                        if (selectedEntry != null && selectedEntry.keyframes.isNotEmpty()) {
-                            Surface(
-                                onClick = { onJumpKeyframe(selectedEntry.id, true) },
-                                shape = CircleShape,
-                                color = StitchSurfaceContainerOpaque,
-                                border = BorderStroke(1.dp, StitchBorderSubtle),
-                                modifier = Modifier
-                                    .minimumInteractiveComponentSize()
-                                    .size(32.dp)
-                                    .testTag("effect_kf_next")
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Rounded.ChevronRight, contentDescription = "Next keyframe", tint = StitchOnSurfaceVariant, modifier = Modifier.size(16.dp))
-                                }
-                            }
-                        }
+                    if (selectedEntry == null) {
+                        Text(
+                            text = "Select or tap an effect above to keyframe intensity & speed.",
+                            color = StitchMuted,
+                            fontSize = 10.5.sp,
+                            modifier = Modifier.testTag("effect_kf_toggle")
+                        )
+                    } else {
+                        CompactKeyframeBar(
+                            label = "${selectedEntry.preset.displayName} Keyframes",
+                            summary = effKfSummary,
+                            testTagPrefix = "effect_kf",
+                            onToggleKeyframe = { onToggleKeyframe(selectedEntry.id) },
+                            onPrevKeyframe = { onJumpKeyframe(selectedEntry.id, false) },
+                            onNextKeyframe = { onJumpKeyframe(selectedEntry.id, true) },
+                            onApplyCurve = { lbl, x1, y1, x2, y2 ->
+                                onApplyKeyframeCurve(selectedEntry.id, lbl, x1, y1, x2, y2)
+                            },
+                            onResetKeyframes = { onResetKeyframes(selectedEntry.id) }
+                        )
                     }
                 }
 

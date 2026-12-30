@@ -89,7 +89,10 @@ fun TextLayerLane(
     snapHaptics: TimelineSnapHaptics,
     onLiveDragStep: (Set<String>, Long, SelectedTimelineTarget) -> Unit,
     onCommitLaneDrop: (Set<String>, SelectedTimelineTarget, Int) -> Unit,
-    onLockedDragAttempt: () -> Unit
+    onLockedDragAttempt: () -> Unit,
+    snapToFrame: Boolean = true,
+    onSeekTimeline: (Long) -> Unit = {},
+    onMoveTimelineKeyframe: (SelectedTimelineTarget, String, Long) -> Unit = { _, _, _ -> }
 ) {
     val lanePitchPx = with(LocalDensity.current) { 44.dp.toPx() }
     Box(
@@ -302,6 +305,31 @@ fun TextLayerLane(
                             onTrimTextOverlay(latestItem.id, latestItem.startMs, latestItem.endMs, true)
                         }
                     )
+
+                    val textKfMarkers = remember(item.proText.keyframes) {
+                        item.proText.keyframes.map { TimelineKeyframeMarkerEntry(it.id, it.timeMs) }
+                    }
+                    TimelineKeyframeTrackMarkers(
+                        markers = textKfMarkers,
+                        barStartMs = item.startMs,
+                        playheadMs = playheadMs,
+                        pxPerMs = pxPerMs,
+                        projectFps = projectFps,
+                        snapToFrame = snapToFrame,
+                        isLocked = item.proText.isLocked,
+                        onPauseForDrag = onPauseForDrag,
+                        onBeginGesture = onBeginGesture,
+                        onSelectAndSeek = { ms ->
+                            onSelectText(latestItem.id)
+                            onSelectTarget(SelectedTimelineTarget.Text(latestItem.id))
+                            onSeekTimeline(ms)
+                        },
+                        onMoveKeyframe = { keyId, newMs ->
+                            onMoveTimelineKeyframe(SelectedTimelineTarget.Text(latestItem.id), keyId, newMs)
+                        },
+                        testTagPrefix = "text_tl_kf_${item.id}",
+                        modifier = Modifier.zIndex(5f)
+                    )
                 }
             }
         }
@@ -337,7 +365,10 @@ fun OverlayMediaLane(
     snapHaptics: TimelineSnapHaptics,
     onLiveDragStep: (Set<String>, Long, SelectedTimelineTarget) -> Unit,
     onCommitLaneDrop: (Set<String>, SelectedTimelineTarget, Int) -> Unit,
-    onLockedDragAttempt: () -> Unit
+    onLockedDragAttempt: () -> Unit,
+    snapToFrame: Boolean = true,
+    onSeekTimeline: (Long) -> Unit = {},
+    onMoveTimelineKeyframe: (SelectedTimelineTarget, String, Long) -> Unit = { _, _, _ -> }
 ) {
     val lanePitchPx = with(LocalDensity.current) { 44.dp.toPx() }
     Box(
@@ -546,6 +577,30 @@ fun OverlayMediaLane(
                             onTrimOverlay(latestOv.id, latestOv.startMs, latestOv.endMs, true)
                         }
                     )
+
+                    val ovKfMarkers = remember(ov.keyframes) {
+                        ov.keyframes.map { TimelineKeyframeMarkerEntry(it.id, it.timeMs) }
+                    }
+                    TimelineKeyframeTrackMarkers(
+                        markers = ovKfMarkers,
+                        barStartMs = ov.startMs,
+                        playheadMs = playheadMs,
+                        pxPerMs = pxPerMs,
+                        projectFps = projectFps,
+                        snapToFrame = snapToFrame,
+                        isLocked = ov.isLocked,
+                        onPauseForDrag = onPauseForDrag,
+                        onBeginGesture = onBeginGesture,
+                        onSelectAndSeek = { ms ->
+                            onSelectTarget(SelectedTimelineTarget.Overlay(latestOv.id))
+                            onSeekTimeline(ms)
+                        },
+                        onMoveKeyframe = { keyId, newMs ->
+                            onMoveTimelineKeyframe(SelectedTimelineTarget.Overlay(latestOv.id), keyId, newMs)
+                        },
+                        testTagPrefix = "overlay_tl_kf_${ov.id}",
+                        modifier = Modifier.zIndex(5f)
+                    )
                 }
             }
         }
@@ -580,7 +635,10 @@ fun StickerMediaLane(
     snapHaptics: TimelineSnapHaptics,
     onLiveDragStep: (Set<String>, Long, SelectedTimelineTarget) -> Unit,
     onCommitLaneDrop: (Set<String>, SelectedTimelineTarget, Int) -> Unit,
-    onLockedDragAttempt: () -> Unit
+    onLockedDragAttempt: () -> Unit,
+    snapToFrame: Boolean = true,
+    onSeekTimeline: (Long) -> Unit = {},
+    onMoveTimelineKeyframe: (SelectedTimelineTarget, String, Long) -> Unit = { _, _, _ -> }
 ) {
     val lanePitchPx = with(LocalDensity.current) { 44.dp.toPx() }
     Box(
@@ -777,6 +835,30 @@ fun StickerMediaLane(
                             onTrimSticker(latestStk.id, latestStk.startMs, latestStk.endMs, true)
                         }
                     )
+
+                    val stkKfMarkers = remember(stk.keyframes) {
+                        stk.keyframes.map { TimelineKeyframeMarkerEntry(it.id, it.timeMs) }
+                    }
+                    TimelineKeyframeTrackMarkers(
+                        markers = stkKfMarkers,
+                        barStartMs = stk.startMs,
+                        playheadMs = playheadMs,
+                        pxPerMs = pxPerMs,
+                        projectFps = projectFps,
+                        snapToFrame = snapToFrame,
+                        isLocked = stk.isLocked,
+                        onPauseForDrag = onPauseForDrag,
+                        onBeginGesture = onBeginGesture,
+                        onSelectAndSeek = { ms ->
+                            onSelectTarget(SelectedTimelineTarget.Sticker(latestStk.id))
+                            onSeekTimeline(ms)
+                        },
+                        onMoveKeyframe = { keyId, newMs ->
+                            onMoveTimelineKeyframe(SelectedTimelineTarget.Sticker(latestStk.id), keyId, newMs)
+                        },
+                        testTagPrefix = "sticker_tl_kf_${stk.id}",
+                        modifier = Modifier.zIndex(5f)
+                    )
                 }
             }
         }
@@ -810,7 +892,10 @@ fun ProLayerSingleLane(
     snapHaptics: TimelineSnapHaptics,
     onLiveDragStep: (Set<String>, Long, SelectedTimelineTarget) -> Unit,
     onCommitLaneDrop: (Set<String>, SelectedTimelineTarget, Int) -> Unit,
-    onLockedDragAttempt: () -> Unit
+    onLockedDragAttempt: () -> Unit,
+    snapToFrame: Boolean = true,
+    onSeekTimeline: (Long) -> Unit = {},
+    onMoveTimelineKeyframe: (SelectedTimelineTarget, String, Long) -> Unit = { _, _, _ -> }
 ) {
     val lanePitchPx = with(LocalDensity.current) { 44.dp.toPx() }
     Box(
@@ -1018,6 +1103,30 @@ fun ProLayerSingleLane(
                             snapHaptics.reset()
                             onSnapGuideChange(null)
                         }
+                    )
+
+                    val layerKfMarkers = remember(layer.keyframes) {
+                        layer.keyframes.map { TimelineKeyframeMarkerEntry(it.id, it.timeMs) }
+                    }
+                    TimelineKeyframeTrackMarkers(
+                        markers = layerKfMarkers,
+                        barStartMs = layer.startMs,
+                        playheadMs = playheadMs,
+                        pxPerMs = pxPerMs,
+                        projectFps = projectFps,
+                        snapToFrame = snapToFrame,
+                        isLocked = layer.isLocked,
+                        onPauseForDrag = onPauseForDrag,
+                        onBeginGesture = onBeginGesture,
+                        onSelectAndSeek = { ms ->
+                            onSelectTarget(SelectedTimelineTarget.ProLayer(latestLayer.id, latestLayer.type))
+                            onSeekTimeline(ms)
+                        },
+                        onMoveKeyframe = { keyId, newMs ->
+                            onMoveTimelineKeyframe(SelectedTimelineTarget.ProLayer(latestLayer.id, latestLayer.type), keyId, newMs)
+                        },
+                        testTagPrefix = "layer_tl_kf_${layer.id}",
+                        modifier = Modifier.zIndex(5f)
                     )
                 }
             }

@@ -62,11 +62,17 @@ object ProAudioDspEngine {
         val span = (b.timeMs - a.timeMs).coerceAtLeast(1L).toFloat()
         val rawT = ((timeMs - a.timeMs) / span).coerceIn(0f, 1f)
         val easedT = when (a.ease) {
-            AudioEaseType.LINEAR -> rawT
-            AudioEaseType.EASE_IN -> rawT * rawT
-            AudioEaseType.EASE_OUT -> 1f - (1f - rawT) * (1f - rawT)
-            AudioEaseType.BEZIER -> rawT * rawT * (3f - 2f * rawT)
-            AudioEaseType.STEP -> 0f
+            AudioEaseType.LINEAR -> KeyframeCurveEngine.applyEase(rawT, UniversalEaseMode.LINEAR)
+            AudioEaseType.EASE_IN -> KeyframeCurveEngine.applyEase(rawT, UniversalEaseMode.EASE_IN)
+            AudioEaseType.EASE_OUT -> KeyframeCurveEngine.applyEase(rawT, UniversalEaseMode.EASE_OUT)
+            AudioEaseType.BEZIER -> KeyframeCurveEngine.applyEase(rawT, UniversalEaseMode.EASE_IN_OUT)
+            AudioEaseType.STEP -> KeyframeCurveEngine.applyEase(rawT, UniversalEaseMode.HOLD)
+            AudioEaseType.CUBIC_BEZIER -> KeyframeCurveEngine.applyEase(
+                rawT, UniversalEaseMode.CUBIC_BEZIER, a.bezierX1, a.bezierY1, a.bezierX2, a.bezierY2
+            )
+            AudioEaseType.CUSTOM_CURVE -> KeyframeCurveEngine.applyEase(
+                rawT, UniversalEaseMode.CUSTOM_CURVE, a.bezierX1, a.bezierY1, a.bezierX2, a.bezierY2
+            )
         }
         return (a.value + (b.value - a.value) * easedT).coerceIn(param.minVal, param.maxVal)
     }
@@ -287,6 +293,7 @@ object ProAudioDspEngine {
         private val kfWidth = sortedKeyframesByParam[AudioAutomationParam.STEREO_WIDTH]
         private val kfPitch = sortedKeyframesByParam[AudioAutomationParam.PITCH]
         private val kfCutoff = sortedKeyframesByParam[AudioAutomationParam.FILTER_CUTOFF]
+        private val kfDenoise = sortedKeyframesByParam[AudioAutomationParam.NOISE_REDUCTION]
 
         private fun evalSorted(list: List<AudioKeyframe>?, param: AudioAutomationParam, timeMs: Long, fallback: Float): Float {
             if (list.isNullOrEmpty()) return fallback
@@ -305,11 +312,17 @@ object ProAudioDspEngine {
             val span = (b.timeMs - a.timeMs).coerceAtLeast(1L).toFloat()
             val rawT = ((timeMs - a.timeMs) / span).coerceIn(0f, 1f)
             val easedT = when (a.ease) {
-                AudioEaseType.LINEAR -> rawT
-                AudioEaseType.EASE_IN -> rawT * rawT
-                AudioEaseType.EASE_OUT -> 1f - (1f - rawT) * (1f - rawT)
-                AudioEaseType.BEZIER -> rawT * rawT * (3f - 2f * rawT)
-                AudioEaseType.STEP -> 0f
+                AudioEaseType.LINEAR -> KeyframeCurveEngine.applyEase(rawT, UniversalEaseMode.LINEAR)
+                AudioEaseType.EASE_IN -> KeyframeCurveEngine.applyEase(rawT, UniversalEaseMode.EASE_IN)
+                AudioEaseType.EASE_OUT -> KeyframeCurveEngine.applyEase(rawT, UniversalEaseMode.EASE_OUT)
+                AudioEaseType.BEZIER -> KeyframeCurveEngine.applyEase(rawT, UniversalEaseMode.EASE_IN_OUT)
+                AudioEaseType.STEP -> KeyframeCurveEngine.applyEase(rawT, UniversalEaseMode.HOLD)
+                AudioEaseType.CUBIC_BEZIER -> KeyframeCurveEngine.applyEase(
+                    rawT, UniversalEaseMode.CUBIC_BEZIER, a.bezierX1, a.bezierY1, a.bezierX2, a.bezierY2
+                )
+                AudioEaseType.CUSTOM_CURVE -> KeyframeCurveEngine.applyEase(
+                    rawT, UniversalEaseMode.CUSTOM_CURVE, a.bezierX1, a.bezierY1, a.bezierX2, a.bezierY2
+                )
             }
             return (a.value + (b.value - a.value) * easedT).coerceIn(param.minVal, param.maxVal)
         }
@@ -585,8 +598,9 @@ object ProAudioDspEngine {
                 }
             }
 
-            // Adaptive noise removal / Denoise gate
-            val noiseAmt = max(denoiseStrength, profile.voice.noiseRemovalStrength)
+            // Adaptive noise removal / Denoise gate (keyframeable)
+            val baseNoise = max(denoiseStrength, profile.voice.noiseRemovalStrength)
+            val noiseAmt = evalSorted(kfDenoise, AudioAutomationParam.NOISE_REDUCTION, timeMs, baseNoise).coerceIn(0f, 1f)
             if (noiseAmt > 0.01f) {
                 val thresh = noiseAmt * 0.045f
                 if (abs(l) < thresh) l *= (abs(l) / thresh) * 0.22f
@@ -1313,6 +1327,8 @@ object ProAudioDspEngine {
                         AudioEaseType.EASE_OUT -> 1f - (1f - r) * (1f - r)
                         AudioEaseType.BEZIER -> r * r * (3f - 2f * r)
                         AudioEaseType.STEP -> if (r >= 1f) 1f else 0f
+                        AudioEaseType.CUBIC_BEZIER, AudioEaseType.CUSTOM_CURVE ->
+                            KeyframeCurveEngine.applyEase(r, UniversalEaseMode.CUBIC_BEZIER)
                     }
                 }
                 fun speedAt(srcFrac: Float): Float {

@@ -139,7 +139,12 @@ data class LayersCallbacks(
     val onDoubleTapLayer: (String) -> Unit = { onSelectLayer(it); onSelectTab(LayerStudioTab.PROPERTIES) },
     val onLongPressLayer: (String) -> Unit = {},
     val onVerticalReorderLayer: (String, Int) -> Unit = { id, dir -> onMoveLayerOrder(id, dir) },
-    val onCommitLayerEdit: () -> Unit = {}
+    val onCommitLayerEdit: () -> Unit = {},
+    val onApplyKeyframeCurve: (String, String, Float, Float, Float, Float) -> Unit = { _, _, _, _, _, _ -> },
+    val onCopyKeyframe: (String) -> Unit = {},
+    val onPasteKeyframe: (String) -> Unit = {},
+    val onResetKeyframes: (String) -> Unit = {},
+    val onOpenKeyframeGraph: () -> Unit = {}
 )
 
 @Composable

@@ -14,16 +14,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Redo
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Undo
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -152,35 +156,111 @@ fun CaptionsStudioPanel(
     onSelectExportResolution: (ExportResolution) -> Unit,
     onResetTabOrAll: () -> Unit,
     isDockedInWorkspace: Boolean = true,
+    isFullScreen: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     var selectedExportMode by remember { mutableStateOf(CaptionExportMode.SUBTITLE_SRT) }
     var exportScopeAll by remember { mutableStateOf(true) }
+    var showSettingsDialog by remember { mutableStateOf(false) }
+
+    if (showSettingsDialog) {
+        val s = workspace.settings
+        AlertDialog(
+            onDismissRequest = { showSettingsDialog = false },
+            containerColor = StitchSurfaceLowOpaque,
+            title = {
+                Text(
+                    text = "Captions Studio Settings",
+                    color = StitchOnSurface,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    CaptionsToggleRow(
+                        label = "Word-by-word captions",
+                        checked = s.wordByWord,
+                        onCheckedChange = { onUpdateSettings(s.copy(wordByWord = it)) }
+                    )
+                    CaptionsToggleRow(
+                        label = "Automatic punctuation",
+                        checked = s.autoPunctuation,
+                        onCheckedChange = { onUpdateSettings(s.copy(autoPunctuation = it)) }
+                    )
+                    CaptionsToggleRow(
+                        label = "Speaker detection",
+                        checked = s.speakerDetection,
+                        onCheckedChange = { onUpdateSettings(s.copy(speakerDetection = it)) }
+                    )
+                    CaptionsToggleRow(
+                        label = "Remove filler words",
+                        checked = s.removeFillerWords,
+                        onCheckedChange = { onUpdateSettings(s.copy(removeFillerWords = it)) }
+                    )
+                    CaptionsToggleRow(
+                        label = "Spelling correction",
+                        checked = s.spellingCorrection,
+                        onCheckedChange = { onUpdateSettings(s.copy(spellingCorrection = it)) }
+                    )
+                    CaptionsToggleRow(
+                        label = "Keyword detection",
+                        checked = s.keywordDetection,
+                        onCheckedChange = { onUpdateSettings(s.copy(keywordDetection = it)) }
+                    )
+                    CaptionsToggleRow(
+                        label = "Safe zone overlay",
+                        checked = workspace.showLiveSafeZoneOverlay,
+                        onCheckedChange = onToggleSafeZoneOverlay
+                    )
+                }
+            },
+            confirmButton = {
+                CaptionsPrimaryButton(label = "Done", onClick = { showSettingsDialog = false })
+            }
+        )
+    }
 
     Surface(
-        color = if (isDockedInWorkspace) StitchSurfaceLowOpaque else Color.Transparent,
-        shape = if (isDockedInWorkspace) RoundedCornerShape(0.dp) else RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+        color = if (isFullScreen || isDockedInWorkspace) StitchSurfaceLowOpaque else Color.Transparent,
+        shape = if (isFullScreen || isDockedInWorkspace) RoundedCornerShape(0.dp) else RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
         modifier = modifier
             .fillMaxSize()
-            .then(if (isDockedInWorkspace) Modifier else Modifier.liquidGlassSheet(topCornerRadius = 20.dp))
-            .testTag("captions_studio_panel")
+            .then(if (isFullScreen || isDockedInWorkspace) Modifier else Modifier.liquidGlassSheet(topCornerRadius = 20.dp))
+            .testTag(if (isFullScreen) "captions_studio_fullscreen" else "captions_studio_panel")
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .then(if (isDockedInWorkspace) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBars))
+                .then(
+                    if (isFullScreen) Modifier.statusBarsPadding().windowInsetsPadding(WindowInsets.navigationBars)
+                    else if (isDockedInWorkspace) Modifier
+                    else Modifier.windowInsetsPadding(WindowInsets.navigationBars)
+                )
         ) {
-            // Header: Captions Studio | Undo | Redo | Close
+            // Header: Full-Screen = Back | Title | Undo | Redo | Settings ; Docked = Title | Undo | Redo | Close
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                    .padding(horizontal = if (isFullScreen) 6.dp else 10.dp, vertical = if (isFullScreen) 6.dp else 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                if (isFullScreen) {
+                    IconButton(
+                        onClick = onClose,
+                        modifier = Modifier.size(48.dp).testTag("captions_header_back")
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = "Back to Home",
+                            tint = StitchOnSurface
+                        )
+                    }
+                }
                 Text(
                     text = "Captions Studio",
                     color = StitchOnSurface,
-                    fontSize = 14.sp,
+                    fontSize = if (isFullScreen) 16.sp else 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -189,7 +269,7 @@ fun CaptionsStudioPanel(
                 IconButton(
                     onClick = onUndo,
                     enabled = canUndo,
-                    modifier = Modifier.size(40.dp).testTag("captions_header_undo")
+                    modifier = Modifier.size(if (isFullScreen) 44.dp else 40.dp).testTag("captions_header_undo")
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Undo,
@@ -200,7 +280,7 @@ fun CaptionsStudioPanel(
                 IconButton(
                     onClick = onRedo,
                     enabled = canRedo,
-                    modifier = Modifier.size(40.dp).testTag("captions_header_redo")
+                    modifier = Modifier.size(if (isFullScreen) 44.dp else 40.dp).testTag("captions_header_redo")
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Redo,
@@ -208,11 +288,24 @@ fun CaptionsStudioPanel(
                         tint = if (canRedo) StitchOnSurface else StitchMuted
                     )
                 }
-                IconButton(
-                    onClick = onClose,
-                    modifier = Modifier.size(40.dp).testTag("captions_header_close")
-                ) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Close Captions Studio", tint = StitchOnSurface)
+                if (isFullScreen) {
+                    IconButton(
+                        onClick = { showSettingsDialog = true },
+                        modifier = Modifier.size(44.dp).testTag("captions_header_settings")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Settings,
+                            contentDescription = "Settings",
+                            tint = StitchOnSurfaceVariant
+                        )
+                    }
+                } else {
+                    IconButton(
+                        onClick = onClose,
+                        modifier = Modifier.size(40.dp).testTag("captions_header_close")
+                    ) {
+                        Icon(Icons.Rounded.Close, contentDescription = "Close Captions Studio", tint = StitchOnSurface)
+                    }
                 }
             }
 

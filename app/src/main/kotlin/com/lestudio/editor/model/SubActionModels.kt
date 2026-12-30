@@ -158,7 +158,10 @@ enum class CanvasBackgroundMode(val label: String) {
     NONE("None"),
     COLOR("Color"),
     GRADIENT("Gradient"),
-    BLUR("Blur")
+    BLUR("Blur"),
+    MIRROR("Mirror"),
+    IMAGE("Image"),
+    VIDEO("Video")
 }
 
 data class AdjustSettings(
@@ -215,7 +218,23 @@ data class KeyframePoint(
     val maskCenterY: Float? = null,
     val maskScale: Float? = null,
     val maskRotationDeg: Float? = null,
-    val maskFeather: Float? = null
+    val maskFeather: Float? = null,
+    val posX: Float? = null,
+    val posY: Float? = null,
+    val posZ: Float? = null,
+    val scaleX: Float? = null,
+    val scaleY: Float? = null,
+    val rotXDeg: Float? = null,
+    val rotYDeg: Float? = null,
+    val rotZDeg: Float? = null,
+    val anchorX: Float? = null,
+    val anchorY: Float? = null,
+    val cropZoom: Float? = null,
+    val motionBlur: Float? = null,
+    val bezierX1: Float = 0.42f,
+    val bezierY1: Float = 0f,
+    val bezierX2: Float = 0.58f,
+    val bezierY2: Float = 1f
 )
 
 data class StickerItem(

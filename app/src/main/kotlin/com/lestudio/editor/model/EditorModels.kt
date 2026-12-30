@@ -32,6 +32,8 @@ enum class AspectRatioOption(
     RATIO_4_3("4:3", 4f, 3f),
     RATIO_4_5("4:5", 4f, 5f),
     RATIO_3_4("3:4", 3f, 4f),
+    RATIO_21_9("21:9", 21f, 9f),
+    RATIO_2_3("2:3", 2f, 3f),
     RATIO_2_1("2:1", 2f, 1f),
     RATIO_5_8("5.8\"", 9f, 19.5f),
     RATIO_235_1("2.35:1", 2.35f, 1f);
@@ -550,7 +552,8 @@ data class EditorSnapshot(
     val nestedComps: List<NestedComposition> = emptyList(),
     val dynamicTrackSlots: List<DynamicTrackSlot> = emptyList(),
     val timelineZoomDpPerSec: Float = 64f,
-    val workspaceLayout: WorkspaceLayoutConfig? = null
+    val workspaceLayout: WorkspaceLayoutConfig? = null,
+    val previewSettings: PreviewSystemSettings? = null
 )
 
 sealed interface ExportUiState {
@@ -714,7 +717,13 @@ data class EditorUiState(
     // Clipper Studio Workstation State
     val clipper: ClipperWorkspaceState = ClipperWorkspaceState(),
     // Captions Studio Workstation State
-    val captions: CaptionsWorkspaceState = CaptionsWorkspaceState()
+    val captions: CaptionsWorkspaceState = CaptionsWorkspaceState(),
+    // Advanced Preview System State
+    val previewSettings: PreviewSystemSettings = PreviewSystemSettings(),
+    val previewSettingsSheetOpen: Boolean = false,
+    // Unified Keyframe Clipboard & Frame Snap State
+    val hasCopiedKeyframe: Boolean = false,
+    val keyframeSnapToFrame: Boolean = true
 ) {
     val totalDurationMs: Long
         get() {

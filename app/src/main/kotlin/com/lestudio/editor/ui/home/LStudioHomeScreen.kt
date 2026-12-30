@@ -56,6 +56,7 @@ import androidx.compose.material.icons.rounded.FilterBAndW
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.HighQuality
 import androidx.compose.material.icons.rounded.MovieFilter
+import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.PlayCircleOutline
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Settings
@@ -134,6 +135,8 @@ fun LStudioHomeScreen(
     onOpenCamera: () -> Unit,
     onOpenEditor: () -> Unit,
     onOpenEditorWithTool: (EditorSheet) -> Unit,
+    onOpenClipperStudio: () -> Unit = {},
+    onOpenCaptionsStudio: () -> Unit = {},
     onApplyRecipe: (EditTemplateRecipe) -> Unit,
     onOpenDraft: (String) -> Unit,
     onRenameDraft: (String, String) -> Unit,
@@ -254,6 +257,8 @@ fun LStudioHomeScreen(
                     onOpenCamera = onOpenCamera,
                     onOpenEditor = onOpenEditor,
                     onOpenTool = onOpenEditorWithTool,
+                    onOpenClipperStudio = onOpenClipperStudio,
+                    onOpenCaptionsStudio = onOpenCaptionsStudio,
                     onOpenTemplatesTab = { activeTab = HomeTab.TEMPLATES },
                     onOpenToolsTab = { activeTab = HomeTab.TOOLS },
                     onOpenAssetsTab = { activeTab = HomeTab.ASSETS },
@@ -427,6 +432,8 @@ private fun EditHomeTabContent(
     onOpenCamera: () -> Unit,
     onOpenEditor: () -> Unit,
     onOpenTool: (EditorSheet) -> Unit,
+    onOpenClipperStudio: () -> Unit,
+    onOpenCaptionsStudio: () -> Unit,
     onOpenTemplatesTab: () -> Unit,
     onOpenToolsTab: () -> Unit,
     onOpenAssetsTab: () -> Unit,
@@ -453,8 +460,8 @@ private fun EditHomeTabContent(
         Triple("Voice AI", Icons.Rounded.RecordVoiceOver, EditorSheet.VOICE_CHARACTER.name to TrackAudio),
         Triple("AutoCut", Icons.Rounded.Subtitles, EditorSheet.AUTOCUT.name to TrackText),
         Triple("Cutout", Icons.Rounded.FilterBAndW, EditorSheet.CUTOUT_CHROMA.name to TrackVideo),
-        Triple("Captions", Icons.Rounded.ClosedCaption, EditorSheet.TEXT.name to Color(0xFF22D3EE)),
-        Triple("Clipper", Icons.Rounded.ContentCut, EditorSheet.AUTOCUT.name to TrackAudio),
+        Triple("Captions", Icons.Rounded.ClosedCaption, "captions_studio" to Color(0xFF22D3EE)),
+        Triple("Clipper", Icons.Rounded.ContentCut, "clipper_studio" to TrackAudio),
         Triple("Audio Studio", Icons.Rounded.AudioFile, EditorSheet.AUDIO_STUDIO.name to TrackAudio)
     )
 
@@ -547,19 +554,25 @@ private fun EditHomeTabContent(
             ) {
                 rowItems.forEach { (label, icon, actionPair) ->
                     val (actionKey, tintColor) = actionPair
+                    val isExpandableStudio = actionKey == "clipper_studio" || actionKey == "captions_studio"
+                    val onCardClick: () -> Unit = {
+                        when (actionKey) {
+                            "templates_tab" -> onOpenTemplatesTab()
+                            "tools_tab" -> onOpenToolsTab()
+                            "camera" -> onOpenCamera()
+                            "ai_status" -> onOpenCloudAiInfo()
+                            "clipper_studio" -> onOpenClipperStudio()
+                            "captions_studio" -> onOpenCaptionsStudio()
+                            else -> onOpenTool(EditorSheet.valueOf(actionKey))
+                        }
+                    }
                     QuickGridCard(
                         label = label,
                         icon = icon,
                         tint = tintColor,
-                        onClick = {
-                            when (actionKey) {
-                                "templates_tab" -> onOpenTemplatesTab()
-                                "tools_tab" -> onOpenToolsTab()
-                                "camera" -> onOpenCamera()
-                                "ai_status" -> onOpenCloudAiInfo()
-                                else -> onOpenTool(EditorSheet.valueOf(actionKey))
-                            }
-                        },
+                        onClick = onCardClick,
+                        showExpandIcon = isExpandableStudio,
+                        expandTestTag = if (isExpandableStudio) "home_expand_${label.lowercase()}" else null,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -861,6 +874,8 @@ private fun QuickGridCard(
     icon: ImageVector,
     tint: Color = StitchPrimary,
     onClick: () -> Unit,
+    showExpandIcon: Boolean = false,
+    expandTestTag: String? = null,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -872,31 +887,52 @@ private fun QuickGridCard(
             .height(84.dp)
             .testTag("home_quick_${label.lowercase().replace(" ", "_")}")
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(vertical = 10.dp, horizontal = 4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Box(
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
                 modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(tint.copy(alpha = 0.18f)),
-                contentAlignment = Alignment.Center
+                    .fillMaxSize()
+                    .padding(vertical = 10.dp, horizontal = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
             ) {
-                Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(18.dp))
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(tint.copy(alpha = 0.18f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(18.dp))
+                }
+                Spacer(modifier = Modifier.height(5.dp))
+                Text(
+                    text = label,
+                    color = StitchOnSurface,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
-            Spacer(modifier = Modifier.height(5.dp))
-            Text(
-                text = label,
-                color = StitchOnSurface,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            if (showExpandIcon) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .minimumInteractiveComponentSize()
+                        .size(28.dp)
+                        .clip(CircleShape)
+                        .clickable(onClick = onClick)
+                        .let { if (expandTestTag != null) it.testTag(expandTestTag) else it },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.OpenInFull,
+                        contentDescription = "Open full-screen $label Studio",
+                        tint = tint,
+                        modifier = Modifier.size(13.dp)
+                    )
+                }
+            }
         }
     }
 }

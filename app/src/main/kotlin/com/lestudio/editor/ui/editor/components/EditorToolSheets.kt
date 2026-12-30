@@ -54,6 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lestudio.editor.model.AdjustSettings
+import com.lestudio.editor.ui.editor.KeyframeStatusSummary
 import com.lestudio.editor.model.AnimationCategory
 import com.lestudio.editor.model.AspectRatioOption
 import com.lestudio.editor.model.AudioChannelMode
@@ -224,7 +225,16 @@ fun EditorToolSheetHost(
     onResetToolPanelHeight: (String) -> Unit = {},
     onToggleToolNestedSection: (String, String, Boolean) -> Unit = { _, _, _ -> },
     onApplySheet: (EditorSheet) -> Unit = { onDismiss() },
-    onSetColorGrade: (ColorGradeProfile) -> Unit = {}
+    onSetColorGrade: (ColorGradeProfile) -> Unit = {},
+    onApplyKeyframeCurve: (SelectedTimelineTarget, String, Float, Float, Float, Float) -> Unit = { _, _, _, _, _, _ -> },
+    onCopyKeyframe: (SelectedTimelineTarget) -> Unit = {},
+    onPasteKeyframe: (SelectedTimelineTarget) -> Unit = {},
+    onResetKeyframes: (SelectedTimelineTarget) -> Unit = {},
+    onOpenKeyframeGraph: () -> Unit = {},
+    onToggleStickerKeyframe: (String) -> Unit = {},
+    onJumpStickerKeyframe: (String, Boolean) -> Unit = { _, _ -> },
+    onSetStickerKeyframeCurve: (String, String, Float, Float, Float, Float) -> Unit = { _, _, _, _, _, _ -> },
+    onResetStickerKeyframes: (String) -> Unit = {}
 ) {
     val sheet = uiState.activeSheet
     var showExportPreflight by remember(sheet) { mutableStateOf(false) }
@@ -387,7 +397,40 @@ fun EditorToolSheetHost(
                         initialTab = uiState.speedSheetTab
                     )
                 }
-                EditorSheet.EDIT_TRANSFORM -> EditTransformSheetBody(clip, onRotateClip, onMirrorH, onMirrorV, onSetCropZoom, onSetLensCorrection, onReplaceClip, onDuplicateClip, onFreezeClip, onReverseClip, onToggleKeyframe, onSetKeyframeEase, onPrevKeyframe, onNextKeyframe, onReorderLeft, onReorderRight, onSendClipToOverlay, onDeleteSelectedClip)
+                EditorSheet.EDIT_TRANSFORM -> {
+                    val transformSummary = com.lestudio.editor.ui.editor.KeyframeOperationsHelper.summarizeClipKeyframes(clip, uiState.playheadMs)
+                    val targetForClip = clip?.let { SelectedTimelineTarget.Clip(it.id) } ?: SelectedTimelineTarget.None
+                    EditTransformSheetBody(
+                        clip = clip,
+                        onRotate = onRotateClip,
+                        onMirrorH = onMirrorH,
+                        onMirrorV = onMirrorV,
+                        onCropZoom = onSetCropZoom,
+                        onLensCorrection = onSetLensCorrection,
+                        onReplace = onReplaceClip,
+                        onDuplicate = onDuplicateClip,
+                        onFreeze = onFreezeClip,
+                        onReverse = onReverseClip,
+                        onKeyframe = onToggleKeyframe,
+                        onKeyframeEase = onSetKeyframeEase,
+                        onPrevKeyframe = onPrevKeyframe,
+                        onNextKeyframe = onNextKeyframe,
+                        onReorderLeft = onReorderLeft,
+                        onReorderRight = onReorderRight,
+                        onSendToOverlay = onSendClipToOverlay,
+                        onDelete = onDeleteSelectedClip,
+                        keyframeSummary = transformSummary,
+                        hasCopiedKeyframe = uiState.hasCopiedKeyframe,
+                        onApplyCurve = { lbl, x1, y1, x2, y2 ->
+                            if (transformSummary.hasAny) onApplyKeyframeCurve(targetForClip, lbl, x1, y1, x2, y2)
+                            else KeyframeEase.entries.firstOrNull { it.label.equals(lbl, ignoreCase = true) }?.let(onSetKeyframeEase)
+                        },
+                        onCopyKeyframe = { onCopyKeyframe(targetForClip) },
+                        onPasteKeyframe = { onPasteKeyframe(targetForClip) },
+                        onResetKeyframes = { onResetKeyframes(targetForClip) },
+                        onOpenGraph = onOpenKeyframeGraph
+                    )
+                }
                 EditorSheet.STYLE -> StyleSheetBody(clip?.stylePreset ?: ClipStylePreset.NONE, onSetStyle)
                 EditorSheet.AUDIO -> AudioSheetBody(uiState, onImportAudio, onExtractAudio, { onOpenSheet(EditorSheet.SFX) }, { onOpenSheet(EditorSheet.VOICE_CHARACTER) }, onSetClipAudio, onSetVoiceIsolation, onSetEnhanceVoice, onSetAudioTrackProps, onSetAudioExtras, onSplitAudio, onDuplicateAudio, onDeleteAudioTrack)
                 EditorSheet.TEXT -> Unit
@@ -397,6 +440,13 @@ fun EditorToolSheetHost(
                     onUpdateSticker = onUpdateSticker,
                     onDuplicateSticker = onDuplicateSticker,
                     onRemoveSticker = onRemoveSticker,
+                    onToggleStickerKeyframe = onToggleStickerKeyframe,
+                    onJumpStickerKeyframe = onJumpStickerKeyframe,
+                    onSetStickerKeyframeCurve = onSetStickerKeyframeCurve,
+                    onResetStickerKeyframes = onResetStickerKeyframes,
+                    onCopyStickerKeyframe = { onCopyKeyframe(SelectedTimelineTarget.Sticker(it)) },
+                    onPasteStickerKeyframe = { onPasteKeyframe(SelectedTimelineTarget.Sticker(it)) },
+                    onOpenKeyframeGraph = onOpenKeyframeGraph,
                     onApply = applyAction
                 )
                 EditorSheet.OVERLAY -> OverlaySheetBody(uiState, onAddOverlayVideo, onAddOverlayPhoto, onUpdateOverlayFull, onPromoteOverlayToMain, onRemoveOverlay)
@@ -475,12 +525,58 @@ fun EditorToolSheetHost(
                         rotationDeg = ov?.maskRotationDeg ?: lyr?.mask?.rotationDeg ?: clip?.maskRotationDeg ?: 0f,
                         keyframeCount = when {
                             ov != null -> ov.keyframes.count { it.maskCenterX != null || it.maskScale != null || it.maskRotationDeg != null }
+                            lyr != null -> lyr.keyframes.count { it.maskOffsetX != null || it.maskScale != null || it.maskRotationDeg != null }
                             clip != null -> clip.keyframes.count { it.maskCenterX != null || it.maskScale != null || it.maskRotationDeg != null }
                             else -> 0
                         },
-                        supportsKeyframes = ov != null || (lyr == null && clip != null),
+                        supportsKeyframes = ov != null || lyr != null || clip != null,
                         onUpdate = onUpdateMaskFull,
-                        onAddKeyframe = { onAddCompositingKeyframe(true) }
+                        onAddKeyframe = { onAddCompositingKeyframe(true) },
+                        keyframeSummary = when {
+                            ov != null -> com.lestudio.editor.ui.editor.KeyframeOperationsHelper.summarizeOverlayKeyframes(ov, uiState.playheadMs)
+                            lyr != null -> com.lestudio.editor.ui.editor.KeyframeOperationsHelper.summarizeLayerKeyframes(lyr, uiState.playheadMs)
+                            clip != null -> com.lestudio.editor.ui.editor.KeyframeOperationsHelper.summarizeClipKeyframes(clip, uiState.playheadMs)
+                            else -> KeyframeStatusSummary()
+                        },
+                        hasCopiedKeyframe = uiState.hasCopiedKeyframe,
+                        onPrevKeyframe = onPrevKeyframe,
+                        onNextKeyframe = onNextKeyframe,
+                        onApplyCurve = { lbl, x1, y1, x2, y2 ->
+                            val tgt = when {
+                                ov != null -> SelectedTimelineTarget.Overlay(ov.id)
+                                lyr != null -> SelectedTimelineTarget.ProLayer(lyr.id, lyr.type)
+                                clip != null -> SelectedTimelineTarget.Clip(clip.id)
+                                else -> SelectedTimelineTarget.None
+                            }
+                            onApplyKeyframeCurve(tgt, lbl, x1, y1, x2, y2)
+                        },
+                        onCopyKeyframe = {
+                            val tgt = when {
+                                ov != null -> SelectedTimelineTarget.Overlay(ov.id)
+                                lyr != null -> SelectedTimelineTarget.ProLayer(lyr.id, lyr.type)
+                                clip != null -> SelectedTimelineTarget.Clip(clip.id)
+                                else -> SelectedTimelineTarget.None
+                            }
+                            onCopyKeyframe(tgt)
+                        },
+                        onPasteKeyframe = {
+                            val tgt = when {
+                                ov != null -> SelectedTimelineTarget.Overlay(ov.id)
+                                lyr != null -> SelectedTimelineTarget.ProLayer(lyr.id, lyr.type)
+                                clip != null -> SelectedTimelineTarget.Clip(clip.id)
+                                else -> SelectedTimelineTarget.None
+                            }
+                            onPasteKeyframe(tgt)
+                        },
+                        onResetKeyframes = {
+                            val tgt = when {
+                                ov != null -> SelectedTimelineTarget.Overlay(ov.id)
+                                lyr != null -> SelectedTimelineTarget.ProLayer(lyr.id, lyr.type)
+                                clip != null -> SelectedTimelineTarget.Clip(clip.id)
+                                else -> SelectedTimelineTarget.None
+                            }
+                            onResetKeyframes(tgt)
+                        }
                     )
                 }
                 EditorSheet.RETOUCH -> RetouchSheetBody(clip?.retouch ?: RetouchSettings(), onSetRetouch, onApplyRetouchAll)
@@ -524,16 +620,74 @@ fun EditorToolSheetHost(
                         blendIntensity = ov?.blendIntensity ?: lyr?.blendIntensity ?: clip?.blendIntensity ?: 1f,
                         keyframeCount = when {
                             ov != null -> ov.keyframes.size
+                            lyr != null -> lyr.keyframes.size
                             clip != null -> clip.keyframes.size
                             else -> 0
                         },
-                        supportsKeyframes = ov != null || (lyr == null && clip != null),
+                        supportsKeyframes = ov != null || lyr != null || clip != null,
                         initialTab = uiState.opacityBlendInitialTab,
                         onUpdate = onUpdateOpacityBlendFull,
-                        onAddKeyframe = { onAddCompositingKeyframe(false) }
+                        onAddKeyframe = { onAddCompositingKeyframe(false) },
+                        keyframeSummary = when {
+                            ov != null -> com.lestudio.editor.ui.editor.KeyframeOperationsHelper.summarizeOverlayKeyframes(ov, uiState.playheadMs)
+                            lyr != null -> com.lestudio.editor.ui.editor.KeyframeOperationsHelper.summarizeLayerKeyframes(lyr, uiState.playheadMs)
+                            clip != null -> com.lestudio.editor.ui.editor.KeyframeOperationsHelper.summarizeClipKeyframes(clip, uiState.playheadMs)
+                            else -> KeyframeStatusSummary()
+                        },
+                        hasCopiedKeyframe = uiState.hasCopiedKeyframe,
+                        onPrevKeyframe = onPrevKeyframe,
+                        onNextKeyframe = onNextKeyframe,
+                        onApplyCurve = { lbl, x1, y1, x2, y2 ->
+                            val tgt = when {
+                                ov != null -> SelectedTimelineTarget.Overlay(ov.id)
+                                lyr != null -> SelectedTimelineTarget.ProLayer(lyr.id, lyr.type)
+                                clip != null -> SelectedTimelineTarget.Clip(clip.id)
+                                else -> SelectedTimelineTarget.None
+                            }
+                            onApplyKeyframeCurve(tgt, lbl, x1, y1, x2, y2)
+                        },
+                        onCopyKeyframe = {
+                            val tgt = when {
+                                ov != null -> SelectedTimelineTarget.Overlay(ov.id)
+                                lyr != null -> SelectedTimelineTarget.ProLayer(lyr.id, lyr.type)
+                                clip != null -> SelectedTimelineTarget.Clip(clip.id)
+                                else -> SelectedTimelineTarget.None
+                            }
+                            onCopyKeyframe(tgt)
+                        },
+                        onPasteKeyframe = {
+                            val tgt = when {
+                                ov != null -> SelectedTimelineTarget.Overlay(ov.id)
+                                lyr != null -> SelectedTimelineTarget.ProLayer(lyr.id, lyr.type)
+                                clip != null -> SelectedTimelineTarget.Clip(clip.id)
+                                else -> SelectedTimelineTarget.None
+                            }
+                            onPasteKeyframe(tgt)
+                        },
+                        onResetKeyframes = {
+                            val tgt = when {
+                                ov != null -> SelectedTimelineTarget.Overlay(ov.id)
+                                lyr != null -> SelectedTimelineTarget.ProLayer(lyr.id, lyr.type)
+                                clip != null -> SelectedTimelineTarget.Clip(clip.id)
+                                else -> SelectedTimelineTarget.None
+                            }
+                            onResetKeyframes(tgt)
+                        }
                     )
                 }
-                EditorSheet.MOTION_BLUR -> MotionBlurSheetBody(clip?.motionBlur ?: MotionBlurSettings(), onSetMotionBlur)
+                EditorSheet.MOTION_BLUR -> {
+                    val mbSummary = com.lestudio.editor.ui.editor.KeyframeOperationsHelper.summarizeClipKeyframes(clip, uiState.playheadMs)
+                    val mbTarget = clip?.let { SelectedTimelineTarget.Clip(it.id) } ?: SelectedTimelineTarget.None
+                    MotionBlurSheetBody(
+                        initial = clip?.motionBlur ?: MotionBlurSettings(),
+                        onUpdate = onSetMotionBlur,
+                        keyframeSummary = mbSummary,
+                        onToggleKeyframe = onToggleKeyframe,
+                        onPrevKeyframe = onPrevKeyframe,
+                        onNextKeyframe = onNextKeyframe,
+                        onApplyCurve = { lbl, x1, y1, x2, y2 -> onApplyKeyframeCurve(mbTarget, lbl, x1, y1, x2, y2) }
+                    )
+                }
                 EditorSheet.DENOISE -> DenoiseSheetBody(clip?.denoiseStrength ?: 0f, onSetDenoise)
                 EditorSheet.BEAT_SYNC -> BeatSyncSheetBody(uiState.beatMarkersMs.size, uiState.audioTracks.isNotEmpty(), uiState.snapToBeat, uiState.beatDensity, onAddBeatAtPlayhead, onRunBeatSync, onToggleSnapToBeat, onSetBeatDensity, onAutoCutToBeats, onClearBeatMarkers)
                 EditorSheet.BACKGROUND -> BackgroundSheetBody(uiState.bgMode, uiState.bgColorHex, uiState.bgBlurLevel, onSetBackground, uiState.bgInitialMode)

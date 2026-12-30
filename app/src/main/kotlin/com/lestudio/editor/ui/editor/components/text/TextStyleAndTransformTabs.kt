@@ -45,6 +45,9 @@ import com.lestudio.editor.model.TextFillMode
 import com.lestudio.editor.model.TextOverlayItem
 import com.lestudio.editor.model.TextStrokeLayer
 import com.lestudio.editor.model.TextTexturePreset
+import com.lestudio.editor.ui.editor.KeyframeOperationsHelper
+import com.lestudio.editor.ui.editor.components.CompactKeyframeBar
+import com.lestudio.editor.ui.editor.components.KeyframeDiamondButton
 import com.lestudio.editor.ui.theme.KeyframeGold
 import com.lestudio.editor.ui.theme.SplineSansMonoFamily
 import com.lestudio.editor.ui.theme.StitchBorderSubtle
@@ -74,7 +77,9 @@ fun TextStyleTab(
     onUpdateProfile: (ProTextProfile, Boolean) -> Unit,
     onPickImageFill: () -> Unit,
     onPickVideoFill: () -> Unit,
-    onToggleEyedropper: () -> Unit
+    onToggleEyedropper: () -> Unit,
+    onAddKeyframe: () -> Unit = {},
+    onRemoveKeyframe: () -> Unit = {}
 ) {
     if (active == null) {
         EmptyTextPrompt {}
@@ -83,6 +88,12 @@ fun TextStyleTab(
     var selectedSection by rememberSaveable { mutableStateOf<TextStyleSection?>(TextStyleSection.FILL) }
     val p = active.proText
     val st = p.style
+    val kfSummary = remember(active, uiState.playheadMs) {
+        KeyframeOperationsHelper.summarizeTextKeyframes(active, uiState.playheadMs)
+    }
+    val onToggleTextKf: () -> Unit = {
+        if (kfSummary.isAtPlayhead) onRemoveKeyframe() else onAddKeyframe()
+    }
 
     TextHorizontalStudioPanel(
         sections = TextStyleSection.entries.toTypedArray(),
@@ -126,16 +137,27 @@ fun TextStyleTab(
                                         onClick = onToggleEyedropper
                                     )
                                 }
-                                TextStudioSliderControl(
-                                    label = "Opacity",
-                                    value = active.opacity,
-                                    range = 0.05f..1f,
-                                    defaultValue = 1f,
-                                    valueText = "${(active.opacity * 100).toInt()}%",
-                                    accent = TrackText,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    onValueChange = { onUpdateTextItem(active.copy(opacity = it), false) }
-                                )
+                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                                    Box(modifier = Modifier.weight(1f)) {
+                                        TextStudioSliderControl(
+                                            label = "Opacity",
+                                            value = active.opacity,
+                                            range = 0.05f..1f,
+                                            defaultValue = 1f,
+                                            valueText = "${(active.opacity * 100).toInt()}%",
+                                            accent = TrackText,
+                                            modifier = Modifier.fillMaxWidth(),
+                                            onValueChange = { onUpdateTextItem(active.copy(opacity = it), false) }
+                                        )
+                                    }
+                                    KeyframeDiamondButton(
+                                        hasKeyframes = kfSummary.hasAny,
+                                        isAtPlayhead = kfSummary.isAtPlayhead,
+                                        onClick = onToggleTextKf,
+                                        contentDescription = "Keyframe text opacity",
+                                        testTag = "text_opacity_kf_diamond"
+                                    )
+                                }
                             }
                             TextFillMode.TEXTURE -> {
                                 TextPresetStripRow {
@@ -181,19 +203,32 @@ fun TextStyleTab(
                             )
                         }
                         st.strokes.forEachIndexed { idx, stroke ->
-                            TextStudioSliderControl(
-                                label = "Stroke ${idx + 1}",
-                                value = stroke.widthPx,
-                                range = 1f..28f,
-                                defaultValue = 6f,
-                                valueText = "${stroke.widthPx.toInt()}px",
-                                accent = TrackText,
-                                modifier = Modifier.fillMaxWidth(),
-                                onValueChange = { w ->
-                                    val next = st.strokes.map { if (it.id == stroke.id) it.copy(widthPx = w) else it }
-                                    onUpdateProfile(p.copy(style = st.copy(strokes = next)), false)
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                                Box(modifier = Modifier.weight(1f)) {
+                                    TextStudioSliderControl(
+                                        label = "Stroke ${idx + 1}",
+                                        value = stroke.widthPx,
+                                        range = 1f..28f,
+                                        defaultValue = 6f,
+                                        valueText = "${stroke.widthPx.toInt()}px",
+                                        accent = TrackText,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        onValueChange = { w ->
+                                            val next = st.strokes.map { if (it.id == stroke.id) it.copy(widthPx = w) else it }
+                                            onUpdateProfile(p.copy(style = st.copy(strokes = next)), false)
+                                        }
+                                    )
                                 }
-                            )
+                                if (idx == 0) {
+                                    KeyframeDiamondButton(
+                                        hasKeyframes = kfSummary.hasAny,
+                                        isAtPlayhead = kfSummary.isAtPlayhead,
+                                        onClick = onToggleTextKf,
+                                        contentDescription = "Keyframe stroke width",
+                                        testTag = "text_stroke_kf_diamond"
+                                    )
+                                }
+                            }
                         }
                     }
 
@@ -219,16 +254,27 @@ fun TextStyleTab(
                             )
                         }
                         if (st.dropShadow.enabled) {
-                            TextStudioSliderControl(
-                                label = "Shadow Blur",
-                                value = st.dropShadow.blurPx,
-                                range = 0f..36f,
-                                defaultValue = 8f,
-                                valueText = "${st.dropShadow.blurPx.toInt()}",
-                                accent = TrackText,
-                                modifier = Modifier.fillMaxWidth(),
-                                onValueChange = { onUpdateProfile(p.copy(style = st.copy(dropShadow = st.dropShadow.copy(blurPx = it))), false) }
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                                Box(modifier = Modifier.weight(1f)) {
+                                    TextStudioSliderControl(
+                                        label = "Shadow Blur",
+                                        value = st.dropShadow.blurPx,
+                                        range = 0f..36f,
+                                        defaultValue = 8f,
+                                        valueText = "${st.dropShadow.blurPx.toInt()}",
+                                        accent = TrackText,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        onValueChange = { onUpdateProfile(p.copy(style = st.copy(dropShadow = st.dropShadow.copy(blurPx = it))), false) }
+                                    )
+                                }
+                                KeyframeDiamondButton(
+                                    hasKeyframes = kfSummary.hasAny,
+                                    isAtPlayhead = kfSummary.isAtPlayhead,
+                                    onClick = onToggleTextKf,
+                                    contentDescription = "Keyframe shadow blur",
+                                    testTag = "text_shadow_kf_diamond"
+                                )
+                            }
                         }
                     }
 
@@ -247,16 +293,27 @@ fun TextStyleTab(
                             }
                         }
                         if (st.background.enabled) {
-                            TextStudioSliderControl(
-                                label = "BG Opacity",
-                                value = st.background.opacity,
-                                range = 0.1f..1f,
-                                defaultValue = 0.8f,
-                                valueText = "${(st.background.opacity * 100).toInt()}%",
-                                accent = TrackText,
-                                modifier = Modifier.fillMaxWidth(),
-                                onValueChange = { onUpdateProfile(p.copy(style = st.copy(background = st.background.copy(opacity = it))), false) }
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                                Box(modifier = Modifier.weight(1f)) {
+                                    TextStudioSliderControl(
+                                        label = "BG Opacity",
+                                        value = st.background.opacity,
+                                        range = 0.1f..1f,
+                                        defaultValue = 0.8f,
+                                        valueText = "${(st.background.opacity * 100).toInt()}%",
+                                        accent = TrackText,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        onValueChange = { onUpdateProfile(p.copy(style = st.copy(background = st.background.copy(opacity = it))), false) }
+                                    )
+                                }
+                                KeyframeDiamondButton(
+                                    hasKeyframes = kfSummary.hasAny,
+                                    isAtPlayhead = kfSummary.isAtPlayhead,
+                                    onClick = onToggleTextKf,
+                                    contentDescription = "Keyframe background opacity",
+                                    testTag = "text_bg_kf_diamond"
+                                )
+                            }
                         }
                     }
 
@@ -282,7 +339,14 @@ fun TextTransformTab(
     onUpdateTextItem: (TextOverlayItem, Boolean) -> Unit,
     onUpdateProfile: (ProTextProfile, Boolean) -> Unit,
     onAddKeyframe: () -> Unit,
-    onRemoveKeyframe: () -> Unit
+    onRemoveKeyframe: () -> Unit,
+    onJumpKeyframe: (Boolean) -> Unit = {},
+    onApplyKeyframeCurve: (String, Float, Float, Float, Float) -> Unit = { _, _, _, _, _ -> },
+    onCopyKeyframe: () -> Unit = {},
+    onPasteKeyframe: () -> Unit = {},
+    onResetKeyframes: () -> Unit = {},
+    onOpenKeyframeGraph: () -> Unit = {},
+    onSeekTimeline: (Long) -> Unit = {}
 ) {
     if (active == null) {
         EmptyTextPrompt {}
@@ -291,6 +355,12 @@ fun TextTransformTab(
     var selectedSection by rememberSaveable { mutableStateOf<TextTransformSection?>(TextTransformSection.POSITION) }
     val p = active.proText
     val tr = p.transform
+    val kfSummary = remember(active, uiState.playheadMs) {
+        KeyframeOperationsHelper.summarizeTextKeyframes(active, uiState.playheadMs)
+    }
+    val onToggleTextKf: () -> Unit = {
+        if (kfSummary.isAtPlayhead) onRemoveKeyframe() else onAddKeyframe()
+    }
 
     TextHorizontalStudioPanel(
         sections = TextTransformSection.entries.toTypedArray(),
@@ -303,49 +373,93 @@ fun TextTransformTab(
             TextConfigColumn(testTag = "text_transform_controls_col") {
                 when (selectedSection) {
                     TextTransformSection.POSITION -> {
-                        TextStudioSliderControl(
-                            label = "Pos X",
-                            value = active.xBias,
-                            range = 0.05f..0.95f,
-                            defaultValue = 0.5f,
-                            valueText = "${(active.xBias * 100).toInt()}%",
-                            accent = TrackText,
-                            modifier = Modifier.fillMaxWidth(),
-                            onValueChange = { onUpdateTextItem(active.copy(xBias = it), false) }
-                        )
-                        TextStudioSliderControl(
-                            label = "Pos Y",
-                            value = active.verticalBias,
-                            range = 0.05f..0.95f,
-                            defaultValue = 0.5f,
-                            valueText = "${(active.verticalBias * 100).toInt()}%",
-                            accent = TrackText,
-                            modifier = Modifier.fillMaxWidth(),
-                            onValueChange = { onUpdateTextItem(active.copy(verticalBias = it), false) }
-                        )
-                        TextStudioSliderControl(
-                            label = "Scale",
-                            value = active.scale,
-                            range = 0.3f..2.6f,
-                            defaultValue = 1.0f,
-                            valueText = String.format("%.2fx", active.scale),
-                            accent = TrackText,
-                            modifier = Modifier.fillMaxWidth(),
-                            onValueChange = { onUpdateTextItem(active.copy(scale = it), false) }
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                            Box(modifier = Modifier.weight(1f)) {
+                                TextStudioSliderControl(
+                                    label = "Pos X",
+                                    value = active.xBias,
+                                    range = 0.05f..0.95f,
+                                    defaultValue = 0.5f,
+                                    valueText = "${(active.xBias * 100).toInt()}%",
+                                    accent = TrackText,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    onValueChange = { onUpdateTextItem(active.copy(xBias = it), false) }
+                                )
+                            }
+                            KeyframeDiamondButton(
+                                hasKeyframes = kfSummary.hasAny,
+                                isAtPlayhead = kfSummary.isAtPlayhead,
+                                onClick = onToggleTextKf,
+                                contentDescription = "Keyframe text X position",
+                                testTag = "text_posx_kf_diamond"
+                            )
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                            Box(modifier = Modifier.weight(1f)) {
+                                TextStudioSliderControl(
+                                    label = "Pos Y",
+                                    value = active.verticalBias,
+                                    range = 0.05f..0.95f,
+                                    defaultValue = 0.5f,
+                                    valueText = "${(active.verticalBias * 100).toInt()}%",
+                                    accent = TrackText,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    onValueChange = { onUpdateTextItem(active.copy(verticalBias = it), false) }
+                                )
+                            }
+                            KeyframeDiamondButton(
+                                hasKeyframes = kfSummary.hasAny,
+                                isAtPlayhead = kfSummary.isAtPlayhead,
+                                onClick = onToggleTextKf,
+                                contentDescription = "Keyframe text Y position",
+                                testTag = "text_posy_kf_diamond"
+                            )
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                            Box(modifier = Modifier.weight(1f)) {
+                                TextStudioSliderControl(
+                                    label = "Scale",
+                                    value = active.scale,
+                                    range = 0.3f..2.6f,
+                                    defaultValue = 1.0f,
+                                    valueText = String.format("%.2fx", active.scale),
+                                    accent = TrackText,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    onValueChange = { onUpdateTextItem(active.copy(scale = it), false) }
+                                )
+                            }
+                            KeyframeDiamondButton(
+                                hasKeyframes = kfSummary.hasAny,
+                                isAtPlayhead = kfSummary.isAtPlayhead,
+                                onClick = onToggleTextKf,
+                                contentDescription = "Keyframe text scale",
+                                testTag = "text_scale_kf_diamond"
+                            )
+                        }
                     }
 
                     TextTransformSection.ROTATION -> {
-                        TextStudioSliderControl(
-                            label = "Rotation",
-                            value = active.rotationDeg,
-                            range = -180f..180f,
-                            defaultValue = 0f,
-                            valueText = "${active.rotationDeg.toInt()}°",
-                            accent = TrackText,
-                            modifier = Modifier.fillMaxWidth(),
-                            onValueChange = { onUpdateTextItem(active.copy(rotationDeg = it), false) }
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                            Box(modifier = Modifier.weight(1f)) {
+                                TextStudioSliderControl(
+                                    label = "Rotation",
+                                    value = active.rotationDeg,
+                                    range = -180f..180f,
+                                    defaultValue = 0f,
+                                    valueText = "${active.rotationDeg.toInt()}°",
+                                    accent = TrackText,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    onValueChange = { onUpdateTextItem(active.copy(rotationDeg = it), false) }
+                                )
+                            }
+                            KeyframeDiamondButton(
+                                hasKeyframes = kfSummary.hasAny,
+                                isAtPlayhead = kfSummary.isAtPlayhead,
+                                onClick = onToggleTextKf,
+                                contentDescription = "Keyframe text rotation",
+                                testTag = "text_rot_kf_diamond"
+                            )
+                        }
                         TextPresetStripRow(testTag = "text_transform_presets_row") {
                             TextStudioPill("Flip H", selected = tr.flipH, accent = TrackText) {
                                 onUpdateProfile(p.copy(transform = tr.copy(flipH = !tr.flipH)), true)
@@ -357,6 +471,27 @@ fun TextTransformTab(
                     }
 
                     TextTransformSection.PERSPECTIVE -> {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                            Box(modifier = Modifier.weight(1f)) {
+                                TextStudioSliderControl(
+                                    label = "Z Depth",
+                                    value = tr.zDepth,
+                                    range = -200f..200f,
+                                    defaultValue = 0f,
+                                    valueText = "${tr.zDepth.toInt()}",
+                                    accent = TrackText,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    onValueChange = { onUpdateProfile(p.copy(transform = tr.copy(zDepth = it)), false) }
+                                )
+                            }
+                            KeyframeDiamondButton(
+                                hasKeyframes = kfSummary.hasAny,
+                                isAtPlayhead = kfSummary.isAtPlayhead,
+                                onClick = onToggleTextKf,
+                                contentDescription = "Keyframe text depth",
+                                testTag = "text_zdepth_kf_diamond"
+                            )
+                        }
                         TextStudioSliderControl(
                             label = "Perspective",
                             value = tr.perspective,
@@ -367,45 +502,75 @@ fun TextTransformTab(
                             modifier = Modifier.fillMaxWidth(),
                             onValueChange = { onUpdateProfile(p.copy(transform = tr.copy(perspective = it)), false) }
                         )
-                        TextStudioSliderControl(
-                            label = "3D Rot X",
-                            value = tr.rot3dX,
-                            range = -65f..65f,
-                            defaultValue = 0f,
-                            valueText = "${tr.rot3dX.toInt()}°",
-                            accent = TrackText,
-                            modifier = Modifier.fillMaxWidth(),
-                            onValueChange = { onUpdateProfile(p.copy(transform = tr.copy(rot3dX = it)), false) }
-                        )
-                        TextStudioSliderControl(
-                            label = "3D Rot Y",
-                            value = tr.rot3dY,
-                            range = -65f..65f,
-                            defaultValue = 0f,
-                            valueText = "${tr.rot3dY.toInt()}°",
-                            accent = TrackText,
-                            modifier = Modifier.fillMaxWidth(),
-                            onValueChange = { onUpdateProfile(p.copy(transform = tr.copy(rot3dY = it)), false) }
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                            Box(modifier = Modifier.weight(1f)) {
+                                TextStudioSliderControl(
+                                    label = "3D Rot X",
+                                    value = tr.rot3dX,
+                                    range = -65f..65f,
+                                    defaultValue = 0f,
+                                    valueText = "${tr.rot3dX.toInt()}°",
+                                    accent = TrackText,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    onValueChange = { onUpdateProfile(p.copy(transform = tr.copy(rot3dX = it)), false) }
+                                )
+                            }
+                            KeyframeDiamondButton(
+                                hasKeyframes = kfSummary.hasAny,
+                                isAtPlayhead = kfSummary.isAtPlayhead,
+                                onClick = onToggleTextKf,
+                                contentDescription = "Keyframe 3D rot X",
+                                testTag = "text_rot3dx_kf_diamond"
+                            )
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                            Box(modifier = Modifier.weight(1f)) {
+                                TextStudioSliderControl(
+                                    label = "3D Rot Y",
+                                    value = tr.rot3dY,
+                                    range = -65f..65f,
+                                    defaultValue = 0f,
+                                    valueText = "${tr.rot3dY.toInt()}°",
+                                    accent = TrackText,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    onValueChange = { onUpdateProfile(p.copy(transform = tr.copy(rot3dY = it)), false) }
+                                )
+                            }
+                            KeyframeDiamondButton(
+                                hasKeyframes = kfSummary.hasAny,
+                                isAtPlayhead = kfSummary.isAtPlayhead,
+                                onClick = onToggleTextKf,
+                                contentDescription = "Keyframe 3D rot Y",
+                                testTag = "text_rot3dy_kf_diamond"
+                            )
+                        }
                     }
 
                     TextTransformSection.KEYFRAMES -> {
-                        TextPresetStripRow(testTag = "text_transform_presets_row") {
-                            TextStudioPill(
-                                label = "Stamp Keyframe",
-                                icon = Icons.Rounded.Key,
-                                selected = false,
-                                accent = KeyframeGold,
-                                onClick = onAddKeyframe
-                            )
-                            if (p.keyframes.isNotEmpty()) {
-                                TextStudioPill("Remove Keyframe", icon = Icons.Rounded.DeleteOutline, selected = false, accent = StitchDelete, onClick = onRemoveKeyframe)
-                            }
-                        }
+                        CompactKeyframeBar(
+                            label = "Text Keyframes",
+                            summary = kfSummary,
+                            hasClipboard = uiState.hasCopiedKeyframe,
+                            testTagPrefix = "text_kf",
+                            onToggleKeyframe = onToggleTextKf,
+                            onPrevKeyframe = { onJumpKeyframe(false) },
+                            onNextKeyframe = { onJumpKeyframe(true) },
+                            onApplyCurve = onApplyKeyframeCurve,
+                            onCopyKeyframe = onCopyKeyframe,
+                            onPasteKeyframe = onPasteKeyframe,
+                            onResetKeyframes = onResetKeyframes,
+                            onOpenGraph = onOpenKeyframeGraph
+                        )
                         if (p.keyframes.isNotEmpty()) {
                             TextPresetStripRow {
                                 p.keyframes.forEach { kf ->
-                                    TextStudioPill("◆ ${kf.timeMs / 1000f}s", selected = false, accent = KeyframeGold) {}
+                                    TextStudioPill(
+                                        label = "◆ ${String.format("%.2f", kf.timeMs / 1000f)}s · ${kf.ease}",
+                                        selected = kotlin.math.abs(kf.timeMs - uiState.playheadMs) < 120L,
+                                        accent = KeyframeGold
+                                    ) {
+                                        onSeekTimeline(kf.timeMs)
+                                    }
                                 }
                             }
                         }

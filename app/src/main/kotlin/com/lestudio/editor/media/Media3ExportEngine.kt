@@ -86,6 +86,7 @@ class Media3ExportEngine(private val context: Context) {
         customFonts: List<com.lestudio.editor.model.FontCatalogItem> = emptyList(),
         layers: List<LayerNode> = emptyList(),
         saveToGallery: Boolean = true,
+        customOutputRatio: Float? = null,
         onState: (ExportUiState) -> Unit
     ) {
         if (clips.isEmpty()) {
@@ -104,7 +105,8 @@ class Media3ExportEngine(private val context: Context) {
                     exportSettings = exportSettings,
                     totalDurationMs = totalDurationMs,
                     bgColorHex = bgColorHex,
-                    cancelFlag = gifCancelFlag
+                    cancelFlag = gifCancelFlag,
+                    customOutputRatio = customOutputRatio
                 ) { nextState ->
                     mainHandler.post { onState(nextState) }
                 }
@@ -123,7 +125,7 @@ class Media3ExportEngine(private val context: Context) {
             ExportResolution.RES_4K
         } else resolution
 
-        val (targetW, targetH) = computeOutputSize(effectiveRes, aspectRatio, clips.first())
+        val (targetW, targetH) = computeOutputSize(effectiveRes, aspectRatio, clips.first(), customOutputRatio)
 
         var timelineAccMs = 0L
         val editedVideoItems = clips.mapIndexed { idx, clip ->
@@ -375,12 +377,15 @@ class Media3ExportEngine(private val context: Context) {
                     if (timeMs < ov.startMs || timeMs > ov.endMs) {
                         return StaticOverlaySettings.Builder().setAlphaScale(0f).build()
                     }
-                    val nx = (ov.xBias * 2f - 1f).coerceIn(-0.9f, 0.9f)
-                    val ny = (1f - ov.yBias * 2f).coerceIn(-0.9f, 0.9f)
+                    val resolvedTx = CompositingEvaluator.resolveOverlayTransform(ov, timeMs)
+                    val resolvedAlpha = CompositingEvaluator.resolveOverlayOpacity(ov, timeMs)
+                    val zScale = (1f + resolvedTx.posZ * 0.45f).coerceIn(0.35f, 2.2f)
+                    val nx = (resolvedTx.posX * 2f - 1f).coerceIn(-0.95f, 0.95f)
+                    val ny = (1f - resolvedTx.posY * 2f).coerceIn(-0.95f, 0.95f)
                     return StaticOverlaySettings.Builder()
-                        .setScale(ov.scale.coerceIn(0.25f, 1.5f), ov.scale.coerceIn(0.25f, 1.5f))
-                        .setRotationDegrees(-ov.rotationDeg)
-                        .setAlphaScale(ov.opacity.coerceIn(0.1f, 1f))
+                        .setScale((resolvedTx.scaleX * zScale).coerceIn(0.2f, 2.5f), (resolvedTx.scaleY * zScale).coerceIn(0.2f, 2.5f))
+                        .setRotationDegrees(-resolvedTx.rotZDeg)
+                        .setAlphaScale(resolvedAlpha.coerceIn(0f, 1f))
                         .setOverlayFrameAnchor(0f, 0f)
                         .setBackgroundFrameAnchor(nx, ny)
                         .build()
@@ -588,12 +593,13 @@ class Media3ExportEngine(private val context: Context) {
     private fun computeOutputSize(
         resolution: ExportResolution,
         ratio: AspectRatioOption,
-        firstClip: VideoClipItem
+        firstClip: VideoClipItem,
+        customOutputRatio: Float? = null
     ): Pair<Int, Int> {
-        val baseRatio = if (ratio == AspectRatioOption.ORIGINAL) {
-            firstClip.width.toFloat() / firstClip.height.coerceAtLeast(1).toFloat()
-        } else {
-            ratio.ratio
+        val baseRatio = when {
+            customOutputRatio != null && customOutputRatio > 0f -> customOutputRatio.coerceIn(0.25f, 4.0f)
+            ratio == AspectRatioOption.ORIGINAL -> firstClip.width.toFloat() / firstClip.height.coerceAtLeast(1).toFloat()
+            else -> ratio.ratio
         }
         val (w, h) = if (baseRatio >= 1f) {
             val outH = resolution.shortDim

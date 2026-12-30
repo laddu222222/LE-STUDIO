@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lestudio.editor.model.BlendModeOption
 import com.lestudio.editor.model.MaskShape
+import com.lestudio.editor.ui.editor.KeyframeStatusSummary
 import com.lestudio.editor.ui.theme.KeyframeGold
 import com.lestudio.editor.ui.theme.SplineSansMonoFamily
 import com.lestudio.editor.ui.theme.StitchBorderSubtle
@@ -74,7 +75,15 @@ fun MaskSheetBodyPro(
         scale: Float,
         rotationDeg: Float
     ) -> Unit,
-    onAddKeyframe: () -> Unit
+    onAddKeyframe: () -> Unit,
+    keyframeSummary: KeyframeStatusSummary = KeyframeStatusSummary(hasAny = keyframeCount > 0, count = keyframeCount),
+    hasCopiedKeyframe: Boolean = false,
+    onPrevKeyframe: () -> Unit = {},
+    onNextKeyframe: () -> Unit = {},
+    onApplyCurve: ((String, Float, Float, Float, Float) -> Unit)? = null,
+    onCopyKeyframe: (() -> Unit)? = null,
+    onPasteKeyframe: (() -> Unit)? = null,
+    onResetKeyframes: (() -> Unit)? = null
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -209,33 +218,19 @@ fun MaskSheetBodyPro(
             )
 
             if (supportsKeyframes) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = if (keyframeCount > 0) "$keyframeCount keyframe(s)" else "No keyframes yet",
-                        color = if (keyframeCount > 0) KeyframeGold else StitchOnSurfaceVariant,
-                        fontSize = 11.sp,
-                        fontFamily = SplineSansMonoFamily
-                    )
-                    FilledTonalButton(
-                        onClick = onAddKeyframe,
-                        shape = CircleShape,
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = StitchSecondaryContainer,
-                            contentColor = KeyframeGold
-                        ),
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .testTag("mask_add_keyframe_btn")
-                    ) {
-                        Icon(Icons.Rounded.Key, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Mask Keyframe", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                }
+                CompactKeyframeBar(
+                    label = "Mask Keyframes",
+                    summary = keyframeSummary,
+                    hasClipboard = hasCopiedKeyframe,
+                    testTagPrefix = "mask_kf",
+                    onToggleKeyframe = onAddKeyframe,
+                    onPrevKeyframe = onPrevKeyframe,
+                    onNextKeyframe = onNextKeyframe,
+                    onApplyCurve = onApplyCurve,
+                    onCopyKeyframe = onCopyKeyframe,
+                    onPasteKeyframe = onPasteKeyframe,
+                    onResetKeyframes = onResetKeyframes
+                )
             }
         }
     }
@@ -260,7 +255,15 @@ fun OpacityBlendSheetBodyPro(
         blendMode: BlendModeOption,
         blendIntensity: Float
     ) -> Unit,
-    onAddKeyframe: () -> Unit
+    onAddKeyframe: () -> Unit,
+    keyframeSummary: KeyframeStatusSummary = KeyframeStatusSummary(hasAny = keyframeCount > 0, count = keyframeCount),
+    hasCopiedKeyframe: Boolean = false,
+    onPrevKeyframe: () -> Unit = {},
+    onNextKeyframe: () -> Unit = {},
+    onApplyCurve: ((String, Float, Float, Float, Float) -> Unit)? = null,
+    onCopyKeyframe: (() -> Unit)? = null,
+    onPasteKeyframe: (() -> Unit)? = null,
+    onResetKeyframes: (() -> Unit)? = null
 ) {
     var tab by remember(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 1)) }
     val safeMaxFadeMs = maxFadeMs.coerceAtLeast(1000L)
@@ -387,33 +390,19 @@ fun OpacityBlendSheetBodyPro(
             )
 
             if (supportsKeyframes) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = if (keyframeCount > 0) "$keyframeCount keyframe(s)" else "No keyframes yet",
-                        color = if (keyframeCount > 0) KeyframeGold else StitchOnSurfaceVariant,
-                        fontSize = 11.sp,
-                        fontFamily = SplineSansMonoFamily
-                    )
-                    FilledTonalButton(
-                        onClick = onAddKeyframe,
-                        shape = CircleShape,
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = StitchSecondaryContainer,
-                            contentColor = KeyframeGold
-                        ),
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .testTag("opacity_add_keyframe_btn")
-                    ) {
-                        Icon(Icons.Rounded.Key, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Opacity Keyframe", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                }
+                CompactKeyframeBar(
+                    label = "Opacity Keyframes",
+                    summary = keyframeSummary,
+                    hasClipboard = hasCopiedKeyframe,
+                    testTagPrefix = "opacity_kf",
+                    onToggleKeyframe = onAddKeyframe,
+                    onPrevKeyframe = onPrevKeyframe,
+                    onNextKeyframe = onNextKeyframe,
+                    onApplyCurve = onApplyCurve,
+                    onCopyKeyframe = onCopyKeyframe,
+                    onPasteKeyframe = onPasteKeyframe,
+                    onResetKeyframes = onResetKeyframes
+                )
             }
         } else {
             Text("Blend Mode", style = MaterialTheme.typography.titleSmall, color = StitchOnSurface)

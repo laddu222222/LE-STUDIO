@@ -97,7 +97,7 @@ object ProTextCanvasRenderer {
             weight = p.fontWeight
         )
 
-        val baseSizePx = (minDim * (p.fontSizeSp / 460f)).coerceIn(14f, minDim * 0.24f)
+        val baseSizePx = (minDim * (p.fontSizeSp * pose.fontSizeScale / 460f)).coerceIn(10f, minDim * 0.36f)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
             textSize = baseSizePx
             typeface = tf
@@ -177,14 +177,15 @@ object ProTextCanvasRenderer {
             val alphaInt = (ghostAlpha.coerceIn(0f, 1f) * 255f).toInt().coerceIn(0, 255)
 
             // 1. Background Pill
-            if (p.style.background.enabled && !compareOriginal) {
+            val effBgOpacity = (pose.bgOpacityOverride ?: p.style.background.opacity).coerceIn(0f, 1f)
+            if ((p.style.background.enabled || pose.bgOpacityOverride != null) && effBgOpacity > 0.01f && !compareOriginal) {
                 val bg = p.style.background
                 val scalePad = minDim / 460f
                 val px = bg.paddingX * scalePad
                 val py = bg.paddingY * scalePad
                 val rect = RectF(-maxW / 2f - px, -totalH / 2f - py, maxW / 2f + px, totalH / 2f + py)
                 val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = argbWithAlpha(bg.colorHex, bg.opacity * ghostAlpha)
+                    color = argbWithAlpha(bg.colorHex, effBgOpacity * ghostAlpha)
                 }
                 canvas.drawRoundRect(rect, bg.cornerRadius * scalePad, bg.cornerRadius * scalePad, bgPaint)
             }
@@ -337,12 +338,15 @@ object ProTextCanvasRenderer {
         }
 
         // Outer Drop Shadow
-        if (!compareOriginal && style.dropShadow.enabled && style.dropShadow.opacity > 0.02f) {
+        val effShadowBlur = pose.shadowBlurOverride ?: style.dropShadow.blurPx
+        val shadowActive = style.dropShadow.enabled || (pose.shadowBlurOverride != null && effShadowBlur > 0.2f)
+        val effShadowOpacity = if (style.dropShadow.enabled) style.dropShadow.opacity else 0.65f
+        if (!compareOriginal && shadowActive && effShadowOpacity > 0.02f) {
             val sh = style.dropShadow
             val sp = Paint(paint).apply {
                 this.style = Paint.Style.FILL
-                color = argbWithAlpha(sh.colorHex, sh.opacity * (alphaInt / 255f))
-                if (sh.blurPx > 0.5f) maskFilter = BlurMaskFilter(sh.blurPx, BlurMaskFilter.Blur.NORMAL)
+                color = argbWithAlpha(sh.colorHex, effShadowOpacity * (alphaInt / 255f))
+                if (effShadowBlur > 0.5f) maskFilter = BlurMaskFilter(effShadowBlur, BlurMaskFilter.Blur.NORMAL)
             }
             drawLinesWithPaint(sp, dx = sh.offsetX, dy = sh.offsetY)
         }
@@ -381,16 +385,32 @@ object ProTextCanvasRenderer {
 
         // Multiple Ordered Strokes (drawn outer to inner)
         if (!compareOriginal && style.strokes.isNotEmpty()) {
-            style.strokes.asReversed().forEach { stroke ->
-                val sp = Paint(paint).apply {
-                    this.style = Paint.Style.STROKE
-                    strokeWidth = stroke.widthPx * (minDim / 420f)
-                    strokeJoin = Paint.Join.ROUND
-                    strokeCap = Paint.Cap.ROUND
-                    color = argbWithAlpha(stroke.colorHex, stroke.opacity * (alphaInt / 255f))
+            style.strokes.asReversed().forEachIndexed { idx, stroke ->
+                val rawWidth = if (idx == style.strokes.lastIndex && pose.strokeWidthOverride != null) {
+                    pose.strokeWidthOverride
+                } else {
+                    stroke.widthPx
                 }
-                drawLinesWithPaint(sp)
+                if (rawWidth > 0.1f) {
+                    val sp = Paint(paint).apply {
+                        this.style = Paint.Style.STROKE
+                        strokeWidth = rawWidth * (minDim / 420f)
+                        strokeJoin = Paint.Join.ROUND
+                        strokeCap = Paint.Cap.ROUND
+                        color = argbWithAlpha(stroke.colorHex, stroke.opacity * (alphaInt / 255f))
+                    }
+                    drawLinesWithPaint(sp)
+                }
             }
+        } else if (!compareOriginal && (pose.strokeWidthOverride ?: 0f) > 0.1f) {
+            val sp = Paint(paint).apply {
+                this.style = Paint.Style.STROKE
+                strokeWidth = (pose.strokeWidthOverride ?: 0f) * (minDim / 420f)
+                strokeJoin = Paint.Join.ROUND
+                strokeCap = Paint.Cap.ROUND
+                color = argbWithAlpha(0xFF000000L, alphaInt / 255f)
+            }
+            drawLinesWithPaint(sp)
         }
 
         // Main Fill (Solid / Gradient / Image / Video / Texture / 3D Material)
@@ -400,11 +420,11 @@ object ProTextCanvasRenderer {
             if (!compareOriginal && pose.blurRadius > 0.6f) {
                 maskFilter = BlurMaskFilter(pose.blurRadius, BlurMaskFilter.Blur.NORMAL)
             }
-            shader = if (!compareOriginal) {
+            shader = if (!compareOriginal && pose.colorHexOverride == null) {
                 buildFillShader(context, bounds, p.style, p.studio3d.enabled, p.studio3d.material, p.studio3d.reflection, timeMs)
             } else null
             if (shader == null) {
-                color = argbWithAlpha(style.solidColorHex, alphaInt / 255f)
+                color = argbWithAlpha(pose.colorHexOverride ?: style.solidColorHex, alphaInt / 255f)
             }
         }
         drawLinesWithPaint(fillPaint)
@@ -603,25 +623,30 @@ object ProTextCanvasRenderer {
         val fillPaint = Paint(paint).apply {
             textAlign = Paint.Align.CENTER
             alpha = alphaInt
-            shader = buildFillShader(
-                context,
-                RectF(-span / 2f, -rad, span / 2f, rad),
-                p.style,
-                p.studio3d.enabled,
-                p.studio3d.material,
-                p.studio3d.reflection,
-                timeMs
-            )
-            if (shader == null) color = argbWithAlpha(p.style.solidColorHex, alphaInt / 255f)
+            shader = if (pose.colorHexOverride == null) {
+                buildFillShader(
+                    context,
+                    RectF(-span / 2f, -rad, span / 2f, rad),
+                    p.style,
+                    p.studio3d.enabled,
+                    p.studio3d.material,
+                    p.studio3d.reflection,
+                    timeMs
+                )
+            } else null
+            if (shader == null) color = argbWithAlpha(pose.colorHexOverride ?: p.style.solidColorHex, alphaInt / 255f)
         }
-        p.style.strokes.asReversed().forEach { st ->
-            val sp = Paint(fillPaint).apply {
-                shader = null
-                style = Paint.Style.STROKE
-                strokeWidth = st.widthPx * (minDim / 420f)
-                color = argbWithAlpha(st.colorHex, st.opacity * (alphaInt / 255f))
+        p.style.strokes.asReversed().forEachIndexed { idx, st ->
+            val rawWidth = if (idx == p.style.strokes.lastIndex && pose.strokeWidthOverride != null) pose.strokeWidthOverride else st.widthPx
+            if (rawWidth > 0.1f) {
+                val sp = Paint(fillPaint).apply {
+                    shader = null
+                    style = Paint.Style.STROKE
+                    strokeWidth = rawWidth * (minDim / 420f)
+                    color = argbWithAlpha(st.colorHex, st.opacity * (alphaInt / 255f))
+                }
+                canvas.drawTextOnPath(text, path, 0f, -paint.ascent() * 0.25f, sp)
             }
-            canvas.drawTextOnPath(text, path, 0f, -paint.ascent() * 0.25f, sp)
         }
         canvas.drawTextOnPath(text, path, 0f, -paint.ascent() * 0.25f, fillPaint)
     }

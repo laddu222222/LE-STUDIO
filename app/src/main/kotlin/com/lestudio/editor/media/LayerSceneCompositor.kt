@@ -267,7 +267,8 @@ object LayerSceneCompositor {
 
         val renderContent: () -> Unit = {
             val layerSave = canvas.save()
-            val needsSoftMask = layer.mask.shape != LayerMaskShape.NONE && layer.mask.feather > 0.005f
+            val resolvedMask = LayerGraphEvaluator.resolveLayerMask(layer, localTimeMs)
+            val needsSoftMask = resolvedMask.shape != LayerMaskShape.NONE && resolvedMask.feather > 0.005f
             val maskLayerSave = if (needsSoftMask) {
                 canvas.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), null)
             } else {
@@ -275,9 +276,9 @@ object LayerSceneCompositor {
             }
 
             // Hard clip when feather is near zero; soft mask is punched out after drawing.
-            if (layer.mask.shape != LayerMaskShape.NONE && !needsSoftMask) {
-                val maskPath = buildMaskPath(width.toFloat(), height.toFloat(), layer.mask)
-                if (layer.mask.invert) {
+            if (resolvedMask.shape != LayerMaskShape.NONE && !needsSoftMask) {
+                val maskPath = buildMaskPath(width.toFloat(), height.toFloat(), resolvedMask)
+                if (resolvedMask.invert) {
                     val full = Path().apply { addRect(0f, 0f, width.toFloat(), height.toFloat(), Path.Direction.CW) }
                     full.op(maskPath, Path.Op.DIFFERENCE)
                     canvas.clipPath(full)
@@ -363,13 +364,13 @@ object LayerSceneCompositor {
             if (!isProjected3D) canvas.restore()
 
             if (needsSoftMask) {
-                val maskPath = buildMaskPath(width.toFloat(), height.toFloat(), layer.mask)
-                val blurRadius = (layer.mask.feather.coerceIn(0.005f, 0.5f) * min(width, height) * 0.22f).coerceAtLeast(1f)
+                val maskPath = buildMaskPath(width.toFloat(), height.toFloat(), resolvedMask)
+                val blurRadius = (resolvedMask.feather.coerceIn(0.005f, 0.5f) * min(width, height) * 0.22f).coerceAtLeast(1f)
                 val maskPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     style = Paint.Style.FILL
                     color = AColor.WHITE
                     maskFilter = BlurMaskFilter(blurRadius, BlurMaskFilter.Blur.NORMAL)
-                    xfermode = PorterDuffXfermode(if (layer.mask.invert) PorterDuff.Mode.DST_OUT else PorterDuff.Mode.DST_IN)
+                    xfermode = PorterDuffXfermode(if (resolvedMask.invert) PorterDuff.Mode.DST_OUT else PorterDuff.Mode.DST_IN)
                 }
                 canvas.drawPath(maskPath, maskPaint)
                 canvas.restoreToCount(maskLayerSave)

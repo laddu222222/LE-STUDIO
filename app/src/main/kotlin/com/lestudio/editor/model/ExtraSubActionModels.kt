@@ -150,9 +150,12 @@ data class MakeupSettings(
 // ---- Keyframe Easing ----
 enum class KeyframeEase(val label: String) {
     LINEAR("Linear"),
+    HOLD("Hold"),
     EASE_IN("Ease In"),
     EASE_OUT("Ease Out"),
     EASE_IN_OUT("Ease I/O"),
+    CUBIC_BEZIER("Bezier"),
+    CUSTOM_CURVE("Custom"),
     BOUNCE("Bounce"),
     SPRING("Spring")
 }

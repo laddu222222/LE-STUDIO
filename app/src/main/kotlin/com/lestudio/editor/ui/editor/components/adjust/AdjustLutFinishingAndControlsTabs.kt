@@ -76,6 +76,9 @@ import com.lestudio.editor.model.LogProfileMode
 import com.lestudio.editor.model.LutLibraryItem
 import com.lestudio.editor.model.ScopeFrameData
 import com.lestudio.editor.model.VideoClipItem
+import com.lestudio.editor.ui.editor.KeyframeStatusSummary
+import com.lestudio.editor.ui.editor.components.CompactKeyframeBar
+import com.lestudio.editor.ui.editor.components.KeyframeDiamondButton
 import com.lestudio.editor.ui.editor.components.PrecisionSliderRow
 import com.lestudio.editor.ui.theme.KeyframeGold
 import com.lestudio.editor.ui.theme.StatusEmerald
@@ -108,7 +111,9 @@ fun LutStudioTab(
     onToggleBeforeAfter: () -> Unit,
     onHoldBeforeOriginal: (Boolean) -> Unit,
     lutImportError: String? = null,
-    onDismissLutImportError: () -> Unit = {}
+    onDismissLutImportError: () -> Unit = {},
+    keyframeSummary: KeyframeStatusSummary = KeyframeStatusSummary(),
+    onToggleColorKeyframe: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     var showBakeDialog by remember { mutableStateOf(false) }
@@ -367,16 +372,28 @@ fun LutStudioTab(
         }
     }
 
-    // Selected Control Setting below: Smooth 0-100% LUT Intensity
-    PrecisionSliderRow(
-        label = "LUT Intensity",
-        value = clip.colorGrade.lutIntensity.coerceIn(0f, 1f),
-        valueRange = 0f..1f,
-        readout = "${(clip.colorGrade.lutIntensity.coerceIn(0f, 1f) * 100f).roundToInt()}%",
-        defaultValue = 1f,
-        onValueChange = { latestOnUpdateProfile(latestProfile.copy(lutIntensity = it.coerceIn(0f, 1f))) },
-        testTag = "lut_intensity_slider"
-    )
+    // Selected Control Setting below: Smooth 0-100% LUT Intensity + keyframe diamond
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Box(modifier = Modifier.weight(1f)) {
+            PrecisionSliderRow(
+                label = "LUT Intensity",
+                value = clip.colorGrade.lutIntensity.coerceIn(0f, 1f),
+                valueRange = 0f..1f,
+                readout = "${(clip.colorGrade.lutIntensity.coerceIn(0f, 1f) * 100f).roundToInt()}%",
+                defaultValue = 1f,
+                onValueChange = { latestOnUpdateProfile(latestProfile.copy(lutIntensity = it.coerceIn(0f, 1f))) },
+                testTag = "lut_intensity_slider"
+            )
+        }
+        if (onToggleColorKeyframe != null) {
+            KeyframeDiamondButton(
+                hasKeyframes = keyframeSummary.hasAny,
+                isAtPlayhead = keyframeSummary.isAtPlayhead,
+                onClick = onToggleColorKeyframe,
+                testTag = "lut_intensity_kf_diamond"
+            )
+        }
+    }
 
     if (showBakeDialog) {
         AlertDialog(
@@ -716,7 +733,11 @@ fun AdvancedGradingControlsTab(
     onApplyToAllClips: () -> Unit,
     onResetAllGrading: () -> Unit,
     onUndo: () -> Unit,
-    onRedo: () -> Unit
+    onRedo: () -> Unit,
+    keyframeSummary: KeyframeStatusSummary = KeyframeStatusSummary(),
+    onJumpColorKeyframe: (Boolean) -> Unit = {},
+    onApplyColorCurve: ((String, Float, Float, Float, Float) -> Unit)? = null,
+    onResetColorKeyframes: () -> Unit = {}
 ) {
     var activeSubSection by remember { mutableStateOf(ProControlsSubSection.KEYFRAMES) }
     var hdrControlSelected by remember { mutableStateOf(false) }
@@ -869,16 +890,19 @@ fun AdvancedGradingControlsTab(
     // Only the selected sub-section/control settings display below
     when (activeSubSection) {
         ProControlsSubSection.KEYFRAMES -> {
-            Surface(shape = RoundedCornerShape(12.dp), color = StitchSurfaceHighOpaque, border = BorderStroke(1.dp, StitchBorderSubtle), modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Keyframe Color Grading (${clip.colorGrade.colorKeyframes.size})", color = StitchOnSurface, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    Text(
-                        if (clip.colorGrade.colorKeyframes.isEmpty()) "Tap Set Keyframe above to animate color grading at the playhead." else "Tap any timestamp chip above to jump directly to that keyframe.",
-                        color = StitchOnSurfaceVariant,
-                        fontSize = 11.sp
-                    )
-                }
-            }
+            CompactKeyframeBar(
+                label = "Color Grading Keyframes",
+                summary = keyframeSummary,
+                testTagPrefix = "color_ctrl_kf",
+                onToggleKeyframe = {
+                    if (keyframeSummary.isAtPlayhead) onRemoveColorKeyframeAtPlayhead()
+                    else onAddOrUpdateColorKeyframe()
+                },
+                onPrevKeyframe = { onJumpColorKeyframe(false) },
+                onNextKeyframe = { onJumpColorKeyframe(true) },
+                onApplyCurve = onApplyColorCurve,
+                onResetKeyframes = onResetColorKeyframes
+            )
         }
         ProControlsSubSection.REGION -> {
             if (clip.colorGrade.gradingTarget != GradingTargetMode.FULL_FRAME) {

@@ -110,6 +110,13 @@ fun ProTextWorkstation(
     onToggleBehindSubject: (Boolean) -> Unit,
     onAddTransformKeyframe: () -> Unit,
     onRemoveKeyframeAtPlayhead: () -> Unit,
+    onJumpKeyframe: (Boolean) -> Unit = {},
+    onApplyKeyframeCurve: (String, Float, Float, Float, Float) -> Unit = { _, _, _, _, _ -> },
+    onCopyKeyframe: () -> Unit = {},
+    onPasteKeyframe: () -> Unit = {},
+    onResetKeyframes: () -> Unit = {},
+    onOpenKeyframeGraph: () -> Unit = {},
+    onSeekTimeline: (Long) -> Unit = {},
     onApplyTitlePreset: (CinematicTitlePresetItem) -> Unit,
     onSaveCustomTextPreset: (String, String) -> Unit,
     onApplySavedTextPreset: (String) -> Unit,
@@ -418,7 +425,9 @@ fun ProTextWorkstation(
                         onUpdateProfile = onUpdateTextProfile,
                         onPickImageFill = onPickImageFill,
                         onPickVideoFill = onPickVideoFill,
-                        onToggleEyedropper = onToggleEyedropper
+                        onToggleEyedropper = onToggleEyedropper,
+                        onAddKeyframe = onAddTransformKeyframe,
+                        onRemoveKeyframe = onRemoveKeyframeAtPlayhead
                     )
                     TextWorkstationTab.TRANSFORM -> TextTransformTab(
                         uiState = uiState,
@@ -426,7 +435,14 @@ fun ProTextWorkstation(
                         onUpdateTextItem = onUpdateTextItem,
                         onUpdateProfile = onUpdateTextProfile,
                         onAddKeyframe = onAddTransformKeyframe,
-                        onRemoveKeyframe = onRemoveKeyframeAtPlayhead
+                        onRemoveKeyframe = onRemoveKeyframeAtPlayhead,
+                        onJumpKeyframe = onJumpKeyframe,
+                        onApplyKeyframeCurve = onApplyKeyframeCurve,
+                        onCopyKeyframe = onCopyKeyframe,
+                        onPasteKeyframe = onPasteKeyframe,
+                        onResetKeyframes = onResetKeyframes,
+                        onOpenKeyframeGraph = onOpenKeyframeGraph,
+                        onSeekTimeline = onSeekTimeline
                     )
                     TextWorkstationTab.ANIMATION -> TextAnimationTab(
                         active = active,

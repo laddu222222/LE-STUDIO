@@ -13,7 +13,12 @@ import android.util.Log
 import android.speech.SpeechRecognizer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import com.lestudio.editor.model.AnchorPointPreset
+import com.lestudio.editor.model.CustomGuide
+import com.lestudio.editor.model.GestureMode
+import com.lestudio.editor.model.GridType
 import com.lestudio.editor.model.PendingTemplateRecipe
+import com.lestudio.editor.model.PreviewSystemSettings
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.C
@@ -364,6 +369,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     private var copiedAudioPayload: AudioClipboardPayload? = null
     private var copiedTextPayload: TextClipboardPayload? = null
     private var copiedLayerPayload: LayerClipboardPayload? = null
+    private var copiedKeyframeEntry: com.lestudio.editor.media.KeyframeClipboardEntry? = null
     private var preEditToolbarSnapshot: EditorSnapshot? = null
     private var preEffectsSessionSnapshot: EditorSnapshot? = null
     @Volatile private var audioFocusDuckMultiplier: Float = 1f
@@ -910,7 +916,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         nestedComps = s.nestedComps,
         dynamicTrackSlots = s.dynamicTrackSlots,
         timelineZoomDpPerSec = s.timelineZoomDpPerSec,
-        workspaceLayout = s.workspaceLayout
+        workspaceLayout = s.workspaceLayout,
+        previewSettings = s.previewSettings
     )
 
     private fun pushSnapshot() {
@@ -942,6 +949,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 dynamicTrackSlots = snap.dynamicTrackSlots,
                 timelineZoomDpPerSec = snap.timelineZoomDpPerSec,
                 workspaceLayout = snap.workspaceLayout ?: it.workspaceLayout,
+                previewSettings = snap.previewSettings ?: it.previewSettings,
                 isFullscreen = (snap.workspaceLayout ?: it.workspaceLayout).fullscreenMode != FullscreenPanelMode.NONE,
                 selectedClipId = snap.clips.firstOrNull()?.id,
                 canUndo = undoStack.isNotEmpty(),
@@ -2195,6 +2203,39 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         seekTimeline(targetKf.timeMs)
     }
 
+    fun setSessionEffectKeyframeCurve(entryId: String, easeLabel: String, x1: Float, y1: Float, x2: Float, y2: Float) {
+        val playhead = _uiState.value.playheadMs
+        _uiState.update { s ->
+            s.copy(
+                effectsSessionStack = s.effectsSessionStack.map { entry ->
+                    if (entry.id != entryId || entry.keyframes.isEmpty()) entry
+                    else {
+                        val matchId = entry.keyframes.minByOrNull { kotlin.math.abs(it.timeMs - playhead) }?.id ?: return@map entry
+                        entry.copy(
+                            keyframes = entry.keyframes.map { kf ->
+                                if (kf.id == matchId) kf.copy(ease = easeLabel, bezierX1 = x1, bezierY1 = y1, bezierX2 = x2, bezierY2 = y2) else kf
+                            }
+                        )
+                    }
+                },
+                toastMessage = "Effect curve: $easeLabel"
+            )
+        }
+        scheduleLiveEffectsSync(immediate = true)
+    }
+
+    fun resetSessionEffectKeyframes(entryId: String) {
+        _uiState.update { s ->
+            s.copy(
+                effectsSessionStack = s.effectsSessionStack.map { entry ->
+                    if (entry.id == entryId) entry.copy(keyframes = emptyList()) else entry
+                },
+                toastMessage = "Effect keyframes cleared"
+            )
+        }
+        scheduleLiveEffectsSync(immediate = true)
+    }
+
     fun cancelEffectsSession() {
         val snap = preEffectsSessionSnapshot
         val prevAnalysis = preEffectsColorAnalysis
@@ -2375,8 +2416,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { it.copy(adjustTab = tab) }
         scheduleScopeRefresh(immediate = true)
     }
-    fun openVoiceStudio(tab: Int = 0) = _uiState.update { it.copy(activeSheet = EditorSheet.VOICE_CHARACTER, voiceStudioTab = tab.coerceIn(0, 3)) }
-    fun setVoiceStudioTab(tab: Int) = _uiState.update { it.copy(voiceStudioTab = tab.coerceIn(0, 3)) }
+    fun openVoiceStudio(tab: Int = 0) = _uiState.update { it.copy(activeSheet = EditorSheet.VOICE_CHARACTER, voiceStudioTab = tab.coerceIn(0, 5)) }
+    fun setVoiceStudioTab(tab: Int) = _uiState.update { it.copy(voiceStudioTab = tab.coerceIn(0, 5)) }
     private fun finalizePendingSpeedSnapshot() {
         val snap = speedSnapshot ?: return
         speedSnapshot = null
@@ -2807,11 +2848,378 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
 
     fun setResolution(resolution: ExportResolution) { _uiState.update { it.copy(resolution = resolution, toastMessage = "Output: ${resolution.label}") }; scheduleAutoSave() }
     fun setExportSettings(settings: ExportSettings) { _uiState.update { it.copy(exportSettings = settings) }; scheduleAutoSave() }
-    fun setAspectRatio(ratio: AspectRatioOption) { pushSnapshot(); _uiState.update { it.copy(aspectRatio = ratio, toastMessage = "Ratio: ${ratio.label}") } }
+    fun setAspectRatio(ratio: AspectRatioOption) {
+        pushSnapshot()
+        _uiState.update {
+            it.copy(
+                aspectRatio = ratio,
+                previewSettings = it.previewSettings.copy(useCustomRatio = false),
+                toastMessage = "Ratio: ${ratio.label}"
+            )
+        }
+    }
     fun setCanvasBackground(mode: CanvasBackgroundMode, colorHex: Long, blurLevel: Int) {
         pushSnapshot()
         _uiState.update { it.copy(bgMode = mode, bgColorHex = colorHex, bgBlurLevel = blurLevel.coerceIn(1, 4)) }
         scheduleLiveEffectsSync()
+    }
+
+    // ---- Advanced Preview System ----
+
+    fun openPreviewSettings() {
+        _uiState.update { it.copy(previewSettingsSheetOpen = true) }
+    }
+
+    fun closePreviewSettings() {
+        _uiState.update { it.copy(previewSettingsSheetOpen = false) }
+    }
+
+    fun updatePreviewSettings(
+        transform: (PreviewSystemSettings) -> PreviewSystemSettings,
+        recordUndo: Boolean = false
+    ) {
+        if (recordUndo) pushSnapshot()
+        _uiState.update { it.copy(previewSettings = transform(it.previewSettings)) }
+    }
+
+    fun resetPreviewSettings() {
+        pushSnapshot()
+        _uiState.update {
+            it.copy(
+                previewSettings = PreviewSystemSettings(),
+                aspectRatio = AspectRatioOption.RATIO_9_16,
+                bgMode = CanvasBackgroundMode.NONE,
+                toastMessage = "Preview settings reset"
+            )
+        }
+    }
+
+    fun resetCanvasView() {
+        _uiState.update {
+            it.copy(
+                previewSettings = it.previewSettings.copy(
+                    canvasZoom = 1.0f,
+                    canvasPanX = 0f,
+                    canvasPanY = 0f,
+                    workspaceZoom = 1.0f
+                ),
+                toastMessage = "View reset"
+            )
+        }
+    }
+
+    fun fitCanvasToScreen() {
+        _uiState.update {
+            it.copy(
+                previewSettings = it.previewSettings.copy(
+                    canvasZoom = 1.0f,
+                    canvasPanX = 0f,
+                    canvasPanY = 0f
+                )
+            )
+        }
+    }
+
+    fun updateCanvasCamera(zoom: Float, panX: Float, panY: Float) {
+        _uiState.update {
+            it.copy(
+                previewSettings = it.previewSettings.copy(
+                    canvasZoom = zoom.coerceIn(0.25f, 4.0f),
+                    canvasPanX = panX.coerceIn(-1f, 1f),
+                    canvasPanY = panY.coerceIn(-1f, 1f)
+                )
+            )
+        }
+    }
+
+    fun setCustomAspectRatio(width: Int, height: Int) {
+        val w = width.coerceIn(160, 4320)
+        val h = height.coerceIn(160, 4320)
+        _uiState.update {
+            it.copy(
+                previewSettings = it.previewSettings.copy(
+                    useCustomRatio = true,
+                    customWidth = w,
+                    customHeight = h
+                )
+            )
+        }
+    }
+
+    fun resizeCanvasByDelta(deltaWidthPx: Int, deltaHeightPx: Int) {
+        _uiState.update { st ->
+            val ps = st.previewSettings
+            val nextW = (ps.customWidth + deltaWidthPx).coerceIn(160, 4320)
+            val nextH = if (ps.aspectRatioLocked && ps.customWidth > 0 && deltaWidthPx != 0) {
+                ((nextW.toFloat() / ps.customWidth.toFloat()) * ps.customHeight).toInt().coerceIn(160, 4320)
+            } else {
+                (ps.customHeight + deltaHeightPx).coerceIn(160, 4320)
+            }
+            st.copy(
+                previewSettings = ps.copy(
+                    useCustomRatio = true,
+                    customWidth = nextW,
+                    customHeight = nextH
+                )
+            )
+        }
+    }
+
+    fun swapAspectRatioDimensions() {
+        pushSnapshot()
+        _uiState.update { st ->
+            val ps = st.previewSettings
+            st.copy(
+                previewSettings = ps.copy(
+                    useCustomRatio = true,
+                    customWidth = ps.customHeight,
+                    customHeight = ps.customWidth
+                ),
+                toastMessage = "Ratio swapped: ${ps.customHeight}×${ps.customWidth}"
+            )
+        }
+    }
+
+    fun resetAspectRatio() {
+        pushSnapshot()
+        _uiState.update {
+            it.copy(
+                aspectRatio = AspectRatioOption.RATIO_9_16,
+                previewSettings = it.previewSettings.copy(
+                    useCustomRatio = false,
+                    customWidth = 1080,
+                    customHeight = 1920,
+                    freeResizeEnabled = false
+                ),
+                toastMessage = "Ratio reset to 9:16"
+            )
+        }
+    }
+
+    fun updateSelectedClipTransform(
+        zoom: Float? = null,
+        panX: Float? = null,
+        panY: Float? = null,
+        rotation: Float? = null,
+        opacity: Float? = null,
+        flipH: Boolean? = null,
+        flipV: Boolean? = null,
+        commit: Boolean = false
+    ) {
+        val targetId = _uiState.value.selectedClip?.id ?: return
+        if (commit) pushSnapshot()
+        _uiState.update { st ->
+            st.copy(
+                clips = st.clips.map { c ->
+                    if (c.id == targetId) {
+                        c.copy(
+                            cropZoom = zoom?.coerceIn(0.25f, 4.0f) ?: c.cropZoom,
+                            panXBias = panX?.coerceIn(-1f, 1f) ?: c.panXBias,
+                            panYBias = panY?.coerceIn(-1f, 1f) ?: c.panYBias,
+                            rotationDegrees = rotation?.coerceIn(-180f, 180f) ?: c.rotationDegrees,
+                            opacity = opacity?.coerceIn(0f, 1f) ?: c.opacity,
+                            mirrorHorizontal = flipH ?: c.mirrorHorizontal,
+                            mirrorVertical = flipV ?: c.mirrorVertical
+                        )
+                    } else c
+                }
+            )
+        }
+    }
+
+    fun updateSelectedClipTransformDelta(scaleDelta: Float, rotDelta: Float) {
+        val target = _uiState.value.selectedClip ?: return
+        _uiState.update { st ->
+            st.copy(
+                clips = st.clips.map { c ->
+                    if (c.id == target.id) {
+                        c.copy(
+                            cropZoom = (c.cropZoom + scaleDelta).coerceIn(0.25f, 4.0f),
+                            rotationDegrees = ((c.rotationDegrees + rotDelta + 180f) % 360f + 360f) % 360f - 180f
+                        )
+                    } else c
+                }
+            )
+        }
+    }
+
+    fun resetSelectedMediaTransform() {
+        val targetId = _uiState.value.selectedClip?.id ?: return
+        pushSnapshot()
+        _uiState.update { st ->
+            st.copy(
+                clips = st.clips.map { c ->
+                    if (c.id == targetId) {
+                        c.copy(
+                            cropZoom = 1.0f,
+                            panXBias = 0f,
+                            panYBias = 0f,
+                            rotationDegrees = 0f,
+                            opacity = 1.0f,
+                            mirrorHorizontal = false,
+                            mirrorVertical = false
+                        )
+                    } else c
+                },
+                previewSettings = st.previewSettings.copy(anchorPoint = AnchorPointPreset.CENTER),
+                toastMessage = "Transform reset"
+            )
+        }
+    }
+
+    fun toggleClipVisibility(clipId: String) {
+        pushSnapshot()
+        _uiState.update { st ->
+            st.copy(clips = st.clips.map { if (it.id == clipId) it.copy(isVisible = !it.isVisible) else it })
+        }
+    }
+
+    fun toggleClipLock(clipId: String) {
+        pushSnapshot()
+        _uiState.update { st ->
+            st.copy(clips = st.clips.map { if (it.id == clipId) it.copy(isLocked = !it.isLocked) else it })
+        }
+    }
+
+    fun selectAllPreviewLayers() {
+        _uiState.update { st ->
+            val keys = buildSet {
+                st.clips.forEach { add("clip:${it.id}") }
+                st.overlays.forEach { add("overlay:${it.id}") }
+                st.textOverlays.forEach { add("text:${it.id}") }
+                st.stickers.forEach { add("sticker:${it.id}") }
+            }
+            val layerIds = st.activeCompLayers.map { it.id }.toSet()
+            st.copy(
+                multiSelectedTimelineKeys = keys,
+                multiSelectedLayerIds = layerIds,
+                previewSettings = st.previewSettings.copy(multiSelectEnabled = true),
+                toastMessage = "All layers selected"
+            )
+        }
+    }
+
+    fun deselectAllPreviewLayers() {
+        _uiState.update {
+            it.copy(
+                multiSelectedTimelineKeys = emptySet(),
+                multiSelectedLayerIds = emptySet(),
+                activeCanvasSelection = CanvasSelection.None,
+                activeTimelineTarget = SelectedTimelineTarget.None
+            )
+        }
+    }
+
+    fun addCustomGuide(isHorizontal: Boolean) {
+        _uiState.update { st ->
+            val newGuide = CustomGuide(
+                id = "guide_${UUID.randomUUID().toString().take(6)}",
+                isHorizontal = isHorizontal,
+                position = 0.5f
+            )
+            st.copy(
+                previewSettings = st.previewSettings.copy(
+                    showGuides = true,
+                    gestureMode = GestureMode.GUIDE_EDITING,
+                    customGuides = st.previewSettings.customGuides + newGuide
+                ),
+                toastMessage = "Drag ${if (isHorizontal) "H" else "V"} guide on canvas"
+            )
+        }
+    }
+
+    fun updateCustomGuide(id: String, position: Float) {
+        val clamped = position.coerceIn(0.02f, 0.98f)
+        _uiState.update { st ->
+            st.copy(
+                previewSettings = st.previewSettings.copy(
+                    customGuides = st.previewSettings.customGuides.map { g ->
+                        if (g.id == id) g.copy(position = clamped) else g
+                    }
+                )
+            )
+        }
+    }
+
+    fun removeCustomGuide(id: String) {
+        _uiState.update { st ->
+            st.copy(
+                previewSettings = st.previewSettings.copy(
+                    customGuides = st.previewSettings.customGuides.filterNot { it.id == id }
+                )
+            )
+        }
+    }
+
+    fun resetGridSettings() {
+        _uiState.update { st ->
+            st.copy(
+                previewSettings = st.previewSettings.copy(
+                    gridType = GridType.NONE,
+                    gridRows = 3,
+                    gridColumns = 3,
+                    gridLineThickness = 1.2f,
+                    gridOpacity = 0.55f,
+                    gridColorHex = 0xFF22D3EE,
+                    showCenterCrosshair = false,
+                    showHorizontalGuide = false,
+                    showVerticalGuide = false,
+                    showSafeArea = false,
+                    showTitleSafeArea = false,
+                    showActionSafeArea = false,
+                    customGuides = emptyList(),
+                    snapToGrid = true,
+                    snapToGuides = true,
+                    lockGuides = false,
+                    snapSensitivity = 0.025f
+                ),
+                toastMessage = "Grids & guides reset"
+            )
+        }
+    }
+
+    fun setBackgroundImageUri(uri: Uri) {
+        pushSnapshot()
+        _uiState.update {
+            it.copy(
+                bgMode = CanvasBackgroundMode.IMAGE,
+                previewSettings = it.previewSettings.copy(bgImageUri = uri.toString()),
+                toastMessage = "Background image applied"
+            )
+        }
+    }
+
+    fun setBackgroundVideoUri(uri: Uri) {
+        pushSnapshot()
+        _uiState.update {
+            it.copy(
+                bgMode = CanvasBackgroundMode.VIDEO,
+                previewSettings = it.previewSettings.copy(bgVideoUri = uri.toString()),
+                toastMessage = "Background video applied"
+            )
+        }
+    }
+
+    fun setPreviewHeightFraction(fraction: Float) {
+        val clamped = fraction.coerceIn(0.28f, 0.72f)
+        setWorkspacePanelSizeFraction(WorkspacePanelId.PREVIEW, clamped, isLandscape = false)
+    }
+
+    fun resetPreviewWorkspace() {
+        pushSnapshot()
+        _uiState.update { st ->
+            st.copy(
+                workspaceLayout = WorkspacePresets.defaultWorkspace(),
+                isFullscreen = false,
+                previewSettings = st.previewSettings.copy(
+                    canvasZoom = 1.0f,
+                    canvasPanX = 0f,
+                    canvasPanY = 0f,
+                    workspaceZoom = 1.0f
+                ),
+                toastMessage = "Workspace reset"
+            )
+        }
     }
 
     // ---- Core Clip Timeline Sub-Actions ----
@@ -2928,10 +3336,11 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun toggleKeyframeAtPlayhead() {
-        val now = _uiState.value.playheadMs
-        val overlayTarget = _uiState.value.activeTimelineTarget as? SelectedTimelineTarget.Overlay
+        val state = _uiState.value
+        val now = KeyframeOperationsHelper.snapTimeIfEnabled(state, state.playheadMs)
+        val overlayTarget = state.activeTimelineTarget as? SelectedTimelineTarget.Overlay
         if (overlayTarget != null) {
-            val ov = _uiState.value.overlays.find { it.id == overlayTarget.id } ?: return
+            val ov = state.overlays.find { it.id == overlayTarget.id } ?: return
             val existing = ov.keyframes.find { kotlin.math.abs(it.timeMs - now) < 200L }
             updateSelectedOverlayIfTargeted(
                 recordUndo = true,
@@ -2940,37 +3349,48 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 val updated = if (existing != null) {
                     item.keyframes.filterNot { k -> k.id == existing.id }
                 } else {
-                    item.keyframes + KeyframePoint(
+                    (item.keyframes + KeyframePoint(
                         id = "kf_${UUID.randomUUID().toString().take(5)}",
                         timeMs = now,
                         scale = item.scale,
                         opacity = item.opacity,
+                        posX = item.xBias,
+                        posY = item.yBias,
+                        scaleX = item.scale,
+                        scaleY = item.scale,
+                        rotZDeg = item.rotationDeg,
                         maskCenterX = if (item.mask != MaskShape.NONE) item.maskCenterX else null,
                         maskCenterY = if (item.mask != MaskShape.NONE) item.maskCenterY else null,
                         maskScale = if (item.mask != MaskShape.NONE) item.maskScale else null,
                         maskRotationDeg = if (item.mask != MaskShape.NONE) item.maskRotationDeg else null,
                         maskFeather = if (item.mask != MaskShape.NONE) item.maskFeather else null
-                    )
+                    )).sortedBy { it.timeMs }
                 }
                 item.copy(keyframes = updated)
             }
             return
         }
-        val target = _uiState.value.selectedClip ?: return
+        val target = state.selectedClip ?: return
         val existing = target.keyframes.find { kotlin.math.abs(it.timeMs - now) < 200L }
         updateSelectedClip(toast = if (existing != null) "Keyframe removed" else "Keyframe added at ${formatTimecode(now)}") { clip ->
             val updated = if (existing != null) clip.keyframes.filterNot { k -> k.id == existing.id }
-            else clip.keyframes + KeyframePoint(
+            else (clip.keyframes + KeyframePoint(
                 id = "kf_${UUID.randomUUID().toString().take(5)}",
                 timeMs = now,
                 scale = clip.cropZoom,
                 opacity = clip.opacity,
+                posX = clip.panXBias,
+                posY = clip.panYBias,
+                scaleX = clip.cropZoom,
+                scaleY = clip.cropZoom,
+                rotZDeg = clip.rotationDegrees,
+                motionBlur = if (clip.motionBlur.blur > 0f) clip.motionBlur.blur else null,
                 maskCenterX = if (clip.maskShape != MaskShape.NONE) clip.maskCenterX else null,
                 maskCenterY = if (clip.maskShape != MaskShape.NONE) clip.maskCenterY else null,
                 maskScale = if (clip.maskShape != MaskShape.NONE) clip.maskScale else null,
                 maskRotationDeg = if (clip.maskShape != MaskShape.NONE) clip.maskRotationDeg else null,
                 maskFeather = if (clip.maskShape != MaskShape.NONE) clip.maskFeather else null
-            )
+            )).sortedBy { it.timeMs }
             clip.copy(keyframes = updated)
         }
     }
@@ -3351,7 +3771,57 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun addOrUpdateCompositingKeyframe(includeMask: Boolean) {
-        val now = _uiState.value.playheadMs
+        val stateNow = _uiState.value
+        val now = KeyframeOperationsHelper.snapTimeIfEnabled(stateNow, stateNow.playheadMs)
+        val layerTarget = stateNow.activeTimelineTarget as? SelectedTimelineTarget.ProLayer
+        if (layerTarget != null) {
+            val node = stateNow.layers.find { it.id == layerTarget.id } ?: return
+            val existing = node.keyframes.find { kotlin.math.abs(it.timeMs - now) < 200L }
+            val tr = LayerGraphEvaluator.resolveLocalTransform(node, now)
+            val newKf = if (includeMask) {
+                (existing ?: LayerKeyframe(
+                    id = "kf_${UUID.randomUUID().toString().take(6)}",
+                    timeMs = now,
+                    posX = tr.posX, posY = tr.posY, posZ = tr.posZ,
+                    scaleX = tr.scaleX, scaleY = tr.scaleY,
+                    rotXDeg = tr.rotXDeg, rotYDeg = tr.rotYDeg, rotZDeg = tr.rotZDeg,
+                    anchorX = tr.anchorX, anchorY = tr.anchorY,
+                    opacity = tr.opacity
+                )).copy(
+                    opacity = node.transform.opacity,
+                    maskScale = node.mask.scale,
+                    maskOffsetX = node.mask.offsetX,
+                    maskOffsetY = node.mask.offsetY,
+                    maskRotationDeg = node.mask.rotationDeg,
+                    maskFeather = node.mask.feather
+                )
+            } else {
+                (existing ?: LayerKeyframe(
+                    id = "kf_${UUID.randomUUID().toString().take(6)}",
+                    timeMs = now,
+                    posX = tr.posX, posY = tr.posY, posZ = tr.posZ,
+                    scaleX = tr.scaleX, scaleY = tr.scaleY,
+                    rotXDeg = tr.rotXDeg, rotYDeg = tr.rotYDeg, rotZDeg = tr.rotZDeg,
+                    anchorX = tr.anchorX, anchorY = tr.anchorY,
+                    opacity = tr.opacity
+                )).copy(opacity = node.transform.opacity)
+            }
+            pushSnapshot()
+            _uiState.update { st ->
+                st.copy(
+                    layers = st.layers.map { n ->
+                        if (n.id == node.id) {
+                            val updated = if (existing != null) n.keyframes.map { if (it.id == existing.id) newKf else it } else n.keyframes + newKf
+                            n.copy(keyframes = updated.sortedBy { it.timeMs })
+                        } else n
+                    },
+                    toastMessage = if (includeMask) "Layer mask keyframe saved" else "Layer opacity keyframe saved"
+                )
+            }
+            scheduleLiveEffectsSync()
+            scheduleAutoSave()
+            return
+        }
         if (updateSelectedOverlayIfTargeted(
                 recordUndo = true,
                 toast = if (includeMask) "Mask keyframe saved" else "Opacity keyframe saved"
@@ -4034,7 +4504,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         val idx = s.clips.indexOfFirst { it.id == clip.id }.coerceAtLeast(0)
         var clipStartMs = 0L
         for (i in 0 until idx) clipStartMs += s.clips[i].effectiveDurationMs
-        val relTimeMs = (s.playheadMs - clipStartMs).coerceIn(0L, clip.effectiveDurationMs)
+        val relTimeMs = KeyframeOperationsHelper.snapTimeIfEnabled(s, s.playheadMs - clipStartMs)
+            .coerceIn(0L, clip.effectiveDurationMs)
 
         val g = clip.colorGrade
         val adj = clip.adjust
@@ -4047,6 +4518,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             saturation = adj.saturation,
             temperature = adj.temp,
             tint = g.tint,
+            highlights = adj.highlights,
+            shadows = adj.shadows,
             lutIntensity = g.lutIntensity,
             filmLookIntensity = g.filmLookIntensity
         )
@@ -4203,27 +4676,85 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun setKeyframeEase(ease: KeyframeEase) {
-        updateSelectedClip(toast = "Keyframe ease: ${ease.label}") { clip ->
-            if (clip.keyframes.isEmpty()) clip
-            else {
-                val updated = clip.keyframes.mapIndexed { idx, kf ->
-                    if (idx == clip.keyframes.lastIndex) kf.copy(ease = ease.label) else kf
-                }
-                clip.copy(keyframes = updated)
-            }
+        val s = _uiState.value
+        val target = KeyframeOperationsHelper.resolveEffectiveTarget(s)
+        pushSnapshot()
+        _uiState.update { st ->
+            KeyframeOperationsHelper.setKeyframeEaseInState(st, target, null, ease.label)
+                .copy(toastMessage = "Keyframe ease: ${ease.label}")
         }
+        scheduleLiveEffectsSync()
+        scheduleAutoSave()
     }
 
     fun jumpToPrevKeyframe() {
-        val kfs = _uiState.value.selectedClip?.keyframes?.map { it.timeMs }?.sorted() ?: return
-        val prev = kfs.lastOrNull { it < _uiState.value.playheadMs - 40L } ?: kfs.firstOrNull() ?: return
+        val s = _uiState.value
+        val times = when (val target = KeyframeOperationsHelper.resolveEffectiveTarget(s)) {
+            is SelectedTimelineTarget.Overlay -> s.overlays.find { it.id == target.id }?.keyframes?.map { it.timeMs }
+            is SelectedTimelineTarget.Sticker -> s.stickers.find { it.id == target.id }?.keyframes?.map { it.timeMs }
+            is SelectedTimelineTarget.ProLayer -> s.layers.find { it.id == target.id }?.keyframes?.map { it.timeMs }
+            is SelectedTimelineTarget.Text -> s.textOverlays.find { it.id == target.id }?.proText?.keyframes?.map { it.timeMs }
+            is SelectedTimelineTarget.Audio -> s.audioTracks.find { it.id == target.id }?.let { tr ->
+                tr.audioProfile.keyframes.map { tr.startOnTimelineMs + it.timeMs }
+            }
+            else -> s.selectedClip?.keyframes?.map { it.timeMs }
+        }?.sorted() ?: return
+        val prev = times.lastOrNull { it < s.playheadMs - 40L } ?: times.firstOrNull() ?: return
         seekTimeline(prev)
     }
 
     fun jumpToNextKeyframe() {
-        val kfs = _uiState.value.selectedClip?.keyframes?.map { it.timeMs }?.sorted() ?: return
-        val next = kfs.firstOrNull { it > _uiState.value.playheadMs + 40L } ?: kfs.lastOrNull() ?: return
+        val s = _uiState.value
+        val times = when (val target = KeyframeOperationsHelper.resolveEffectiveTarget(s)) {
+            is SelectedTimelineTarget.Overlay -> s.overlays.find { it.id == target.id }?.keyframes?.map { it.timeMs }
+            is SelectedTimelineTarget.Sticker -> s.stickers.find { it.id == target.id }?.keyframes?.map { it.timeMs }
+            is SelectedTimelineTarget.ProLayer -> s.layers.find { it.id == target.id }?.keyframes?.map { it.timeMs }
+            is SelectedTimelineTarget.Text -> s.textOverlays.find { it.id == target.id }?.proText?.keyframes?.map { it.timeMs }
+            is SelectedTimelineTarget.Audio -> s.audioTracks.find { it.id == target.id }?.let { tr ->
+                tr.audioProfile.keyframes.map { tr.startOnTimelineMs + it.timeMs }
+            }
+            else -> s.selectedClip?.keyframes?.map { it.timeMs }
+        }?.sorted() ?: return
+        val next = times.firstOrNull { it > s.playheadMs + 40L } ?: times.lastOrNull() ?: return
         seekTimeline(next)
+    }
+
+    fun jumpColorKeyframe(forward: Boolean) {
+        val s = _uiState.value
+        val clip = s.selectedClip ?: return
+        val clipStart = KeyframeOperationsHelper.clipStartOffsetMs(s, clip.id)
+        val times = clip.colorGrade.colorKeyframes.map { clipStart + it.timeMs }.sorted()
+        if (times.isEmpty()) return
+        val targetMs = if (forward) {
+            times.firstOrNull { it > s.playheadMs + 40L } ?: times.last()
+        } else {
+            times.lastOrNull { it < s.playheadMs - 40L } ?: times.first()
+        }
+        seekTimeline(targetMs)
+    }
+
+    fun setColorKeyframeCurve(easeLabel: String, x1: Float, y1: Float, x2: Float, y2: Float) {
+        val s = _uiState.value
+        val clip = s.selectedClip ?: return
+        if (clip.colorGrade.colorKeyframes.isEmpty()) return
+        val clipStart = KeyframeOperationsHelper.clipStartOffsetMs(s, clip.id)
+        val rel = (s.playheadMs - clipStart).coerceIn(0L, clip.effectiveDurationMs)
+        val matchId = clip.colorGrade.colorKeyframes.minByOrNull { kotlin.math.abs(it.timeMs - rel) }?.id ?: return
+        updateSelectedClip(toast = "Color curve: $easeLabel") { c ->
+            c.copy(
+                colorGrade = c.colorGrade.copy(
+                    colorKeyframes = c.colorGrade.colorKeyframes.map { kf ->
+                        if (kf.id == matchId) kf.copy(ease = easeLabel, bezierX1 = x1, bezierY1 = y1, bezierX2 = x2, bezierY2 = y2) else kf
+                    }
+                )
+            )
+        }
+    }
+
+    fun resetColorKeyframes() {
+        updateSelectedClip(toast = "Color keyframes cleared") { c ->
+            c.copy(colorGrade = c.colorGrade.copy(colorKeyframes = emptyList()))
+        }
     }
 
     fun reorderClipLeft() {
@@ -4287,6 +4818,60 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 if (it.id == id) it.copy(scale = scale, rotationDeg = rotationDeg, opacity = opacity, mirrorH = mirrorH, animation = anim) else it
             })
         }
+    }
+
+    fun toggleStickerKeyframeAtPlayhead(id: String) {
+        val s = _uiState.value
+        val target = s.stickers.find { it.id == id } ?: return
+        val now = KeyframeOperationsHelper.snapTimeIfEnabled(s, s.playheadMs.coerceIn(target.startMs, target.endMs))
+        val existing = target.keyframes.find { kotlin.math.abs(it.timeMs - now) < 120L }
+        pushSnapshot()
+        _uiState.update { st ->
+            st.copy(
+                stickers = st.stickers.map { stk ->
+                    if (stk.id != id) stk else {
+                        val updated = if (existing != null) {
+                            stk.keyframes.filterNot { it.id == existing.id }
+                        } else {
+                            (stk.keyframes + KeyframePoint(
+                                id = "kf_${UUID.randomUUID().toString().take(6)}",
+                                timeMs = now,
+                                scale = stk.scale,
+                                opacity = stk.opacity,
+                                posX = stk.xBias,
+                                posY = stk.yBias,
+                                scaleX = stk.scale,
+                                scaleY = stk.scale,
+                                rotZDeg = stk.rotationDeg
+                            )).sortedBy { it.timeMs }
+                        }
+                        stk.copy(keyframes = updated)
+                    }
+                },
+                toastMessage = if (existing != null) "Sticker keyframe removed" else "Sticker keyframe saved"
+            )
+        }
+        scheduleAutoSave()
+    }
+
+    fun jumpStickerKeyframe(id: String, forward: Boolean) {
+        val s = _uiState.value
+        val times = s.stickers.find { it.id == id }?.keyframes?.map { it.timeMs }?.sorted() ?: return
+        if (times.isEmpty()) return
+        val targetMs = if (forward) {
+            times.firstOrNull { it > s.playheadMs + 40L } ?: times.last()
+        } else {
+            times.lastOrNull { it < s.playheadMs - 40L } ?: times.first()
+        }
+        seekTimeline(targetMs)
+    }
+
+    fun setStickerKeyframeCurve(id: String, easeLabel: String, x1: Float, y1: Float, x2: Float, y2: Float) {
+        applyKeyframeCurve(SelectedTimelineTarget.Sticker(id), null, easeLabel, x1, y1, x2, y2)
+    }
+
+    fun resetStickerKeyframes(id: String) {
+        resetKeyframesForTarget(SelectedTimelineTarget.Sticker(id))
     }
 
     fun duplicateSticker(id: String) {
@@ -6115,6 +6700,19 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         updateSelectedAudioProfile(updated, pushUndo = false)
     }
 
+    fun jumpAudioKeyframe(param: AudioAutomationParam, forward: Boolean) {
+        val track = _uiState.value.selectedAudio ?: return
+        val kfs = track.audioProfile.keyframes.filter { it.param == param }.sortedBy { it.timeMs }
+        if (kfs.isEmpty()) return
+        val relMs = (_uiState.value.playheadMs - track.startOnTimelineMs).coerceAtLeast(0L)
+        val targetRel = if (forward) {
+            kfs.firstOrNull { it.timeMs > relMs + 30L }?.timeMs ?: kfs.first().timeMs
+        } else {
+            kfs.lastOrNull { it.timeMs < relMs - 30L }?.timeMs ?: kfs.last().timeMs
+        }
+        seekTimeline((track.startOnTimelineMs + targetRel).coerceAtLeast(0L))
+    }
+
     fun toggleSoloAudioTrack(trackId: String) {
         _uiState.update { s ->
             s.copy(
@@ -7053,7 +7651,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         val target = s.selectedText ?: return
         pushSnapshot()
         val p = target.proText
-        val t = s.playheadMs.coerceIn(target.startMs, target.endMs)
+        val t = KeyframeOperationsHelper.snapTimeIfEnabled(s, s.playheadMs.coerceIn(target.startMs, target.endMs))
         val kf = TextKeyframe(
             id = "tkf_${UUID.randomUUID().toString().take(6)}",
             timeMs = t,
@@ -7065,11 +7663,29 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             rot3dX = p.transform.rot3dX,
             rot3dY = p.transform.rot3dY,
             depth3d = p.studio3d.depth,
-            opacity = target.opacity
+            opacity = target.opacity,
+            fontSizeScale = 1f,
+            colorHex = p.style.solidColorHex,
+            strokeWidth = p.style.strokes.firstOrNull()?.widthPx,
+            shadowBlur = if (p.style.dropShadow.enabled) p.style.dropShadow.blurPx else null,
+            bgOpacity = if (p.style.background.enabled) p.style.background.opacity else null
         )
         val next = (p.keyframes.filterNot { kotlin.math.abs(it.timeMs - t) < 120L } + kf).sortedBy { it.timeMs }
         updateSelectedTextProfile(p.copy(keyframes = next), pushUndo = false)
         showToast("Keyframe saved at ${formatTimecode(t)}")
+    }
+
+    fun jumpTextKeyframe(forward: Boolean) {
+        val s = _uiState.value
+        val target = s.selectedText ?: return
+        val times = target.proText.keyframes.map { it.timeMs }.sorted()
+        if (times.isEmpty()) return
+        val dest = if (forward) {
+            times.firstOrNull { it > s.playheadMs + 40L } ?: times.last()
+        } else {
+            times.lastOrNull { it < s.playheadMs - 40L } ?: times.first()
+        }
+        seekTimeline(dest)
     }
 
     fun removeTextKeyframeAtPlayhead() {
@@ -7297,7 +7913,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             lutLibrary = s.lutLibrary,
             voiceProfiles = s.voiceProfiles,
             customFonts = s.customFonts,
-            layers = s.layers
+            layers = s.layers,
+            customOutputRatio = if (s.previewSettings.useCustomRatio) s.previewSettings.resolvedCustomRatio() else null
         ) { state ->
             _uiState.update { it.copy(exportState = state) }
         }
@@ -7912,15 +8529,22 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     fun addOrUpdateLayerKeyframe(id: String) {
         val s = _uiState.value
         val node = s.layers.find { it.id == id } ?: return
-        val t = s.playheadMs.coerceIn(node.startMs, node.endMs)
+        val t = KeyframeOperationsHelper.snapTimeIfEnabled(s, s.playheadMs.coerceIn(node.startMs, node.endMs))
         val tr = LayerGraphEvaluator.resolveLocalTransform(node, t)
+        val mk = LayerGraphEvaluator.resolveLayerMask(node, t)
         val kf = LayerKeyframe(
             id = "kf_${UUID.randomUUID().toString().take(6)}",
             timeMs = t,
             posX = tr.posX, posY = tr.posY, posZ = tr.posZ,
             scaleX = tr.scaleX, scaleY = tr.scaleY,
             rotXDeg = tr.rotXDeg, rotYDeg = tr.rotYDeg, rotZDeg = tr.rotZDeg,
-            opacity = tr.opacity
+            anchorX = tr.anchorX, anchorY = tr.anchorY,
+            opacity = tr.opacity,
+            maskScale = if (mk.shape != LayerMaskShape.NONE) mk.scale else null,
+            maskOffsetX = if (mk.shape != LayerMaskShape.NONE) mk.offsetX else null,
+            maskOffsetY = if (mk.shape != LayerMaskShape.NONE) mk.offsetY else null,
+            maskRotationDeg = if (mk.shape != LayerMaskShape.NONE) mk.rotationDeg else null,
+            maskFeather = if (mk.shape != LayerMaskShape.NONE) mk.feather else null
         )
         pushSnapshot()
         _uiState.update { st ->
@@ -8537,203 +9161,109 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun updateGraphKeyframe(keyId: String, newTimeMs: Long, normValue: Float) {
-        val s = _uiState.value
-        val param = s.selectedKeyframeGraphParam
-        val target = if (s.activeTimelineTarget == SelectedTimelineTarget.None) {
-            s.selectedClip?.let { SelectedTimelineTarget.Clip(it.id) } ?: SelectedTimelineTarget.None
-        } else s.activeTimelineTarget
-        val safeTime = newTimeMs.coerceIn(0L, maxOf(s.totalDurationMs, 5_000L))
-        val nv = normValue.coerceIn(0f, 1f)
-
-        when (target) {
-            is SelectedTimelineTarget.ProLayer -> {
-                _uiState.update { st ->
-                    st.copy(
-                        layers = st.layers.map { node ->
-                            if (node.id != target.id) node
-                            else node.copy(
-                                keyframes = node.keyframes.map { kf ->
-                                    if (kf.id != keyId) kf
-                                    else when (param) {
-                                        KeyframeGraphParam.POS_X -> kf.copy(timeMs = safeTime, posX = nv * 2f - 1f)
-                                        KeyframeGraphParam.POS_Y -> kf.copy(timeMs = safeTime, posY = nv * 2f - 1f)
-                                        KeyframeGraphParam.SCALE -> {
-                                            val sc = (nv * 3f).coerceIn(0.15f, 3f)
-                                            kf.copy(timeMs = safeTime, scaleX = sc, scaleY = sc)
-                                        }
-                                        KeyframeGraphParam.ROTATION -> kf.copy(timeMs = safeTime, rotZDeg = nv * 360f - 180f)
-                                        KeyframeGraphParam.OPACITY, KeyframeGraphParam.VOLUME -> kf.copy(timeMs = safeTime, opacity = nv)
-                                    }
-                                }.sortedBy { it.timeMs }
-                            )
-                        }
-                    )
-                }
-            }
-            is SelectedTimelineTarget.Text -> {
-                _uiState.update { st ->
-                    st.copy(
-                        textOverlays = st.textOverlays.map { item ->
-                            if (item.id != target.id) item
-                            else {
-                                val nextKfs = item.proText.keyframes.map { kf ->
-                                    if (kf.id != keyId) kf
-                                    else when (param) {
-                                        KeyframeGraphParam.POS_X -> kf.copy(timeMs = safeTime, xBias = nv)
-                                        KeyframeGraphParam.POS_Y -> kf.copy(timeMs = safeTime, yBias = nv)
-                                        KeyframeGraphParam.SCALE -> kf.copy(timeMs = safeTime, scale = (nv * 3f).coerceIn(0.25f, 3f))
-                                        KeyframeGraphParam.ROTATION -> kf.copy(timeMs = safeTime, rotationDeg = nv * 360f - 180f)
-                                        KeyframeGraphParam.OPACITY, KeyframeGraphParam.VOLUME -> kf.copy(timeMs = safeTime, opacity = nv)
-                                    }
-                                }.sortedBy { it.timeMs }
-                                item.copy(proText = item.proText.copy(keyframes = nextKfs))
-                            }
-                        }
-                    )
-                }
-            }
-            is SelectedTimelineTarget.Audio -> {
-                _uiState.update { st ->
-                    st.copy(
-                        audioTracks = st.audioTracks.map { tr ->
-                            if (tr.id != target.id) tr
-                            else {
-                                val nextKfs = tr.audioProfile.keyframes.map { kf ->
-                                    if (kf.id == keyId) kf.copy(timeMs = safeTime, value = (nv * 2f).coerceIn(0f, 2f)) else kf
-                                }.sortedBy { it.timeMs }
-                                tr.copy(audioProfile = tr.audioProfile.copy(keyframes = nextKfs))
-                            }
-                        }
-                    )
-                }
-            }
-            is SelectedTimelineTarget.Clip -> {
-                _uiState.update { st ->
-                    st.copy(
-                        clips = st.clips.map { clip ->
-                            if (clip.id != target.id) clip
-                            else clip.copy(
-                                keyframes = clip.keyframes.map { kf ->
-                                    if (kf.id != keyId) kf
-                                    else if (param == KeyframeGraphParam.SCALE) kf.copy(timeMs = safeTime, scale = (nv * 3f).coerceIn(0.25f, 3f))
-                                    else kf.copy(timeMs = safeTime, opacity = nv)
-                                }.sortedBy { it.timeMs }
-                            )
-                        }
-                    )
-                }
-            }
-            is SelectedTimelineTarget.Sticker -> {
-                _uiState.update { st ->
-                    st.copy(
-                        stickers = st.stickers.map { sItem ->
-                            if (sItem.id != target.id) sItem
-                            else sItem.copy(
-                                keyframes = sItem.keyframes.map { kf ->
-                                    if (kf.id != keyId) kf
-                                    else if (param == KeyframeGraphParam.SCALE) kf.copy(timeMs = safeTime, scale = (nv * 3f).coerceIn(0.25f, 3f))
-                                    else kf.copy(timeMs = safeTime, opacity = nv)
-                                }.sortedBy { it.timeMs }
-                            )
-                        }
-                    )
-                }
-            }
-            is SelectedTimelineTarget.Overlay -> {
-                _uiState.update { st ->
-                    st.copy(
-                        overlays = st.overlays.map { oItem ->
-                            if (oItem.id != target.id) oItem
-                            else oItem.copy(
-                                keyframes = oItem.keyframes.map { kf ->
-                                    if (kf.id != keyId) kf
-                                    else if (param == KeyframeGraphParam.SCALE) kf.copy(timeMs = safeTime, scale = (nv * 3f).coerceIn(0.25f, 3f))
-                                    else kf.copy(timeMs = safeTime, opacity = nv)
-                                }.sortedBy { it.timeMs }
-                            )
-                        }
-                    )
-                }
-            }
-            SelectedTimelineTarget.None -> Unit
+        _uiState.update { st ->
+            KeyframeOperationsHelper.updateGraphKeyframeInState(st, keyId, newTimeMs, normValue)
         }
+        scheduleLiveEffectsSync()
+        scheduleAutoSave()
+    }
+
+    fun moveKeyframeToTime(target: SelectedTimelineTarget, keyId: String, newTimelineMs: Long) {
+        _uiState.update { st ->
+            KeyframeOperationsHelper.moveKeyframeInState(st, target, keyId, newTimelineMs)
+        }
+        scheduleLiveEffectsSync()
         scheduleAutoSave()
     }
 
     fun cycleGraphKeyframeEase(keyId: String) {
         val s = _uiState.value
-        val target = if (s.activeTimelineTarget == SelectedTimelineTarget.None) {
-            s.selectedClip?.let { SelectedTimelineTarget.Clip(it.id) } ?: SelectedTimelineTarget.None
-        } else s.activeTimelineTarget
+        val target = KeyframeOperationsHelper.resolveEffectiveTarget(s)
+        val currentLabel = KeyframeOperationsHelper.extractGraphNodes(s, target, s.selectedKeyframeGraphParam)
+            .find { it.id == keyId }?.easeLabel ?: "Linear"
+        val nextLabel = KeyframeOperationsHelper.cycleEaseLabel(currentLabel)
         pushSnapshot()
-        when (target) {
-            is SelectedTimelineTarget.ProLayer -> {
-                _uiState.update { st ->
-                    st.copy(
-                        layers = st.layers.map { node ->
-                            if (node.id != target.id) node
-                            else node.copy(
-                                keyframes = node.keyframes.map { kf ->
-                                    if (kf.id != keyId) kf
-                                    else {
-                                        val entries = LayerEaseType.entries
-                                        kf.copy(ease = entries[(kf.ease.ordinal + 1) % entries.size])
-                                    }
-                                }
-                            )
-                        }
-                    )
-                }
-            }
-            is SelectedTimelineTarget.Audio -> {
-                _uiState.update { st ->
-                    st.copy(
-                        audioTracks = st.audioTracks.map { tr ->
-                            if (tr.id != target.id) tr
-                            else tr.copy(
-                                audioProfile = tr.audioProfile.copy(
-                                    keyframes = tr.audioProfile.keyframes.map { kf ->
-                                        if (kf.id != keyId) kf
-                                        else {
-                                            val entries = AudioEaseType.entries
-                                            kf.copy(ease = entries[(kf.ease.ordinal + 1) % entries.size])
-                                        }
-                                    }
-                                )
-                            )
-                        }
-                    )
-                }
-            }
-            is SelectedTimelineTarget.Clip -> {
-                val eases = listOf("Linear", "Ease In", "Ease Out", "Bezier")
-                _uiState.update { st ->
-                    st.copy(
-                        clips = st.clips.map { clip ->
-                            if (clip.id != target.id) clip
-                            else clip.copy(
-                                keyframes = clip.keyframes.map { kf ->
-                                    if (kf.id != keyId) kf
-                                    else {
-                                        val nextIdx = (eases.indexOf(kf.ease) + 1) % eases.size
-                                        kf.copy(ease = eases[nextIdx])
-                                    }
-                                }
-                            )
-                        }
-                    )
-                }
-            }
-            else -> Unit
+        _uiState.update { st ->
+            KeyframeOperationsHelper.setKeyframeEaseInState(st, target, keyId, nextLabel)
+                .copy(toastMessage = "Ease: $nextLabel")
         }
+        scheduleLiveEffectsSync()
         scheduleAutoSave()
+    }
+
+    fun applyKeyframeCurve(
+        target: SelectedTimelineTarget,
+        keyId: String?,
+        easeLabel: String,
+        x1: Float,
+        y1: Float,
+        x2: Float,
+        y2: Float
+    ) {
+        pushSnapshot()
+        _uiState.update { st ->
+            KeyframeOperationsHelper.setKeyframeEaseInState(st, target, keyId, easeLabel, x1, y1, x2, y2)
+                .copy(toastMessage = "Interpolation: $easeLabel")
+        }
+        scheduleLiveEffectsSync()
+        scheduleAutoSave()
+    }
+
+    fun copyKeyframe(target: SelectedTimelineTarget = _uiState.value.activeTimelineTarget, keyId: String? = null) {
+        val s = _uiState.value
+        val entry = KeyframeOperationsHelper.copyKeyframeFromTarget(s, target, keyId) ?: run {
+            showToast("No keyframe available to copy")
+            return
+        }
+        copiedKeyframeEntry = entry
+        _uiState.update { it.copy(hasCopiedKeyframe = true, toastMessage = "Keyframe copied") }
+    }
+
+    fun pasteKeyframe(target: SelectedTimelineTarget = _uiState.value.activeTimelineTarget) {
+        val entry = copiedKeyframeEntry ?: run {
+            showToast("Copy a keyframe first")
+            return
+        }
+        pushSnapshot()
+        _uiState.update { st ->
+            KeyframeOperationsHelper.pasteKeyframeToTarget(st, target, entry)
+                .copy(toastMessage = "Keyframe pasted at ${formatTimecode(st.playheadMs)}")
+        }
+        scheduleLiveEffectsSync(immediate = true)
+        scheduleAutoSave()
+    }
+
+    fun resetKeyframesForTarget(target: SelectedTimelineTarget = _uiState.value.activeTimelineTarget) {
+        val resolved = if (target == SelectedTimelineTarget.None) KeyframeOperationsHelper.resolveEffectiveTarget(_uiState.value) else target
+        pushSnapshot()
+        _uiState.update { st ->
+            when (resolved) {
+                is SelectedTimelineTarget.Clip -> st.copy(clips = st.clips.map { if (it.id == resolved.id) it.copy(keyframes = emptyList()) else it })
+                is SelectedTimelineTarget.Overlay -> st.copy(overlays = st.overlays.map { if (it.id == resolved.id) it.copy(keyframes = emptyList()) else it })
+                is SelectedTimelineTarget.Sticker -> st.copy(stickers = st.stickers.map { if (it.id == resolved.id) it.copy(keyframes = emptyList()) else it })
+                is SelectedTimelineTarget.ProLayer -> st.copy(layers = st.layers.map { if (it.id == resolved.id) it.copy(keyframes = emptyList()) else it })
+                is SelectedTimelineTarget.Text -> st.copy(textOverlays = st.textOverlays.map { if (it.id == resolved.id) it.copy(proText = it.proText.copy(keyframes = emptyList())) else it })
+                is SelectedTimelineTarget.Audio -> st.copy(audioTracks = st.audioTracks.map { if (it.id == resolved.id) it.copy(audioProfile = it.audioProfile.copy(keyframes = emptyList())) else it })
+                SelectedTimelineTarget.None -> st
+            }.copy(toastMessage = "Keyframes cleared")
+        }
+        scheduleLiveEffectsSync(immediate = true)
+        scheduleAutoSave()
+    }
+
+    fun toggleKeyframeSnapToFrame() {
+        _uiState.update { s ->
+            val next = !s.keyframeSnapToFrame
+            s.copy(
+                keyframeSnapToFrame = next,
+                toastMessage = if (next) "Frame-accurate snap ON" else "Free keyframe timing"
+            )
+        }
     }
 
     fun deleteGraphKeyframe(keyId: String) {
         val s = _uiState.value
-        val target = if (s.activeTimelineTarget == SelectedTimelineTarget.None) {
-            s.selectedClip?.let { SelectedTimelineTarget.Clip(it.id) } ?: SelectedTimelineTarget.None
-        } else s.activeTimelineTarget
+        val target = KeyframeOperationsHelper.resolveEffectiveTarget(s)
         pushSnapshot()
         when (target) {
             is SelectedTimelineTarget.ProLayer -> _uiState.update { st ->
@@ -8756,6 +9286,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             }
             SelectedTimelineTarget.None -> Unit
         }
+        scheduleLiveEffectsSync()
         scheduleAutoSave()
     }
 

@@ -82,7 +82,11 @@ data class GraphKeyNode(
     val timeMs: Long,
     val normalizedValue: Float,
     val displayLabel: String,
-    val easeLabel: String
+    val easeLabel: String,
+    val bezierX1: Float = 0.42f,
+    val bezierY1: Float = 0f,
+    val bezierX2: Float = 0.58f,
+    val bezierY2: Float = 1f
 )
 
 @Composable
@@ -95,6 +99,10 @@ fun KeyframeGraphPanel(
     onUpdateGraphKeyframe: (id: String, timeMs: Long, normalizedValue: Float) -> Unit,
     onCycleKeyframeEase: (id: String) -> Unit,
     onDeleteKeyframe: (id: String) -> Unit,
+    onCopyKeyframe: (id: String?) -> Unit = {},
+    onPasteKeyframe: () -> Unit = {},
+    onApplyKeyframeCurve: (id: String?, easeLabel: String, x1: Float, y1: Float, x2: Float, y2: Float) -> Unit = { _, _, _, _, _, _ -> },
+    onResetKeyframes: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val activeTarget = uiState.activeTimelineTarget
@@ -111,11 +119,14 @@ fun KeyframeGraphPanel(
         uiState.overlays,
         uiState.layers
     ) {
-        extractGraphNodes(uiState, activeTarget, param).sortedBy { it.timeMs }
+        com.lestudio.editor.ui.editor.KeyframeOperationsHelper
+            .extractGraphNodes(uiState, activeTarget, param)
+            .sortedBy { it.timeMs }
     }
 
     var selectedKeyId by remember(activeTarget, param) { mutableStateOf<String?>(null) }
     val activeKey = points.find { it.id == selectedKeyId } ?: points.minByOrNull { abs(it.timeMs - uiState.playheadMs) }
+    var showBezierDialog by remember { mutableStateOf(false) }
 
     val latestPoints by rememberUpdatedState(points)
     val latestTotalMs by rememberUpdatedState(totalMs)
@@ -267,7 +278,7 @@ fun KeyframeGraphPanel(
             }
         }
 
-        // Active keyframe readout + Ease cycle + Delete
+        // Active keyframe readout + Ease cycle / Bezier editor + Copy/Paste + Delete
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -301,11 +312,53 @@ fun KeyframeGraphPanel(
                 )
             }
 
-            if (activeKey != null) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (activeKey != null) {
+                    Surface(
+                        color = StitchSurfaceHighOpaque,
+                        border = BorderStroke(1.dp, StitchBorderSubtle),
+                        shape = RoundedCornerShape(6.dp),
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .clickable { onCopyKeyframe(activeKey.id) }
+                            .testTag("kfg_copy_key")
+                    ) {
+                        Text(
+                            text = "Copy",
+                            color = StitchOnSurface,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+                if (uiState.hasCopiedKeyframe) {
+                    Surface(
+                        color = StitchSecondaryContainer,
+                        border = BorderStroke(1.dp, StitchPrimary),
+                        shape = RoundedCornerShape(6.dp),
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .clickable(onClick = onPasteKeyframe)
+                            .testTag("kfg_paste_key")
+                    ) {
+                        Text(
+                            text = "Paste",
+                            color = StitchPrimary,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+                if (activeKey != null) {
                     Surface(
                         color = StitchSurfaceHighOpaque,
                         border = BorderStroke(1.dp, StitchBorderSubtle),
@@ -326,6 +379,25 @@ fun KeyframeGraphPanel(
                         )
                     }
                     Surface(
+                        color = StitchSurfaceHighOpaque,
+                        border = BorderStroke(1.dp, StitchPrimary.copy(alpha = 0.55f)),
+                        shape = RoundedCornerShape(6.dp),
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .clickable { showBezierDialog = true }
+                            .testTag("kfg_curve_dialog_btn")
+                    ) {
+                        Text(
+                            text = "Curve",
+                            color = StitchPrimary,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp)
+                        )
+                    }
+                    Surface(
                         color = StitchDelete.copy(alpha = 0.14f),
                         border = BorderStroke(1.dp, StitchDelete.copy(alpha = 0.55f)),
                         shape = RoundedCornerShape(6.dp),
@@ -339,6 +411,26 @@ fun KeyframeGraphPanel(
                             contentDescription = "Delete selected keyframe",
                             tint = StitchDelete,
                             modifier = Modifier.padding(5.dp).size(15.dp)
+                        )
+                    }
+                }
+                if (points.isNotEmpty()) {
+                    Surface(
+                        color = StitchSurfaceHighOpaque,
+                        border = BorderStroke(1.dp, StitchBorderSubtle),
+                        shape = RoundedCornerShape(6.dp),
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .clickable(onClick = onResetKeyframes)
+                            .testTag("kfg_reset_all")
+                    ) {
+                        Text(
+                            text = "Reset",
+                            color = StitchOnSurfaceVariant,
+                            fontSize = 10.sp,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp)
                         )
                     }
                 }
@@ -461,7 +553,7 @@ fun KeyframeGraphPanel(
                     strokeWidth = 1.5.dp.toPx()
                 )
 
-                // Draw bezier / linear curve across keyframes
+                // Draw curve evaluated with real KeyframeCurveEngine easing (Hold / Linear / Ease / Bezier / Custom)
                 if (points.isNotEmpty()) {
                     val coords = points.map { pt ->
                         Offset(
@@ -475,12 +567,29 @@ fun KeyframeGraphPanel(
                             for (i in 0 until coords.lastIndex) {
                                 val p0 = coords[i]
                                 val p1 = coords[i + 1]
-                                val ease = points[i].easeLabel
+                                val nextNode = points[i + 1]
+                                val ease = nextNode.easeLabel
                                 if (ease.equals("Linear", ignoreCase = true)) {
                                     lineTo(p1.x, p1.y)
+                                } else if (ease.equals("Hold", ignoreCase = true) || ease.equals("Step", ignoreCase = true)) {
+                                    lineTo(p1.x, p0.y)
+                                    lineTo(p1.x, p1.y)
                                 } else {
-                                    val midX = (p0.x + p1.x) * 0.5f
-                                    cubicTo(midX, p0.y, midX, p1.y, p1.x, p1.y)
+                                    val steps = 16
+                                    for (s in 1..steps) {
+                                        val frac = s / steps.toFloat()
+                                        val eased = com.lestudio.editor.media.KeyframeCurveEngine.applyEaseLabel(
+                                            frac,
+                                            ease,
+                                            nextNode.bezierX1,
+                                            nextNode.bezierY1,
+                                            nextNode.bezierX2,
+                                            nextNode.bezierY2
+                                        )
+                                        val sx = p0.x + (p1.x - p0.x) * frac
+                                        val sy = p0.y + (p1.y - p0.y) * eased
+                                        lineTo(sx, sy)
+                                    }
                                 }
                             }
                         }
@@ -528,83 +637,19 @@ fun KeyframeGraphPanel(
         }
         }
     }
-}
 
-private fun extractGraphNodes(
-    uiState: EditorUiState,
-    target: SelectedTimelineTarget,
-    param: KeyframeGraphParam
-): List<GraphKeyNode> {
-    val resolvedTarget = if (target == SelectedTimelineTarget.None) {
-        uiState.selectedClip?.let { SelectedTimelineTarget.Clip(it.id) } ?: SelectedTimelineTarget.None
-    } else target
-
-    return when (resolvedTarget) {
-        is SelectedTimelineTarget.ProLayer -> {
-            val layer = uiState.layers.find { it.id == resolvedTarget.id } ?: return emptyList()
-            layer.keyframes.map { kf ->
-                val norm = when (param) {
-                    KeyframeGraphParam.POS_X -> ((kf.posX + 1f) / 2f).coerceIn(0f, 1f)
-                    KeyframeGraphParam.POS_Y -> ((kf.posY + 1f) / 2f).coerceIn(0f, 1f)
-                    KeyframeGraphParam.SCALE -> (kf.scaleX / 3f).coerceIn(0f, 1f)
-                    KeyframeGraphParam.ROTATION -> ((kf.rotZDeg + 180f) / 360f).coerceIn(0f, 1f)
-                    KeyframeGraphParam.OPACITY, KeyframeGraphParam.VOLUME -> kf.opacity.coerceIn(0f, 1f)
-                }
-                val label = when (param) {
-                    KeyframeGraphParam.POS_X -> "${(kf.posX * 100).toInt()}%"
-                    KeyframeGraphParam.POS_Y -> "${(kf.posY * 100).toInt()}%"
-                    KeyframeGraphParam.SCALE -> "${String.format("%.2f", kf.scaleX)}x"
-                    KeyframeGraphParam.ROTATION -> "${kf.rotZDeg.toInt()}°"
-                    KeyframeGraphParam.OPACITY, KeyframeGraphParam.VOLUME -> "${(kf.opacity * 100).toInt()}%"
-                }
-                GraphKeyNode(kf.id, kf.timeMs, norm, label, kf.ease.label)
+    if (showBezierDialog && activeKey != null) {
+        com.lestudio.editor.ui.editor.components.BezierCurveEditorDialog(
+            initialEaseLabel = activeKey.easeLabel,
+            initialX1 = activeKey.bezierX1,
+            initialY1 = activeKey.bezierY1,
+            initialX2 = activeKey.bezierX2,
+            initialY2 = activeKey.bezierY2,
+            onDismiss = { showBezierDialog = false },
+            onApply = { lbl, cx1, cy1, cx2, cy2 ->
+                onApplyKeyframeCurve(activeKey.id, lbl, cx1, cy1, cx2, cy2)
+                showBezierDialog = false
             }
-        }
-        is SelectedTimelineTarget.Text -> {
-            val item = uiState.textOverlays.find { it.id == resolvedTarget.id } ?: return emptyList()
-            item.proText.keyframes.map { kf ->
-                val norm = when (param) {
-                    KeyframeGraphParam.POS_X -> kf.xBias.coerceIn(0f, 1f)
-                    KeyframeGraphParam.POS_Y -> kf.yBias.coerceIn(0f, 1f)
-                    KeyframeGraphParam.SCALE -> (kf.scale / 3f).coerceIn(0f, 1f)
-                    KeyframeGraphParam.ROTATION -> ((kf.rotationDeg + 180f) / 360f).coerceIn(0f, 1f)
-                    KeyframeGraphParam.OPACITY, KeyframeGraphParam.VOLUME -> kf.opacity.coerceIn(0f, 1f)
-                }
-                GraphKeyNode(kf.id, kf.timeMs, norm, "${(norm * 100).toInt()}%", "Ease")
-            }
-        }
-        is SelectedTimelineTarget.Audio -> {
-            val track = uiState.audioTracks.find { it.id == resolvedTarget.id } ?: return emptyList()
-            track.audioProfile.keyframes.map { kf ->
-                val norm = (kf.value / 2f).coerceIn(0f, 1f)
-                GraphKeyNode(kf.id, kf.timeMs, norm, "${(kf.value * 100).toInt()}%", kf.ease.label)
-            }
-        }
-        is SelectedTimelineTarget.Clip -> {
-            val clip = uiState.clips.find { it.id == resolvedTarget.id } ?: return emptyList()
-            clip.keyframes.map { kf ->
-                val norm = when (param) {
-                    KeyframeGraphParam.SCALE -> (kf.scale / 3f).coerceIn(0f, 1f)
-                    else -> kf.opacity.coerceIn(0f, 1f)
-                }
-                val label = if (param == KeyframeGraphParam.SCALE) "${String.format("%.2f", kf.scale)}x" else "${(kf.opacity * 100).toInt()}%"
-                GraphKeyNode(kf.id, kf.timeMs, norm, label, kf.ease)
-            }
-        }
-        is SelectedTimelineTarget.Sticker -> {
-            val s = uiState.stickers.find { it.id == resolvedTarget.id } ?: return emptyList()
-            s.keyframes.map { kf ->
-                val norm = if (param == KeyframeGraphParam.SCALE) (kf.scale / 3f).coerceIn(0f, 1f) else kf.opacity.coerceIn(0f, 1f)
-                GraphKeyNode(kf.id, kf.timeMs, norm, "${(norm * 100).toInt()}%", kf.ease)
-            }
-        }
-        is SelectedTimelineTarget.Overlay -> {
-            val o = uiState.overlays.find { it.id == resolvedTarget.id } ?: return emptyList()
-            o.keyframes.map { kf ->
-                val norm = if (param == KeyframeGraphParam.SCALE) (kf.scale / 3f).coerceIn(0f, 1f) else kf.opacity.coerceIn(0f, 1f)
-                GraphKeyNode(kf.id, kf.timeMs, norm, "${(norm * 100).toInt()}%", kf.ease)
-            }
-        }
-        SelectedTimelineTarget.None -> emptyList()
+        )
     }
 }

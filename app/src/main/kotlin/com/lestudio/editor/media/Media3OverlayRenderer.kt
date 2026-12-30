@@ -125,7 +125,8 @@ object Media3OverlayRenderer {
                 val hasAnimatedOverlays = activePhotoOverlays.any {
                     it.fadeInMs > 0L || it.fadeOutMs > 0L || it.keyframes.isNotEmpty()
                 }
-                val frameBucket = if (needsFrameTick || hasAnimatedLayers || hasAnimatedOverlays) timeMs / 40L else 0L
+                val hasAnimatedStickers = activeStickers.any { it.keyframes.isNotEmpty() }
+                val frameBucket = if (needsFrameTick || hasAnimatedLayers || hasAnimatedOverlays || hasAnimatedStickers) timeMs / 40L else 0L
                 val cutoutBucket = if (behindTexts.isNotEmpty() && clipUri != null) timeMs / 250L else -1L
                 val key = buildString {
                     activeTexts.forEach { append("T:${it.id},") }
@@ -149,7 +150,7 @@ object Media3OverlayRenderer {
 
                 // 2. Stickers
                 activeStickers.forEach { stk ->
-                    drawSticker(canvas, targetW, targetH, stk)
+                    drawSticker(canvas, targetW, targetH, stk, timeMs)
                 }
 
                 // 3a. Behind-Subject Pro Text Layers + ML Kit Subject Cutout
@@ -246,12 +247,13 @@ object Media3OverlayRenderer {
     ) {
         val resolvedOpacity = CompositingEvaluator.resolveOverlayOpacity(ov, timeMs)
         if (resolvedOpacity <= 0.001f) return
+        val resolvedTx = CompositingEvaluator.resolveOverlayTransform(ov, timeMs)
 
-        val boxW = w * 0.34f * ov.scale.coerceIn(0.3f, 1.8f)
+        val boxW = w * 0.34f * resolvedTx.scaleX.coerceIn(0.15f, 3.0f)
         val ratio = bmp.height.toFloat() / bmp.width.coerceAtLeast(1).toFloat()
-        val boxH = (boxW * ratio).coerceIn(w * 0.12f, h * 0.65f)
-        val cx = ov.xBias * w
-        val cy = ov.yBias * h
+        val boxH = (w * 0.34f * resolvedTx.scaleY.coerceIn(0.15f, 3.0f) * ratio).coerceIn(w * 0.08f, h * 0.85f)
+        val cx = resolvedTx.posX * w
+        val cy = resolvedTx.posY * h
         val resolvedMask = CompositingEvaluator.resolveOverlayMask(ov, timeMs)
         val blendIntensity = ov.blendIntensity.coerceIn(0f, 1f)
         val hasBlend = ov.blendMode != com.lestudio.editor.model.BlendModeOption.NORMAL && blendIntensity > 0.001f
@@ -268,7 +270,7 @@ object Media3OverlayRenderer {
                 }
             })
             canvas.translate(cx, cy)
-            canvas.rotate(ov.rotationDeg)
+            canvas.rotate(resolvedTx.rotZDeg)
             val rect = RectF(-boxW / 2f, -boxH / 2f, boxW / 2f, boxH / 2f)
             val bmpPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
                 val cm = buildOverlayColorMatrix(ov)
@@ -333,19 +335,20 @@ object Media3OverlayRenderer {
         return mat
     }
 
-    private fun drawSticker(canvas: Canvas, w: Int, h: Int, stk: StickerItem) {
+    private fun drawSticker(canvas: Canvas, w: Int, h: Int, stk: StickerItem, timeMs: Long) {
+        val tx = CompositingEvaluator.resolveStickerTransform(stk, timeMs)
         val minDim = min(w, h).toFloat()
-        val cx = stk.xBias * w
-        val cy = stk.yBias * h
+        val cx = tx.posX * w
+        val cy = tx.posY * h
         canvas.save()
         canvas.translate(cx, cy)
-        canvas.rotate(stk.rotationDeg)
+        canvas.rotate(tx.rotZDeg)
         canvas.scale(
-            stk.scale * (if (stk.mirrorH) -1f else 1f),
-            stk.scale
+            tx.scaleX * (if (stk.mirrorH) -1f else 1f),
+            tx.scaleY
         )
 
-        val alphaInt = (stk.opacity.coerceIn(0.1f, 1f) * 255).toInt()
+        val alphaInt = (tx.opacity.coerceIn(0.0f, 1f) * 255).toInt()
         if (stk.category == "Badges") {
             val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.WHITE

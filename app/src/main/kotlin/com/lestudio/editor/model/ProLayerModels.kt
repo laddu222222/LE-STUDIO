@@ -159,9 +159,12 @@ enum class LayerLinkProperty(val label: String) {
 @Serializable
 enum class LayerEaseType(val label: String) {
     LINEAR("Linear"),
+    HOLD("Hold"),
     EASE_IN("Ease In"),
     EASE_OUT("Ease Out"),
     EASE_IN_OUT("In-Out"),
+    CUBIC_BEZIER("Bezier"),
+    CUSTOM_CURVE("Custom"),
     OVERSHOOT("Bounce")
 }
 
@@ -299,7 +302,18 @@ data class LayerKeyframe(
     val rotYDeg: Float = 0f,
     val rotZDeg: Float = 0f,
     val opacity: Float = 1f,
-    val ease: LayerEaseType = LayerEaseType.EASE_IN_OUT
+    val ease: LayerEaseType = LayerEaseType.EASE_IN_OUT,
+    val anchorX: Float? = null,
+    val anchorY: Float? = null,
+    val maskScale: Float? = null,
+    val maskOffsetX: Float? = null,
+    val maskOffsetY: Float? = null,
+    val maskRotationDeg: Float? = null,
+    val maskFeather: Float? = null,
+    val bezierX1: Float = 0.42f,
+    val bezierY1: Float = 0f,
+    val bezierX2: Float = 0.58f,
+    val bezierY2: Float = 1f
 )
 
 @Serializable
@@ -307,7 +321,12 @@ data class EffectKeyframe(
     val id: String,
     val timeMs: Long,
     val intensity: Float,
-    val speed: Float = 1f
+    val speed: Float = 1f,
+    val ease: String = "Linear",
+    val bezierX1: Float = 0.42f,
+    val bezierY1: Float = 0f,
+    val bezierX2: Float = 0.58f,
+    val bezierY2: Float = 1f
 )
 
 data class SessionEffectEntry(
@@ -335,7 +354,10 @@ fun evaluateEffectAtTime(
         prev == null -> next!!.intensity.coerceIn(0f, 1f) to next.speed.coerceIn(0.4f, 2.5f)
         next == null || next.timeMs == prev.timeMs -> prev.intensity.coerceIn(0f, 1f) to prev.speed.coerceIn(0.4f, 2.5f)
         else -> {
-            val frac = ((playheadMs - prev.timeMs).toFloat() / (next.timeMs - prev.timeMs).toFloat()).coerceIn(0f, 1f)
+            val raw = ((playheadMs - prev.timeMs).toFloat() / (next.timeMs - prev.timeMs).toFloat()).coerceIn(0f, 1f)
+            val frac = com.lestudio.editor.media.KeyframeCurveEngine.applyEaseLabel(
+                raw, next.ease, next.bezierX1, next.bezierY1, next.bezierX2, next.bezierY2
+            )
             val i = (prev.intensity + (next.intensity - prev.intensity) * frac).coerceIn(0f, 1f)
             val s = (prev.speed + (next.speed - prev.speed) * frac).coerceIn(0.4f, 2.5f)
             i to s

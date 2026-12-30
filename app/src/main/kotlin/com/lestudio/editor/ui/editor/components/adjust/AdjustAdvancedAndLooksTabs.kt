@@ -43,6 +43,8 @@ import com.lestudio.editor.model.AdvancedColorToolsSettings
 import com.lestudio.editor.model.CinematicFilmLook
 import com.lestudio.editor.model.ColorGradeProfile
 import com.lestudio.editor.model.ShiftChannelSource
+import com.lestudio.editor.ui.editor.KeyframeStatusSummary
+import com.lestudio.editor.ui.editor.components.KeyframeDiamondButton
 import com.lestudio.editor.ui.theme.StatusEmerald
 import com.lestudio.editor.ui.theme.StatusRose
 import com.lestudio.editor.ui.theme.StitchBorderSubtle
@@ -302,7 +304,9 @@ fun AdvancedColorToolsTab(
 @Composable
 fun CinematicFilmLooksTab(
     profile: ColorGradeProfile,
-    onUpdateProfile: (ColorGradeProfile) -> Unit
+    onUpdateProfile: (ColorGradeProfile) -> Unit,
+    keyframeSummary: KeyframeStatusSummary = KeyframeStatusSummary(),
+    onToggleColorKeyframe: (() -> Unit)? = null
 ) {
     val categories = remember {
         listOf("All") + CinematicFilmLook.entries.map { it.category }.distinct().filter { it != "None" }
@@ -396,14 +400,26 @@ fun CinematicFilmLooksTab(
         }
     }
 
-    // Selected Look intensity setting below
-    ProSliderRow(
-        label = "${profile.filmLook.displayName} Intensity",
-        value = profile.filmLookIntensity,
-        range = 0f..1f,
-        defaultValue = 1f,
-        onChange = { onUpdateProfile(profile.copy(filmLookIntensity = it)) }
-    )
+    // Selected Look intensity setting below + keyframe diamond
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Box(modifier = Modifier.weight(1f)) {
+            ProSliderRow(
+                label = "${profile.filmLook.displayName} Intensity",
+                value = profile.filmLookIntensity,
+                range = 0f..1f,
+                defaultValue = 1f,
+                onChange = { onUpdateProfile(profile.copy(filmLookIntensity = it)) }
+            )
+        }
+        if (onToggleColorKeyframe != null) {
+            KeyframeDiamondButton(
+                hasKeyframes = keyframeSummary.hasAny,
+                isAtPlayhead = keyframeSummary.isAtPlayhead,
+                onClick = onToggleColorKeyframe,
+                testTag = "film_look_kf_diamond"
+            )
+        }
+    }
 }
 
 @Composable

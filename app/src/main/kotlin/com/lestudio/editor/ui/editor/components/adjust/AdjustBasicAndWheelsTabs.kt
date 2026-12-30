@@ -57,6 +57,9 @@ import com.lestudio.editor.model.ColorWheelValue
 import com.lestudio.editor.model.ColorWheelsSettings
 import com.lestudio.editor.model.VideoClipItem
 import com.lestudio.editor.model.WhiteBalancePreset
+import com.lestudio.editor.ui.editor.KeyframeStatusSummary
+import com.lestudio.editor.ui.editor.components.CompactKeyframeBar
+import com.lestudio.editor.ui.editor.components.KeyframeDiamondButton
 import com.lestudio.editor.ui.theme.SplineSansMonoFamily
 import com.lestudio.editor.ui.theme.StatusRose
 import com.lestudio.editor.ui.theme.StitchBorderSubtle
@@ -98,7 +101,13 @@ fun BasicColorCorrectionTab(
     onUpdateAdjust: (AdjustSettings) -> Unit,
     onUpdateProfile: (ColorGradeProfile) -> Unit,
     onAutoAdjust: () -> Unit,
-    onSampleEyedropperWb: () -> Unit
+    onSampleEyedropperWb: () -> Unit,
+    keyframeSummary: KeyframeStatusSummary = KeyframeStatusSummary(),
+    onToggleColorKeyframe: (() -> Unit)? = null,
+    onPrevColorKeyframe: () -> Unit = {},
+    onNextColorKeyframe: () -> Unit = {},
+    onApplyColorCurve: ((String, Float, Float, Float, Float) -> Unit)? = null,
+    onResetColorKeyframes: (() -> Unit)? = null
 ) {
     val adj = clip.adjust
     val g = clip.colorGrade
@@ -201,50 +210,84 @@ fun BasicColorCorrectionTab(
         }
     }
 
-    // Only the selected control setting displays below
-    when (activeControl) {
-        BasicControl.EXPOSURE -> ProSliderRow(
-            label = "Exposure",
-            value = g.exposure,
-            range = -2f..2f,
-            defaultValue = 0f,
-            valueFormatter = { v -> "${if (v >= 0f) "+" else ""}${"%.2f".format(v)} EV" },
-            onChange = { onUpdateProfile(g.copy(exposure = it)) }
+    // Only the selected control setting displays below (with keyframe diamond for interpolated params)
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Box(modifier = Modifier.weight(1f)) {
+            when (activeControl) {
+                BasicControl.EXPOSURE -> ProSliderRow(
+                    label = "Exposure",
+                    value = g.exposure,
+                    range = -2f..2f,
+                    defaultValue = 0f,
+                    valueFormatter = { v -> "${if (v >= 0f) "+" else ""}${"%.2f".format(v)} EV" },
+                    onChange = { onUpdateProfile(g.copy(exposure = it)) }
+                )
+                BasicControl.BRIGHTNESS -> ProSliderRow("Brightness", adj.brightness, -0.5f..0.5f, 0f) { onUpdateAdjust(adj.copy(brightness = it)) }
+                BasicControl.CONTRAST -> ProSliderRow("Contrast", adj.contrast, -0.5f..0.5f, 0f) { onUpdateAdjust(adj.copy(contrast = it)) }
+                BasicControl.HIGHLIGHTS -> ProSliderRow("Highlights", adj.highlights, -0.5f..0.5f, 0f) { onUpdateAdjust(adj.copy(highlights = it)) }
+                BasicControl.SHADOWS -> ProSliderRow("Shadows", adj.shadows, -0.5f..0.5f, 0f) { onUpdateAdjust(adj.copy(shadows = it)) }
+                BasicControl.WHITES -> ProSliderRow("Whites", g.whites, -0.5f..0.5f, 0f) { onUpdateProfile(g.copy(whites = it)) }
+                BasicControl.BLACKS -> ProSliderRow("Blacks", g.blacks, -0.5f..0.5f, 0f) { onUpdateProfile(g.copy(blacks = it)) }
+                BasicControl.GAMMA -> ProSliderRow(
+                    label = "Gamma",
+                    value = g.gamma,
+                    range = 0.5f..2.0f,
+                    defaultValue = 1.0f,
+                    valueFormatter = { v -> "%.2f".format(v) },
+                    onChange = { onUpdateProfile(g.copy(gamma = it)) }
+                )
+                BasicControl.SATURATION -> ProSliderRow("Saturation", adj.saturation, -1f..1f, 0f) { onUpdateAdjust(adj.copy(saturation = it)) }
+                BasicControl.VIBRANCE -> ProSliderRow("Vibrance", g.vibrance, -1f..1f, 0f) { onUpdateProfile(g.copy(vibrance = it)) }
+                BasicControl.TEMPERATURE -> ProSliderRow(
+                    label = "Temperature",
+                    value = adj.temp,
+                    range = -0.5f..0.5f,
+                    defaultValue = 0f,
+                    valueFormatter = { v -> "${(5600 + v * 3200).roundToInt()}K" },
+                    onChange = { onUpdateAdjust(adj.copy(temp = it)) }
+                )
+                BasicControl.TINT -> ProSliderRow("Tint", g.tint, -0.5f..0.5f, 0f) { onUpdateProfile(g.copy(tint = it)) }
+                BasicControl.HUE -> ProSliderRow(
+                    label = "Hue",
+                    value = adj.hue,
+                    range = -0.5f..0.5f,
+                    defaultValue = 0f,
+                    valueFormatter = { v -> "${(v * 360f).roundToInt()}°" },
+                    onChange = { onUpdateAdjust(adj.copy(hue = it)) }
+                )
+                BasicControl.FADE -> ProSliderRow("Fade", adj.fade, 0f..0.6f, 0f) { onUpdateAdjust(adj.copy(fade = it)) }
+            }
+        }
+        val controlInterpolated = activeControl in setOf(
+            BasicControl.EXPOSURE,
+            BasicControl.BRIGHTNESS,
+            BasicControl.CONTRAST,
+            BasicControl.HIGHLIGHTS,
+            BasicControl.SHADOWS,
+            BasicControl.SATURATION,
+            BasicControl.TEMPERATURE,
+            BasicControl.TINT
         )
-        BasicControl.BRIGHTNESS -> ProSliderRow("Brightness", adj.brightness, -0.5f..0.5f, 0f) { onUpdateAdjust(adj.copy(brightness = it)) }
-        BasicControl.CONTRAST -> ProSliderRow("Contrast", adj.contrast, -0.5f..0.5f, 0f) { onUpdateAdjust(adj.copy(contrast = it)) }
-        BasicControl.HIGHLIGHTS -> ProSliderRow("Highlights", adj.highlights, -0.5f..0.5f, 0f) { onUpdateAdjust(adj.copy(highlights = it)) }
-        BasicControl.SHADOWS -> ProSliderRow("Shadows", adj.shadows, -0.5f..0.5f, 0f) { onUpdateAdjust(adj.copy(shadows = it)) }
-        BasicControl.WHITES -> ProSliderRow("Whites", g.whites, -0.5f..0.5f, 0f) { onUpdateProfile(g.copy(whites = it)) }
-        BasicControl.BLACKS -> ProSliderRow("Blacks", g.blacks, -0.5f..0.5f, 0f) { onUpdateProfile(g.copy(blacks = it)) }
-        BasicControl.GAMMA -> ProSliderRow(
-            label = "Gamma",
-            value = g.gamma,
-            range = 0.5f..2.0f,
-            defaultValue = 1.0f,
-            valueFormatter = { v -> "%.2f".format(v) },
-            onChange = { onUpdateProfile(g.copy(gamma = it)) }
+        if (onToggleColorKeyframe != null && controlInterpolated) {
+            KeyframeDiamondButton(
+                hasKeyframes = keyframeSummary.hasAny,
+                isAtPlayhead = keyframeSummary.isAtPlayhead,
+                onClick = onToggleColorKeyframe,
+                testTag = "color_${activeControl.tag}_kf_diamond"
+            )
+        }
+    }
+    if (onToggleColorKeyframe != null) {
+        CompactKeyframeBar(
+            label = "Color Keyframes",
+            summary = keyframeSummary,
+            testTagPrefix = "color_basic_kf",
+            onToggleKeyframe = onToggleColorKeyframe,
+            onPrevKeyframe = onPrevColorKeyframe,
+            onNextKeyframe = onNextColorKeyframe,
+            onApplyCurve = onApplyColorCurve,
+            onResetKeyframes = onResetColorKeyframes
         )
-        BasicControl.SATURATION -> ProSliderRow("Saturation", adj.saturation, -1f..1f, 0f) { onUpdateAdjust(adj.copy(saturation = it)) }
-        BasicControl.VIBRANCE -> ProSliderRow("Vibrance", g.vibrance, -1f..1f, 0f) { onUpdateProfile(g.copy(vibrance = it)) }
-        BasicControl.TEMPERATURE -> ProSliderRow(
-            label = "Temperature",
-            value = adj.temp,
-            range = -0.5f..0.5f,
-            defaultValue = 0f,
-            valueFormatter = { v -> "${(5600 + v * 3200).roundToInt()}K" },
-            onChange = { onUpdateAdjust(adj.copy(temp = it)) }
-        )
-        BasicControl.TINT -> ProSliderRow("Tint", g.tint, -0.5f..0.5f, 0f) { onUpdateProfile(g.copy(tint = it)) }
-        BasicControl.HUE -> ProSliderRow(
-            label = "Hue",
-            value = adj.hue,
-            range = -0.5f..0.5f,
-            defaultValue = 0f,
-            valueFormatter = { v -> "${(v * 360f).roundToInt()}°" },
-            onChange = { onUpdateAdjust(adj.copy(hue = it)) }
-        )
-        BasicControl.FADE -> ProSliderRow("Fade", adj.fade, 0f..0.6f, 0f) { onUpdateAdjust(adj.copy(fade = it)) }
     }
 }
 
