@@ -66,7 +66,7 @@ import com.lestudio.editor.model.LayerColorLabel
 import com.lestudio.editor.model.LayerFilterCategory
 import com.lestudio.editor.ui.editor.components.TimelineSelectionChrome
 import com.lestudio.editor.ui.editor.components.TimelineSnapEngine
-import com.lestudio.editor.ui.editor.components.layerBarGestures
+import com.lestudio.editor.ui.editor.components.timelineBarGestures
 import com.lestudio.editor.ui.theme.KeyframeGold
 import com.lestudio.editor.ui.theme.SplineSansMonoFamily
 import com.lestudio.editor.ui.theme.StitchBorderSubtle
@@ -325,10 +325,10 @@ fun LayersTimelineTab(
                                         .fillMaxHeight()
                                         .clip(RoundedCornerShape(7.dp))
                                         .background(accent.copy(alpha = if (layer.isLocked) 0.35f else 0.72f))
-                                        .layerBarGestures(
+                                        .timelineBarGestures(
                                             itemKey = "studio_layer_${layer.id}",
                                             isLocked = layer.isLocked,
-                                            isSelected = isSelected,
+                                            trackRootX = false,
                                             onSingleTap = { callbacks.onSelectLayer(latestLayer.id) },
                                             onDoubleTap = { callbacks.onDoubleTapLayer(latestLayer.id) },
                                             onLongPress = { callbacks.onLongPressLayer(latestLayer.id) },
@@ -337,7 +337,7 @@ fun LayersTimelineTab(
                                                 accDyPx = 0f
                                                 lastShiftMs = 0L
                                             },
-                                            onDragDelta = { dxPx, dyPx ->
+                                            onDragDelta = { dxPx, dyPx, _ ->
                                                 accDragPx += dxPx
                                                 accDyPx += dyPx
                                                 if (abs(accDyPx) >= verticalSwapThresholdPx) {
@@ -363,7 +363,8 @@ fun LayersTimelineTab(
                                                     callbacks.onShiftLayerTime(latestLayer.id, snap.snappedMs - latestLayer.startMs, false)
                                                 }
                                             },
-                                            onDragEnd = { activeSnapGuideMs = null }
+                                            onDragEnd = { activeSnapGuideMs = null },
+                                            onDragCancel = { activeSnapGuideMs = null }
                                         )
                                         .testTag("studio_timeline_layer_${layer.id}")
                                 ) {

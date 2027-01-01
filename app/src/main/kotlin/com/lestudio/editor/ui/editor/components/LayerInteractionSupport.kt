@@ -3,10 +3,7 @@ package com.lestudio.editor.ui.editor.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -36,14 +33,18 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.LayersClear
 import androidx.compose.material.icons.rounded.LibraryAdd
+import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -63,8 +64,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChange
-import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -88,7 +87,6 @@ import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
 import com.lestudio.editor.ui.theme.StatusRose
 import com.lestudio.editor.ui.theme.TrackVideo
 import kotlin.math.abs
-import kotlin.math.hypot
 import kotlin.math.roundToLong
 
 data class TimelineSnapResult(
@@ -172,112 +170,8 @@ object TimelineSnapEngine {
 }
 
 /**
- * Combined native tap + double-tap + long-press-to-context-menu + deliberate Long-Press + Drag modifier.
- * Prevents accidental dragging while scrolling the timeline and blocks movement on locked layers.
- */
-fun Modifier.layerBarGestures(
-    itemKey: String,
-    isLocked: Boolean,
-    allowDrag: Boolean = true,
-    isSelected: Boolean = false,
-    onSingleTap: () -> Unit,
-    onDoubleTap: () -> Unit,
-    onLongPress: () -> Unit,
-    onDragStart: () -> Unit,
-    onDragDelta: (dxPx: Float, dyPx: Float) -> Unit,
-    onDragEnd: () -> Unit,
-    onLockedDragAttempt: () -> Unit = {}
-): Modifier {
-    return this.then(
-        Modifier.pointerInput(itemKey, isLocked, allowDrag, isSelected) {
-            var lastTapUpMs = 0L
-            awaitEachGesture {
-                val down = awaitFirstDown(requireUnconsumed = false)
-                val touchSlop = viewConfiguration.touchSlop
-                val longPressTimeout = viewConfiguration.longPressTimeoutMillis.coerceAtMost(420L)
-                val doubleTapTimeout = viewConfiguration.doubleTapTimeoutMillis
-                var swipedEarly = false
-                var movedAfterLift = false
-                var warnedLocked = false
-                var dragStarted = false
-
-                val early = withTimeoutOrNull(longPressTimeout) {
-                    var sumDx = 0f
-                    var sumDy = 0f
-                    while (true) {
-                        val event = awaitPointerEvent()
-                        val change = event.changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull true
-                        if (event.changes.count { it.pressed } >= 2) return@withTimeoutOrNull true
-                        if (!change.pressed) {
-                            val now = change.uptimeMillis
-                            val isDouble = (now - lastTapUpMs) in 1..doubleTapTimeout
-                            lastTapUpMs = if (isDouble) 0L else now
-                            if (isDouble) onDoubleTap() else onSingleTap()
-                            return@withTimeoutOrNull true
-                        }
-                        val delta = change.positionChange()
-                        sumDx += delta.x
-                        sumDy += delta.y
-                        if (hypot(sumDx, sumDy) > touchSlop) {
-                            // Unconsumed swipe scrolls timeline cleanly (no accidental drag!)
-                            swipedEarly = true
-                            return@withTimeoutOrNull true
-                        }
-                    }
-                }
-
-                if (early != null || swipedEarly) return@awaitEachGesture
-
-                // Held past long-press threshold: prepare drag (if unlocked) or context menu on lift
-                if (!isLocked && allowDrag) {
-                    dragStarted = true
-                    onDragStart()
-                }
-                var totalDx = 0f
-                var totalDy = 0f
-                try {
-                    while (true) {
-                        val event = awaitPointerEvent()
-                        val change = event.changes.firstOrNull { it.id == down.id }
-                            ?: event.changes.firstOrNull()
-                            ?: break
-                        if (!change.pressed) break
-                        if (event.changes.count { it.pressed } >= 2) break
-                        val delta = change.positionChange()
-                        if (change.positionChanged() && (delta.x != 0f || delta.y != 0f)) {
-                            totalDx += delta.x
-                            totalDy += delta.y
-                            if (!movedAfterLift && hypot(totalDx, totalDy) > touchSlop * 0.55f) {
-                                movedAfterLift = true
-                            }
-                            if (movedAfterLift) {
-                                change.consume()
-                                if (isLocked || !allowDrag) {
-                                    if (!warnedLocked) {
-                                        warnedLocked = true
-                                        onLockedDragAttempt()
-                                    }
-                                } else {
-                                    onDragDelta(delta.x, delta.y)
-                                }
-                            }
-                        }
-                    }
-                } finally {
-                    if (!movedAfterLift) {
-                        if (dragStarted) onDragEnd()
-                        onLongPress()
-                    } else if (dragStarted) {
-                        onDragEnd()
-                    }
-                }
-            }
-        }
-    )
-}
-
-/**
- * Reusable crisp 2dp white selection frame + white drag-to-trim handles on left & right edges.
+ * Reusable crisp 2dp white selection frame + white drag-to-trim handles on left & right edges,
+ * plus compact status indicators for locked, hidden, muted, and linked items.
  */
 @Composable
 fun BoxScope.TimelineSelectionChrome(
@@ -289,16 +183,20 @@ fun BoxScope.TimelineSelectionChrome(
     durationMs: Long,
     cornerRadius: Dp = 8.dp,
     allowTrimHandles: Boolean = true,
+    isMuted: Boolean = false,
+    isLinked: Boolean = false,
     onBeginTrim: () -> Unit = {},
     onTrimLeftPx: (accPx: Float) -> Unit = {},
     onTrimRightPx: (accPx: Float) -> Unit = {},
-    onEndTrim: () -> Unit = {}
+    onEndTrim: () -> Unit = {},
+    onCancelTrim: () -> Unit = {}
 ) {
     var activeTrimSide by remember(itemKey) { mutableStateOf<Int?>(null) }
     val latestBeginTrim by rememberUpdatedState(onBeginTrim)
     val latestTrimLeft by rememberUpdatedState(onTrimLeftPx)
     val latestTrimRight by rememberUpdatedState(onTrimRightPx)
     val latestEndTrim by rememberUpdatedState(onEndTrim)
+    val latestCancelTrim by rememberUpdatedState(onCancelTrim)
 
     if (isSelected || isMultiSelected) {
         val borderColor = when {
@@ -316,7 +214,7 @@ fun BoxScope.TimelineSelectionChrome(
         )
     }
 
-    if (isLocked || !isVisible) {
+    if (isLocked || !isVisible || isMuted || isLinked) {
         Row(
             modifier = Modifier
                 .align(Alignment.TopEnd)
@@ -324,6 +222,26 @@ fun BoxScope.TimelineSelectionChrome(
                 .zIndex(8f),
             horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
+            if (isLinked) {
+                Surface(color = Color.Black.copy(alpha = 0.72f), shape = CircleShape) {
+                    Icon(
+                        imageVector = Icons.Rounded.Link,
+                        contentDescription = "Linked",
+                        tint = StitchPrimary,
+                        modifier = Modifier.padding(2.dp).size(10.dp)
+                    )
+                }
+            }
+            if (isMuted) {
+                Surface(color = Color.Black.copy(alpha = 0.72f), shape = CircleShape) {
+                    Icon(
+                        imageVector = Icons.Rounded.VolumeOff,
+                        contentDescription = "Muted",
+                        tint = StatusRose,
+                        modifier = Modifier.padding(2.dp).size(10.dp)
+                    )
+                }
+            }
             if (isLocked) {
                 Surface(color = Color.Black.copy(alpha = 0.72f), shape = CircleShape) {
                     Icon(
@@ -374,7 +292,7 @@ fun BoxScope.TimelineSelectionChrome(
                         },
                         onDragCancel = {
                             activeTrimSide = null
-                            latestEndTrim()
+                            latestCancelTrim()
                         }
                     )
                 }
@@ -425,7 +343,7 @@ fun BoxScope.TimelineSelectionChrome(
                         },
                         onDragCancel = {
                             activeTrimSide = null
-                            latestEndTrim()
+                            latestCancelTrim()
                         }
                     )
                 }
@@ -492,6 +410,8 @@ fun LayerLongPressContextMenuDialog(
     isGrouped: Boolean,
     isMultiSelected: Boolean,
     hasCopiedItem: Boolean,
+    isLinked: Boolean = false,
+    canLink: Boolean = false,
     onAction: (LayerContextMenuAction) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -515,6 +435,13 @@ fun LayerLongPressContextMenuDialog(
         ContextMenuItemSpec(LayerContextMenuAction.GROUP, "Group", Icons.Rounded.Layers),
         ContextMenuItemSpec(LayerContextMenuAction.UNGROUP, "Ungroup", Icons.Rounded.LayersClear, enabled = isGrouped),
         ContextMenuItemSpec(
+            LayerContextMenuAction.TOGGLE_LINK,
+            if (isLinked) "Unlink" else "Link",
+            if (isLinked) Icons.Rounded.LinkOff else Icons.Rounded.Link,
+            enabled = canLink || isLinked,
+            highlighted = isLinked
+        ),
+        ContextMenuItemSpec(
             LayerContextMenuAction.MULTI_SELECT,
             if (isMultiSelected) "Unselect Multi" else "Multi-select",
             if (isMultiSelected) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank,
@@ -522,6 +449,7 @@ fun LayerLongPressContextMenuDialog(
         ),
         ContextMenuItemSpec(LayerContextMenuAction.MOVE_UP, "Order Up", Icons.Rounded.ArrowUpward),
         ContextMenuItemSpec(LayerContextMenuAction.MOVE_DOWN, "Order Down", Icons.Rounded.ArrowDownward),
+        ContextMenuItemSpec(LayerContextMenuAction.RIPPLE_DELETE, "Ripple Del", Icons.Rounded.DeleteSweep, destructive = true),
         ContextMenuItemSpec(LayerContextMenuAction.DELETE, "Delete", Icons.Rounded.DeleteOutline, destructive = true)
     )
 

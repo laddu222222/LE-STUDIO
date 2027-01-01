@@ -413,7 +413,8 @@ data class LayerNode(
     val effectIntensity: Float = 0.8f,
     val effectSpeed: Float = 1.0f,
     val effectTargetName: String = LayerObjectTarget.MAIN_VIDEO.name,
-    val effectKeyframes: List<EffectKeyframe> = emptyList()
+    val effectKeyframes: List<EffectKeyframe> = emptyList(),
+    val sourceSheetName: String? = null
 ) {
     val durationMs: Long get() = (endMs - startMs).coerceAtLeast(100L)
     val effectTarget: LayerObjectTarget
@@ -510,7 +511,9 @@ enum class LayerContextMenuAction(val label: String) {
     TOGGLE_VISIBILITY("Hide / Show"),
     MULTI_SELECT("Multi-select"),
     MOVE_UP("Move Up (Front)"),
-    MOVE_DOWN("Move Down (Back)")
+    MOVE_DOWN("Move Down (Back)"),
+    RIPPLE_DELETE("Ripple Delete"),
+    TOGGLE_LINK("Link / Unlink")
 }
 
 enum class LayerToolPanelKind(val title: String) {

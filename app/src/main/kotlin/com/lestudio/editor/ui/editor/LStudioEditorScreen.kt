@@ -63,6 +63,7 @@ import com.lestudio.editor.model.LayerContextMenuAction
 import com.lestudio.editor.model.LayerStudioTab
 import com.lestudio.editor.model.LutLibraryItem
 import com.lestudio.editor.model.SelectedTimelineTarget
+import com.lestudio.editor.model.TimelineMarker
 import com.lestudio.editor.model.ToolPanelKeys
 import com.lestudio.editor.model.WorkspacePanelId
 import com.lestudio.editor.model.toolPanelState
@@ -102,6 +103,7 @@ import com.lestudio.editor.ui.theme.StitchOnPrimary
 import com.lestudio.editor.ui.theme.StitchOnSurface
 import com.lestudio.editor.ui.theme.StitchOnSurfaceVariant
 import com.lestudio.editor.ui.theme.StitchPrimary
+import com.lestudio.editor.ui.theme.StatusRose
 import com.lestudio.editor.ui.theme.StitchSuccess
 import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
 import com.lestudio.editor.ui.theme.StitchSurfaceLowOpaque
@@ -126,7 +128,17 @@ fun LStudioEditorScreen(
     var renameDraft by remember(uiState.projectName) { mutableStateOf(uiState.projectName) }
     var contextMenuTarget by remember { mutableStateOf<SelectedTimelineTarget?>(null) }
     var renameLayerTarget by remember { mutableStateOf<SelectedTimelineTarget?>(null) }
+    var markerDialogTarget by remember { mutableStateOf<TimelineMarker?>(null) }
+    var showUnsavedExitDialog by remember { mutableStateOf(false) }
     var pendingRelinkClipId by remember { mutableStateOf<String?>(null) }
+
+    val handleRootExit = {
+        if (uiState.hasUnsavedChanges) {
+            showUnsavedExitDialog = true
+        } else {
+            onNavigateHome()
+        }
+    }
 
     val videoPickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) viewModel.importVideoUri(uri) }
     val replaceClipLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) viewModel.replaceSelectedClip(uri) }
@@ -190,16 +202,27 @@ fun LStudioEditorScreen(
     }
 
     BackHandler(
-        enabled = uiState.previewSettingsSheetOpen ||
+        enabled = showUnsavedExitDialog ||
+            markerDialogTarget != null ||
+            contextMenuTarget != null ||
+            renameLayerTarget != null ||
+            showRenameDialog ||
+            uiState.previewSettingsSheetOpen ||
             uiState.workspaceSettingsOpen ||
             uiState.workspaceLayout.fullscreenMode != FullscreenPanelMode.NONE ||
             uiState.workspaceLayout.maximizedPanel != null ||
             uiState.isFullscreen ||
             uiState.activeSheet != EditorSheet.NONE ||
             uiState.activeToolPanel != null ||
-            uiState.activeTimelineTarget != SelectedTimelineTarget.None
+            uiState.activeTimelineTarget != SelectedTimelineTarget.None ||
+            uiState.hasUnsavedChanges
     ) {
         when {
+            showUnsavedExitDialog -> showUnsavedExitDialog = false
+            markerDialogTarget != null -> markerDialogTarget = null
+            contextMenuTarget != null -> contextMenuTarget = null
+            renameLayerTarget != null -> renameLayerTarget = null
+            showRenameDialog -> showRenameDialog = false
             uiState.previewSettingsSheetOpen -> viewModel.closePreviewSettings()
             uiState.workspaceSettingsOpen -> viewModel.closeWorkspaceSettings()
             uiState.workspaceLayout.fullscreenMode != FullscreenPanelMode.NONE -> viewModel.setWorkspaceFullscreenMode(FullscreenPanelMode.NONE)
@@ -220,6 +243,7 @@ fun LStudioEditorScreen(
             uiState.activeSheet != EditorSheet.NONE -> viewModel.closeSheet()
             uiState.activeTimelineTarget != SelectedTimelineTarget.None -> viewModel.clearTimelineSelection()
             uiState.isFullscreen -> viewModel.toggleFullscreen()
+            else -> handleRootExit()
         }
     }
 
@@ -263,7 +287,7 @@ fun LStudioEditorScreen(
                     workspaceName = uiState.workspaceLayout.presetName,
                     exportEnabled = uiState.clips.isNotEmpty(),
                     previewSettingsActive = uiState.previewSettingsSheetOpen || uiState.previewSettings.hasActivePreviewOverlays,
-                    onCloseClick = onNavigateHome,
+                    onCloseClick = handleRootExit,
                     onRenameProject = { renameDraft = uiState.projectName; showRenameDialog = true },
                     onOpenWorkspaceSettings = { viewModel.openWorkspaceSettings() },
                     onOpenPreviewSettings = { viewModel.openPreviewSettings() },
@@ -318,6 +342,7 @@ fun LStudioEditorScreen(
                 onReplaceClip = { replaceClipLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) },
                 onOpenCamera = onOpenCamera,
                 onShowContextMenu = { contextMenuTarget = it },
+                onEditMarker = { markerDialogTarget = it },
                 panelOverlay = if ((isDrawMode || isAnyStudioMode) && !isAnyFullscreen) {
                     { stageHeightDp ->
                         val previewReserveDp = if (stageHeightDp > 360f) 96f else 0f
@@ -441,7 +466,21 @@ fun LStudioEditorScreen(
         renameLayerTarget = renameLayerTarget,
         onOpenRenameLayer = { renameLayerTarget = it },
         onDismissRenameLayer = { renameLayerTarget = null },
-        onContextMenuAction = { target, action, text -> viewModel.handleContextMenuAction(target, action, text) }
+        onContextMenuAction = { target, action, text -> viewModel.handleContextMenuAction(target, action, text) },
+        markerDialogTarget = markerDialogTarget,
+        onRenameMarker = { id, label -> viewModel.renameTimelineMarker(id, label); markerDialogTarget = null },
+        onDeleteMarker = { id -> viewModel.deleteTimelineMarker(id); markerDialogTarget = null },
+        onDismissMarkerDialog = { markerDialogTarget = null },
+        showUnsavedExitDialog = showUnsavedExitDialog,
+        onConfirmSaveAndExit = {
+            showUnsavedExitDialog = false
+            viewModel.saveProjectNow { onNavigateHome() }
+        },
+        onDiscardAndExit = {
+            showUnsavedExitDialog = false
+            onNavigateHome()
+        },
+        onDismissUnsavedExit = { showUnsavedExitDialog = false }
     )
     if (uiState.workspaceSettingsOpen) {
         WorkspaceSettingsSheet(
@@ -616,6 +655,7 @@ private fun WorkspaceMainStageSection(
     onReplaceClip: () -> Unit,
     onOpenCamera: () -> Unit,
     onShowContextMenu: (SelectedTimelineTarget) -> Unit,
+    onEditMarker: (TimelineMarker) -> Unit,
     panelOverlay: (@Composable (availableStageHeightDp: Float) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -626,8 +666,8 @@ private fun WorkspaceMainStageSection(
         WorkspacePanelCallbacks(
             onSeekTimeline = { viewModel.seekTimeline(it) },
             onTogglePlay = { viewModel.togglePlayPause() },
-            onStepBack = { viewModel.stepPlayheadBy(-500L) },
-            onStepForward = { viewModel.stepPlayheadBy(500L) },
+            onStepBack = { viewModel.stepPlayheadByFrame(-1) },
+            onStepForward = { viewModel.stepPlayheadByFrame(1) },
             onToggleLoop = { viewModel.toggleLoopPlayback() },
             onUndo = { viewModel.undo() },
             onRedo = { viewModel.redo() },
@@ -757,7 +797,19 @@ private fun WorkspaceMainStageSection(
                 viewModel.applyKeyframeCurve(uiState.activeTimelineTarget, keyId, lbl, x1, y1, x2, y2)
             },
             onResetGraphKeyframes = { viewModel.resetKeyframesForTarget() },
-            onMoveTimelineKeyframe = { target, keyId, ms -> viewModel.moveKeyframeToTime(target, keyId, ms) }
+            onMoveTimelineKeyframe = { target, keyId, ms -> viewModel.moveKeyframeToTime(target, keyId, ms) },
+            onBeginTimelineGesture = { viewModel.beginTimelineGesture() },
+            onCommitTimelineGesture = { viewModel.commitTimelineGesture() },
+            onCancelTimelineGesture = { viewModel.cancelTimelineGesture() },
+            onCycleTrackHeight = { viewModel.cycleTimelineTrackHeightPreset() },
+            onToggleVideoTrackExpanded = { viewModel.toggleVideoTrackExpanded() },
+            onToggleEditMode = { viewModel.toggleTimelineEditMode() },
+            onAddMarker = { viewModel.addTimelineMarker() },
+            onTapMarker = { viewModel.seekTimeline(it.timeMs) },
+            onRenameMarker = onEditMarker,
+            onJumpMarker = { viewModel.jumpToTimelineMarker(it) },
+            onToggleLinkTarget = { viewModel.toggleLinkTarget(it) },
+            onRippleDeleteTarget = { viewModel.rippleDeleteTarget(it) }
         )
     }
 
@@ -1494,7 +1546,15 @@ private fun EditorDialogsSection(
     renameLayerTarget: SelectedTimelineTarget?,
     onOpenRenameLayer: (SelectedTimelineTarget) -> Unit,
     onDismissRenameLayer: () -> Unit,
-    onContextMenuAction: (SelectedTimelineTarget, LayerContextMenuAction, String?) -> Unit
+    onContextMenuAction: (SelectedTimelineTarget, LayerContextMenuAction, String?) -> Unit,
+    markerDialogTarget: TimelineMarker?,
+    onRenameMarker: (String, String) -> Unit,
+    onDeleteMarker: (String) -> Unit,
+    onDismissMarkerDialog: () -> Unit,
+    showUnsavedExitDialog: Boolean,
+    onConfirmSaveAndExit: () -> Unit,
+    onDiscardAndExit: () -> Unit,
+    onDismissUnsavedExit: () -> Unit
 ) {
     if (showRenameDialog) {
         AlertDialog(
@@ -1526,6 +1586,8 @@ private fun EditorDialogsSection(
         val isLocked: Boolean
         val isVisible: Boolean
         val isGrouped: Boolean
+        val isLinked: Boolean
+        val canLink: Boolean
         when (contextMenuTarget) {
             is SelectedTimelineTarget.Clip -> {
                 val c = uiState.clips.find { it.id == contextMenuTarget.id }
@@ -1534,6 +1596,8 @@ private fun EditorDialogsSection(
                 isLocked = c?.isLocked ?: false
                 isVisible = c?.isVisible ?: true
                 isGrouped = c?.groupId != null
+                isLinked = uiState.audioTracks.any { it.linkedClipId == contextMenuTarget.id }
+                canLink = isLinked || uiState.audioTracks.any { it.linkedClipId == null }
             }
             is SelectedTimelineTarget.Audio -> {
                 val a = uiState.audioTracks.find { it.id == contextMenuTarget.id }
@@ -1542,6 +1606,8 @@ private fun EditorDialogsSection(
                 isLocked = a?.isLocked ?: false
                 isVisible = a?.isVisible ?: true
                 isGrouped = a?.groupId != null
+                isLinked = a?.linkedClipId != null
+                canLink = isLinked || uiState.clips.isNotEmpty()
             }
             is SelectedTimelineTarget.Text -> {
                 val t = uiState.textOverlays.find { it.id == contextMenuTarget.id }
@@ -1550,6 +1616,8 @@ private fun EditorDialogsSection(
                 isLocked = t?.proText?.isLocked ?: false
                 isVisible = t?.proText?.isVisible ?: true
                 isGrouped = t?.groupId != null
+                isLinked = false
+                canLink = false
             }
             is SelectedTimelineTarget.Sticker -> {
                 val s = uiState.stickers.find { it.id == contextMenuTarget.id }
@@ -1558,6 +1626,8 @@ private fun EditorDialogsSection(
                 isLocked = s?.isLocked ?: false
                 isVisible = s?.isVisible ?: true
                 isGrouped = s?.groupId != null
+                isLinked = false
+                canLink = false
             }
             is SelectedTimelineTarget.Overlay -> {
                 val o = uiState.overlays.find { it.id == contextMenuTarget.id }
@@ -1566,6 +1636,8 @@ private fun EditorDialogsSection(
                 isLocked = o?.isLocked ?: false
                 isVisible = o?.isVisible ?: true
                 isGrouped = o?.groupId != null
+                isLinked = false
+                canLink = false
             }
             is SelectedTimelineTarget.ProLayer -> {
                 val l = uiState.layers.find { it.id == contextMenuTarget.id }
@@ -1574,9 +1646,11 @@ private fun EditorDialogsSection(
                 isLocked = l?.isLocked ?: false
                 isVisible = l?.isVisible ?: true
                 isGrouped = l?.groupId != null || l?.type == com.lestudio.editor.model.LayerType.GROUP
+                isLinked = false
+                canLink = false
             }
             SelectedTimelineTarget.None -> {
-                title = "Layer"; badge = "LYR"; isLocked = false; isVisible = true; isGrouped = false
+                title = "Layer"; badge = "LYR"; isLocked = false; isVisible = true; isGrouped = false; isLinked = false; canLink = false
             }
         }
         val isMulti = contextMenuTarget.selectionKey() in uiState.multiSelectedTimelineKeys
@@ -1588,6 +1662,8 @@ private fun EditorDialogsSection(
             isGrouped = isGrouped,
             isMultiSelected = isMulti,
             hasCopiedItem = uiState.hasCopiedTimelineLayer,
+            isLinked = isLinked,
+            canLink = canLink,
             onAction = { action ->
                 if (action == LayerContextMenuAction.RENAME) {
                     onOpenRenameLayer(contextMenuTarget)
@@ -1613,6 +1689,94 @@ private fun EditorDialogsSection(
             initialName = currentName,
             onConfirm = { clean -> onContextMenuAction(renameLayerTarget, LayerContextMenuAction.RENAME, clean) },
             onDismiss = onDismissRenameLayer
+        )
+    }
+
+    if (markerDialogTarget != null) {
+        var markerLabel by remember(markerDialogTarget.id) { mutableStateOf(markerDialogTarget.label) }
+        AlertDialog(
+            onDismissRequest = onDismissMarkerDialog,
+            containerColor = StitchSurfaceLowOpaque,
+            title = { Text("Timeline Marker", color = StitchOnSurface) },
+            text = {
+                OutlinedTextField(
+                    value = markerLabel,
+                    onValueChange = { markerLabel = it },
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = StitchPrimary,
+                        unfocusedBorderColor = StitchBorderSubtle,
+                        focusedTextColor = StitchOnSurface,
+                        unfocusedTextColor = StitchOnSurface
+                    ),
+                    modifier = Modifier.fillMaxWidth().testTag("timeline_marker_label_input")
+                )
+            },
+            confirmButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(
+                        onClick = { onDeleteMarker(markerDialogTarget.id) },
+                        modifier = Modifier.testTag("timeline_marker_delete_btn")
+                    ) {
+                        Text("Delete", color = StatusRose, fontWeight = FontWeight.Bold)
+                    }
+                    TextButton(
+                        onClick = {
+                            val clean = markerLabel.trim().ifEmpty { markerDialogTarget.label }
+                            onRenameMarker(markerDialogTarget.id, clean)
+                        },
+                        modifier = Modifier.testTag("timeline_marker_save_btn")
+                    ) {
+                        Text("Save", color = StitchPrimary, fontWeight = FontWeight.Bold)
+                    }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onDismissMarkerDialog) {
+                    Text("Cancel", color = StitchOnSurfaceVariant)
+                }
+            },
+            modifier = Modifier.testTag("timeline_marker_dialog")
+        )
+    }
+
+    if (showUnsavedExitDialog) {
+        AlertDialog(
+            onDismissRequest = onDismissUnsavedExit,
+            containerColor = StitchSurfaceLowOpaque,
+            title = { Text("Unsaved Changes", color = StitchOnSurface) },
+            text = {
+                Text(
+                    "Save your timeline edits before leaving the project?",
+                    color = StitchOnSurfaceVariant,
+                    fontSize = 13.sp
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = onConfirmSaveAndExit,
+                    modifier = Modifier.testTag("unsaved_exit_save_btn")
+                ) {
+                    Text("Save & Exit", color = StitchPrimary, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(
+                        onClick = onDismissUnsavedExit,
+                        modifier = Modifier.testTag("unsaved_exit_cancel_btn")
+                    ) {
+                        Text("Cancel", color = StitchOnSurfaceVariant)
+                    }
+                    TextButton(
+                        onClick = onDiscardAndExit,
+                        modifier = Modifier.testTag("unsaved_exit_discard_btn")
+                    ) {
+                        Text("Discard", color = StatusRose, fontWeight = FontWeight.Bold)
+                    }
+                }
+            },
+            modifier = Modifier.testTag("unsaved_exit_dialog")
         )
     }
 }

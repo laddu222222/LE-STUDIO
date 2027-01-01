@@ -92,13 +92,16 @@ fun TextLayerLane(
     onLockedDragAttempt: () -> Unit,
     snapToFrame: Boolean = true,
     onSeekTimeline: (Long) -> Unit = {},
-    onMoveTimelineKeyframe: (SelectedTimelineTarget, String, Long) -> Unit = { _, _, _ -> }
+    onMoveTimelineKeyframe: (SelectedTimelineTarget, String, Long) -> Unit = { _, _, _ -> },
+    laneHeight: Dp = 40.dp,
+    onCommitGesture: () -> Unit = {},
+    onCancelGesture: () -> Unit = {}
 ) {
-    val lanePitchPx = with(LocalDensity.current) { 44.dp.toPx() }
+    val lanePitchPx = with(LocalDensity.current) { (laneHeight + 4.dp).toPx() }
     Box(
         modifier = Modifier
             .width(totalTimelineWidth)
-            .height(40.dp),
+            .height(laneHeight),
         contentAlignment = Alignment.CenterStart
     ) {
         if (textOverlays.isEmpty()) {
@@ -164,10 +167,9 @@ fun TextLayerLane(
                         }
                         .clip(RoundedCornerShape(7.dp))
                         .background(if (isSelected) Color(0xFF47310D) else Color(0xFF2D200A))
-                        .rememberTimelineBarGestures(
+                        .timelineBarGestures(
                             itemKey = "text_${item.id}",
                             isLocked = item.proText.isLocked,
-                            isSelected = isSelected,
                             onSingleTap = {
                                 onSelectText(latestItem.id)
                                 onSelectTarget(SelectedTimelineTarget.Text(latestItem.id))
@@ -245,10 +247,20 @@ fun TextLayerLane(
                                 snapHaptics.reset()
                                 onSnapGuideChange(null)
                                 onDragStateChange(TimelineDragState())
-                                if (finished.isDragging && finished.targetLaneDelta != 0) {
+                                val laneChanged = finished.isDragging && finished.targetLaneDelta != 0
+                                if (laneChanged) {
                                     if (!liveUndoPushed) onBeginGesture()
                                     onCommitLaneDrop(finished.memberKeys, finished.activeTarget, finished.targetLaneDelta)
                                 }
+                                if (liveUndoPushed || laneChanged) {
+                                    onCommitGesture()
+                                }
+                            },
+                            onDragCancel = {
+                                snapHaptics.reset()
+                                onSnapGuideChange(null)
+                                onDragStateChange(TimelineDragState())
+                                onCancelGesture()
                             }
                         )
                         .testTag("text_bar_${item.id}")
@@ -303,6 +315,12 @@ fun TextLayerLane(
                             snapHaptics.reset()
                             onSnapGuideChange(null)
                             onTrimTextOverlay(latestItem.id, latestItem.startMs, latestItem.endMs, true)
+                            onCommitGesture()
+                        },
+                        onCancelTrim = {
+                            snapHaptics.reset()
+                            onSnapGuideChange(null)
+                            onCancelGesture()
                         }
                     )
 
@@ -328,6 +346,8 @@ fun TextLayerLane(
                             onMoveTimelineKeyframe(SelectedTimelineTarget.Text(latestItem.id), keyId, newMs)
                         },
                         testTagPrefix = "text_tl_kf_${item.id}",
+                        onCommitGesture = onCommitGesture,
+                        onCancelGesture = onCancelGesture,
                         modifier = Modifier.zIndex(5f)
                     )
                 }
@@ -368,13 +388,16 @@ fun OverlayMediaLane(
     onLockedDragAttempt: () -> Unit,
     snapToFrame: Boolean = true,
     onSeekTimeline: (Long) -> Unit = {},
-    onMoveTimelineKeyframe: (SelectedTimelineTarget, String, Long) -> Unit = { _, _, _ -> }
+    onMoveTimelineKeyframe: (SelectedTimelineTarget, String, Long) -> Unit = { _, _, _ -> },
+    laneHeight: Dp = 40.dp,
+    onCommitGesture: () -> Unit = {},
+    onCancelGesture: () -> Unit = {}
 ) {
-    val lanePitchPx = with(LocalDensity.current) { 44.dp.toPx() }
+    val lanePitchPx = with(LocalDensity.current) { (laneHeight + 4.dp).toPx() }
     Box(
         modifier = Modifier
             .width(totalTimelineWidth)
-            .height(40.dp),
+            .height(laneHeight),
         contentAlignment = Alignment.CenterStart
     ) {
         if (overlays.isEmpty()) {
@@ -440,10 +463,9 @@ fun OverlayMediaLane(
                         }
                         .clip(RoundedCornerShape(7.dp))
                         .background(if (isSelected) Color(0xFF33204A) else Color(0xFF231733))
-                        .rememberTimelineBarGestures(
+                        .timelineBarGestures(
                             itemKey = "ov_${ov.id}",
                             isLocked = ov.isLocked,
-                            isSelected = isSelected,
                             onSingleTap = { onSelectTarget(SelectedTimelineTarget.Overlay(latestOv.id)) },
                             onDoubleTap = { onDoubleTapTarget(SelectedTimelineTarget.Overlay(latestOv.id)) },
                             onLongPress = { onLongPressTarget(SelectedTimelineTarget.Overlay(latestOv.id)) },
@@ -512,10 +534,20 @@ fun OverlayMediaLane(
                                 snapHaptics.reset()
                                 onSnapGuideChange(null)
                                 onDragStateChange(TimelineDragState())
-                                if (finished.isDragging && finished.targetLaneDelta != 0) {
+                                val laneChanged = finished.isDragging && finished.targetLaneDelta != 0
+                                if (laneChanged) {
                                     if (!liveUndoPushed) onBeginGesture()
                                     onCommitLaneDrop(finished.memberKeys, finished.activeTarget, finished.targetLaneDelta)
                                 }
+                                if (liveUndoPushed || laneChanged) {
+                                    onCommitGesture()
+                                }
+                            },
+                            onDragCancel = {
+                                snapHaptics.reset()
+                                onSnapGuideChange(null)
+                                onDragStateChange(TimelineDragState())
+                                onCancelGesture()
                             }
                         )
                         .testTag("overlay_bar_${ov.id}")
@@ -575,6 +607,12 @@ fun OverlayMediaLane(
                             snapHaptics.reset()
                             onSnapGuideChange(null)
                             onTrimOverlay(latestOv.id, latestOv.startMs, latestOv.endMs, true)
+                            onCommitGesture()
+                        },
+                        onCancelTrim = {
+                            snapHaptics.reset()
+                            onSnapGuideChange(null)
+                            onCancelGesture()
                         }
                     )
 
@@ -599,6 +637,8 @@ fun OverlayMediaLane(
                             onMoveTimelineKeyframe(SelectedTimelineTarget.Overlay(latestOv.id), keyId, newMs)
                         },
                         testTagPrefix = "overlay_tl_kf_${ov.id}",
+                        onCommitGesture = onCommitGesture,
+                        onCancelGesture = onCancelGesture,
                         modifier = Modifier.zIndex(5f)
                     )
                 }
@@ -638,13 +678,16 @@ fun StickerMediaLane(
     onLockedDragAttempt: () -> Unit,
     snapToFrame: Boolean = true,
     onSeekTimeline: (Long) -> Unit = {},
-    onMoveTimelineKeyframe: (SelectedTimelineTarget, String, Long) -> Unit = { _, _, _ -> }
+    onMoveTimelineKeyframe: (SelectedTimelineTarget, String, Long) -> Unit = { _, _, _ -> },
+    laneHeight: Dp = 40.dp,
+    onCommitGesture: () -> Unit = {},
+    onCancelGesture: () -> Unit = {}
 ) {
-    val lanePitchPx = with(LocalDensity.current) { 44.dp.toPx() }
+    val lanePitchPx = with(LocalDensity.current) { (laneHeight + 4.dp).toPx() }
     Box(
         modifier = Modifier
             .width(totalTimelineWidth)
-            .height(40.dp),
+            .height(laneHeight),
         contentAlignment = Alignment.CenterStart
     ) {
         if (stickers.isEmpty()) {
@@ -703,10 +746,9 @@ fun StickerMediaLane(
                         }
                         .clip(RoundedCornerShape(7.dp))
                         .background(if (isSelected) Color(0xFF1A3A52) else Color(0xFF142838))
-                        .rememberTimelineBarGestures(
+                        .timelineBarGestures(
                             itemKey = "stk_${stk.id}",
                             isLocked = stk.isLocked,
-                            isSelected = isSelected,
                             onSingleTap = { onSelectTarget(SelectedTimelineTarget.Sticker(latestStk.id)) },
                             onDoubleTap = { onDoubleTapTarget(SelectedTimelineTarget.Sticker(latestStk.id)) },
                             onLongPress = { onLongPressTarget(SelectedTimelineTarget.Sticker(latestStk.id)) },
@@ -775,10 +817,20 @@ fun StickerMediaLane(
                                 snapHaptics.reset()
                                 onSnapGuideChange(null)
                                 onDragStateChange(TimelineDragState())
-                                if (finished.isDragging && finished.targetLaneDelta != 0) {
+                                val laneChanged = finished.isDragging && finished.targetLaneDelta != 0
+                                if (laneChanged) {
                                     if (!liveUndoPushed) onBeginGesture()
                                     onCommitLaneDrop(finished.memberKeys, finished.activeTarget, finished.targetLaneDelta)
                                 }
+                                if (liveUndoPushed || laneChanged) {
+                                    onCommitGesture()
+                                }
+                            },
+                            onDragCancel = {
+                                snapHaptics.reset()
+                                onSnapGuideChange(null)
+                                onDragStateChange(TimelineDragState())
+                                onCancelGesture()
                             }
                         )
                         .testTag("sticker_bar_${stk.id}")
@@ -833,6 +885,12 @@ fun StickerMediaLane(
                             snapHaptics.reset()
                             onSnapGuideChange(null)
                             onTrimSticker(latestStk.id, latestStk.startMs, latestStk.endMs, true)
+                            onCommitGesture()
+                        },
+                        onCancelTrim = {
+                            snapHaptics.reset()
+                            onSnapGuideChange(null)
+                            onCancelGesture()
                         }
                     )
 
@@ -857,6 +915,8 @@ fun StickerMediaLane(
                             onMoveTimelineKeyframe(SelectedTimelineTarget.Sticker(latestStk.id), keyId, newMs)
                         },
                         testTagPrefix = "sticker_tl_kf_${stk.id}",
+                        onCommitGesture = onCommitGesture,
+                        onCancelGesture = onCancelGesture,
                         modifier = Modifier.zIndex(5f)
                     )
                 }
@@ -895,13 +955,16 @@ fun ProLayerSingleLane(
     onLockedDragAttempt: () -> Unit,
     snapToFrame: Boolean = true,
     onSeekTimeline: (Long) -> Unit = {},
-    onMoveTimelineKeyframe: (SelectedTimelineTarget, String, Long) -> Unit = { _, _, _ -> }
+    onMoveTimelineKeyframe: (SelectedTimelineTarget, String, Long) -> Unit = { _, _, _ -> },
+    laneHeight: Dp = 40.dp,
+    onCommitGesture: () -> Unit = {},
+    onCancelGesture: () -> Unit = {}
 ) {
-    val lanePitchPx = with(LocalDensity.current) { 44.dp.toPx() }
+    val lanePitchPx = with(LocalDensity.current) { (laneHeight + 4.dp).toPx() }
     Box(
         modifier = Modifier
             .width(totalTimelineWidth)
-            .height(40.dp),
+            .height(laneHeight),
         contentAlignment = Alignment.CenterStart
     ) {
         if (rowLayers.isEmpty()) {
@@ -959,10 +1022,9 @@ fun ProLayerSingleLane(
                         }
                         .clip(RoundedCornerShape(7.dp))
                         .background(accent.copy(alpha = if (layer.isVisible) 0.44f else 0.18f))
-                        .rememberTimelineBarGestures(
+                        .timelineBarGestures(
                             itemKey = "prolayer_${layer.id}",
                             isLocked = layer.isLocked,
-                            isSelected = isSelected,
                             onSingleTap = { onSelectTarget(SelectedTimelineTarget.ProLayer(latestLayer.id, latestLayer.type)) },
                             onDoubleTap = { onDoubleTapTarget(SelectedTimelineTarget.ProLayer(latestLayer.id, latestLayer.type)) },
                             onLongPress = { onLongPressTarget(SelectedTimelineTarget.ProLayer(latestLayer.id, latestLayer.type)) },
@@ -1031,10 +1093,20 @@ fun ProLayerSingleLane(
                                 snapHaptics.reset()
                                 onSnapGuideChange(null)
                                 onDragStateChange(TimelineDragState())
-                                if (finished.isDragging && finished.targetLaneDelta != 0) {
+                                val laneChanged = finished.isDragging && finished.targetLaneDelta != 0
+                                if (laneChanged) {
                                     if (!liveUndoPushed) onBeginGesture()
                                     onCommitLaneDrop(finished.memberKeys, finished.activeTarget, finished.targetLaneDelta)
                                 }
+                                if (liveUndoPushed || laneChanged) {
+                                    onCommitGesture()
+                                }
+                            },
+                            onDragCancel = {
+                                snapHaptics.reset()
+                                onSnapGuideChange(null)
+                                onDragStateChange(TimelineDragState())
+                                onCancelGesture()
                             }
                         )
                         .testTag("main_layer_bar_${layer.id}_lane_$laneIndex")
@@ -1102,6 +1174,12 @@ fun ProLayerSingleLane(
                         onEndTrim = {
                             snapHaptics.reset()
                             onSnapGuideChange(null)
+                            onCommitGesture()
+                        },
+                        onCancelTrim = {
+                            snapHaptics.reset()
+                            onSnapGuideChange(null)
+                            onCancelGesture()
                         }
                     )
 
@@ -1126,6 +1204,8 @@ fun ProLayerSingleLane(
                             onMoveTimelineKeyframe(SelectedTimelineTarget.ProLayer(latestLayer.id, latestLayer.type), keyId, newMs)
                         },
                         testTagPrefix = "layer_tl_kf_${layer.id}",
+                        onCommitGesture = onCommitGesture,
+                        onCancelGesture = onCancelGesture,
                         modifier = Modifier.zIndex(5f)
                     )
                 }

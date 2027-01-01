@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.positionChanged
@@ -50,6 +51,7 @@ import com.lestudio.editor.ui.theme.SplineSansMonoFamily
 import com.lestudio.editor.ui.theme.StitchOnSurface
 import com.lestudio.editor.ui.theme.StitchPrimary
 import com.lestudio.editor.ui.theme.StitchSurfaceHighOpaque
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 import kotlin.math.hypot
@@ -76,7 +78,7 @@ data class TimelineDragState(
 }
 
 /**
- * Collects every layer boundary timestamp across all tracks for cross-track magnetic snapping.
+ * Collects every layer boundary and marker timestamp across all tracks for cross-track magnetic snapping.
  * Excludes any currently dragged item(s) so layers never snap against themselves.
  */
 fun buildGlobalSnapEdges(
@@ -89,7 +91,8 @@ fun buildGlobalSnapEdges(
             uiState.textOverlays.size * 2 +
             uiState.stickers.size * 2 +
             uiState.overlays.size * 2 +
-            uiState.activeCompLayers.size * 2
+            uiState.activeCompLayers.size * 2 +
+            uiState.timelineMarkers.size
     )
     var acc = 0L
     for (clip in uiState.clips) {
@@ -130,6 +133,9 @@ fun buildGlobalSnapEdges(
             out.add(l.endMs)
         }
     }
+    for (m in uiState.timelineMarkers) {
+        out.add(m.timeMs)
+    }
     return out.distinct()
 }
 
@@ -156,148 +162,29 @@ class TimelineSnapHaptics(private val haptic: HapticFeedback) {
 }
 
 /**
- * Deliberate Long-Press + Drag gesture handler for timeline bars.
- *
- * - Quick tap -> onSingleTap()
+ * Unified deliberate Long-Press + Drag gesture handler for all timeline bars & layers:
+ * - Single tap -> onSingleTap() (select only; never opens an editor even when already selected)
  * - Double tap -> onDoubleTap()
- * - Quick swipe before long-press -> unconsumed so timeline scrolls smoothly (prevents accidental dragging!)
- * - Long-press & release without moving -> onLongPress() (opens context menu)
- * - Long-press & move (when unlocked) -> activates drag with lift haptic, emits (dxPx, dyPx, rootX) for ghost preview + edge auto-scroll!
- * - Long-press & move (when locked) -> notifies onLockedDragAttempt() once and never moves the layer.
- */
-fun Modifier.timelineLongPressDrag(
-    itemKey: String,
-    isLocked: Boolean,
-    allowDrag: Boolean = true,
-    isSelected: Boolean = false,
-    onSingleTap: () -> Unit,
-    onDoubleTap: () -> Unit,
-    onLongPress: () -> Unit,
-    onLockedDragAttempt: () -> Unit = {},
-    onDragStart: () -> Unit,
-    onDragDelta: (dxPx: Float, dyPx: Float, rootX: Float) -> Unit,
-    onDragEnd: () -> Unit
-): Modifier {
-    return this.then(
-        Modifier
-            .onGloballyPositioned { /* anchors positionInRoot lookup below via closure */ }
-            .pointerInput(itemKey, isLocked, allowDrag, isSelected) {
-                var lastTapUpTimeMs = 0L
-                val itemRootX = floatArrayOf(0f)
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    val touchSlop = viewConfiguration.touchSlop
-                    val longPressTimeout = viewConfiguration.longPressTimeoutMillis.coerceAtMost(420L)
-                    val doubleTapTimeout = viewConfiguration.doubleTapTimeoutMillis
-                    var downMovedTooFar = false
-                    var lifted = false
-                    var movedDuringDrag = false
-                    var lockedWarned = false
-                    var dragOriginRootX = 0f
-
-                    // Track whether finger stays still during long-press hold window
-                    val earlyReleaseOrMove = withTimeoutOrNull(longPressTimeout) {
-                        var sumDx = 0f
-                        var sumDy = 0f
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            val change = event.changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull true
-                            if (event.changes.count { it.pressed } >= 2) return@withTimeoutOrNull true
-                            if (!change.pressed) {
-                                // Quick release -> tap or double-tap
-                                val now = event.changes.firstOrNull()?.uptimeMillis ?: System.currentTimeMillis()
-                                val isDouble = (now - lastTapUpTimeMs) in 1..doubleTapTimeout
-                                lastTapUpTimeMs = if (isDouble) 0L else now
-                                if (isDouble) onDoubleTap() else onSingleTap()
-                                return@withTimeoutOrNull true
-                            }
-                            val delta = change.positionChange()
-                            sumDx += delta.x
-                            sumDy += delta.y
-                            if (hypot(sumDx, sumDy) > touchSlop) {
-                                // User swiped immediately -> let parent ScrollState scroll timeline!
-                                downMovedTooFar = true
-                                return@withTimeoutOrNull true
-                            }
-                        }
-                    }
-
-                    if (earlyReleaseOrMove != null || downMovedTooFar) {
-                        return@awaitEachGesture
-                    }
-
-                    // Long-press threshold reached!
-                    lifted = true
-                    dragOriginRootX = down.position.x + itemRootX[0]
-                    if (!isLocked && allowDrag) {
-                        onDragStart()
-                    }
-
-                    try {
-                        var sumAfterLiftDx = 0f
-                        var sumAfterLiftDy = 0f
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            val change = event.changes.firstOrNull { it.id == down.id }
-                                ?: event.changes.firstOrNull()
-                                ?: break
-                            if (!change.pressed) {
-                                break
-                            }
-                            if (event.changes.count { it.pressed } >= 2) {
-                                break
-                            }
-                            val delta = change.positionChange()
-                            if (delta.x != 0f || delta.y != 0f) {
-                                sumAfterLiftDx += delta.x
-                                sumAfterLiftDy += delta.y
-                                if (!movedDuringDrag && hypot(sumAfterLiftDx, sumAfterLiftDy) > touchSlop * 0.6f) {
-                                    movedDuringDrag = true
-                                }
-                                if (movedDuringDrag) {
-                                    change.consume()
-                                    if (isLocked || !allowDrag) {
-                                        if (!lockedWarned) {
-                                            lockedWarned = true
-                                            onLockedDragAttempt()
-                                        }
-                                    } else {
-                                        onDragDelta(delta.x, delta.y, dragOriginRootX + sumAfterLiftDx)
-                                    }
-                                }
-                            }
-                        }
-                    } finally {
-                        if (lifted && !movedDuringDrag) {
-                            onLongPress()
-                        } else if (lifted && !isLocked && allowDrag) {
-                            onDragEnd()
-                        }
-                    }
-                }
-            }
-    )
-}
-
-/**
- * Stateful wrapper around timelineLongPressDrag that also passes accurate window X coordinates
- * for edge auto-scrolling during drag!
+ * - Quick swipe before long-press -> unconsumed so parent HorizontalScrollState scrolls smoothly
+ * - Long-press & release without moving -> cancels any pending snapshot & invokes onLongPress()
+ * - Long-press & drag (when unlocked) -> emits (dxPx, dyPx, rootX) for move, reorder & edge auto-scroll
+ * - Multi-finger interruption or pointer/gesture cancellation -> invokes onDragCancel() to roll back state
  */
 @Composable
-fun Modifier.rememberTimelineBarGestures(
+fun Modifier.timelineBarGestures(
     itemKey: String,
     isLocked: Boolean,
     allowDrag: Boolean = true,
-    isSelected: Boolean = false,
+    trackRootX: Boolean = true,
     onSingleTap: () -> Unit,
     onDoubleTap: () -> Unit,
     onLongPress: () -> Unit,
     onLockedDragAttempt: () -> Unit = {},
     onDragStart: () -> Unit,
     onDragDelta: (dxPx: Float, dyPx: Float, rootX: Float) -> Unit,
-    onDragEnd: () -> Unit
+    onDragEnd: () -> Unit,
+    onDragCancel: () -> Unit = {}
 ): Modifier {
-    val latestIsSelected by rememberUpdatedState(isSelected)
     val latestSingleTap by rememberUpdatedState(onSingleTap)
     val latestDoubleTap by rememberUpdatedState(onDoubleTap)
     val latestLongPress by rememberUpdatedState(onLongPress)
@@ -305,96 +192,123 @@ fun Modifier.rememberTimelineBarGestures(
     val latestDragStart by rememberUpdatedState(onDragStart)
     val latestDragDelta by rememberUpdatedState(onDragDelta)
     val latestDragEnd by rememberUpdatedState(onDragEnd)
+    val latestDragCancel by rememberUpdatedState(onDragCancel)
     var nodeRootX by remember(itemKey) { mutableFloatStateOf(0f) }
 
-    return this
-        .onGloballyPositioned { coords ->
+    val base = if (trackRootX) {
+        this.onGloballyPositioned { coords ->
             nodeRootX = coords.positionInRoot().x
         }
-        .pointerInput(itemKey, isLocked, allowDrag) {
-            var lastTapUpTimeMs = 0L
-            awaitEachGesture {
-                val down = awaitFirstDown(requireUnconsumed = false)
-                val touchSlop = viewConfiguration.touchSlop
-                val longPressTimeout = viewConfiguration.longPressTimeoutMillis.coerceAtMost(420L)
-                val doubleTapTimeout = viewConfiguration.doubleTapTimeoutMillis
-                var downMovedTooFar = false
-                var movedDuringDrag = false
-                var lockedWarned = false
-                var dragStarted = false
-                val startRootX = nodeRootX + down.position.x
+    } else {
+        this
+    }
 
-                val endedEarly = withTimeoutOrNull(longPressTimeout) {
-                    var sumDx = 0f
-                    var sumDy = 0f
-                    while (true) {
-                        val event = awaitPointerEvent()
-                        val change = event.changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull true
-                        if (event.changes.count { it.pressed } >= 2) return@withTimeoutOrNull true
-                        if (!change.pressed) {
-                            val now = change.uptimeMillis
-                            val isDouble = (now - lastTapUpTimeMs) in 1..doubleTapTimeout
-                            lastTapUpTimeMs = if (isDouble) 0L else now
-                            if (isDouble || latestIsSelected) latestDoubleTap() else latestSingleTap()
-                            return@withTimeoutOrNull true
-                        }
-                        val delta = change.positionChange()
-                        sumDx += delta.x
-                        sumDy += delta.y
-                        if (hypot(sumDx, sumDy) > touchSlop) {
-                            downMovedTooFar = true
-                            return@withTimeoutOrNull true
-                        }
-                    }
-                }
+    return base.pointerInput(itemKey, isLocked, allowDrag) {
+        var lastTapUpTimeMs = -1L
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            val touchSlop = viewConfiguration.touchSlop
+            val longPressTimeout = viewConfiguration.longPressTimeoutMillis.coerceAtMost(420L)
+            val doubleTapTimeout = viewConfiguration.doubleTapTimeoutMillis
+            var downMovedTooFar = false
+            var movedDuringDrag = false
+            var lockedWarned = false
+            var dragStarted = false
+            var dragCancelled = false
+            val startRootX = nodeRootX + down.position.x
 
-                if (endedEarly != null || downMovedTooFar) return@awaitEachGesture
-
-                // Held past long-press threshold!
-                if (!isLocked && allowDrag) {
-                    dragStarted = true
-                    latestDragStart()
-                }
+            val endedEarly = withTimeoutOrNull(longPressTimeout) {
                 var sumDx = 0f
                 var sumDy = 0f
-                try {
-                    while (true) {
-                        val event = awaitPointerEvent()
-                        val change = event.changes.firstOrNull { it.id == down.id }
-                            ?: event.changes.firstOrNull()
-                            ?: break
-                        if (!change.pressed) break
-                        if (event.changes.count { it.pressed } >= 2) break
-                        val delta = change.positionChange()
-                        if (change.positionChanged() && (delta.x != 0f || delta.y != 0f)) {
-                            sumDx += delta.x
-                            sumDy += delta.y
-                            if (!movedDuringDrag && hypot(sumDx, sumDy) > touchSlop * 0.55f) {
-                                movedDuringDrag = true
-                            }
-                            if (movedDuringDrag) {
-                                change.consume()
-                                if (isLocked || !allowDrag) {
-                                    if (!lockedWarned) {
-                                        lockedWarned = true
-                                        latestLockedWarn()
-                                    }
-                                } else {
-                                    latestDragDelta(delta.x, delta.y, startRootX + sumDx)
+                while (true) {
+                    val event = awaitPointerEvent()
+                    val change = event.changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull true
+                    if (event.changes.count { it.pressed } >= 2) return@withTimeoutOrNull true
+                    if (!change.pressed) {
+                        if (change.changedToUpIgnoreConsumed()) {
+                            val now = change.uptimeMillis
+                            val isDouble = lastTapUpTimeMs >= 0L && (now - lastTapUpTimeMs) in 0L..doubleTapTimeout
+                            lastTapUpTimeMs = if (isDouble) -1L else now
+                            if (isDouble) latestDoubleTap() else latestSingleTap()
+                        }
+                        return@withTimeoutOrNull true
+                    }
+                    val delta = change.positionChange()
+                    sumDx += delta.x
+                    sumDy += delta.y
+                    if (hypot(sumDx, sumDy) > touchSlop) {
+                        downMovedTooFar = true
+                        return@withTimeoutOrNull true
+                    }
+                }
+            }
+
+            if (endedEarly != null || downMovedTooFar) return@awaitEachGesture
+
+            // Held past long-press threshold!
+            if (!isLocked && allowDrag) {
+                dragStarted = true
+                latestDragStart()
+            }
+            var sumDx = 0f
+            var sumDy = 0f
+            try {
+                while (true) {
+                    val event = awaitPointerEvent()
+                    if (event.changes.count { it.pressed } >= 2) {
+                        dragCancelled = true
+                        break
+                    }
+                    val change = event.changes.firstOrNull { it.id == down.id }
+                    if (change == null) {
+                        dragCancelled = true
+                        break
+                    }
+                    if (!change.pressed) {
+                        if (!change.changedToUpIgnoreConsumed()) {
+                            dragCancelled = true
+                        }
+                        break
+                    }
+                    val delta = change.positionChange()
+                    if (change.positionChanged() && (delta.x != 0f || delta.y != 0f)) {
+                        sumDx += delta.x
+                        sumDy += delta.y
+                        if (!movedDuringDrag && hypot(sumDx, sumDy) > touchSlop * 0.55f) {
+                            movedDuringDrag = true
+                        }
+                        if (movedDuringDrag) {
+                            change.consume()
+                            if (isLocked || !allowDrag) {
+                                if (!lockedWarned) {
+                                    lockedWarned = true
+                                    latestLockedWarn()
                                 }
+                            } else {
+                                latestDragDelta(delta.x, delta.y, startRootX + sumDx)
                             }
                         }
                     }
-                } finally {
-                    if (!movedDuringDrag) {
-                        if (dragStarted) latestDragEnd()
+                }
+            } catch (ce: CancellationException) {
+                dragCancelled = true
+                throw ce
+            } finally {
+                when {
+                    dragCancelled -> {
+                        if (dragStarted) latestDragCancel()
+                    }
+                    !movedDuringDrag -> {
+                        if (dragStarted) latestDragCancel()
                         latestLongPress()
-                    } else if (dragStarted) {
-                        latestDragEnd()
+                    }
+                    else -> {
+                        if (dragStarted) latestDragEnd()
                     }
                 }
             }
         }
+    }
 }
 
 /**

@@ -694,7 +694,9 @@ fun TimelineKeyframeTrackMarkers(
     onSelectAndSeek: (Long) -> Unit,
     onMoveKeyframe: (keyId: String, newTimelineMs: Long) -> Unit,
     modifier: Modifier = Modifier,
-    testTagPrefix: String = "tl_kf"
+    testTagPrefix: String = "tl_kf",
+    onCommitGesture: () -> Unit = {},
+    onCancelGesture: () -> Unit = {}
 ) {
     if (markers.isEmpty() || pxPerMs <= 0f) return
     val density = LocalDensity.current
@@ -702,6 +704,8 @@ fun TimelineKeyframeTrackMarkers(
     val latestOnBegin by rememberUpdatedState(onBeginGesture)
     val latestOnSeek by rememberUpdatedState(onSelectAndSeek)
     val latestOnMove by rememberUpdatedState(onMoveKeyframe)
+    val latestOnCommit by rememberUpdatedState(onCommitGesture)
+    val latestOnCancel by rememberUpdatedState(onCancelGesture)
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val markerBoxSize = 22.dp
@@ -747,7 +751,9 @@ fun TimelineKeyframeTrackMarkers(
                                     KeyframeCurveEngine.snapTimeToFrame(rawMs, projectFps.coerceAtLeast(1))
                                 } else rawMs
                                 latestOnMove(latestEntry.id, nextMs)
-                            }
+                            },
+                            onDragEnd = { latestOnCommit() },
+                            onDragCancel = { latestOnCancel() }
                         )
                     }
                     .testTag("${testTagPrefix}_${entry.id}")

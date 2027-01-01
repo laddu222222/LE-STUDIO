@@ -56,6 +56,7 @@ import com.lestudio.editor.model.SelectedLayerKind
 import com.lestudio.editor.model.SelectedTimelineTarget
 import com.lestudio.editor.model.StickerItem
 import com.lestudio.editor.model.TextOverlayItem
+import com.lestudio.editor.model.TimelineMarker
 import com.lestudio.editor.model.TimelineTrackCategory
 import com.lestudio.editor.model.VideoClipItem
 import com.lestudio.editor.model.VideoEffectPreset
@@ -186,7 +187,19 @@ data class WorkspacePanelCallbacks(
     val onPasteGraphKeyframe: () -> Unit = {},
     val onApplyGraphKeyframeCurve: (String?, String, Float, Float, Float, Float) -> Unit = { _, _, _, _, _, _ -> },
     val onResetGraphKeyframes: () -> Unit = {},
-    val onMoveTimelineKeyframe: (SelectedTimelineTarget, String, Long) -> Unit = { _, _, _ -> }
+    val onMoveTimelineKeyframe: (SelectedTimelineTarget, String, Long) -> Unit = { _, _, _ -> },
+    val onBeginTimelineGesture: () -> Unit = onBeginGesture,
+    val onCommitTimelineGesture: () -> Unit = {},
+    val onCancelTimelineGesture: () -> Unit = {},
+    val onCycleTrackHeight: () -> Unit = {},
+    val onToggleVideoTrackExpanded: () -> Unit = {},
+    val onToggleEditMode: () -> Unit = {},
+    val onAddMarker: () -> Unit = {},
+    val onTapMarker: (TimelineMarker) -> Unit = { onSeekTimeline(it.timeMs) },
+    val onRenameMarker: (TimelineMarker) -> Unit = {},
+    val onJumpMarker: (Boolean) -> Unit = {},
+    val onToggleLinkTarget: (SelectedTimelineTarget) -> Unit = {},
+    val onRippleDeleteTarget: (SelectedTimelineTarget) -> Unit = {}
 )
 
 @Composable
@@ -299,6 +312,18 @@ fun WorkspacePanelContentHost(
                     onZoomDpPerSecChange = callbacks.onTimelineZoomChange,
                     onMoveTimelineKeyframe = callbacks.onMoveTimelineKeyframe,
                     enforceFixedHeightBounds = false,
+                    onBeginTimelineGesture = callbacks.onBeginTimelineGesture,
+                    onCommitTimelineGesture = callbacks.onCommitTimelineGesture,
+                    onCancelTimelineGesture = callbacks.onCancelTimelineGesture,
+                    onCycleTrackHeight = callbacks.onCycleTrackHeight,
+                    onToggleVideoTrackExpanded = callbacks.onToggleVideoTrackExpanded,
+                    onToggleEditMode = callbacks.onToggleEditMode,
+                    onAddMarker = callbacks.onAddMarker,
+                    onTapMarker = callbacks.onTapMarker,
+                    onRenameMarker = callbacks.onRenameMarker,
+                    onJumpMarker = callbacks.onJumpMarker,
+                    onToggleLinkTarget = callbacks.onToggleLinkTarget,
+                    onRippleDeleteTarget = callbacks.onRippleDeleteTarget,
                     modifier = Modifier.fillMaxWidth().weight(1f)
                 )
             }

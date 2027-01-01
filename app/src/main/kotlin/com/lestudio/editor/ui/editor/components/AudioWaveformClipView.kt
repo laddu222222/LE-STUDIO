@@ -101,16 +101,19 @@ fun AudioWaveformTrack(
     onLockedDragAttempt: () -> Unit,
     snapToFrame: Boolean = true,
     onSeekTimeline: (Long) -> Unit = {},
-    onMoveTimelineKeyframe: (SelectedTimelineTarget, String, Long) -> Unit = { _, _, _ -> }
+    onMoveTimelineKeyframe: (SelectedTimelineTarget, String, Long) -> Unit = { _, _, _ -> },
+    laneHeight: Dp = 40.dp,
+    onCommitGesture: () -> Unit = {},
+    onCancelGesture: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
-    val audioLanePitchPx = with(density) { 44.dp.toPx() }
+    val audioLanePitchPx = with(density) { (laneHeight + 4.dp).toPx() }
 
     Box(
         modifier = Modifier
             .width(totalTimelineWidth)
-            .height(40.dp),
+            .height(laneHeight),
         contentAlignment = Alignment.CenterStart
     ) {
         if (audioTracks.isEmpty()) {
@@ -207,10 +210,9 @@ fun AudioWaveformTrack(
                         }
                         .clip(RoundedCornerShape(9.dp))
                         .background(if (track.isVisible) AudioTrackBg else AudioTrackBg.copy(alpha = 0.45f))
-                        .rememberTimelineBarGestures(
+                        .timelineBarGestures(
                             itemKey = "audio_${track.id}",
                             isLocked = track.isLocked,
-                            isSelected = isSelected,
                             onSingleTap = {
                                 onSelectAudio(latestTrack.id)
                                 onSelectTarget(SelectedTimelineTarget.Audio(latestTrack.id))
@@ -289,12 +291,22 @@ fun AudioWaveformTrack(
                                 snapHaptics.reset()
                                 onSnapGuideChange(null)
                                 onDragStateChange(TimelineDragState())
-                                if (finished.isDragging && finished.targetLaneDelta != 0) {
+                                val laneChanged = finished.isDragging && finished.targetLaneDelta != 0
+                                if (laneChanged) {
                                     if (!liveUndoPushed) {
                                         onBeginGesture()
                                     }
                                     onCommitLaneDrop(finished.memberKeys, finished.activeTarget, finished.targetLaneDelta)
                                 }
+                                if (liveUndoPushed || laneChanged) {
+                                    onCommitGesture()
+                                }
+                            },
+                            onDragCancel = {
+                                snapHaptics.reset()
+                                onSnapGuideChange(null)
+                                onDragStateChange(TimelineDragState())
+                                onCancelGesture()
                             }
                         )
                         .testTag("audio_track_${track.id}")
@@ -409,6 +421,8 @@ fun AudioWaveformTrack(
                         isVisible = track.isVisible,
                         durationMs = track.durationMs,
                         cornerRadius = 9.dp,
+                        isMuted = track.isMuted,
+                        isLinked = track.linkedClipId != null,
                         onBeginTrim = {
                             onPauseForDrag()
                             onBeginGesture()
@@ -452,7 +466,9 @@ fun AudioWaveformTrack(
                                 latestTrack.durationMs,
                                 true
                             )
-                        }
+                            onCommitGesture()
+                        },
+                        onCancelTrim = onCancelGesture
                     )
 
                     val audioKfMarkers = remember(track.audioProfile.keyframes, track.startOnTimelineMs) {
@@ -479,6 +495,8 @@ fun AudioWaveformTrack(
                             onMoveTimelineKeyframe(SelectedTimelineTarget.Audio(latestTrack.id), keyId, newMs)
                         },
                         testTagPrefix = "audio_tl_kf_${track.id}",
+                        onCommitGesture = onCommitGesture,
+                        onCancelGesture = onCancelGesture,
                         modifier = Modifier.zIndex(5f)
                     )
                 }

@@ -495,7 +495,8 @@ data class AudioTrackItem(
     val sourceTotalDurationMs: Long = durationMs,
     val isVisible: Boolean = true,
     val isLocked: Boolean = false,
-    val groupId: String? = null
+    val groupId: String? = null,
+    val linkedClipId: String? = null
 )
 
 data class TextOverlayItem(
@@ -536,6 +537,29 @@ data class CaptionWordTiming(
     val endOffsetMs: Long
 )
 
+enum class TimelineEditMode(val label: String) {
+    INSERT("Insert"),
+    OVERWRITE("Overwrite")
+}
+
+enum class TimelineTrackHeightPreset(
+    val label: String,
+    val laneHeightDp: Float,
+    val videoHeightDp: Float
+) {
+    COMPACT("Compact", 32f, 34f),
+    STANDARD("Standard", 40f, 40f),
+    EXPANDED("Expanded", 54f, 58f)
+}
+
+@kotlinx.serialization.Serializable
+data class TimelineMarker(
+    val id: String,
+    val timeMs: Long,
+    val label: String = "Marker",
+    val colorHex: Long = 0xFF22D3EE
+)
+
 data class EditorSnapshot(
     val clips: List<VideoClipItem>,
     val audioTracks: List<AudioTrackItem>,
@@ -553,7 +577,11 @@ data class EditorSnapshot(
     val dynamicTrackSlots: List<DynamicTrackSlot> = emptyList(),
     val timelineZoomDpPerSec: Float = 64f,
     val workspaceLayout: WorkspaceLayoutConfig? = null,
-    val previewSettings: PreviewSystemSettings? = null
+    val previewSettings: PreviewSystemSettings? = null,
+    val timelineMarkers: List<TimelineMarker> = emptyList(),
+    val timelineEditMode: TimelineEditMode = TimelineEditMode.INSERT,
+    val timelineTrackHeightPreset: TimelineTrackHeightPreset = TimelineTrackHeightPreset.STANDARD,
+    val videoTrackExpanded: Boolean = false
 )
 
 sealed interface ExportUiState {
@@ -723,7 +751,13 @@ data class EditorUiState(
     val previewSettingsSheetOpen: Boolean = false,
     // Unified Keyframe Clipboard & Frame Snap State
     val hasCopiedKeyframe: Boolean = false,
-    val keyframeSnapToFrame: Boolean = true
+    val keyframeSnapToFrame: Boolean = true,
+    // Multitrack Timeline Modes, Track Height, Markers & Unsaved State
+    val timelineMarkers: List<TimelineMarker> = emptyList(),
+    val timelineEditMode: TimelineEditMode = TimelineEditMode.INSERT,
+    val timelineTrackHeightPreset: TimelineTrackHeightPreset = TimelineTrackHeightPreset.STANDARD,
+    val videoTrackExpanded: Boolean = false,
+    val hasUnsavedChanges: Boolean = false
 ) {
     val totalDurationMs: Long
         get() {

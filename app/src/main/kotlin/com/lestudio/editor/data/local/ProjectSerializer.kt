@@ -55,6 +55,9 @@ import com.lestudio.editor.model.TextCaseOption
 import com.lestudio.editor.model.TextFontOption
 import com.lestudio.editor.model.TextOverlayItem
 import com.lestudio.editor.model.TextStyleOption
+import com.lestudio.editor.model.TimelineEditMode
+import com.lestudio.editor.model.TimelineMarker
+import com.lestudio.editor.model.TimelineTrackHeightPreset
 import com.lestudio.editor.model.TransitionPreset
 import com.lestudio.editor.model.VideoClipItem
 import com.lestudio.editor.model.VideoEffectPreset
@@ -94,7 +97,11 @@ data class SavedProjectPayload(
     val nestedComps: List<NestedComposition> = emptyList(),
     val dynamicTrackSlots: List<DynamicTrackSlot> = emptyList(),
     val timelineZoomDpPerSec: Float = 64f,
-    val workspaceLayout: WorkspaceLayoutConfig? = null
+    val workspaceLayout: WorkspaceLayoutConfig? = null,
+    val timelineMarkers: List<TimelineMarker> = emptyList(),
+    val timelineEditMode: String = TimelineEditMode.INSERT.name,
+    val timelineTrackHeightPreset: String = TimelineTrackHeightPreset.STANDARD.name,
+    val videoTrackExpanded: Boolean = false
 )
 
 @Serializable
@@ -332,7 +339,8 @@ data class SavedAudioTrack(
     val sourceTotalDurationMs: Long = durationMs,
     val isVisible: Boolean = true,
     val isLocked: Boolean = false,
-    val groupId: String? = null
+    val groupId: String? = null,
+    val linkedClipId: String? = null
 )
 
 @Serializable
@@ -620,7 +628,8 @@ object ProjectSerializer {
                 sourceTotalDurationMs = a.sourceTotalDurationMs,
                 isVisible = a.isVisible,
                 isLocked = a.isLocked,
-                groupId = a.groupId
+                groupId = a.groupId,
+                linkedClipId = a.linkedClipId
             )
         },
         textOverlays = state.textOverlays.map { t ->
@@ -770,7 +779,11 @@ object ProjectSerializer {
         nestedComps = state.nestedComps,
         dynamicTrackSlots = state.dynamicTrackSlots,
         timelineZoomDpPerSec = state.timelineZoomDpPerSec,
-        workspaceLayout = state.workspaceLayout
+        workspaceLayout = state.workspaceLayout,
+        timelineMarkers = state.timelineMarkers,
+        timelineEditMode = state.timelineEditMode.name,
+        timelineTrackHeightPreset = state.timelineTrackHeightPreset.name,
+        videoTrackExpanded = state.videoTrackExpanded
     )
 
     fun toEditorUiState(payload: SavedProjectPayload, existing: EditorUiState): EditorUiState {
@@ -923,7 +936,8 @@ object ProjectSerializer {
                 sourceTotalDurationMs = a.sourceTotalDurationMs.coerceAtLeast(a.durationMs),
                 isVisible = a.isVisible,
                 isLocked = a.isLocked,
-                groupId = a.groupId
+                groupId = a.groupId,
+                linkedClipId = a.linkedClipId
             )
         }
 
@@ -1100,7 +1114,12 @@ object ProjectSerializer {
             selectedLayerId = payload.layers.firstOrNull { it.compId == MAIN_COMP_ID }?.id,
             multiSelectedLayerIds = emptySet(),
             playheadMs = 0L,
-            thumbnailsByClip = emptyMap()
+            thumbnailsByClip = emptyMap(),
+            timelineMarkers = payload.timelineMarkers.sortedBy { it.timeMs },
+            timelineEditMode = enumOrDefault(payload.timelineEditMode, TimelineEditMode.INSERT),
+            timelineTrackHeightPreset = enumOrDefault(payload.timelineTrackHeightPreset, TimelineTrackHeightPreset.STANDARD),
+            videoTrackExpanded = payload.videoTrackExpanded,
+            hasUnsavedChanges = false
         )
     }
 

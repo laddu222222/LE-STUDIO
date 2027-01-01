@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,6 +14,7 @@ import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -31,16 +33,24 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.BookmarkAdd
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.Height
+import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.UnfoldLess
+import androidx.compose.material.icons.rounded.UnfoldMore
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,6 +58,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -56,6 +67,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -77,6 +89,8 @@ import com.lestudio.editor.model.EditorUiState
 import com.lestudio.editor.model.LayerContextMenuAction
 import com.lestudio.editor.model.RelightPreset
 import com.lestudio.editor.model.SelectedTimelineTarget
+import com.lestudio.editor.model.TimelineEditMode
+import com.lestudio.editor.model.TimelineMarker
 import com.lestudio.editor.model.TimelineTrackCategory
 import com.lestudio.editor.model.TransitionPreset
 import com.lestudio.editor.model.VideoClipItem
@@ -84,6 +98,7 @@ import com.lestudio.editor.ui.editor.EditorViewModel
 import com.lestudio.editor.ui.theme.BeatMarkerGold
 import com.lestudio.editor.ui.theme.PureBlack
 import com.lestudio.editor.ui.theme.SplineSansMonoFamily
+import com.lestudio.editor.ui.theme.StatusRose
 import com.lestudio.editor.ui.theme.StitchBorderSubtle
 import com.lestudio.editor.ui.theme.StitchMuted
 import com.lestudio.editor.ui.theme.StitchOnPrimary
@@ -149,6 +164,18 @@ fun MultiTrackTimeline(
     onZoomDpPerSecChange: ((Float) -> Unit)? = null,
     onMoveTimelineKeyframe: (SelectedTimelineTarget, String, Long) -> Unit = { _, _, _ -> },
     enforceFixedHeightBounds: Boolean = true,
+    onBeginTimelineGesture: () -> Unit = onBeginGesture,
+    onCommitTimelineGesture: () -> Unit = {},
+    onCancelTimelineGesture: () -> Unit = {},
+    onCycleTrackHeight: () -> Unit = {},
+    onToggleVideoTrackExpanded: () -> Unit = {},
+    onToggleEditMode: () -> Unit = {},
+    onAddMarker: () -> Unit = {},
+    onTapMarker: (TimelineMarker) -> Unit = { marker -> onSeek(marker.timeMs) },
+    onRenameMarker: (TimelineMarker) -> Unit = {},
+    onJumpMarker: (Boolean) -> Unit = {},
+    onToggleLinkTarget: (SelectedTimelineTarget) -> Unit = {},
+    onRippleDeleteTarget: (SelectedTimelineTarget) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var localZoomDpPerSec by remember { mutableFloatStateOf(zoomDpPerSec ?: 64f) }
@@ -172,13 +199,21 @@ fun MultiTrackTimeline(
     val totalTimelineWidth = dpPerSecond * (totalRulerSeconds + 1)
     var localSnapGuideMs by remember { mutableStateOf<Long?>(null) }
     val projectFps = uiState.exportSettings.frameRate.fps
-    val verticalStepThresholdPx = with(density) { 44.dp.toPx() }
+    val baseLaneHeight = uiState.timelineTrackHeightPreset.laneHeightDp.dp
+    val videoLaneHeight = if (uiState.videoTrackExpanded) {
+        (uiState.timelineTrackHeightPreset.videoHeightDp + 16f).dp
+    } else {
+        uiState.timelineTrackHeightPreset.videoHeightDp.dp
+    }
+    val verticalStepThresholdPx = with(density) { (baseLaneHeight + 4.dp).toPx() }
     val autoScrollMarginPx = with(density) { 44.dp.toPx() }
     val haptic = LocalHapticFeedback.current
     val snapHaptics = remember(haptic) { TimelineSnapHaptics(haptic) }
     var dragState by remember { mutableStateOf(TimelineDragState()) }
     var viewportRootLeftPx by remember { mutableFloatStateOf(0f) }
     var viewportWidthPx by remember { mutableFloatStateOf(0f) }
+
+    val latestOnPauseForDrag by rememberUpdatedState(onPauseForDrag)
 
     val globalSnapEdges = remember(
         uiState.clips,
@@ -187,9 +222,20 @@ fun MultiTrackTimeline(
         uiState.stickers,
         uiState.overlays,
         uiState.activeCompLayers,
+        uiState.timelineMarkers,
         dragState.memberKeys
     ) {
         buildGlobalSnapEdges(uiState, dragState.memberKeys)
+    }
+
+    // Pause playback immediately when the user initiates a horizontal scroll-drag on the timeline.
+    // Programmatic scrollTo() during playback does not emit DragInteraction.Start.
+    LaunchedEffect(scrollState) {
+        scrollState.interactionSource.interactions.collect { interaction ->
+            if (interaction is DragInteraction.Start) {
+                latestOnPauseForDrag()
+            }
+        }
     }
 
     // Edge Auto-Scroll loop when dragging near left/right viewport edges (playhead stays fixed)
@@ -263,7 +309,7 @@ fun MultiTrackTimeline(
 
     val activeTarget = uiState.activeTimelineTarget
 
-    // Compute sorted active lane lists (hide empty unpopulated lanes when there is no sidebar label)
+    // Compute sorted active lane lists (unlimited dynamic lanes per track family)
     val overlayLanes = remember(uiState.overlays, uiState.dynamicTrackSlots) {
         (uiState.overlays.map { it.laneIndex } +
             uiState.dynamicTrackSlots.filter {
@@ -295,9 +341,14 @@ fun MultiTrackTimeline(
     val textsByLane = remember(uiState.textOverlays) { uiState.textOverlays.groupBy { it.laneIndex } }
     val stickersByLane = remember(uiState.stickers) { uiState.stickers.groupBy { it.laneIndex } }
     val effectLayersByLane = remember(uiState.activeCompLayers) { uiState.activeCompLayers.groupBy { it.laneIndex } }
+    val linkedClipIds = remember(uiState.audioTracks) {
+        uiState.audioTracks.mapNotNull { it.linkedClipId }.toHashSet()
+    }
+    val destLaneIndex = if (dragState.isDragging && dragState.targetLaneDelta != 0) {
+        (dragState.originLaneIndex - dragState.targetLaneDelta).coerceAtLeast(0)
+    } else null
 
-    // Full-width, sidebar-free, footer-free scrollable + pinch-zoomable multitrack timeline
-    BoxWithConstraints(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .then(
@@ -305,355 +356,418 @@ fun MultiTrackTimeline(
                 else Modifier.fillMaxSize()
             )
             .background(StitchSurfaceLowest)
-            .pointerInput(Unit) {
-                awaitEachGesture {
-                    awaitFirstDown(requireUnconsumed = false)
-                    do {
-                        val event = awaitPointerEvent()
-                        val activeCount = event.changes.count { it.pressed }
-                        if (activeCount >= 2) {
-                            val zoomChange = event.calculateZoom()
-                            if (abs(zoomChange - 1f) > 0.005f) {
-                                latestUpdateZoom(latestZoom * zoomChange)
-                                event.changes.forEach { it.consume() }
-                            }
-                        }
-                    } while (event.changes.any { it.pressed })
-                }
-            }
-            .pointerInput(Unit) {
-                detectTapGestures(onTap = { onClearSelection() })
-            }
-            .onGloballyPositioned { coords ->
-                viewportRootLeftPx = coords.positionInRoot().x
-                viewportWidthPx = coords.size.width.toFloat()
-            }
             .testTag("timeline_viewport")
     ) {
-        val halfViewportWidth = maxWidth / 2
-        LaunchedEffect(halfViewportWidth) {
-            if (!scrollState.isScrollInProgress) {
-                val targetPx = (uiState.playheadMs * pxPerMs).roundToInt()
-                if (abs(scrollState.value - targetPx) > 2) {
-                    scrollState.scrollTo(targetPx)
+        TimelineUtilityStrip(
+            uiState = uiState,
+            activeTarget = activeTarget,
+            linkedClipIds = linkedClipIds,
+            onCycleTrackHeight = onCycleTrackHeight,
+            onToggleVideoTrackExpanded = onToggleVideoTrackExpanded,
+            onToggleEditMode = onToggleEditMode,
+            onAddMarker = onAddMarker,
+            onJumpMarker = onJumpMarker,
+            onToggleLinkTarget = onToggleLinkTarget,
+            onRippleDeleteTarget = onRippleDeleteTarget
+        )
+
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false)
+                        do {
+                            val event = awaitPointerEvent()
+                            val activeCount = event.changes.count { it.pressed }
+                            if (activeCount >= 2) {
+                                val zoomChange = event.calculateZoom()
+                                if (abs(zoomChange - 1f) > 0.005f) {
+                                    latestOnPauseForDrag()
+                                    latestUpdateZoom(latestZoom * zoomChange)
+                                    event.changes.forEach { it.consume() }
+                                }
+                            }
+                        } while (event.changes.any { it.pressed })
+                    }
+                }
+                .pointerInput(Unit) {
+                    detectTapGestures(onTap = { onClearSelection() })
+                }
+                .onGloballyPositioned { coords ->
+                    viewportRootLeftPx = coords.positionInRoot().x
+                    viewportWidthPx = coords.size.width.toFloat()
+                }
+        ) {
+            val halfViewportWidth = maxWidth / 2
+            LaunchedEffect(halfViewportWidth) {
+                if (!scrollState.isScrollInProgress) {
+                    val targetPx = (uiState.playheadMs * pxPerMs).roundToInt()
+                    if (abs(scrollState.value - targetPx) > 2) {
+                        scrollState.scrollTo(targetPx)
+                    }
                 }
             }
-        }
 
-        // Fixed centered white playhead line with subtle dark contrast halo
-        Box(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .fillMaxHeight()
-                .width(10.dp)
-                .zIndex(12f)
-                .testTag("timeline_playhead_line"),
-            contentAlignment = Alignment.TopCenter
-        ) {
+            // Fixed centered cyan playhead line with dark contrast halo
             Box(
                 modifier = Modifier
+                    .align(Alignment.Center)
                     .fillMaxHeight()
-                    .width(3.4.dp)
-                    .background(PureBlack.copy(alpha = 0.55f))
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .width(1.8.dp)
-                    .background(StitchPrimary)
-            )
-            Box(
-                modifier = Modifier
-                    .size(width = 9.dp, height = 9.dp)
-                    .offset(y = 2.dp)
-                    .background(StitchPrimary, RoundedCornerShape(2.5.dp))
-                    .border(0.75.dp, PureBlack.copy(alpha = 0.6f), RoundedCornerShape(2.5.dp))
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .horizontalScroll(scrollState)
-                .padding(start = halfViewportWidth, end = halfViewportWidth)
-                .testTag("timeline_horizontal_scroll")
-        ) {
-            val activeGuide = localSnapGuideMs ?: uiState.timelineSnapGuideMs
-            if (activeGuide != null) {
-                val guideX = dpPerSecond * (activeGuide / 1000f)
+                    .width(10.dp)
+                    .zIndex(12f)
+                    .testTag("timeline_playhead_line"),
+                contentAlignment = Alignment.TopCenter
+            ) {
                 Box(
                     modifier = Modifier
-                        .offset(x = guideX)
-                        .width(1.5.dp)
                         .fillMaxHeight()
-                        .background(BeatMarkerGold.copy(alpha = 0.9f))
-                        .zIndex(15f)
+                        .width(3.4.dp)
+                        .background(PureBlack.copy(alpha = 0.55f))
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .width(1.8.dp)
+                        .background(StitchPrimary)
+                )
+                Box(
+                    modifier = Modifier
+                        .size(width = 9.dp, height = 9.dp)
+                        .offset(y = 2.dp)
+                        .background(StitchPrimary, RoundedCornerShape(2.5.dp))
+                        .border(0.75.dp, PureBlack.copy(alpha = 0.6f), RoundedCornerShape(2.5.dp))
                 )
             }
 
-            if (dragState.isDragging) {
-                TimelineGhostPreviewOverlay(
-                    dragState = dragState,
-                    dpPerSecond = dpPerSecond,
-                    modifier = Modifier.padding(top = 28.dp, bottom = 4.dp)
-                )
-            }
-
-            Column(
+            Box(
                 modifier = Modifier
-                    .fillMaxHeight()
-                    .verticalScroll(verticalScroll)
-                    .padding(vertical = 4.dp)
-                    .testTag("timeline_tracks_vertical_scroll"),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                    .fillMaxSize()
+                    .horizontalScroll(scrollState)
+                    .padding(start = halfViewportWidth, end = halfViewportWidth)
+                    .testTag("timeline_horizontal_scroll")
             ) {
-                TimecodeRuler(timelineTotalMs, dpPerSecond, totalTimelineWidth, uiState.beatMarkersMs)
+                val activeGuide = localSnapGuideMs ?: uiState.timelineSnapGuideMs
+                if (activeGuide != null) {
+                    val guideX = dpPerSecond * (activeGuide / 1000f)
+                    Box(
+                        modifier = Modifier
+                            .offset(x = guideX)
+                            .width(1.5.dp)
+                            .fillMaxHeight()
+                            .background(BeatMarkerGold.copy(alpha = 0.9f))
+                            .zIndex(15f)
+                    )
+                }
 
-                // 1. Video / Photo Sequence Track (40.dp)
-                        TrackLaneContainer(isActive = activeTarget is SelectedTimelineTarget.Clip) {
-                            VideoThumbnailTrack(
-                                clips = uiState.clips,
-                                thumbnailsByClip = uiState.thumbnailsByClip,
+                if (dragState.isDragging) {
+                    TimelineGhostPreviewOverlay(
+                        dragState = dragState,
+                        dpPerSecond = dpPerSecond,
+                        modifier = Modifier.padding(top = 28.dp, bottom = 4.dp)
+                    )
+                }
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .verticalScroll(verticalScroll)
+                        .padding(vertical = 4.dp)
+                        .testTag("timeline_tracks_vertical_scroll"),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    TimecodeRuler(
+                        totalDurationMs = timelineTotalMs,
+                        dpPerSecond = dpPerSecond,
+                        totalWidth = totalTimelineWidth,
+                        fps = projectFps,
+                        beatMarkersMs = uiState.beatMarkersMs,
+                        timelineMarkers = uiState.timelineMarkers,
+                        onSeekRulerMs = { ms ->
+                            latestOnPauseForDrag()
+                            onSeek(ms)
+                        },
+                        onTapMarker = onTapMarker,
+                        onRenameMarker = onRenameMarker
+                    )
+
+                    // 1. Video / Photo Sequence Track
+                    TrackLaneContainer(
+                        isActive = activeTarget is SelectedTimelineTarget.Clip,
+                        isDropTarget = false,
+                        laneHeight = videoLaneHeight
+                    ) {
+                        VideoThumbnailTrack(
+                            clips = uiState.clips,
+                            thumbnailsByClip = uiState.thumbnailsByClip,
+                            activeTarget = activeTarget,
+                            multiKeys = uiState.multiSelectedTimelineKeys,
+                            linkedClipIds = linkedClipIds,
+                            isProjectMuted = uiState.isProjectMuted,
+                            laneHeight = videoLaneHeight,
+                            dpPerSecond = dpPerSecond,
+                            pxPerMs = pxPerMs,
+                            playheadMs = uiState.playheadMs,
+                            projectFps = projectFps,
+                            snapToFrame = uiState.keyframeSnapToFrame,
+                            verticalStepThresholdPx = verticalStepThresholdPx,
+                            onSelectClip = onSelectClip,
+                            onSelectTarget = onSelectTarget,
+                            onDoubleTapTarget = onDoubleTapTarget,
+                            onLongPressTarget = onLongPressTarget,
+                            onOpenTransition = onOpenTransition,
+                            onAddClip = onAddClip,
+                            onPauseForDrag = onPauseForDrag,
+                            onBeginGesture = onBeginTimelineGesture,
+                            onCommitGesture = onCommitTimelineGesture,
+                            onCancelGesture = onCancelTimelineGesture,
+                            onTrimClip = onTrimClip,
+                            onMoveClipOrder = onMoveClipOrder,
+                            onLockedDragAttempt = onShowLockedToast,
+                            onSeekTimeline = onSeek,
+                            onMoveTimelineKeyframe = onMoveTimelineKeyframe
+                        )
+                    }
+
+                    // 2. Multi-Track Overlay / Image Lanes
+                    overlayLanes.forEach { lane ->
+                        val laneOverlays = overlaysByLane[lane].orEmpty()
+                        val isLaneActive = activeTarget is SelectedTimelineTarget.Overlay && laneOverlays.any { it.id == activeTarget.id }
+                        val isDropTarget = destLaneIndex == lane && dragState.activeTarget is SelectedTimelineTarget.Overlay
+                        TrackLaneContainer(isActive = isLaneActive, isDropTarget = isDropTarget, laneHeight = baseLaneHeight) {
+                            OverlayMediaLane(
+                                laneIndex = lane,
+                                overlays = laneOverlays,
+                                allOverlaysCount = uiState.overlays.size,
                                 activeTarget = activeTarget,
                                 multiKeys = uiState.multiSelectedTimelineKeys,
                                 dpPerSecond = dpPerSecond,
                                 pxPerMs = pxPerMs,
+                                totalTimelineWidth = totalTimelineWidth,
+                                snapEnabled = uiState.snapToBeat,
                                 playheadMs = uiState.playheadMs,
+                                beatMarkersMs = uiState.beatMarkersMs,
                                 projectFps = projectFps,
-                                snapToFrame = uiState.keyframeSnapToFrame,
                                 verticalStepThresholdPx = verticalStepThresholdPx,
-                                onSelectClip = onSelectClip,
                                 onSelectTarget = onSelectTarget,
                                 onDoubleTapTarget = onDoubleTapTarget,
                                 onLongPressTarget = onLongPressTarget,
-                                onOpenTransition = onOpenTransition,
-                                onAddClip = onAddClip,
+                                onOpenOverlay = onOpenOverlay,
                                 onPauseForDrag = onPauseForDrag,
-                                onBeginGesture = onBeginGesture,
-                                onTrimClip = onTrimClip,
-                                onMoveClipOrder = onMoveClipOrder,
+                                onBeginGesture = onBeginTimelineGesture,
+                                onTrimOverlay = onTrimOverlay,
+                                onSnapGuideChange = { guide ->
+                                    snapHaptics.onSnap(guide)
+                                    localSnapGuideMs = guide
+                                },
+                                globalSnapEdges = globalSnapEdges,
+                                dragState = dragState,
+                                onDragStateChange = { dragState = it },
+                                snapHaptics = snapHaptics,
+                                onLiveDragStep = onLiveDragStep,
+                                onCommitLaneDrop = { keys, tgt, lDelta -> onCommitBatchMove(keys, 0L, tgt, lDelta) },
+                                onLockedDragAttempt = onShowLockedToast,
+                                snapToFrame = uiState.keyframeSnapToFrame,
                                 onSeekTimeline = onSeek,
-                                onMoveTimelineKeyframe = onMoveTimelineKeyframe
+                                onMoveTimelineKeyframe = onMoveTimelineKeyframe,
+                                laneHeight = baseLaneHeight,
+                                onCommitGesture = onCommitTimelineGesture,
+                                onCancelGesture = onCancelTimelineGesture
                             )
                         }
+                    }
 
-                        // 2. Multi-Track Overlay / Image Lanes (30.dp each)
-                        overlayLanes.forEach { lane ->
-                            val laneOverlays = overlaysByLane[lane].orEmpty()
-                            val isLaneActive = activeTarget is SelectedTimelineTarget.Overlay && laneOverlays.any { it.id == activeTarget.id }
-                            TrackLaneContainer(isActive = isLaneActive) {
-                                OverlayMediaLane(
-                                    laneIndex = lane,
-                                    overlays = laneOverlays,
-                                    allOverlaysCount = uiState.overlays.size,
-                                    activeTarget = activeTarget,
-                                    multiKeys = uiState.multiSelectedTimelineKeys,
-                                    dpPerSecond = dpPerSecond,
-                                    pxPerMs = pxPerMs,
-                                    totalTimelineWidth = totalTimelineWidth,
-                                    snapEnabled = uiState.snapToBeat,
-                                    playheadMs = uiState.playheadMs,
-                                    beatMarkersMs = uiState.beatMarkersMs,
-                                    projectFps = projectFps,
-                                    verticalStepThresholdPx = verticalStepThresholdPx,
-                                    onSelectTarget = onSelectTarget,
-                                    onDoubleTapTarget = onDoubleTapTarget,
-                                    onLongPressTarget = onLongPressTarget,
-                                    onOpenOverlay = onOpenOverlay,
-                                    onPauseForDrag = onPauseForDrag,
-                                    onBeginGesture = onBeginGesture,
-                                    onTrimOverlay = onTrimOverlay,
-                                    onSnapGuideChange = { guide ->
-                                        snapHaptics.onSnap(guide)
-                                        localSnapGuideMs = guide
-                                    },
-                                    globalSnapEdges = globalSnapEdges,
-                                    dragState = dragState,
-                                    onDragStateChange = { dragState = it },
-                                    snapHaptics = snapHaptics,
-                                    onLiveDragStep = onLiveDragStep,
-                                    onCommitLaneDrop = { keys, tgt, lDelta -> onCommitBatchMove(keys, 0L, tgt, lDelta) },
-                                    onLockedDragAttempt = onShowLockedToast,
-                                    snapToFrame = uiState.keyframeSnapToFrame,
-                                    onSeekTimeline = onSeek,
-                                    onMoveTimelineKeyframe = onMoveTimelineKeyframe
-                                )
-                            }
+                    // 3. Multi-Track Audio Waveform Lanes
+                    audioLanes.forEach { lane ->
+                        val laneAudios = audioTracksByLane[lane].orEmpty()
+                        val isLaneActive = activeTarget is SelectedTimelineTarget.Audio && laneAudios.any { it.id == activeTarget.id }
+                        val isDropTarget = destLaneIndex == lane && dragState.activeTarget is SelectedTimelineTarget.Audio
+                        TrackLaneContainer(isActive = isLaneActive, isDropTarget = isDropTarget, laneHeight = baseLaneHeight) {
+                            AudioWaveformTrack(
+                                laneIndex = lane,
+                                audioTracks = laneAudios,
+                                allAudioTracksCount = uiState.audioTracks.size,
+                                activeTarget = activeTarget,
+                                multiKeys = uiState.multiSelectedTimelineKeys,
+                                dpPerSecond = dpPerSecond,
+                                pxPerMs = pxPerMs,
+                                totalTimelineWidth = totalTimelineWidth,
+                                snapEnabled = uiState.snapToBeat,
+                                playheadMs = uiState.playheadMs,
+                                beatMarkersMs = uiState.beatMarkersMs,
+                                projectFps = projectFps,
+                                verticalStepThresholdPx = verticalStepThresholdPx,
+                                onSelectAudio = onSelectAudio,
+                                onSelectTarget = onSelectTarget,
+                                onDoubleTapTarget = onDoubleTapTarget,
+                                onLongPressTarget = onLongPressTarget,
+                                onAddAudio = onAddAudio,
+                                onPauseForDrag = onPauseForDrag,
+                                onBeginGesture = onBeginTimelineGesture,
+                                onTrimAudioTrack = onTrimAudioTrack,
+                                onTrimAudioWindow = onTrimAudioWindow,
+                                onSnapGuideChange = { guide ->
+                                    snapHaptics.onSnap(guide)
+                                    localSnapGuideMs = guide
+                                },
+                                globalSnapEdges = globalSnapEdges,
+                                dragState = dragState,
+                                onDragStateChange = { dragState = it },
+                                snapHaptics = snapHaptics,
+                                onLiveDragStep = onLiveDragStep,
+                                onCommitLaneDrop = { keys, tgt, lDelta -> onCommitBatchMove(keys, 0L, tgt, lDelta) },
+                                onLockedDragAttempt = onShowLockedToast,
+                                snapToFrame = uiState.keyframeSnapToFrame,
+                                onSeekTimeline = onSeek,
+                                onMoveTimelineKeyframe = onMoveTimelineKeyframe,
+                                laneHeight = baseLaneHeight,
+                                onCommitGesture = onCommitTimelineGesture,
+                                onCancelGesture = onCancelTimelineGesture
+                            )
                         }
+                    }
 
-                        // 3. Multi-Track Audio Waveform Lanes (44.dp each)
-                        audioLanes.forEach { lane ->
-                            val laneAudios = audioTracksByLane[lane].orEmpty()
-                            val isLaneActive = activeTarget is SelectedTimelineTarget.Audio && laneAudios.any { it.id == activeTarget.id }
-                            TrackLaneContainer(isActive = isLaneActive) {
-                                AudioWaveformTrack(
-                                    laneIndex = lane,
-                                    audioTracks = laneAudios,
-                                    allAudioTracksCount = uiState.audioTracks.size,
-                                    activeTarget = activeTarget,
-                                    multiKeys = uiState.multiSelectedTimelineKeys,
-                                    dpPerSecond = dpPerSecond,
-                                    pxPerMs = pxPerMs,
-                                    totalTimelineWidth = totalTimelineWidth,
-                                    snapEnabled = uiState.snapToBeat,
-                                    playheadMs = uiState.playheadMs,
-                                    beatMarkersMs = uiState.beatMarkersMs,
-                                    projectFps = projectFps,
-                                    verticalStepThresholdPx = verticalStepThresholdPx,
-                                    onSelectAudio = onSelectAudio,
-                                    onSelectTarget = onSelectTarget,
-                                    onDoubleTapTarget = onDoubleTapTarget,
-                                    onLongPressTarget = onLongPressTarget,
-                                    onAddAudio = onAddAudio,
-                                    onPauseForDrag = onPauseForDrag,
-                                    onBeginGesture = onBeginGesture,
-                                    onTrimAudioTrack = onTrimAudioTrack,
-                                    onTrimAudioWindow = onTrimAudioWindow,
-                                    onSnapGuideChange = { guide ->
-                                        snapHaptics.onSnap(guide)
-                                        localSnapGuideMs = guide
-                                    },
-                                    globalSnapEdges = globalSnapEdges,
-                                    dragState = dragState,
-                                    onDragStateChange = { dragState = it },
-                                    snapHaptics = snapHaptics,
-                                    onLiveDragStep = onLiveDragStep,
-                                    onCommitLaneDrop = { keys, tgt, lDelta -> onCommitBatchMove(keys, 0L, tgt, lDelta) },
-                                    onLockedDragAttempt = onShowLockedToast,
-                                    snapToFrame = uiState.keyframeSnapToFrame,
-                                    onSeekTimeline = onSeek,
-                                    onMoveTimelineKeyframe = onMoveTimelineKeyframe
-                                )
-                            }
+                    // 4. Multi-Track Text Lanes
+                    textLanes.forEach { lane ->
+                        val laneTexts = textsByLane[lane].orEmpty()
+                        val isLaneActive = activeTarget is SelectedTimelineTarget.Text && laneTexts.any { it.id == activeTarget.id }
+                        val isDropTarget = destLaneIndex == lane && dragState.activeTarget is SelectedTimelineTarget.Text
+                        TrackLaneContainer(isActive = isLaneActive, isDropTarget = isDropTarget, laneHeight = baseLaneHeight) {
+                            TextLayerLane(
+                                laneIndex = lane,
+                                textOverlays = laneTexts,
+                                allTextCount = uiState.textOverlays.size,
+                                activeTarget = activeTarget,
+                                multiKeys = uiState.multiSelectedTimelineKeys,
+                                dpPerSecond = dpPerSecond,
+                                pxPerMs = pxPerMs,
+                                totalTimelineWidth = totalTimelineWidth,
+                                snapEnabled = uiState.snapToBeat,
+                                playheadMs = uiState.playheadMs,
+                                beatMarkersMs = uiState.beatMarkersMs,
+                                projectFps = projectFps,
+                                verticalStepThresholdPx = verticalStepThresholdPx,
+                                onSelectText = onSelectText,
+                                onSelectTarget = onSelectTarget,
+                                onDoubleTapTarget = onDoubleTapTarget,
+                                onLongPressTarget = onLongPressTarget,
+                                onOpenText = onOpenText,
+                                onPauseForDrag = onPauseForDrag,
+                                onBeginGesture = onBeginTimelineGesture,
+                                onTrimTextOverlay = onTrimTextOverlay,
+                                onSnapGuideChange = { guide ->
+                                    snapHaptics.onSnap(guide)
+                                    localSnapGuideMs = guide
+                                },
+                                globalSnapEdges = globalSnapEdges,
+                                dragState = dragState,
+                                onDragStateChange = { dragState = it },
+                                snapHaptics = snapHaptics,
+                                onLiveDragStep = onLiveDragStep,
+                                onCommitLaneDrop = { keys, tgt, lDelta -> onCommitBatchMove(keys, 0L, tgt, lDelta) },
+                                onLockedDragAttempt = onShowLockedToast,
+                                snapToFrame = uiState.keyframeSnapToFrame,
+                                onSeekTimeline = onSeek,
+                                onMoveTimelineKeyframe = onMoveTimelineKeyframe,
+                                laneHeight = baseLaneHeight,
+                                onCommitGesture = onCommitTimelineGesture,
+                                onCancelGesture = onCancelTimelineGesture
+                            )
                         }
+                    }
 
-                        // 4. Multi-Track Text Lanes (30.dp each)
-                        textLanes.forEach { lane ->
-                            val laneTexts = textsByLane[lane].orEmpty()
-                            val isLaneActive = activeTarget is SelectedTimelineTarget.Text && laneTexts.any { it.id == activeTarget.id }
-                            TrackLaneContainer(isActive = isLaneActive) {
-                                TextLayerLane(
-                                    laneIndex = lane,
-                                    textOverlays = laneTexts,
-                                    allTextCount = uiState.textOverlays.size,
-                                    activeTarget = activeTarget,
-                                    multiKeys = uiState.multiSelectedTimelineKeys,
-                                    dpPerSecond = dpPerSecond,
-                                    pxPerMs = pxPerMs,
-                                    totalTimelineWidth = totalTimelineWidth,
-                                    snapEnabled = uiState.snapToBeat,
-                                    playheadMs = uiState.playheadMs,
-                                    beatMarkersMs = uiState.beatMarkersMs,
-                                    projectFps = projectFps,
-                                    verticalStepThresholdPx = verticalStepThresholdPx,
-                                    onSelectText = onSelectText,
-                                    onSelectTarget = onSelectTarget,
-                                    onDoubleTapTarget = onDoubleTapTarget,
-                                    onLongPressTarget = onLongPressTarget,
-                                    onOpenText = onOpenText,
-                                    onPauseForDrag = onPauseForDrag,
-                                    onBeginGesture = onBeginGesture,
-                                    onTrimTextOverlay = onTrimTextOverlay,
-                                    onSnapGuideChange = { guide ->
-                                        snapHaptics.onSnap(guide)
-                                        localSnapGuideMs = guide
-                                    },
-                                    globalSnapEdges = globalSnapEdges,
-                                    dragState = dragState,
-                                    onDragStateChange = { dragState = it },
-                                    snapHaptics = snapHaptics,
-                                    onLiveDragStep = onLiveDragStep,
-                                    onCommitLaneDrop = { keys, tgt, lDelta -> onCommitBatchMove(keys, 0L, tgt, lDelta) },
-                                    onLockedDragAttempt = onShowLockedToast,
-                                    snapToFrame = uiState.keyframeSnapToFrame,
-                                    onSeekTimeline = onSeek,
-                                    onMoveTimelineKeyframe = onMoveTimelineKeyframe
-                                )
-                            }
+                    // 5. Multi-Track Sticker Lanes
+                    stickerLanes.forEach { lane ->
+                        val laneStickers = stickersByLane[lane].orEmpty()
+                        val isLaneActive = activeTarget is SelectedTimelineTarget.Sticker && laneStickers.any { it.id == activeTarget.id }
+                        val isDropTarget = destLaneIndex == lane && dragState.activeTarget is SelectedTimelineTarget.Sticker
+                        TrackLaneContainer(isActive = isLaneActive, isDropTarget = isDropTarget, laneHeight = baseLaneHeight) {
+                            StickerMediaLane(
+                                laneIndex = lane,
+                                stickers = laneStickers,
+                                activeTarget = activeTarget,
+                                multiKeys = uiState.multiSelectedTimelineKeys,
+                                dpPerSecond = dpPerSecond,
+                                pxPerMs = pxPerMs,
+                                totalTimelineWidth = totalTimelineWidth,
+                                snapEnabled = uiState.snapToBeat,
+                                playheadMs = uiState.playheadMs,
+                                beatMarkersMs = uiState.beatMarkersMs,
+                                projectFps = projectFps,
+                                verticalStepThresholdPx = verticalStepThresholdPx,
+                                onSelectTarget = onSelectTarget,
+                                onDoubleTapTarget = onDoubleTapTarget,
+                                onLongPressTarget = onLongPressTarget,
+                                onOpenOverlay = onOpenOverlay,
+                                onPauseForDrag = onPauseForDrag,
+                                onBeginGesture = onBeginTimelineGesture,
+                                onTrimSticker = onTrimSticker,
+                                onSnapGuideChange = { guide ->
+                                    snapHaptics.onSnap(guide)
+                                    localSnapGuideMs = guide
+                                },
+                                globalSnapEdges = globalSnapEdges,
+                                dragState = dragState,
+                                onDragStateChange = { dragState = it },
+                                snapHaptics = snapHaptics,
+                                onLiveDragStep = onLiveDragStep,
+                                onCommitLaneDrop = { keys, tgt, lDelta -> onCommitBatchMove(keys, 0L, tgt, lDelta) },
+                                onLockedDragAttempt = onShowLockedToast,
+                                snapToFrame = uiState.keyframeSnapToFrame,
+                                onSeekTimeline = onSeek,
+                                onMoveTimelineKeyframe = onMoveTimelineKeyframe,
+                                laneHeight = baseLaneHeight,
+                                onCommitGesture = onCommitTimelineGesture,
+                                onCancelGesture = onCancelTimelineGesture
+                            )
                         }
+                    }
 
-                        // 5. Multi-Track Sticker Lanes (30.dp each)
-                        stickerLanes.forEach { lane ->
-                            val laneStickers = stickersByLane[lane].orEmpty()
-                            val isLaneActive = activeTarget is SelectedTimelineTarget.Sticker && laneStickers.any { it.id == activeTarget.id }
-                            TrackLaneContainer(isActive = isLaneActive) {
-                                StickerMediaLane(
-                                    laneIndex = lane,
-                                    stickers = laneStickers,
-                                    activeTarget = activeTarget,
-                                    multiKeys = uiState.multiSelectedTimelineKeys,
-                                    dpPerSecond = dpPerSecond,
-                                    pxPerMs = pxPerMs,
-                                    totalTimelineWidth = totalTimelineWidth,
-                                    snapEnabled = uiState.snapToBeat,
-                                    playheadMs = uiState.playheadMs,
-                                    beatMarkersMs = uiState.beatMarkersMs,
-                                    projectFps = projectFps,
-                                    verticalStepThresholdPx = verticalStepThresholdPx,
-                                    onSelectTarget = onSelectTarget,
-                                    onDoubleTapTarget = onDoubleTapTarget,
-                                    onLongPressTarget = onLongPressTarget,
-                                    onOpenOverlay = onOpenOverlay,
-                                    onPauseForDrag = onPauseForDrag,
-                                    onBeginGesture = onBeginGesture,
-                                    onTrimSticker = onTrimSticker,
-                                    onSnapGuideChange = { guide ->
-                                        snapHaptics.onSnap(guide)
-                                        localSnapGuideMs = guide
-                                    },
-                                    globalSnapEdges = globalSnapEdges,
-                                    dragState = dragState,
-                                    onDragStateChange = { dragState = it },
-                                    snapHaptics = snapHaptics,
-                                    onLiveDragStep = onLiveDragStep,
-                                    onCommitLaneDrop = { keys, tgt, lDelta -> onCommitBatchMove(keys, 0L, tgt, lDelta) },
-                                    onLockedDragAttempt = onShowLockedToast,
-                                    snapToFrame = uiState.keyframeSnapToFrame,
-                                    onSeekTimeline = onSeek,
-                                    onMoveTimelineKeyframe = onMoveTimelineKeyframe
-                                )
-                            }
+                    // 6. Multi-Track Pro Effect / Node Lanes
+                    effectLanes.forEach { lane ->
+                        val laneLayers = effectLayersByLane[lane].orEmpty()
+                        val isLaneActive = activeTarget is SelectedTimelineTarget.ProLayer && laneLayers.any { it.id == activeTarget.id }
+                        val isDropTarget = destLaneIndex == lane && dragState.activeTarget is SelectedTimelineTarget.ProLayer
+                        TrackLaneContainer(isActive = isLaneActive, isDropTarget = isDropTarget, laneHeight = baseLaneHeight) {
+                            ProLayerSingleLane(
+                                laneIndex = lane,
+                                rowLayers = laneLayers,
+                                activeTarget = activeTarget,
+                                multiKeys = uiState.multiSelectedTimelineKeys,
+                                dpPerSecond = dpPerSecond,
+                                pxPerMs = pxPerMs,
+                                totalTimelineWidth = totalTimelineWidth,
+                                snapEnabled = uiState.layerSnapEnabled,
+                                playheadMs = uiState.playheadMs,
+                                beatMarkersMs = uiState.beatMarkersMs,
+                                projectFps = projectFps,
+                                verticalStepThresholdPx = verticalStepThresholdPx,
+                                onSelectTarget = onSelectTarget,
+                                onDoubleTapTarget = onDoubleTapTarget,
+                                onLongPressTarget = onLongPressTarget,
+                                onPauseForDrag = onPauseForDrag,
+                                onBeginGesture = onBeginTimelineGesture,
+                                onResizeProLayer = onResizeProLayer,
+                                onSnapGuideChange = { guide ->
+                                    snapHaptics.onSnap(guide)
+                                    localSnapGuideMs = guide
+                                },
+                                globalSnapEdges = globalSnapEdges,
+                                dragState = dragState,
+                                onDragStateChange = { dragState = it },
+                                snapHaptics = snapHaptics,
+                                onLiveDragStep = onLiveDragStep,
+                                onCommitLaneDrop = { keys, tgt, lDelta -> onCommitBatchMove(keys, 0L, tgt, lDelta) },
+                                onLockedDragAttempt = onShowLockedToast,
+                                snapToFrame = uiState.keyframeSnapToFrame,
+                                onSeekTimeline = onSeek,
+                                onMoveTimelineKeyframe = onMoveTimelineKeyframe,
+                                laneHeight = baseLaneHeight,
+                                onCommitGesture = onCommitTimelineGesture,
+                                onCancelGesture = onCancelTimelineGesture
+                            )
                         }
-
-                        // 6. Multi-Track Pro Effect / Node Lanes (30.dp each)
-                        effectLanes.forEach { lane ->
-                            val laneLayers = effectLayersByLane[lane].orEmpty()
-                            val isLaneActive = activeTarget is SelectedTimelineTarget.ProLayer && laneLayers.any { it.id == activeTarget.id }
-                            TrackLaneContainer(isActive = isLaneActive) {
-                                ProLayerSingleLane(
-                                    laneIndex = lane,
-                                    rowLayers = laneLayers,
-                                    activeTarget = activeTarget,
-                                    multiKeys = uiState.multiSelectedTimelineKeys,
-                                    dpPerSecond = dpPerSecond,
-                                    pxPerMs = pxPerMs,
-                                    totalTimelineWidth = totalTimelineWidth,
-                                    snapEnabled = uiState.layerSnapEnabled,
-                                    playheadMs = uiState.playheadMs,
-                                    beatMarkersMs = uiState.beatMarkersMs,
-                                    projectFps = projectFps,
-                                    verticalStepThresholdPx = verticalStepThresholdPx,
-                                    onSelectTarget = onSelectTarget,
-                                    onDoubleTapTarget = onDoubleTapTarget,
-                                    onLongPressTarget = onLongPressTarget,
-                                    onPauseForDrag = onPauseForDrag,
-                                    onBeginGesture = onBeginGesture,
-                                    onResizeProLayer = onResizeProLayer,
-                                    onSnapGuideChange = { guide ->
-                                        snapHaptics.onSnap(guide)
-                                        localSnapGuideMs = guide
-                                    },
-                                    globalSnapEdges = globalSnapEdges,
-                                    dragState = dragState,
-                                    onDragStateChange = { dragState = it },
-                                    snapHaptics = snapHaptics,
-                                    onLiveDragStep = onLiveDragStep,
-                                    onCommitLaneDrop = { keys, tgt, lDelta -> onCommitBatchMove(keys, 0L, tgt, lDelta) },
-                                    onLockedDragAttempt = onShowLockedToast,
-                                    snapToFrame = uiState.keyframeSnapToFrame,
-                                    onSeekTimeline = onSeek,
-                                    onMoveTimelineKeyframe = onMoveTimelineKeyframe
-                                )
                     }
                 }
             }
@@ -662,24 +776,179 @@ fun MultiTrackTimeline(
 }
 
 @Composable
+private fun TimelineUtilityStrip(
+    uiState: EditorUiState,
+    activeTarget: SelectedTimelineTarget,
+    linkedClipIds: Set<String>,
+    onCycleTrackHeight: () -> Unit,
+    onToggleVideoTrackExpanded: () -> Unit,
+    onToggleEditMode: () -> Unit,
+    onAddMarker: () -> Unit,
+    onJumpMarker: (Boolean) -> Unit,
+    onToggleLinkTarget: (SelectedTimelineTarget) -> Unit,
+    onRippleDeleteTarget: (SelectedTimelineTarget) -> Unit
+) {
+    val isLinkable = activeTarget is SelectedTimelineTarget.Clip || activeTarget is SelectedTimelineTarget.Audio
+    val isLinked = when (activeTarget) {
+        is SelectedTimelineTarget.Clip -> activeTarget.id in linkedClipIds
+        is SelectedTimelineTarget.Audio -> uiState.audioTracks.any { it.id == activeTarget.id && it.linkedClipId != null }
+        else -> false
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(StitchSurfaceContainerOpaque)
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 6.dp, vertical = 2.dp)
+            .testTag("timeline_utility_bar"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        UtilityChipButton(
+            label = uiState.timelineTrackHeightPreset.label,
+            icon = Icons.Rounded.Height,
+            active = uiState.timelineTrackHeightPreset != com.lestudio.editor.model.TimelineTrackHeightPreset.STANDARD,
+            onClick = onCycleTrackHeight,
+            tag = "timeline_height_preset_btn"
+        )
+        UtilityChipButton(
+            label = if (uiState.videoTrackExpanded) "V-Exp" else "V-Std",
+            icon = if (uiState.videoTrackExpanded) Icons.Rounded.UnfoldLess else Icons.Rounded.UnfoldMore,
+            active = uiState.videoTrackExpanded,
+            onClick = onToggleVideoTrackExpanded,
+            tag = "timeline_video_expand_btn"
+        )
+        UtilityChipButton(
+            label = uiState.timelineEditMode.label,
+            icon = Icons.Rounded.SwapHoriz,
+            active = uiState.timelineEditMode == TimelineEditMode.OVERWRITE,
+            onClick = onToggleEditMode,
+            tag = "timeline_edit_mode_btn"
+        )
+        UtilityChipButton(
+            label = "+M",
+            icon = Icons.Rounded.BookmarkAdd,
+            active = uiState.timelineMarkers.isNotEmpty(),
+            onClick = onAddMarker,
+            tag = "timeline_add_marker_btn"
+        )
+        if (uiState.timelineMarkers.isNotEmpty()) {
+            UtilityChipButton(
+                label = "M",
+                icon = Icons.Rounded.ChevronLeft,
+                active = false,
+                onClick = { onJumpMarker(false) },
+                tag = "timeline_prev_marker_btn"
+            )
+            UtilityChipButton(
+                label = "${uiState.timelineMarkers.size}",
+                icon = Icons.Rounded.ChevronRight,
+                active = false,
+                onClick = { onJumpMarker(true) },
+                tag = "timeline_next_marker_btn"
+            )
+        }
+        if (isLinkable) {
+            UtilityChipButton(
+                label = if (isLinked) "Unlink" else "Link",
+                icon = if (isLinked) Icons.Rounded.LinkOff else Icons.Rounded.Link,
+                active = isLinked,
+                onClick = { onToggleLinkTarget(activeTarget) },
+                tag = "timeline_link_toggle_btn"
+            )
+        }
+        if (activeTarget != SelectedTimelineTarget.None) {
+            UtilityChipButton(
+                label = "Ripple",
+                icon = Icons.Rounded.DeleteSweep,
+                active = false,
+                destructive = true,
+                onClick = { onRippleDeleteTarget(activeTarget) },
+                tag = "timeline_ripple_delete_btn"
+            )
+        }
+    }
+}
+
+@Composable
+private fun UtilityChipButton(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    active: Boolean,
+    destructive: Boolean = false,
+    onClick: () -> Unit,
+    tag: String
+) {
+    val fg = when {
+        destructive -> StatusRose
+        active -> StitchPrimary
+        else -> StitchOnSurface
+    }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .minimumInteractiveComponentSize()
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClick = onClick)
+            .testTag(tag)
+    ) {
+        Surface(
+            shape = RoundedCornerShape(7.dp),
+            color = if (active) StitchSecondaryContainer else StitchSurfaceHighOpaque,
+            border = BorderStroke(1.dp, if (destructive) StatusRose.copy(alpha = 0.55f) else if (active) StitchPrimary else StitchBorderSubtle)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+            ) {
+                Icon(icon, contentDescription = label, tint = fg, modifier = Modifier.size(12.dp))
+                Text(
+                    text = label,
+                    color = fg,
+                    fontSize = 9.5.sp,
+                    fontFamily = SplineSansMonoFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun TrackLaneContainer(
     isActive: Boolean,
+    isDropTarget: Boolean,
+    laneHeight: Dp,
     content: @Composable () -> Unit
 ) {
     Box(
         contentAlignment = Alignment.CenterStart,
         modifier = Modifier
-            .height(40.dp)
+            .height(laneHeight)
             .clip(RoundedCornerShape(6.dp))
-            .background(if (isActive) StitchSecondaryContainer.copy(alpha = 0.22f) else Color.Transparent)
+            .background(
+                when {
+                    isDropTarget -> StitchPrimary.copy(alpha = 0.16f)
+                    isActive -> StitchSecondaryContainer.copy(alpha = 0.22f)
+                    else -> Color.Transparent
+                }
+            )
+            .then(
+                if (isDropTarget) Modifier.border(1.dp, StitchPrimary.copy(alpha = 0.85f), RoundedCornerShape(6.dp))
+                else Modifier
+            )
     ) {
         content()
-        if (isActive) {
+        if (isActive || isDropTarget) {
             Box(
                 modifier = Modifier
                     .align(Alignment.CenterStart)
                     .width(2.5.dp)
-                    .height(22.dp)
+                    .height((laneHeight * 0.55f).coerceAtLeast(16.dp))
                     .background(StitchPrimary, CircleShape)
             )
         }
@@ -691,77 +960,162 @@ private fun TimecodeRuler(
     totalDurationMs: Long,
     dpPerSecond: Dp,
     totalWidth: Dp,
-    beatMarkersMs: List<Long>
+    fps: Int,
+    beatMarkersMs: List<Long>,
+    timelineMarkers: List<TimelineMarker>,
+    onSeekRulerMs: (Long) -> Unit,
+    onTapMarker: (TimelineMarker) -> Unit,
+    onRenameMarker: (TimelineMarker) -> Unit
 ) {
-    val totalSeconds = (totalDurationMs / 1000L).toInt() + 2
+    val safeFps = fps.coerceIn(24, 60)
+    val totalMs = totalDurationMs + 2000L
     val textMeasurer = rememberTextMeasurer()
     val labelStyle = remember {
         TextStyle(
             color = StitchMuted,
             fontSize = 10.sp,
             fontFamily = SplineSansMonoFamily,
+            fontWeight = FontWeight.Medium,
             fontFeatureSettings = "tnum"
         )
     }
     val density = LocalDensity.current
     val pxPerSec = with(density) { dpPerSecond.toPx() }
-    val labelStep = when {
-        pxPerSec < 32f -> 5
-        pxPerSec < 48f -> 2
-        else -> 1
+    val pxPerMs = pxPerSec / 1000f
+    val sampleLabelWidthPx = remember(textMeasurer, labelStyle) {
+        textMeasurer.measure("00:00.0", labelStyle).size.width.toFloat()
     }
-    val measuredLabels = remember(totalSeconds, labelStep, textMeasurer, labelStyle) {
+    val minSpacingPx = sampleLabelWidthPx + with(density) { 14.dp.toPx() }
+
+    val candidateStepsMs = longArrayOf(500L, 1_000L, 2_000L, 5_000L, 10_000L, 15_000L, 30_000L)
+    val majorStepMs = remember(pxPerSec, minSpacingPx) {
+        candidateStepsMs.firstOrNull { step -> (step / 1000f) * pxPerSec >= minSpacingPx } ?: 30_000L
+    }
+    val minorDivisions = remember(majorStepMs, pxPerSec, safeFps) {
+        val majorPx = (majorStepMs / 1000f) * pxPerSec
+        when {
+            majorStepMs == 500L && majorPx / (safeFps / 2f) >= 6f -> (safeFps / 2).coerceAtLeast(2)
+            majorStepMs == 500L -> 5
+            majorStepMs == 1_000L && majorPx / safeFps >= 6f -> safeFps
+            majorStepMs == 1_000L -> 4
+            majorStepMs == 2_000L -> 4
+            else -> 5
+        }
+    }
+
+    val measuredLabels = remember(totalMs, majorStepMs, textMeasurer, labelStyle) {
         buildMap {
-            for (sec in 0..totalSeconds step labelStep) {
-                put(sec, textMeasurer.measure(text = EditorViewModel.formatRulerTime(sec), style = labelStyle))
+            var ms = 0L
+            while (ms <= totalMs) {
+                val text = if (ms % 1000L == 0L) {
+                    EditorViewModel.formatRulerTime((ms / 1000L).toInt())
+                } else {
+                    String.format(java.util.Locale.US, "%s.%d", EditorViewModel.formatRulerTime((ms / 1000L).toInt()), ((ms % 1000L) / 100L).toInt())
+                }
+                put(ms, textMeasurer.measure(text = text, style = labelStyle))
+                ms += majorStepMs
             }
         }
     }
 
-    Canvas(
+    val latestOnSeek by rememberUpdatedState(onSeekRulerMs)
+
+    Box(
         modifier = Modifier
             .width(totalWidth)
-            .height(20.dp)
+            .height(24.dp)
+            .pointerInput(pxPerMs, totalDurationMs) {
+                detectTapGestures(
+                    onTap = { offset ->
+                        if (pxPerMs > 0f) {
+                            latestOnSeek((offset.x / pxPerMs).toLong().coerceIn(0L, totalDurationMs))
+                        }
+                    }
+                )
+            }
+            .testTag("timeline_timecode_ruler")
     ) {
-        val drawPxPerSec = dpPerSecond.toPx()
-        val majorTickH = 6.dp.toPx()
-        val minorTickH = 3.dp.toPx()
-        val tickW = 1.dp.toPx()
-        val majorColor = StitchBorderSubtle
-        val minorColor = StitchBorderSubtle.copy(alpha = 0.55f)
-        val firstPad = 6.dp.toPx()
-        val regularPad = 2.dp.toPx()
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val drawPxPerMs = dpPerSecond.toPx() / 1000f
+            val majorTickH = 7.dp.toPx()
+            val minorTickH = 3.5.dp.toPx()
+            val tickW = 1.dp.toPx()
+            val majorColor = StitchBorderSubtle
+            val minorColor = StitchBorderSubtle.copy(alpha = 0.55f)
+            val firstPad = 5.dp.toPx()
+            val regularPad = 2.dp.toPx()
 
-        for (sec in 0..totalSeconds) {
-            val x = sec * drawPxPerSec
-            drawRect(
-                color = majorColor,
-                topLeft = Offset(x, size.height - majorTickH),
-                size = Size(tickW, majorTickH)
-            )
-            drawRect(
-                color = minorColor,
-                topLeft = Offset(x + drawPxPerSec * 0.5f, size.height - minorTickH),
-                size = Size(tickW, minorTickH)
-            )
-            val measured = measuredLabels[sec]
-            if (measured != null) {
-                drawText(
-                    textLayoutResult = measured,
-                    topLeft = Offset(x + if (sec == 0) firstPad else regularPad, 0f)
+            var ms = 0L
+            val subStepMs = (majorStepMs / minorDivisions.coerceAtLeast(1)).coerceAtLeast(1L)
+            while (ms <= totalMs) {
+                val x = ms * drawPxPerMs
+                drawRect(
+                    color = majorColor,
+                    topLeft = Offset(x, size.height - majorTickH),
+                    size = Size(tickW, majorTickH)
+                )
+                for (sub in 1 until minorDivisions) {
+                    val subMs = ms + sub * subStepMs
+                    if (subMs <= totalMs) {
+                        val sx = subMs * drawPxPerMs
+                        drawRect(
+                            color = minorColor,
+                            topLeft = Offset(sx, size.height - minorTickH),
+                            size = Size(tickW, minorTickH)
+                        )
+                    }
+                }
+                val measured = measuredLabels[ms]
+                if (measured != null) {
+                    drawText(
+                        textLayoutResult = measured,
+                        topLeft = Offset(x + if (ms == 0L) firstPad else regularPad, 0f)
+                    )
+                }
+                ms += majorStepMs
+            }
+
+            val markerRadius = 2.8.dp.toPx()
+            val markerY = 18.dp.toPx()
+            beatMarkersMs.forEach { markerMs ->
+                val mx = markerMs * drawPxPerMs
+                drawCircle(
+                    color = BeatMarkerGold,
+                    radius = markerRadius,
+                    center = Offset(mx, markerY)
                 )
             }
         }
 
-        val markerRadius = 3.dp.toPx()
-        val markerY = 15.dp.toPx()
-        beatMarkersMs.forEach { markerMs ->
-            val mx = (markerMs / 1000f) * pxPerSec
-            drawCircle(
-                color = BeatMarkerGold,
-                radius = markerRadius,
-                center = Offset(mx, markerY)
-            )
+        // Interactive Timeline Marker pins on ruler (tap -> jump, long press -> rename/delete dialog)
+        timelineMarkers.forEach { marker ->
+            val mxDp = dpPerSecond * (marker.timeMs / 1000f)
+            val pinColor = Color(marker.colorHex)
+            val latestMarker by rememberUpdatedState(marker)
+            Box(
+                contentAlignment = Alignment.BottomCenter,
+                modifier = Modifier
+                    .offset(x = (mxDp - 10.dp).coerceAtLeast(0.dp))
+                    .size(width = 20.dp, height = 24.dp)
+                    .pointerInput(marker.id) {
+                        detectTapGestures(
+                            onTap = { onTapMarker(latestMarker) },
+                            onLongPress = { onRenameMarker(latestMarker) }
+                        )
+                    }
+                    .testTag("timeline_marker_${marker.id}")
+            ) {
+                Canvas(modifier = Modifier.size(10.dp)) {
+                    val path = Path().apply {
+                        moveTo(size.width / 2f, size.height)
+                        lineTo(size.width, size.height * 0.35f)
+                        lineTo(size.width / 2f, 0f)
+                        lineTo(0f, size.height * 0.35f)
+                        close()
+                    }
+                    drawPath(path, color = pinColor)
+                }
+            }
         }
     }
 }
@@ -772,6 +1126,9 @@ private fun VideoThumbnailTrack(
     thumbnailsByClip: Map<String, List<Bitmap>>,
     activeTarget: SelectedTimelineTarget,
     multiKeys: Set<String>,
+    linkedClipIds: Set<String>,
+    isProjectMuted: Boolean,
+    laneHeight: Dp,
     dpPerSecond: Dp,
     pxPerMs: Float,
     playheadMs: Long,
@@ -786,15 +1143,16 @@ private fun VideoThumbnailTrack(
     onAddClip: () -> Unit,
     onPauseForDrag: () -> Unit,
     onBeginGesture: () -> Unit,
+    onCommitGesture: () -> Unit,
+    onCancelGesture: () -> Unit,
     onTrimClip: (String, Long, Long, Boolean) -> Unit,
     onMoveClipOrder: (String, Int) -> Unit,
+    onLockedDragAttempt: () -> Unit,
     onSeekTimeline: (Long) -> Unit,
     onMoveTimelineKeyframe: (SelectedTimelineTarget, String, Long) -> Unit
 ) {
-    val clipRowHeight = 40.dp
-
     Row(
-        modifier = Modifier.height(clipRowHeight),
+        modifier = Modifier.height(laneHeight),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (clips.isEmpty()) {
@@ -821,7 +1179,9 @@ private fun VideoThumbnailTrack(
             Spacer(modifier = Modifier.width(6.dp))
         } else {
             Box(modifier = Modifier.fillMaxHeight()) {
-                val clipWidths = clips.map { (dpPerSecond * (it.effectiveDurationMs / 1000f)).coerceAtLeast(52.dp) }
+                val clipWidths = remember(clips, dpPerSecond) {
+                    clips.map { (dpPerSecond * (it.effectiveDurationMs / 1000f)).coerceAtLeast(52.dp) }
+                }
                 val clipStartOffsets = remember(clips) {
                     var acc = 0L
                     clips.map { c -> acc.also { acc += c.effectiveDurationMs } }
@@ -849,10 +1209,10 @@ private fun VideoThumbnailTrack(
                                 .fillMaxHeight()
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(StitchSurfaceContainerOpaque)
-                                .layerBarGestures(
+                                .timelineBarGestures(
                                     itemKey = "clip_${clip.id}",
                                     isLocked = clip.isLocked,
-                                    isSelected = isSelected,
+                                    trackRootX = false,
                                     onSingleTap = {
                                         onSelectClip(latestClip.id)
                                         onSelectTarget(SelectedTimelineTarget.Clip(latestClip.id))
@@ -865,12 +1225,13 @@ private fun VideoThumbnailTrack(
                                         onSelectClip(latestClip.id)
                                         onLongPressTarget(SelectedTimelineTarget.Clip(latestClip.id))
                                     },
+                                    onLockedDragAttempt = onLockedDragAttempt,
                                     onDragStart = {
                                         onPauseForDrag()
                                         onBeginGesture()
                                         reorderAccPx = 0f
                                     },
-                                    onDragDelta = { dxPx, dyPx ->
+                                    onDragDelta = { dxPx, dyPx, _ ->
                                         reorderAccPx += dxPx
                                         if (abs(reorderAccPx) > verticalStepThresholdPx * 1.4f) {
                                             val dir = if (reorderAccPx > 0f) 1 else -1
@@ -881,7 +1242,14 @@ private fun VideoThumbnailTrack(
                                             onMoveClipOrder(latestClip.id, dir)
                                         }
                                     },
-                                    onDragEnd = { reorderAccPx = 0f }
+                                    onDragEnd = {
+                                        reorderAccPx = 0f
+                                        onCommitGesture()
+                                    },
+                                    onDragCancel = {
+                                        reorderAccPx = 0f
+                                        onCancelGesture()
+                                    }
                                 )
                                 .testTag("video_clip_${clip.id}")
                         ) {
@@ -951,6 +1319,8 @@ private fun VideoThumbnailTrack(
                                 isVisible = clip.isVisible,
                                 durationMs = clip.effectiveDurationMs,
                                 cornerRadius = 8.dp,
+                                isMuted = clip.isMuted || isProjectMuted,
+                                isLinked = clip.id in linkedClipIds,
                                 onBeginTrim = {
                                     onPauseForDrag()
                                     onBeginGesture()
@@ -969,7 +1339,9 @@ private fun VideoThumbnailTrack(
                                 },
                                 onEndTrim = {
                                     onTrimClip(latestClip.id, latestClip.trimStartMs, latestClip.trimEndMs, true)
-                                }
+                                    onCommitGesture()
+                                },
+                                onCancelTrim = onCancelGesture
                             )
 
                             val clipKfMarkers = remember(clip.keyframes, clip.colorGrade.colorKeyframes, clipStartMs) {
@@ -1001,6 +1373,8 @@ private fun VideoThumbnailTrack(
                                     onMoveTimelineKeyframe(SelectedTimelineTarget.Clip(latestClip.id), keyId, newMs)
                                 },
                                 testTagPrefix = "clip_tl_kf_${clip.id}",
+                                onCommitGesture = onCommitGesture,
+                                onCancelGesture = onCancelGesture,
                                 modifier = Modifier.zIndex(5f)
                             )
                         }
@@ -1015,8 +1389,8 @@ private fun VideoThumbnailTrack(
                     val hasTrans = clip.transitionAfter.preset != TransitionPreset.NONE
                     Box(
                         modifier = Modifier
-                            .offset(x = seamX - 24.dp, y = (clipRowHeight - 40.dp) / 2)
-                            .size(width = 48.dp, height = clipRowHeight)
+                            .offset(x = seamX - 24.dp, y = (laneHeight - laneHeight) / 2)
+                            .size(width = 48.dp, height = laneHeight)
                             .clickable { onOpenTransition(clip.id) }
                             .zIndex(6f)
                             .testTag("transition_btn_$idx"),
@@ -1050,7 +1424,7 @@ private fun VideoThumbnailTrack(
 
         Surface(
             modifier = Modifier
-                .size(width = 44.dp, height = clipRowHeight)
+                .size(width = 44.dp, height = laneHeight)
                 .clickable(onClick = onAddClip)
                 .testTag("timeline_add_clip_button"),
             shape = RoundedCornerShape(8.dp),

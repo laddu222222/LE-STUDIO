@@ -236,9 +236,14 @@ import com.lestudio.editor.model.EffectsPanelSection
 import com.lestudio.editor.model.FullscreenPanelMode
 import com.lestudio.editor.model.KeyframeGraphParam
 import com.lestudio.editor.model.LayerEaseType
+import com.lestudio.editor.model.TimelineEditMode
+import com.lestudio.editor.model.TimelineMarker
+import com.lestudio.editor.model.TimelineTrackHeightPreset
 import com.lestudio.editor.model.WorkspaceDockZone
 import com.lestudio.editor.model.WorkspacePanelId
 import com.lestudio.editor.model.WorkspacePresetItem
+import com.lestudio.editor.ui.editor.components.TimelineSnapEngine
+import kotlin.math.roundToLong
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -445,6 +450,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     private var activeAudioTrackIdInPlayer: String? = null
     private var lastCoverThumb: Bitmap? = null
     private var speedSnapshot: EditorSnapshot? = null
+    private var pendingGestureSnapshot: EditorSnapshot? = null
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
@@ -649,6 +655,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private fun scheduleAutoSave() {
+        _uiState.update { if (it.hasUnsavedChanges) it else it.copy(hasUnsavedChanges = true) }
         autoSaveJob?.cancel()
         autoSaveJob = viewModelScope.launch {
             delay(850L)
@@ -667,6 +674,21 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 draftRepository.saveProjectState(snap.activeDraftId, snap, firstThumb)
                 CrashRecoveryStore.clearSnapshot(context)
             }
+        }
+    }
+
+    fun saveProjectNow(onSaved: () -> Unit = {}) {
+        autoSaveJob?.cancel()
+        viewModelScope.launch {
+            val snap = _uiState.value
+            val firstThumb = lastCoverThumb
+                ?: snap.clips.firstOrNull()?.let { snap.thumbnailsByClip[it.id]?.firstOrNull() }
+            runCatching {
+                draftRepository.saveProjectState(snap.activeDraftId, snap, firstThumb)
+                CrashRecoveryStore.clearSnapshot(context)
+            }
+            _uiState.update { it.copy(hasUnsavedChanges = false, toastMessage = "Project saved") }
+            onSaved()
         }
     }
 
@@ -917,18 +939,52 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         dynamicTrackSlots = s.dynamicTrackSlots,
         timelineZoomDpPerSec = s.timelineZoomDpPerSec,
         workspaceLayout = s.workspaceLayout,
-        previewSettings = s.previewSettings
+        previewSettings = s.previewSettings,
+        timelineMarkers = s.timelineMarkers,
+        timelineEditMode = s.timelineEditMode,
+        timelineTrackHeightPreset = s.timelineTrackHeightPreset,
+        videoTrackExpanded = s.videoTrackExpanded
     )
 
     private fun pushSnapshot() {
         undoStack.addLast(snapshotOf(_uiState.value))
         if (undoStack.size > 40) undoStack.removeFirst()
         redoStack.clear()
-        _uiState.update { it.copy(canUndo = undoStack.isNotEmpty(), canRedo = false) }
+        _uiState.update { it.copy(canUndo = undoStack.isNotEmpty(), canRedo = false, hasUnsavedChanges = true) }
         scheduleAutoSave()
     }
 
+    fun beginTimelineGesture() {
+        pausePlaybackForInteraction()
+        if (pendingGestureSnapshot == null) {
+            pendingGestureSnapshot = snapshotOf(_uiState.value)
+        }
+    }
+
+    fun commitTimelineGesture() {
+        val snap = pendingGestureSnapshot ?: return
+        pendingGestureSnapshot = null
+        val currentSnap = snapshotOf(_uiState.value)
+        if (snap != currentSnap) {
+            undoStack.addLast(snap)
+            if (undoStack.size > 40) undoStack.removeFirst()
+            redoStack.clear()
+            _uiState.update { it.copy(canUndo = undoStack.isNotEmpty(), canRedo = false, hasUnsavedChanges = true) }
+            scheduleAutoSave()
+        }
+    }
+
+    fun cancelTimelineGesture() {
+        val snap = pendingGestureSnapshot ?: return
+        pendingGestureSnapshot = null
+        restoreSnapshotInternal(snap, msg = null, markUnsaved = _uiState.value.hasUnsavedChanges)
+    }
+
     private fun restoreSnapshot(snap: EditorSnapshot, msg: String) {
+        restoreSnapshotInternal(snap, msg = msg, markUnsaved = true)
+    }
+
+    private fun restoreSnapshotInternal(snap: EditorSnapshot, msg: String?, markUnsaved: Boolean) {
         _uiState.update {
             it.copy(
                 clips = snap.clips,
@@ -950,16 +1006,22 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 timelineZoomDpPerSec = snap.timelineZoomDpPerSec,
                 workspaceLayout = snap.workspaceLayout ?: it.workspaceLayout,
                 previewSettings = snap.previewSettings ?: it.previewSettings,
+                timelineMarkers = snap.timelineMarkers,
+                timelineEditMode = snap.timelineEditMode,
+                timelineTrackHeightPreset = snap.timelineTrackHeightPreset,
+                videoTrackExpanded = snap.videoTrackExpanded,
                 isFullscreen = (snap.workspaceLayout ?: it.workspaceLayout).fullscreenMode != FullscreenPanelMode.NONE,
                 selectedClipId = snap.clips.firstOrNull()?.id,
                 canUndo = undoStack.isNotEmpty(),
                 canRedo = redoStack.isNotEmpty(),
-                toastMessage = msg
+                hasUnsavedChanges = markUnsaved,
+                toastMessage = msg ?: it.toastMessage
             )
         }
         rebuildExoPlayerPlaylist(_uiState.value.playheadMs)
         rebuildAudioPlayerPlaylist()
-        scheduleAutoSave()
+        scheduleLiveEffectsSync(immediate = true)
+        if (markUnsaved) scheduleAutoSave()
     }
 
     fun undo() {
@@ -1125,11 +1187,12 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 startOnTimelineMs = clipStartMs,
                 sourceTrimStartMs = clip.trimStartMs,
                 sourceTotalDurationMs = clip.sourceDurationMs,
-                speed = avgSpd
+                speed = avgSpd,
+                linkedClipId = clip.id
             )
             // Mute the original clip so audio isn't doubled
             updateSelectedClip(recordUndo = false) { it.copy(isMuted = true) }
-            showToast("Extracted audio synced to clip timing")
+            showToast("Extracted & linked audio synced to clip")
         }
     }
 
@@ -1147,7 +1210,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         showAddedToast: Boolean = true,
         sourceTrimStartMs: Long = 0L,
         sourceTotalDurationMs: Long = durationMs,
-        speed: Float = 1.0f
+        speed: Float = 1.0f,
+        linkedClipId: String? = null
     ) {
         if (recordUndo) pushSnapshot()
         val id = "aud_${UUID.randomUUID().toString().take(8)}"
@@ -1166,7 +1230,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             isTts = isTts,
             appliedCharacter = characterName,
             appliedFilter = filter,
-            waveform = waveform
+            waveform = waveform,
+            linkedClipId = linkedClipId
         )
         WaveformCache.prefetch(context, uri, durationMs)
         _uiState.update {
@@ -1659,7 +1724,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             undoStack.clear(); redoStack.clear()
             lastEffectSignature = ""
             val restored = ProjectSerializer.toEditorUiState(payload, _uiState.value)
-                .copy(activeDraftId = entity.id, toastMessage = "Loaded ${entity.name}")
+                .copy(activeDraftId = entity.id, hasUnsavedChanges = false, toastMessage = "Loaded ${entity.name}")
             _uiState.value = restored
             validateClipUris(restored.clips)
             restored.audioTracks.forEach { WaveformCache.prefetch(context, it.uri, it.sourceTotalDurationMs) }
@@ -2479,7 +2544,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     laneIndex = maxLane + 1,
                     startMs = defaultStart,
                     endMs = defaultEnd,
-                    colorLabel = LayerColorLabel.BLUE
+                    colorLabel = LayerColorLabel.BLUE,
+                    sourceSheetName = sheet.name
                 )
             }
             EditorSheet.ADJUST -> {
@@ -2495,7 +2561,9 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     laneIndex = maxLane + 1,
                     startMs = defaultStart,
                     endMs = defaultEnd,
-                    colorLabel = LayerColorLabel.VIOLET
+                    linkedEntityId = state.selectedClipId,
+                    colorLabel = LayerColorLabel.VIOLET,
+                    sourceSheetName = sheet.name
                 )
             }
             EditorSheet.AUDIO_STUDIO,
@@ -2525,7 +2593,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     endMs = endMs,
                     linkedEntityId = audio?.id,
                     mediaUriString = audio?.uri?.toString(),
-                    colorLabel = LayerColorLabel.EMERALD
+                    colorLabel = LayerColorLabel.EMERALD,
+                    sourceSheetName = sheet.name
                 )
             }
             EditorSheet.VOICE_CHARACTER -> {
@@ -2544,7 +2613,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     endMs = endMs,
                     linkedEntityId = voiceTrack?.id,
                     mediaUriString = voiceTrack?.uri?.toString(),
-                    colorLabel = LayerColorLabel.EMERALD
+                    colorLabel = LayerColorLabel.EMERALD,
+                    sourceSheetName = sheet.name
                 )
             }
             EditorSheet.TEXT_STUDIO,
@@ -2564,7 +2634,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     endMs = endMs,
                     linkedEntityId = txt?.id,
                     textContent = txt?.text ?: "",
-                    colorLabel = LayerColorLabel.ROSE
+                    colorLabel = LayerColorLabel.ROSE,
+                    sourceSheetName = sheet.name
                 )
             }
             EditorSheet.OVERLAY -> {
@@ -2585,7 +2656,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     endMs = endMs,
                     linkedEntityId = ov?.id,
                     mediaUriString = null,
-                    colorLabel = LayerColorLabel.BLUE
+                    colorLabel = LayerColorLabel.BLUE,
+                    sourceSheetName = sheet.name
                 )
             }
             EditorSheet.STICKERS -> {
@@ -2606,7 +2678,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     endMs = endMs,
                     linkedEntityId = stk?.id,
                     mediaUriString = null,
-                    colorLabel = LayerColorLabel.CYAN
+                    colorLabel = LayerColorLabel.CYAN,
+                    sourceSheetName = sheet.name
                 )
             }
             EditorSheet.DRAW -> {
@@ -2621,7 +2694,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     startMs = defaultStart,
                     endMs = defaultEnd,
                     mediaUriString = null,
-                    colorLabel = LayerColorLabel.ROSE
+                    colorLabel = LayerColorLabel.ROSE,
+                    sourceSheetName = sheet.name
                 )
             }
             EditorSheet.FILTERS,
@@ -2651,7 +2725,9 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     laneIndex = maxLane + 1,
                     startMs = defaultStart,
                     endMs = defaultEnd,
-                    colorLabel = LayerColorLabel.VIOLET
+                    linkedEntityId = state.selectedClipId,
+                    colorLabel = LayerColorLabel.VIOLET,
+                    sourceSheetName = sheet.name
                 )
             }
             else -> { // Canvas tools: RATIO, BACKGROUND, COVER, EXPORT_SETTINGS
@@ -2672,19 +2748,52 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     laneIndex = maxLane + 1,
                     startMs = defaultStart,
                     endMs = defaultEnd,
-                    colorLabel = LayerColorLabel.AMBER
+                    colorLabel = LayerColorLabel.AMBER,
+                    sourceSheetName = sheet.name
                 )
             }
         }
 
+        // Idempotent Apply: update existing layer for the same sheet + linked entity (or active ProLayer)
+        // instead of creating duplicate LayerNodes when the user clicks Done/Apply multiple times.
+        val activeProLayer = (state.activeTimelineTarget as? SelectedTimelineTarget.ProLayer)
+            ?.let { t -> compLayers.find { it.id == t.id } }
+        val existingToUpdate = when {
+            activeProLayer != null && (sheet == EditorSheet.LAYERS_STUDIO || activeProLayer.sourceSheetName == sheet.name) ->
+                activeProLayer
+            else -> compLayers.lastOrNull { existing ->
+                existing.sourceSheetName == sheet.name && existing.linkedEntityId == node.linkedEntityId
+            }
+        }
+
         pushSnapshot()
-        _uiState.update {
-            it.copy(
-                layers = it.layers + node,
-                selectedLayerId = node.id,
-                activeSheet = EditorSheet.NONE,
-                toastMessage = "Created ${node.name}"
+        if (existingToUpdate != null) {
+            val updatedNode = existingToUpdate.copy(
+                name = node.name,
+                linkedEntityId = node.linkedEntityId ?: existingToUpdate.linkedEntityId,
+                mediaUriString = node.mediaUriString ?: existingToUpdate.mediaUriString,
+                textContent = if (node.textContent.isNotBlank()) node.textContent else existingToUpdate.textContent,
+                startMs = if (node.linkedEntityId != null && node.type != LayerType.ADJUSTMENT) node.startMs else existingToUpdate.startMs,
+                endMs = if (node.linkedEntityId != null && node.type != LayerType.ADJUSTMENT) node.endMs else existingToUpdate.endMs,
+                sourceSheetName = sheet.name
             )
+            _uiState.update { s ->
+                s.copy(
+                    layers = s.layers.map { if (it.id == updatedNode.id) updatedNode else it },
+                    selectedLayerId = updatedNode.id,
+                    activeSheet = EditorSheet.NONE,
+                    toastMessage = "Updated ${updatedNode.name}"
+                )
+            }
+        } else {
+            _uiState.update {
+                it.copy(
+                    layers = it.layers + node,
+                    selectedLayerId = node.id,
+                    activeSheet = EditorSheet.NONE,
+                    toastMessage = "Created ${node.name}"
+                )
+            }
         }
         scheduleLiveEffectsSync(immediate = true)
         syncLiveAudioDsp()
@@ -2723,6 +2832,15 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { it.copy(isLooping = loop, toastMessage = if (loop) "Loop playback ON" else "Loop playback OFF") }
     }
     fun stepPlayheadBy(deltaMs: Long) = seekTimeline(_uiState.value.playheadMs + deltaMs)
+    fun stepPlayheadByFrame(deltaFrames: Int) {
+        val state = _uiState.value
+        val fps = state.exportSettings.frameRate.fps.coerceIn(24, 60)
+        val currentFrame = ((state.playheadMs * fps) / 1000.0).roundToLong()
+        val nextFrame = (currentFrame + deltaFrames).coerceAtLeast(0L)
+        val targetMs = ((nextFrame * 1000.0) / fps).roundToLong().coerceAtLeast(0L)
+        val maxMs = state.totalDurationMs.coerceAtLeast(0L)
+        seekTimeline(if (maxMs > 0L) targetMs.coerceIn(0L, maxMs) else 0L)
+    }
     fun setCoverSettings(cover: CoverSettings) {
         _uiState.update { it.copy(coverSettings = cover, toastMessage = "Cover updated (${cover.template})") }
         viewModelScope.launch {
@@ -3276,9 +3394,33 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         }
         val thumbs = _uiState.value.thumbnailsByClip[target.id].orEmpty()
         val half = (thumbs.size / 2).coerceAtLeast(1)
+        val splitPointTimelineMs = acc + firstClip.effectiveDurationMs
+        val updatedAudioTracks = _uiState.value.audioTracks.flatMap { a ->
+            if (a.linkedClipId == target.id && !a.isLocked) {
+                val relSplitMs = (splitPointTimelineMs - a.startOnTimelineMs).coerceAtLeast(0L)
+                if (relSplitMs in 150L until (a.durationMs - 150L)) {
+                    val left = a.copy(
+                        id = "${a.id}_a_${UUID.randomUUID().toString().take(4)}",
+                        durationMs = relSplitMs,
+                        linkedClipId = firstId
+                    )
+                    val right = a.copy(
+                        id = "${a.id}_b_${UUID.randomUUID().toString().take(4)}",
+                        startOnTimelineMs = splitPointTimelineMs,
+                        sourceTrimStartMs = a.sourceTrimStartMs + (relSplitMs * a.speed).toLong(),
+                        durationMs = (a.durationMs - relSplitMs).coerceAtLeast(150L),
+                        linkedClipId = secondId
+                    )
+                    listOf(left, right)
+                } else {
+                    listOf(a.copy(linkedClipId = firstId))
+                }
+            } else listOf(a)
+        }
         _uiState.update {
             it.copy(
                 clips = updated,
+                audioTracks = updatedAudioTracks,
                 thumbnailsByClip = it.thumbnailsByClip + mapOf(firstId to thumbs.take(half), secondId to thumbs.drop(half).ifEmpty { thumbs.takeLast(1) }),
                 selectedClipId = secondId,
                 toastMessage = "Split at ${formatTimecode(playhead)}"
@@ -3296,9 +3438,17 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         val copy = target.copy(id = newId, displayName = "${target.displayName} Copy")
         val updated = _uiState.value.clips.toMutableList().apply { add(idx + 1, copy) }
         val thumbs = _uiState.value.thumbnailsByClip[target.id].orEmpty()
+        val shiftAudioAndOverlays = if (_uiState.value.timelineEditMode == TimelineEditMode.INSERT) {
+            val insertAfterMs = _uiState.value.clips.take(idx + 1).sumOf { it.effectiveDurationMs }
+            val addedDur = copy.effectiveDurationMs
+            _uiState.value.audioTracks.map { a ->
+                if (!a.isLocked && a.startOnTimelineMs >= insertAfterMs) a.copy(startOnTimelineMs = a.startOnTimelineMs + addedDur) else a
+            }
+        } else _uiState.value.audioTracks
         _uiState.update {
             it.copy(
                 clips = updated,
+                audioTracks = shiftAudioAndOverlays,
                 thumbnailsByClip = it.thumbnailsByClip + (newId to thumbs),
                 selectedClipId = newId,
                 toastMessage = "Clip duplicated"
@@ -3397,9 +3547,24 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
 
     fun deleteSelectedClip() {
         val targetId = _uiState.value.selectedClipId ?: return
+        val targetClip = _uiState.value.clips.find { it.id == targetId }
+        if (targetClip?.isLocked == true) {
+            showToast("Clip is locked")
+            return
+        }
         pushSnapshot()
         val updated = _uiState.value.clips.filterNot { it.id == targetId }
-        _uiState.update { it.copy(clips = updated, selectedClipId = updated.firstOrNull()?.id, toastMessage = "Clip removed") }
+        val updatedAudios = _uiState.value.audioTracks.map { a ->
+            if (a.linkedClipId == targetId) a.copy(linkedClipId = null) else a
+        }
+        _uiState.update {
+            it.copy(
+                clips = updated,
+                audioTracks = updatedAudios,
+                selectedClipId = updated.firstOrNull()?.id,
+                toastMessage = "Clip removed"
+            )
+        }
         rebuildExoPlayerPlaylist(0L)
     }
 
@@ -4963,17 +5128,39 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     fun trimClip(clipId: String, newTrimStartMs: Long, newTrimEndMs: Long, commitPlaylist: Boolean) {
         val minDur = 250L
         _uiState.update { s ->
-            s.copy(
-                clips = s.clips.map { c ->
-                    if (c.id != clipId) c
-                    else {
+            var clipStartAcc = 0L
+            var foundStartMs = 0L
+            var updatedClipResult: VideoClipItem? = null
+            val nextClips = s.clips.map { c ->
+                if (c.id != clipId) {
+                    clipStartAcc += c.effectiveDurationMs
+                    c
+                } else {
+                    foundStartMs = clipStartAcc
+                    if (c.isLocked) {
+                        c
+                    } else {
                         val maxEnd = c.sourceDurationMs.coerceAtLeast(minDur)
                         val clampedStart = newTrimStartMs.coerceIn(0L, (newTrimEndMs - minDur).coerceAtLeast(0L))
                         val clampedEnd = newTrimEndMs.coerceIn((clampedStart + minDur).coerceAtMost(maxEnd), maxEnd)
-                        c.copy(trimStartMs = clampedStart, trimEndMs = clampedEnd)
+                        c.copy(trimStartMs = clampedStart, trimEndMs = clampedEnd).also { updatedClipResult = it }
                     }
                 }
-            )
+            }
+            val nextAudios = if (updatedClipResult != null) {
+                val uc = updatedClipResult!!
+                val newEffDur = uc.effectiveDurationMs
+                s.audioTracks.map { a ->
+                    if (a.linkedClipId == clipId && !a.isLocked) {
+                        a.copy(
+                            startOnTimelineMs = foundStartMs,
+                            sourceTrimStartMs = uc.trimStartMs,
+                            durationMs = newEffDur
+                        )
+                    } else a
+                }
+            } else s.audioTracks
+            s.copy(clips = nextClips, audioTracks = nextAudios)
         }
         if (commitPlaylist) {
             rebuildExoPlayerPlaylist(_uiState.value.playheadMs)
@@ -5054,10 +5241,28 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         val idx = current.indexOfFirst { it.id == clipId }
         val targetIdx = (idx + delta).coerceIn(0, current.lastIndex)
         if (idx < 0 || targetIdx == idx) return
-        pushSnapshot()
+        if (current[idx].isLocked) {
+            showToast("Clip is locked")
+            return
+        }
+        if (pendingGestureSnapshot == null) pushSnapshot()
         val item = current.removeAt(idx)
         current.add(targetIdx, item)
-        _uiState.update { it.copy(clips = current, selectedClipId = clipId, toastMessage = "Reordered clip") }
+        // Re-align any audio tracks linked to clips to their clip's new timeline start
+        val clipStarts = buildMap<String, Long> {
+            var acc = 0L
+            current.forEach { c ->
+                put(c.id, acc)
+                acc += c.effectiveDurationMs
+            }
+        }
+        _uiState.update { st ->
+            val syncedAudio = st.audioTracks.map { a ->
+                val linkedStart = a.linkedClipId?.let { clipStarts[it] }
+                if (linkedStart != null && !a.isLocked) a.copy(startOnTimelineMs = linkedStart) else a
+            }
+            st.copy(clips = current, audioTracks = syncedAudio, selectedClipId = clipId, toastMessage = "Reordered clip")
+        }
         rebuildExoPlayerPlaylist(_uiState.value.playheadMs)
     }
 
@@ -5177,43 +5382,76 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     fun reorderTargetVertically(target: SelectedTimelineTarget, dir: Int) {
         when (target) {
             is SelectedTimelineTarget.Clip -> moveClipOrder(target.id, dir)
+            is SelectedTimelineTarget.Audio -> {
+                val s = _uiState.value
+                val track = s.audioTracks.find { it.id == target.id } ?: return
+                if (track.isLocked) { showToast("Audio is locked"); return }
+                val nextLane = (track.laneIndex - dir).coerceAtLeast(0)
+                _uiState.update { st ->
+                    st.copy(audioTracks = st.audioTracks.map { a -> if (a.id == target.id) a.copy(laneIndex = nextLane) else a })
+                }
+                scheduleAutoSave()
+            }
             is SelectedTimelineTarget.Text -> {
-                val list = _uiState.value.textOverlays.sortedBy { it.proText.zOrder }.toMutableList()
+                val s = _uiState.value
+                val textItem = s.textOverlays.find { it.id == target.id } ?: return
+                if (textItem.proText.isLocked) { showToast("Text is locked"); return }
+                val list = s.textOverlays.sortedBy { it.proText.zOrder }.toMutableList()
                 val idx = list.indexOfFirst { it.id == target.id }
                 val nextIdx = (idx + dir).coerceIn(0, list.lastIndex)
+                val nextLane = (textItem.laneIndex - dir).coerceAtLeast(0)
                 if (idx >= 0 && nextIdx != idx) {
                     val item = list.removeAt(idx)
                     list.add(nextIdx, item)
-                    val zMap = list.mapIndexed { i, t -> t.id to i }.toMap()
-                    _uiState.update { s ->
-                        s.copy(textOverlays = s.textOverlays.map { t ->
-                            zMap[t.id]?.let { z -> t.copy(proText = t.proText.copy(zOrder = z)) } ?: t
-                        })
-                    }
                 }
+                val zMap = list.mapIndexed { i, t -> t.id to i }.toMap()
+                _uiState.update { st ->
+                    st.copy(textOverlays = st.textOverlays.map { t ->
+                        val z = zMap[t.id] ?: t.proText.zOrder
+                        if (t.id == target.id) t.copy(laneIndex = nextLane, proText = t.proText.copy(zOrder = z))
+                        else t.copy(proText = t.proText.copy(zOrder = z))
+                    })
+                }
+                scheduleAutoSave()
             }
             is SelectedTimelineTarget.Overlay -> {
-                val list = _uiState.value.overlays.sortedBy { it.zIndex }.toMutableList()
+                val s = _uiState.value
+                val overlayItem = s.overlays.find { it.id == target.id } ?: return
+                if (overlayItem.isLocked) { showToast("Overlay is locked"); return }
+                val list = s.overlays.sortedBy { it.zIndex }.toMutableList()
                 val idx = list.indexOfFirst { it.id == target.id }
                 val nextIdx = (idx + dir).coerceIn(0, list.lastIndex)
+                val nextLane = (overlayItem.laneIndex - dir).coerceAtLeast(0)
                 if (idx >= 0 && nextIdx != idx) {
                     val item = list.removeAt(idx)
                     list.add(nextIdx, item)
-                    val zMap = list.mapIndexed { i, o -> o.id to (i + 1) }.toMap()
-                    _uiState.update { s ->
-                        s.copy(overlays = s.overlays.map { o -> zMap[o.id]?.let { z -> o.copy(zIndex = z) } ?: o })
-                    }
                 }
+                val zMap = list.mapIndexed { i, o -> o.id to (i + 1) }.toMap()
+                _uiState.update { st ->
+                    st.copy(overlays = st.overlays.map { o ->
+                        val z = zMap[o.id] ?: o.zIndex
+                        if (o.id == target.id) o.copy(laneIndex = nextLane, zIndex = z)
+                        else o.copy(zIndex = z)
+                    })
+                }
+                scheduleAutoSave()
             }
             is SelectedTimelineTarget.Sticker -> {
-                val list = _uiState.value.stickers.toMutableList()
+                val s = _uiState.value
+                val stickerItem = s.stickers.find { it.id == target.id } ?: return
+                if (stickerItem.isLocked) { showToast("Sticker is locked"); return }
+                val list = s.stickers.toMutableList()
                 val idx = list.indexOfFirst { it.id == target.id }
                 val nextIdx = (idx + dir).coerceIn(0, list.lastIndex)
+                val nextLane = (stickerItem.laneIndex - dir).coerceAtLeast(0)
                 if (idx >= 0 && nextIdx != idx) {
                     val item = list.removeAt(idx)
                     list.add(nextIdx, item)
-                    _uiState.update { it.copy(stickers = list) }
                 }
+                _uiState.update { st ->
+                    st.copy(stickers = list.map { stk -> if (stk.id == target.id) stk.copy(laneIndex = nextLane) else stk })
+                }
+                scheduleAutoSave()
             }
             is SelectedTimelineTarget.ProLayer -> {
                 val s = _uiState.value
@@ -5500,6 +5738,30 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             stationaryCompLayers.add(updated)
         }
 
+        // Synchronize compositing order (zOrder / zIndex / list order) when lanes change
+        val syncedTexts = if (laneDelta != 0 && movedTexts.isNotEmpty()) {
+            val zMap = movedTexts.sortedWith(compareByDescending<TextOverlayItem> { it.laneIndex }.thenBy { it.proText.zOrder })
+                .mapIndexed { i, t -> t.id to i }.toMap()
+            movedTexts.map { t -> t.copy(proText = t.proText.copy(zOrder = zMap[t.id] ?: t.proText.zOrder)) }
+        } else movedTexts
+
+        val syncedStickers = if (laneDelta != 0 && movedStickers.isNotEmpty()) {
+            movedStickers.sortedByDescending { it.laneIndex }
+        } else movedStickers
+
+        val syncedOverlays = if (laneDelta != 0 && movedOverlays.isNotEmpty()) {
+            val zMap = movedOverlays.sortedWith(compareByDescending<OverlayMediaItem> { it.laneIndex }.thenBy { it.zIndex })
+                .mapIndexed { i, o -> o.id to (i + 1) }.toMap()
+            movedOverlays.map { o -> o.copy(zIndex = zMap[o.id] ?: o.zIndex) }
+        } else movedOverlays
+
+        val syncedLayers = if (laneDelta != 0 && updatedLayers.any { it.compId == s.activeCompId }) {
+            val compZ = updatedLayers.filter { it.compId == s.activeCompId }
+                .sortedWith(compareByDescending<LayerNode> { it.laneIndex }.thenBy { it.zOrder })
+                .mapIndexed { i, n -> n.id to i }.toMap()
+            updatedLayers.map { n -> compZ[n.id]?.let { z -> n.copy(zOrder = z) } ?: n }
+        } else updatedLayers
+
         val toastMsg = when {
             autoShiftedLaneNotice != null -> "Shifted to free lane L${autoShiftedLaneNotice + 1}"
             laneDelta != 0 -> "Moved to track lane"
@@ -5511,10 +5773,10 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update {
             it.copy(
                 audioTracks = movedAudios,
-                textOverlays = movedTexts,
-                stickers = movedStickers,
-                overlays = movedOverlays,
-                layers = updatedLayers,
+                textOverlays = syncedTexts,
+                stickers = syncedStickers,
+                overlays = syncedOverlays,
+                layers = syncedLayers,
                 activeTimelineTarget = primaryTarget,
                 toastMessage = toastMsg ?: it.toastMessage
             )
@@ -5806,41 +6068,71 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             LayerContextMenuAction.PASTE -> {
                 val clip = copiedTimelineItem ?: return
                 val playhead = _uiState.value.playheadMs.coerceAtLeast(0L)
+                val editMode = _uiState.value.timelineEditMode
                 pushSnapshot()
                 when (clip) {
                     is TimelineClipboardItem.Clip -> {
                         val newId = "clip_${UUID.randomUUID().toString().take(8)}"
                         val copy = clip.item.copy(id = newId, displayName = "${clip.item.displayName} Paste")
                         val thumbs = _uiState.value.thumbnailsByClip[clip.item.id].orEmpty()
-                        _uiState.update { it.copy(clips = it.clips + copy, thumbnailsByClip = it.thumbnailsByClip + (newId to thumbs), toastMessage = "Pasted clip") }
+                        val clipsList = _uiState.value.clips
+                        var acc = 0L
+                        var insertAt = clipsList.size
+                        for (i in clipsList.indices) {
+                            val end = acc + clipsList[i].effectiveDurationMs
+                            if (playhead < end) {
+                                insertAt = if (editMode == TimelineEditMode.OVERWRITE) i else i + 1
+                                break
+                            }
+                            acc = end
+                        }
+                        val nextClips = clipsList.toMutableList().apply {
+                            if (editMode == TimelineEditMode.OVERWRITE && insertAt in indices && !this[insertAt].isLocked) {
+                                set(insertAt, copy)
+                            } else {
+                                add(insertAt.coerceIn(0, size), copy)
+                            }
+                        }
+                        val addedDur = copy.effectiveDurationMs
+                        val nextAudios = if (editMode == TimelineEditMode.INSERT) {
+                            _uiState.value.audioTracks.map { a ->
+                                if (!a.isLocked && a.startOnTimelineMs >= acc) a.copy(startOnTimelineMs = a.startOnTimelineMs + addedDur) else a
+                            }
+                        } else _uiState.value.audioTracks
+                        _uiState.update { it.copy(clips = nextClips, audioTracks = nextAudios, thumbnailsByClip = it.thumbnailsByClip + (newId to thumbs), toastMessage = "Pasted clip (${editMode.label})") }
                         selectClip(newId)
                         rebuildExoPlayerPlaylist(playhead)
                     }
                     is TimelineClipboardItem.Audio -> {
                         val newId = "aud_${UUID.randomUUID().toString().take(8)}"
-                        val copy = clip.item.copy(id = newId, startOnTimelineMs = playhead, title = "${clip.item.title} Paste")
-                        _uiState.update { it.copy(audioTracks = it.audioTracks + copy, toastMessage = "Pasted audio") }
+                        val dur = clip.item.durationMs.coerceAtLeast(250L)
+                        val copy = clip.item.copy(id = newId, startOnTimelineMs = playhead, title = "${clip.item.title} Paste", linkedClipId = null)
+                        val updatedAudios = applyEditModeToAudio(_uiState.value.audioTracks, copy, editMode)
+                        _uiState.update { it.copy(audioTracks = updatedAudios, toastMessage = "Pasted audio (${editMode.label})") }
                         selectAudio(newId)
                     }
                     is TimelineClipboardItem.Text -> {
                         val newId = "txt_${UUID.randomUUID().toString().take(8)}"
                         val dur = (clip.item.endMs - clip.item.startMs).coerceAtLeast(400L)
                         val copy = clip.item.copy(id = newId, startMs = playhead, endMs = playhead + dur)
-                        _uiState.update { it.copy(textOverlays = it.textOverlays + copy, toastMessage = "Pasted text") }
+                        val updatedTexts = applyEditModeToTexts(_uiState.value.textOverlays, copy, editMode)
+                        _uiState.update { it.copy(textOverlays = updatedTexts, toastMessage = "Pasted text (${editMode.label})") }
                         selectText(newId)
                     }
                     is TimelineClipboardItem.Sticker -> {
                         val newId = "stk_${UUID.randomUUID().toString().take(6)}"
                         val dur = (clip.item.endMs - clip.item.startMs).coerceAtLeast(400L)
                         val copy = clip.item.copy(id = newId, startMs = playhead, endMs = playhead + dur)
-                        _uiState.update { it.copy(stickers = it.stickers + copy, toastMessage = "Pasted sticker") }
+                        val updatedStickers = applyEditModeToStickers(_uiState.value.stickers, copy, editMode)
+                        _uiState.update { it.copy(stickers = updatedStickers, toastMessage = "Pasted sticker (${editMode.label})") }
                         selectTimelineTarget(SelectedTimelineTarget.Sticker(newId))
                     }
                     is TimelineClipboardItem.Overlay -> {
                         val newId = "ov_${UUID.randomUUID().toString().take(6)}"
                         val dur = (clip.item.endMs - clip.item.startMs).coerceAtLeast(500L)
                         val copy = clip.item.copy(id = newId, startMs = playhead, endMs = playhead + dur)
-                        _uiState.update { it.copy(overlays = it.overlays + copy, toastMessage = "Pasted overlay") }
+                        val updatedOverlays = applyEditModeToOverlays(_uiState.value.overlays, copy, editMode)
+                        _uiState.update { it.copy(overlays = updatedOverlays, toastMessage = "Pasted overlay (${editMode.label})") }
                         selectTimelineTarget(SelectedTimelineTarget.Overlay(newId))
                     }
                     is TimelineClipboardItem.ProLayer -> {
@@ -5848,7 +6140,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                         val dur = clip.item.durationMs
                         val maxZ = (_uiState.value.layers.filter { it.compId == _uiState.value.activeCompId }.maxOfOrNull { it.zOrder } ?: 0) + 1
                         val copy = clip.item.copy(id = newId, name = "${clip.item.name} Paste", startMs = playhead, endMs = playhead + dur, zOrder = maxZ, linkedEntityId = null)
-                        _uiState.update { it.copy(layers = it.layers + copy, toastMessage = "Pasted layer") }
+                        val updatedLayers = applyEditModeToLayers(_uiState.value.layers, copy, editMode)
+                        _uiState.update { it.copy(layers = updatedLayers, toastMessage = "Pasted layer (${editMode.label})") }
                         selectLayer(newId)
                     }
                 }
@@ -5878,6 +6171,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 is SelectedTimelineTarget.ProLayer -> { deleteLayer(target.id); clearTimelineSelection() }
                 SelectedTimelineTarget.None -> Unit
             }
+            LayerContextMenuAction.RIPPLE_DELETE -> rippleDeleteTarget(target)
+            LayerContextMenuAction.TOGGLE_LINK -> toggleLinkTarget(target)
             LayerContextMenuAction.RENAME -> {
                 val clean = renameText?.trim().orEmpty()
                 if (clean.isEmpty()) return
@@ -5972,6 +6267,469 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             LayerContextMenuAction.MOVE_UP -> { pushSnapshot(); reorderTargetVertically(target, 1) }
             LayerContextMenuAction.MOVE_DOWN -> { pushSnapshot(); reorderTargetVertically(target, -1) }
         }
+    }
+
+    // ---- Multitrack Modes, Height Presets, Ripple Delete, Link/Unlink & Markers ----
+
+    fun setTimelineTrackHeightPreset(preset: TimelineTrackHeightPreset) {
+        _uiState.update { it.copy(timelineTrackHeightPreset = preset, toastMessage = "Track height: ${preset.label}") }
+    }
+
+    fun cycleTimelineTrackHeightPreset() {
+        val next = when (_uiState.value.timelineTrackHeightPreset) {
+            TimelineTrackHeightPreset.COMPACT -> TimelineTrackHeightPreset.STANDARD
+            TimelineTrackHeightPreset.STANDARD -> TimelineTrackHeightPreset.EXPANDED
+            TimelineTrackHeightPreset.EXPANDED -> TimelineTrackHeightPreset.COMPACT
+        }
+        setTimelineTrackHeightPreset(next)
+    }
+
+    fun toggleVideoTrackExpanded() {
+        val next = !_uiState.value.videoTrackExpanded
+        _uiState.update { it.copy(videoTrackExpanded = next, toastMessage = if (next) "Video track expanded" else "Video track standard") }
+    }
+
+    fun setTimelineEditMode(mode: TimelineEditMode) {
+        _uiState.update { it.copy(timelineEditMode = mode, toastMessage = "${mode.label} edit mode") }
+    }
+
+    fun toggleTimelineEditMode() {
+        val next = if (_uiState.value.timelineEditMode == TimelineEditMode.INSERT) TimelineEditMode.OVERWRITE else TimelineEditMode.INSERT
+        setTimelineEditMode(next)
+    }
+
+    fun linkAudioToClip(audioId: String, clipId: String) {
+        val s = _uiState.value
+        val audio = s.audioTracks.find { it.id == audioId } ?: return
+        val clipIdx = s.clips.indexOfFirst { it.id == clipId }
+        if (clipIdx < 0) return
+        if (audio.isLocked || s.clips[clipIdx].isLocked) {
+            showToast("Unlock clip and audio to link")
+            return
+        }
+        var clipStart = 0L
+        for (i in 0 until clipIdx) clipStart += s.clips[i].effectiveDurationMs
+        pushSnapshot()
+        _uiState.update { st ->
+            st.copy(
+                audioTracks = st.audioTracks.map {
+                    if (it.id == audioId) it.copy(linkedClipId = clipId, startOnTimelineMs = clipStart) else it
+                },
+                toastMessage = "Linked audio to ${s.clips[clipIdx].displayName}"
+            )
+        }
+        rebuildAudioPlayerPlaylist()
+    }
+
+    fun unlinkAudio(audioId: String) {
+        val audio = _uiState.value.audioTracks.find { it.id == audioId } ?: return
+        if (audio.linkedClipId == null) return
+        pushSnapshot()
+        _uiState.update { st ->
+            st.copy(
+                audioTracks = st.audioTracks.map { if (it.id == audioId) it.copy(linkedClipId = null) else it },
+                toastMessage = "Unlinked audio"
+            )
+        }
+    }
+
+    fun toggleLinkTarget(target: SelectedTimelineTarget) {
+        val s = _uiState.value
+        when (target) {
+            is SelectedTimelineTarget.Audio -> {
+                val audio = s.audioTracks.find { it.id == target.id } ?: return
+                if (audio.linkedClipId != null) {
+                    unlinkAudio(audio.id)
+                } else {
+                    val clip = resolveClipAtTime(s.clips, audio.startOnTimelineMs) ?: s.selectedClip ?: return
+                    linkAudioToClip(audio.id, clip.id)
+                }
+            }
+            is SelectedTimelineTarget.Clip -> {
+                val linkedAudios = s.audioTracks.filter { it.linkedClipId == target.id }
+                if (linkedAudios.isNotEmpty()) {
+                    pushSnapshot()
+                    _uiState.update { st ->
+                        st.copy(
+                            audioTracks = st.audioTracks.map { if (it.linkedClipId == target.id) it.copy(linkedClipId = null) else it },
+                            toastMessage = "Unlinked clip audio"
+                        )
+                    }
+                } else {
+                    val audio = s.selectedAudio ?: s.audioTracks.firstOrNull()
+                    if (audio == null) {
+                        showToast("Add or extract an audio track to link")
+                        return
+                    }
+                    linkAudioToClip(audio.id, target.id)
+                }
+            }
+            else -> showToast("Select a video clip or audio track to link")
+        }
+    }
+
+    private fun resolveClipAtTime(clips: List<VideoClipItem>, timeMs: Long): VideoClipItem? {
+        var acc = 0L
+        for (c in clips) {
+            val end = acc + c.effectiveDurationMs
+            if (timeMs < end) return c
+            acc = end
+        }
+        return clips.lastOrNull()
+    }
+
+    fun rippleDeleteTarget(target: SelectedTimelineTarget) {
+        val s = _uiState.value
+        when (target) {
+            is SelectedTimelineTarget.Clip, SelectedTimelineTarget.None -> {
+                val clipId = (target as? SelectedTimelineTarget.Clip)?.id ?: s.selectedClipId ?: return
+                val idx = s.clips.indexOfFirst { it.id == clipId }
+                if (idx < 0) return
+                val clip = s.clips[idx]
+                if (clip.isLocked) { showToast("Clip is locked"); return }
+                var clipStart = 0L
+                for (i in 0 until idx) clipStart += s.clips[i].effectiveDurationMs
+                val span = clip.effectiveDurationMs.coerceAtLeast(100L)
+                val clipEnd = clipStart + span
+                pushSnapshot()
+                val nextClips = s.clips.filterNot { it.id == clipId }
+                val nextAudios = s.audioTracks.mapNotNull { a ->
+                    when {
+                        a.linkedClipId == clipId -> null
+                        !a.isLocked && a.startOnTimelineMs >= clipEnd -> a.copy(startOnTimelineMs = (a.startOnTimelineMs - span).coerceAtLeast(0L))
+                        else -> a
+                    }
+                }
+                val nextTexts = s.textOverlays.map { t ->
+                    if (!t.proText.isLocked && t.startMs >= clipEnd) {
+                        t.copy(startMs = (t.startMs - span).coerceAtLeast(0L), endMs = (t.endMs - span).coerceAtLeast(250L))
+                    } else t
+                }
+                val nextStickers = s.stickers.map { st ->
+                    if (!st.isLocked && st.startMs >= clipEnd) {
+                        st.copy(startMs = (st.startMs - span).coerceAtLeast(0L), endMs = (st.endMs - span).coerceAtLeast(250L))
+                    } else st
+                }
+                val nextOverlays = s.overlays.map { o ->
+                    if (!o.isLocked && o.startMs >= clipEnd) {
+                        o.copy(startMs = (o.startMs - span).coerceAtLeast(0L), endMs = (o.endMs - span).coerceAtLeast(250L))
+                    } else o
+                }
+                val nextLayers = s.layers.map { l ->
+                    if (!l.isLocked && l.compId == s.activeCompId && l.startMs >= clipEnd) {
+                        l.copy(startMs = (l.startMs - span).coerceAtLeast(0L), endMs = (l.endMs - span).coerceAtLeast(250L))
+                    } else l
+                }
+                val nextMarkers = s.timelineMarkers.map { m ->
+                    if (m.timeMs >= clipEnd) m.copy(timeMs = (m.timeMs - span).coerceAtLeast(0L)) else m
+                }
+                _uiState.update { st ->
+                    st.copy(
+                        clips = nextClips,
+                        audioTracks = nextAudios,
+                        textOverlays = nextTexts,
+                        stickers = nextStickers,
+                        overlays = nextOverlays,
+                        layers = nextLayers,
+                        timelineMarkers = nextMarkers,
+                        selectedClipId = nextClips.getOrNull(idx.coerceAtMost(nextClips.lastIndex))?.id,
+                        activeTimelineTarget = SelectedTimelineTarget.None,
+                        toastMessage = "Ripple deleted clip"
+                    )
+                }
+                rebuildExoPlayerPlaylist(clipStart.coerceAtMost(_uiState.value.totalDurationMs))
+                rebuildAudioPlayerPlaylist()
+            }
+            is SelectedTimelineTarget.Audio -> {
+                val item = s.audioTracks.find { it.id == target.id } ?: return
+                if (item.isLocked) { showToast("Audio is locked"); return }
+                val span = item.durationMs.coerceAtLeast(100L)
+                val cutoff = item.startOnTimelineMs + span
+                pushSnapshot()
+                val nextAudios = s.audioTracks.filterNot { it.id == item.id }.map { a ->
+                    if (a.laneIndex == item.laneIndex && !a.isLocked && a.startOnTimelineMs >= cutoff) {
+                        a.copy(startOnTimelineMs = (a.startOnTimelineMs - span).coerceAtLeast(0L))
+                    } else a
+                }
+                _uiState.update { st ->
+                    st.copy(
+                        audioTracks = nextAudios,
+                        selectedAudioId = nextAudios.firstOrNull()?.id,
+                        activeTimelineTarget = SelectedTimelineTarget.None,
+                        toastMessage = "Ripple deleted audio"
+                    )
+                }
+                rebuildAudioPlayerPlaylist()
+            }
+            is SelectedTimelineTarget.Text -> {
+                val item = s.textOverlays.find { it.id == target.id } ?: return
+                if (item.proText.isLocked) { showToast("Text is locked"); return }
+                val span = (item.endMs - item.startMs).coerceAtLeast(100L)
+                val cutoff = item.endMs
+                pushSnapshot()
+                val next = s.textOverlays.filterNot { it.id == item.id }.map { t ->
+                    if (t.laneIndex == item.laneIndex && !t.proText.isLocked && t.startMs >= cutoff) {
+                        t.copy(startMs = (t.startMs - span).coerceAtLeast(0L), endMs = (t.endMs - span).coerceAtLeast(250L))
+                    } else t
+                }
+                _uiState.update { st ->
+                    st.copy(
+                        textOverlays = next,
+                        selectedTextId = next.lastOrNull()?.id,
+                        activeTimelineTarget = SelectedTimelineTarget.None,
+                        toastMessage = "Ripple deleted text"
+                    )
+                }
+            }
+            is SelectedTimelineTarget.Sticker -> {
+                val item = s.stickers.find { it.id == target.id } ?: return
+                if (item.isLocked) { showToast("Sticker is locked"); return }
+                val span = (item.endMs - item.startMs).coerceAtLeast(100L)
+                val cutoff = item.endMs
+                pushSnapshot()
+                val next = s.stickers.filterNot { it.id == item.id }.map { st ->
+                    if (st.laneIndex == item.laneIndex && !st.isLocked && st.startMs >= cutoff) {
+                        st.copy(startMs = (st.startMs - span).coerceAtLeast(0L), endMs = (st.endMs - span).coerceAtLeast(250L))
+                    } else st
+                }
+                _uiState.update { st ->
+                    st.copy(
+                        stickers = next,
+                        selectedStickerId = next.lastOrNull()?.id,
+                        activeTimelineTarget = SelectedTimelineTarget.None,
+                        toastMessage = "Ripple deleted sticker"
+                    )
+                }
+            }
+            is SelectedTimelineTarget.Overlay -> {
+                val item = s.overlays.find { it.id == target.id } ?: return
+                if (item.isLocked) { showToast("Overlay is locked"); return }
+                val span = (item.endMs - item.startMs).coerceAtLeast(100L)
+                val cutoff = item.endMs
+                pushSnapshot()
+                val next = s.overlays.filterNot { it.id == item.id }.map { o ->
+                    if (o.laneIndex == item.laneIndex && !o.isLocked && o.startMs >= cutoff) {
+                        o.copy(startMs = (o.startMs - span).coerceAtLeast(0L), endMs = (o.endMs - span).coerceAtLeast(250L))
+                    } else o
+                }
+                _uiState.update { st ->
+                    st.copy(
+                        overlays = next,
+                        selectedOverlayId = next.lastOrNull()?.id,
+                        activeTimelineTarget = SelectedTimelineTarget.None,
+                        toastMessage = "Ripple deleted overlay"
+                    )
+                }
+            }
+            is SelectedTimelineTarget.ProLayer -> {
+                val item = s.layers.find { it.id == target.id } ?: return
+                if (item.isLocked) { showToast("Layer is locked"); return }
+                val span = item.durationMs.coerceAtLeast(100L)
+                val cutoff = item.endMs
+                pushSnapshot()
+                val next = s.layers.filterNot { it.id == item.id }.map { l ->
+                    if (l.compId == item.compId && l.laneIndex == item.laneIndex && !l.isLocked && l.startMs >= cutoff) {
+                        l.copy(startMs = (l.startMs - span).coerceAtLeast(0L), endMs = (l.endMs - span).coerceAtLeast(250L))
+                    } else l
+                }
+                _uiState.update { st ->
+                    st.copy(
+                        layers = next,
+                        selectedLayerId = next.firstOrNull { it.compId == st.activeCompId }?.id,
+                        activeTimelineTarget = SelectedTimelineTarget.None,
+                        toastMessage = "Ripple deleted layer"
+                    )
+                }
+                scheduleLiveEffectsSync(immediate = true)
+            }
+        }
+    }
+
+    fun addTimelineMarker(label: String = "", colorHex: Long = 0xFF22D3EE) {
+        val now = _uiState.value.playheadMs.coerceAtLeast(0L)
+        pushSnapshot()
+        val count = _uiState.value.timelineMarkers.size + 1
+        val finalLabel = label.trim().ifBlank { "M$count" }
+        val marker = TimelineMarker(
+            id = "mkr_${UUID.randomUUID().toString().take(6)}",
+            timeMs = now,
+            label = finalLabel,
+            colorHex = colorHex
+        )
+        _uiState.update { s ->
+            val updated = (s.timelineMarkers.filterNot { kotlin.math.abs(it.timeMs - now) < 80L } + marker)
+                .sortedBy { it.timeMs }
+            s.copy(timelineMarkers = updated, toastMessage = "Marker \"$finalLabel\" at ${formatTimecode(now)}")
+        }
+    }
+
+    fun renameTimelineMarker(id: String, newLabel: String) {
+        val clean = newLabel.trim()
+        if (clean.isEmpty()) return
+        pushSnapshot()
+        _uiState.update { s ->
+            s.copy(
+                timelineMarkers = s.timelineMarkers.map { if (it.id == id) it.copy(label = clean) else it },
+                toastMessage = "Marker renamed: $clean"
+            )
+        }
+    }
+
+    fun deleteTimelineMarker(id: String) {
+        if (_uiState.value.timelineMarkers.none { it.id == id }) return
+        pushSnapshot()
+        _uiState.update { s ->
+            s.copy(
+                timelineMarkers = s.timelineMarkers.filterNot { it.id == id },
+                toastMessage = "Marker deleted"
+            )
+        }
+    }
+
+    fun jumpToTimelineMarker(forward: Boolean) {
+        val markers = _uiState.value.timelineMarkers.sortedBy { it.timeMs }
+        if (markers.isEmpty()) {
+            showToast("No timeline markers")
+            return
+        }
+        val now = _uiState.value.playheadMs
+        val target = if (forward) {
+            markers.firstOrNull { it.timeMs > now + 40L } ?: markers.first()
+        } else {
+            markers.lastOrNull { it.timeMs < now - 40L } ?: markers.last()
+        }
+        seekTimeline(target.timeMs)
+    }
+
+    private fun applyEditModeToAudio(
+        list: List<AudioTrackItem>,
+        inserted: AudioTrackItem,
+        mode: TimelineEditMode
+    ): List<AudioTrackItem> {
+        val insStart = inserted.startOnTimelineMs
+        val insEnd = insStart + inserted.durationMs
+        val next = list.mapNotNull { existing ->
+            if (existing.laneIndex != inserted.laneIndex || existing.isLocked) {
+                existing
+            } else {
+                val exStart = existing.startOnTimelineMs
+                val exEnd = exStart + existing.durationMs
+                if (mode == TimelineEditMode.INSERT) {
+                    if (exEnd > insStart) existing.copy(startOnTimelineMs = exStart + inserted.durationMs) else existing
+                } else {
+                    when {
+                        exStart >= insStart && exEnd <= insEnd -> null
+                        exStart < insStart && exEnd > insStart -> existing.copy(durationMs = (insStart - exStart).coerceAtLeast(250L))
+                        exStart < insEnd && exEnd > insEnd -> {
+                            val cut = insEnd - exStart
+                            existing.copy(
+                                startOnTimelineMs = insEnd,
+                                sourceTrimStartMs = existing.sourceTrimStartMs + (cut * existing.speed).toLong(),
+                                durationMs = (exEnd - insEnd).coerceAtLeast(250L)
+                            )
+                        }
+                        else -> existing
+                    }
+                }
+            }
+        }
+        return next + inserted
+    }
+
+    private fun applyEditModeToTexts(
+        list: List<TextOverlayItem>,
+        inserted: TextOverlayItem,
+        mode: TimelineEditMode
+    ): List<TextOverlayItem> {
+        val insStart = inserted.startMs
+        val insEnd = inserted.endMs
+        val span = (insEnd - insStart).coerceAtLeast(250L)
+        val next = list.mapNotNull { ex ->
+            if (ex.laneIndex != inserted.laneIndex || ex.proText.isLocked) ex
+            else if (mode == TimelineEditMode.INSERT) {
+                if (ex.endMs > insStart) ex.copy(startMs = ex.startMs + span, endMs = ex.endMs + span) else ex
+            } else {
+                when {
+                    ex.startMs >= insStart && ex.endMs <= insEnd -> null
+                    ex.startMs < insStart && ex.endMs > insStart -> ex.copy(endMs = insStart.coerceAtLeast(ex.startMs + 250L))
+                    ex.startMs < insEnd && ex.endMs > insEnd -> ex.copy(startMs = insEnd)
+                    else -> ex
+                }
+            }
+        }
+        return next + inserted
+    }
+
+    private fun applyEditModeToStickers(
+        list: List<StickerItem>,
+        inserted: StickerItem,
+        mode: TimelineEditMode
+    ): List<StickerItem> {
+        val insStart = inserted.startMs
+        val insEnd = inserted.endMs
+        val span = (insEnd - insStart).coerceAtLeast(250L)
+        val next = list.mapNotNull { ex ->
+            if (ex.laneIndex != inserted.laneIndex || ex.isLocked) ex
+            else if (mode == TimelineEditMode.INSERT) {
+                if (ex.endMs > insStart) ex.copy(startMs = ex.startMs + span, endMs = ex.endMs + span) else ex
+            } else {
+                when {
+                    ex.startMs >= insStart && ex.endMs <= insEnd -> null
+                    ex.startMs < insStart && ex.endMs > insStart -> ex.copy(endMs = insStart.coerceAtLeast(ex.startMs + 250L))
+                    ex.startMs < insEnd && ex.endMs > insEnd -> ex.copy(startMs = insEnd)
+                    else -> ex
+                }
+            }
+        }
+        return next + inserted
+    }
+
+    private fun applyEditModeToOverlays(
+        list: List<OverlayMediaItem>,
+        inserted: OverlayMediaItem,
+        mode: TimelineEditMode
+    ): List<OverlayMediaItem> {
+        val insStart = inserted.startMs
+        val insEnd = inserted.endMs
+        val span = (insEnd - insStart).coerceAtLeast(250L)
+        val next = list.mapNotNull { ex ->
+            if (ex.laneIndex != inserted.laneIndex || ex.isLocked) ex
+            else if (mode == TimelineEditMode.INSERT) {
+                if (ex.endMs > insStart) ex.copy(startMs = ex.startMs + span, endMs = ex.endMs + span) else ex
+            } else {
+                when {
+                    ex.startMs >= insStart && ex.endMs <= insEnd -> null
+                    ex.startMs < insStart && ex.endMs > insStart -> ex.copy(endMs = insStart.coerceAtLeast(ex.startMs + 250L))
+                    ex.startMs < insEnd && ex.endMs > insEnd -> ex.copy(startMs = insEnd)
+                    else -> ex
+                }
+            }
+        }
+        return next + inserted
+    }
+
+    private fun applyEditModeToLayers(
+        list: List<LayerNode>,
+        inserted: LayerNode,
+        mode: TimelineEditMode
+    ): List<LayerNode> {
+        val insStart = inserted.startMs
+        val insEnd = inserted.endMs
+        val span = inserted.durationMs
+        val next = list.mapNotNull { ex ->
+            if (ex.compId != inserted.compId || ex.laneIndex != inserted.laneIndex || ex.isLocked) ex
+            else if (mode == TimelineEditMode.INSERT) {
+                if (ex.endMs > insStart) ex.copy(startMs = ex.startMs + span, endMs = ex.endMs + span) else ex
+            } else {
+                when {
+                    ex.startMs >= insStart && ex.endMs <= insEnd -> null
+                    ex.startMs < insStart && ex.endMs > insStart -> ex.copy(endMs = insStart.coerceAtLeast(ex.startMs + 250L))
+                    ex.startMs < insEnd && ex.endMs > insEnd -> ex.copy(startMs = insEnd)
+                    else -> ex
+                }
+            }
+        }
+        return next + inserted
     }
 
     fun autoCutToBeats() {
@@ -7936,6 +8694,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         }
         videoPlayer.clearMediaItems(); audioPlayer.clearMediaItems()
         undoStack.clear(); redoStack.clear()
+        pendingGestureSnapshot = null
         lastEffectSignature = ""
         val nextDraftId = if (keepDraftId) _uiState.value.activeDraftId else "draft_${UUID.randomUUID().toString().take(8)}"
         _uiState.update {
@@ -7955,6 +8714,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 ttsReady = it.ttsReady,
                 ttsLanguages = it.ttsLanguages,
                 ttsVoices = it.ttsVoices,
+                hasUnsavedChanges = false,
                 toastMessage = "New project ready"
             )
         }
